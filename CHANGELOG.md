@@ -1,0 +1,78 @@
+# Versões
+
+Todas as mudanças relevantes do WinGet Toolkit, por versão. O código de cada versão está no git; a
+documentação de cada versão também fica arquivada em `\\192.168.1.103\dfs\Hermes\WinGet-Toolkit\`.
+
+## v1.2.0 (06/12/2026)
+
+PR [#6](https://github.com/Caio-Martin/Automate_winget_deploy/pull/6), branch `feat/interface-winstall`.
+
+### Novo
+
+- **Instalador `.exe`** montado no navegador sobre um stub em Go compilado no CI, sem servidor.
+- **Formatos PowerShell (`.ps1`) e Winget Import (`.json`)**, além do `.bat`.
+- **Tela inicial** com categorias principais, "Mais usados" e **pacotes prontos** (Essencial do
+  Windows, Dev, TI, IA, Gaming, Mídia & Criação).
+- **Seleção no estilo do winstall.app**: botão redondo no card e tela "Seus apps estão prontos"
+  com abas de formato e lista dos selecionados.
+- **Menu Categoria** antes das abas, com as categorias agrupadas (Dia a dia, Trabalho, Lazer).
+- **Botão Instalar no topo** com a contagem de selecionados e lixeira para limpar.
+- **Footer novo** em colunas, com faixa própria para autoria e copyright.
+- **Resumo app por app** no fim do `.bat` e do `.ps1`, com os mesmos motivos de falha do `.exe`.
+- **SEO**: `canonical`, Open Graph com imagem PNG, JSON-LD, `robots.txt`, `sitemap.xml` e lista
+  estática dos apps gerados no deploy; `favicon.ico`.
+- **Catálogo**: OpenVPN Connect, OpenVPN, AnyDesk e TeamViewer (76 apps).
+- Fonte Nunito servida pelo próprio site; lupa da busca em SVG.
+- Documentação completa com prints (`docs/`).
+
+### Corrigido (achados rodando no Windows 11 real)
+
+- `.ps1` baixado não rodava pela política de execução padrão: o site e o script explicam como rodar.
+- `.bat` e `.ps1` diziam "Instalação concluída!" mesmo com falha e saíam sempre com código 0.
+- `winget import` cancelava tudo por um pacote indisponível: o comando passa a usar `--ignore-unavailable`.
+- App da Microsoft Store parava pedindo "[Y] Yes [N] No", e o texto mandava responder "S".
+- A janela do administrador fechava no fim e o resumo sumia.
+- O site dizia que o `.bat` não tinha aviso do Windows; ele tem ("O fornecedor não pôde ser verificado").
+- A tela inicial não sumia durante a busca (`display` anulava o `hidden`).
+
+### Alterado
+
+- Arquivos baixados passam a se chamar `win-auto.exe`, `win-auto.bat` e `win-auto.ps1`.
+- Chips e abas de categoria sem contagem nem ícone.
+- Removida a barra flutuante de apps selecionados.
+- Nenhum texto do site usa traço como separador.
+
+### Testes
+
+- 85 testes em JS e 8 em Go, rodando em todo PR e antes de cada publicação.
+- Bateria manual em VM Windows 11 25H2 com os quatro formatos ([relatório](REVISAO.md)).
+
+## v1.1.0 (25/11/2026)
+
+PR [#4](https://github.com/Caio-Martin/Automate_winget_deploy/pull/4) e
+[#5](https://github.com/Caio-Martin/Automate_winget_deploy/pull/5).
+
+### Corrigido
+
+- Geração do `.bat`: o script passa a ir em Base64 (`-EncodedCommand`) para a janela elevada.
+  Antes, o PowerShell quebrava o texto nos espaços e a janela abria e fechava sem instalar nada.
+
+### Novo
+
+- Política de segurança (CSP) e metadados de compartilhamento na página.
+- O deploy valida o catálogo e recusa ID fora do formato do winget, caracteres perigosos em nome
+  ou descrição e fonte desconhecida.
+- Ícones de vários apps trocados por versões em resolução maior.
+
+## v1.0.0 (22/11/2026)
+
+PR [#1](https://github.com/Caio-Martin/Automate_winget_deploy/pull/1),
+[#2](https://github.com/Caio-Martin/Automate_winget_deploy/pull/2) e
+[#3](https://github.com/Caio-Martin/Automate_winget_deploy/pull/3).
+
+### Novo
+
+- Primeira versão: catálogo de aplicativos em cards selecionáveis, gerando um script PowerShell
+  que instala tudo pelo winget, com pedido de administrador automático.
+- Tema claro e escuro, busca e categorias.
+- Publicação automática no GitHub Pages a cada push na `main`.

@@ -5,7 +5,7 @@ Registra o que foi feito, o que **não** foi feito e por quê.
 
 ---
 
-## 1. Instalador `.exe` — implementado copiando o winstall, **sem assinatura**
+## 1. Instalador `.exe`: implementado copiando o winstall, **sem assinatura**
 
 **O que foi pedido:** opção de baixar `.exe`, copiando o comportamento do winstall.
 
@@ -19,7 +19,7 @@ Registra o que foi feito, o que **não** foi feito e por quê.
 
 ### Como fica aqui (o site continua estático, sem servidor)
 
-- `stub/` — instalador em Go, compilado no CI (nenhum binário versionado). Lê a lista
+- `stub/`: instalador em Go, compilado no CI (nenhum binário versionado). Lê a lista
   colada no fim de si mesmo, pede administrador (UAC), roda o winget app por app com
   `--accept-package-agreements --disable-interactivity`, traduz os códigos de erro
   conhecidos e mostra um resumo; log em `%TEMP%\winget-toolkit-*.log`.
@@ -35,14 +35,14 @@ Sem certificado de assinatura de código, o Windows mostra **"O Windows protegeu
 na primeira execução (Mais informações → Executar assim mesmo), e antivírus heurístico pode
 desconfiar. A interface avisa isso na própria aba. O `.bat` continua disponível como
 alternativa sem aviso. Para tirar o aviso: Azure Trusted Signing (~US$ 10/mês, conferir se
-aceita pessoa física no Brasil) ou certificado tradicional (US$ 200–400/ano); o build no CI
+aceita pessoa física no Brasil) ou certificado tradicional (US$ 200400/ano); o build no CI
 já está no ponto de receber a etapa de assinatura.
 
 ### Testes do `.exe`
 
 - Go (`stub/config_test.go`, 8 testes): leitura válida, acento em UTF-8, stub sem config,
   tamanho adulterado, id hostil, fonte arbitrária, lista vazia e **ponta a ponta com o
-  `montarExe()` do site** — o JS gera o arquivo e o Go lê.
+  `montarExe()` do site**: o JS gera o arquivo e o Go lê.
 - JS: stub intacto + trailer, tamanho contado em bytes UTF-8 (não caracteres), config só
   com id/nome/fonte.
 - Navegador real (Chromium): clicar em "Baixar instalador (.exe)" baixa `win-auto.exe`
@@ -51,20 +51,20 @@ já está no ponto de receber a etapa de assinatura.
 
 ---
 
-## 2. "Apps mais baixados" — virou lista curada, e está rotulado como tal
+## 2. "Apps mais baixados": virou lista curada, e está rotulado como tal
 
 **O que foi pedido:** destaques com os apps mais baixados.
 **O que foi entregue:** seção "Mais usados" com 12 apps, **curada manualmente**.
 
 O site não tem telemetria: nenhum contador de download, nenhum analytics, nada é enviado
-para servidor — isso é uma garantia que o rodapé do site faz ao usuário. Logo **não existe
+para servidor: isso é uma garantia que o rodapé do site faz ao usuário. Logo **não existe
 dado de "mais baixado"** para ordenar.
 
 Em vez de inventar um ranking (ou introduzir rastreamento só para produzir o número), a
-seção é editorial e diz isso na cara, abaixo do título: *"Lista curada — o site não tem
+seção é editorial e diz isso na cara, abaixo do título: *"Lista curada. O site não tem
 telemetria nem contador de downloads."* A ordem fica em `DESTAQUES`, em `src/js/apps.js`.
 
-**Se quiser ranking real**, as opções são: (a) contar cliques no backend — exige servidor e
+**Se quiser ranking real**, as opções são: (a) contar cliques no backend: exige servidor e
 quebra a premissa de privacidade; (b) usar a contagem pública de instalações do
 `winget-pkgs`, se/quando a Microsoft expor isso; (c) manter curado. Recomendo (c).
 
@@ -77,19 +77,19 @@ Mesma ordem da home do winstall: categorias → apps em destaque → pacotes.
 - **Home nova** (aba "Início", padrão no primeiro acesso)
 - **Categorias principais** em chips numa linha (como "Top Categories"), com contagem,
   levando para a grade filtrada. A seção grande de categorias no fim da página foi removida.
-- **Mais usados** em cards compactos de 4 colunas — ícone, nome e fabricante
+- **Mais usados** em cards compactos de 4 colunas: ícone, nome e fabricante
   (como "Trending Apps"); clicar no card seleciona o app
 - **6 pacotes prontos** em 4 colunas, cada um listando os 5 primeiros apps e "+N mais"
   (como "Featured Packs"): Essencial do Windows, Essencial de Dev, Essencial de TI,
-  Essencial de IA, Gaming, Mídia & Criação — um clique marca/desmarca o pacote inteiro
+  Essencial de IA, Gaming, Mídia & Criação: um clique marca/desmarca o pacote inteiro
 - Busca e clique em categoria trocam a home pela grade; "Início" volta para os destaques
 - Responsivo: 4 colunas → 2 (até 1100 px) → 1 (até 560 px); chips quebram linha sem cortar
   texto. Conferido em 390, 768, 1100, 1440 e 1920 px.
 
 ### Formatos de download
-- `.bat` — já existia (duplo clique)
-- `.ps1` — novo, com BOM UTF-8 (sem o BOM, o PowerShell 5.1 lê como ANSI e os acentos quebram)
-- `.json` — novo, formato `winget import -i winget-packages.json`, com `Sources` separados
+- `.bat`: já existia (duplo clique)
+- `.ps1`: novo, com BOM UTF-8 (sem o BOM, o PowerShell 5.1 lê como ANSI e os acentos quebram)
+- `.json`: novo, formato `winget import -i winget-packages.json`, com `Sources` separados
   por fonte (`winget` x `msstore`), como o schema 2.0 exige
 
 ### Qualidade
@@ -103,17 +103,17 @@ Mesma ordem da home do winstall: categorias → apps em destaque → pacotes.
 
 Registrados porque os três passariam desapercebidos em revisão visual:
 
-1. **Classe `.home` usada sem estilo definido** — o teste de CSS apontou; virou regra explícita.
-2. **Comparação entre realms no próprio teste** — carregar o catálogo via `vm.createContext`
+1. **Classe `.home` usada sem estilo definido**: o teste de CSS apontou; virou regra explícita.
+2. **Comparação entre realms no próprio teste**: carregar o catálogo via `vm.createContext`
    fazia `assert.deepEqual([], [])` falhar, porque arrays de contextos diferentes têm
    `Array.prototype` diferentes. Trocado por `new Function`. Era bug do teste, não do código.
-3. **Escopo de `window.eval` no jsdom** — avaliar `apps.js` e `app.js` em chamadas separadas
+3. **Escopo de `window.eval` no jsdom**: avaliar `apps.js` e `app.js` em chamadas separadas
    dá `CATEGORIES is not defined`, porque cada `eval` cria escopo próprio para `const`,
    enquanto dois `<script>` no navegador compartilham o escopo. Passaram a ser avaliados juntos.
 
 ## 5. Checagem de regressão
 
-- CSP continua `default-src 'none'` / `script-src 'self'`, sem `unsafe-inline` — há teste para isso
+- CSP continua `default-src 'none'` / `script-src 'self'`, sem `unsafe-inline`: há teste para isso
 - Nenhum script, style ou handler inline foi introduzido (seria bloqueado em produção)
 - Nenhuma cor nova em hex literal: tudo via variável de tema, então claro/escuro seguem funcionando
 - O escaping do PowerShell tem teste com payload hostil (`"; calc.exe; "`) e com `$(...)`
@@ -129,7 +129,7 @@ Windows 11 Pro 25H2, winget 1.26 → 1.29 (atualizou sozinho durante os testes).
 **pelo próprio site** num Chromium (seleção → Instalar → baixar), enviados à VM com hash conferido
 e executados como o usuário logado. Instalação conferida com `winget list` / `Get-AppxPackage`.
 
-### Rodada 1 — o que passou
+### Rodada 1: o que passou
 
 - `.bat`, `.ps1` (com bypass), `winget import` e `.exe`: 7-Zip + Notepad++ + SumatraPDF instalados.
 - App já instalado: segue sem travar ("nenhuma versão mais nova").
@@ -142,7 +142,7 @@ e executados como o usuário logado. Instalação conferida com `winget list` / 
 - Modo não silencioso: instala (o winget usa "silencioso com progresso" por padrão na maioria).
 - `.bat` com 10, 20 e 40 apps (linha de até 16 mil caracteres): inicia normalmente.
 
-### Rodada 1 — bugs encontrados (todos corrigidos)
+### Rodada 1: bugs encontrados (todos corrigidos)
 
 | # | Problema na execução real | Correção |
 |---|---|---|
@@ -157,7 +157,7 @@ e executados como o usuário logado. Instalação conferida com `winget list` / 
 Cada correção tem teste de regressão em `tests/toolkit.test.js` (bloco "Regressões achadas rodando
 os arquivos num Windows 11 real").
 
-### Rodada 2 — reteste com os arquivos corrigidos
+### Rodada 2: reteste com os arquivos corrigidos
 
 - `.bat` com pacote inexistente: resumo `[OK] 7-Zip`, `[OK] Notepad++`, `[FALHA] … pacote não
   encontrado`, "2 de 3", código 1.
