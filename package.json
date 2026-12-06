@@ -1,10 +1,12 @@
 {
   "name": "winget-toolkit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Catálogo de softwares que gera script de instalação via winget. Site estático, sem dependência em produção.",
+  "description": "Catálogo de softwares que gera instalador (.exe/.bat/.ps1/winget import) via winget. Site estático, sem dependência em produção.",
   "scripts": {
-    "test": "node --test \"tests/*.test.js\""
+    "test": "node --test \"tests/*.test.js\"",
+    "test:stub": "cd stub && go test ./...",
+    "build:stub": "cd stub && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags \"-s -w\" -o ../src/assets/bin/winget-toolkit-stub.exe ."
   },
   "devDependencies": {
     "jsdom": "^29.1.1"
