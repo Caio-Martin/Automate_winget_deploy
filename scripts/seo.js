@@ -48,7 +48,7 @@ function gerarCatalogoHtml({ APPS, CATEGORIES }) {
         const apps = APPS.filter((a) => a.category === cat.key);
         if (!apps.length) continue;
         partes.push(`<h3>${esc(cat.label)}</h3><ul>`);
-        for (const a of apps) partes.push(`<li><strong>${esc(a.name)}</strong> — ${esc(a.desc)}</li>`);
+        for (const a of apps) partes.push(`<li><strong>${esc(a.name)}</strong>: ${esc(a.desc)}</li>`);
         partes.push("</ul>");
     }
     partes.push("</section></noscript>");

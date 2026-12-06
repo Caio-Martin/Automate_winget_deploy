@@ -151,7 +151,7 @@ func main() {
 	windows.SetConsoleOutputCP(65001)
 	semPausa := os.Getenv("WGTK_SEM_PAUSA") == "1" // usado so pelos testes automatizados
 
-	fmt.Println("WinGet Toolkit — instalador")
+	fmt.Println("WinGet Toolkit: instalador")
 	fmt.Println(strings.Repeat("─", 44))
 
 	cfg, err := lerConfig()
@@ -169,7 +169,7 @@ func main() {
 				return
 			}
 		}
-		fmt.Println("A permissão de administrador foi recusada — nada foi instalado.")
+		fmt.Println("A permissão de administrador foi recusada. Nada foi instalado.")
 		fmt.Println("Rode de novo e aceite o aviso do Windows.")
 		esperarEnter(semPausa)
 		os.Exit(3)

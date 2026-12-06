@@ -70,14 +70,10 @@
         iconMoon: document.querySelector(".icon-moon"),
         emptyState: document.getElementById("emptyState"),
         catalogStats: document.getElementById("catalogStats"),
-        // Barra de selecao (copiada do winstall) e a bandeja que ela expande
-        selBar: document.getElementById("selectionBar"),
-        selToggle: document.getElementById("selToggle"),
-        selThumbs: document.getElementById("selThumbs"),
-        selTray: document.getElementById("selTray"),
-        selTrayList: document.getElementById("selTrayList"),
-        selHint: document.getElementById("selHint"),
-        clearAllBtn: document.getElementById("clearAllBtn"),
+        categoryBtn: document.getElementById("categoryBtn"),
+        categoryBtnValue: document.getElementById("categoryBtnValue"),
+        categoryMenu: document.getElementById("categoryMenu"),
+        anoAtual: document.getElementById("anoAtual"),
         // Tela "seus apps estao prontos"
         fmtTabs: document.getElementById("fmtTabs"),
         jsonOutput: document.getElementById("jsonOutput"),
@@ -138,7 +134,85 @@
         } catch { /* ignora */ }
     }
 
+    // Grupos do campo "Categoria" (antes das abas). Categoria nova que nao
+    // estiver aqui cai em "Outras", entao o campo nunca esconde uma categoria.
+    const GRUPOS_CATEGORIA = [
+        { label: "Dia a dia", keys: ["essential", "browsers", "comm"] },
+        { label: "Trabalho", keys: ["utilities", "dev"] },
+        { label: "Lazer", keys: ["media"] },
+    ];
+
+    // Monta o menu agrupado. Botoes comuns (role=menuitem): aparecem em print,
+    // video e em qualquer sistema com o mesmo visual, o que um <select> nativo
+    // nao garante.
+    function montarCampoCategoria() {
+        const menu = el.categoryMenu;
+        menu.innerHTML = "";
+        const porChave = new Map(CATEGORIES.map((c) => [c.key, c]));
+        const usadas = new Set(["all"]);
+        const grupos = [{ label: "Navegar", cats: [{ key: "home", label: "Início", icon: "home" },
+                                                    { key: "all", label: "Todos os apps", icon: "grid" }] }];
+        GRUPOS_CATEGORIA.forEach((g) => {
+            const cats = g.keys.map((k) => porChave.get(k)).filter(Boolean);
+            cats.forEach((c) => usadas.add(c.key));
+            grupos.push({ label: g.label, cats });
+        });
+        const outras = CATEGORIES.filter((c) => !usadas.has(c.key));
+        if (outras.length) grupos.push({ label: "Outras", cats: outras });
+
+        grupos.filter((g) => g.cats.length).forEach((g) => {
+            const bloco = document.createElement("div");
+            bloco.className = "cat-menu-group";
+            bloco.setAttribute("role", "group");
+            bloco.setAttribute("aria-label", g.label);
+            const titulo = document.createElement("span");
+            titulo.className = "cat-menu-title";
+            titulo.textContent = g.label;
+            bloco.appendChild(titulo);
+            g.cats.forEach((c) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "cat-menu-item";
+                b.setAttribute("role", "menuitem");
+                b.dataset.cat = c.key;
+                b.innerHTML = `${tabIconSvg(c.icon)}<span>${escapeHtml(c.label)}</span>`;
+                b.addEventListener("click", () => {
+                    fecharMenuCategoria();
+                    irPara(c.key);
+                });
+                bloco.appendChild(b);
+            });
+            menu.appendChild(bloco);
+        });
+    }
+
+    function abrirMenuCategoria(abrir) {
+        el.categoryMenu.hidden = !abrir;
+        el.categoryBtn.setAttribute("aria-expanded", String(abrir));
+        if (abrir) {
+            const ativo = el.categoryMenu.querySelector(".cat-menu-item.active") ||
+                el.categoryMenu.querySelector(".cat-menu-item");
+            if (ativo) ativo.focus();
+        }
+    }
+
+    function fecharMenuCategoria() {
+        if (!el.categoryMenu.hidden) abrirMenuCategoria(false);
+    }
+
+    function nomeCategoria(chave) {
+        if (chave === "home") return "Início";
+        if (chave === "all") return "Todos os apps";
+        const c = CATEGORIES.find((x) => x.key === chave);
+        return c ? c.label : "Início";
+    }
+
     function renderTabs() {
+        const buscandoAgora = state.query.trim().length > 0;
+        el.categoryBtnValue.textContent = buscandoAgora ? "Busca" : nomeCategoria(state.category);
+        el.categoryMenu.querySelectorAll(".cat-menu-item").forEach((b) => {
+            b.classList.toggle("active", !buscandoAgora && b.dataset.cat === state.category);
+        });
         el.tabs.innerHTML = "";
         const searching = state.query.trim().length > 0;
         const abas = [{ key: "home", label: "Início", icon: "home" }, ...CATEGORIES];
@@ -146,12 +220,20 @@
             const btn = document.createElement("button");
             btn.className = "tab" + (!searching && cat.key === state.category ? " active" : "");
             btn.type = "button";
-            btn.innerHTML = `${tabIconSvg(cat.icon)}<span>${escapeHtml(cat.label)}</span>`;
+            // Sem icone: o menu "Categoria" ja mostra os icones, e assim todas as
+            // abas cabem numa linha ao lado do campo e do botao Instalar.
+            btn.innerHTML = `<span>${escapeHtml(cat.label)}</span>`;
             btn.addEventListener("click", () => {
                 irPara(cat.key);
             });
             el.tabs.appendChild(btn);
         });
+        marcarAbasCortadas();
+    }
+
+    function marcarAbasCortadas() {
+        const t = el.tabs;
+        t.classList.toggle("tem-mais", t.scrollWidth - t.scrollLeft > t.clientWidth + 2);
     }
 
     function irPara(categoria) {
@@ -432,67 +514,21 @@
             .replace(/'/g, "&#39;");
     }
 
+    // Sem barra flutuante: a contagem fica num selo no botao "Instalar", na
+    // linha das abas (que e fixa no topo junto com o cabecalho).
     function updateCount() {
         const n = state.selected.size;
-        el.count.textContent = n === 1 ? "1 selecionado até agora" : `${n} selecionados até agora`;
-        // Versao curta usada pelo CSS em telas estreitas.
-        el.count.dataset.compact = n === 1 ? "1 app" : `${n} apps`;
+        el.count.textContent = String(n);
+        el.count.hidden = n === 0;
+        el.generateBtn.setAttribute("aria-label",
+            n === 0 ? "Instalar (nenhum app selecionado)" : `Instalar ${n} ${n === 1 ? "app selecionado" : "apps selecionados"}`);
         el.generateBtn.disabled = n === 0;
         el.clearBtn.disabled = n === 0;
-        renderBarra();
-    }
-
-    // Barra do winstall: so existe com algo marcado; mostra miniaturas dos
-    // primeiros apps e expande uma bandeja para editar a lista.
-    const MINIATURAS = 5;
-
-    function renderBarra() {
-        const escolhidos = appsSelecionados();
-        el.selBar.hidden = escolhidos.length === 0;
-        document.body.classList.toggle("tem-selecao", escolhidos.length > 0);
-        if (escolhidos.length === 0) fecharBandeja();
-
-        el.selThumbs.innerHTML = "";
-        escolhidos.slice(0, MINIATURAS).forEach((app) => {
-            const t = document.createElement("span");
-            t.className = "sel-thumb";
-            t.appendChild(criarIcone(app));
-            el.selThumbs.appendChild(t);
-        });
-
-        el.selTrayList.innerHTML = "";
-        escolhidos.forEach((app) => {
-            const li = document.createElement("li");
-            li.appendChild(criarIcone(app));
-            const nome = document.createElement("span");
-            nome.textContent = app.name;
-            li.appendChild(nome);
-            const x = document.createElement("button");
-            x.type = "button";
-            x.className = "sel-tray-x";
-            x.setAttribute("aria-label", "Remover " + app.name);
-            x.textContent = "✕";
-            x.addEventListener("click", () => alternarApp(app.id, false));
-            li.appendChild(x);
-            el.selTrayList.appendChild(li);
-        });
     }
 
     function appsSelecionados() {
         // Ordem do catalogo, para a lista nao "pular" a cada clique.
         return APPS.filter((a) => state.selected.has(a.id));
-    }
-
-    function alternarBandeja() {
-        const abrir = el.selTray.hidden;
-        el.selTray.hidden = !abrir;
-        el.selToggle.setAttribute("aria-expanded", String(abrir));
-        el.selBar.classList.toggle("aberta", abrir);
-        el.selHint.textContent = abrir ? "Clique para recolher" : "Clique para ver e editar";
-    }
-
-    function fecharBandeja() {
-        if (!el.selTray.hidden) alternarBandeja();
     }
 
     function buildScript() {
@@ -512,7 +548,7 @@
 
         const lines = [];
         lines.push("<#");
-        lines.push("  Script gerado automaticamente - WinGet Toolkit");
+        lines.push("  Script gerado automaticamente pelo WinGet Toolkit");
         lines.push(`  Gerado em: ${stamp}`);
         lines.push(`  Total de aplicativos: ${chosen.length}`);
         lines.push("  Este script pede elevacao de Administrador sozinho, se precisar.");
@@ -592,7 +628,7 @@
         lines.push("        exit $p.ExitCode");
         lines.push("    } catch {");
         lines.push('        Write-Host "" ');
-        lines.push('        Write-Host "A elevacao foi recusada ou falhou - nada foi instalado." -ForegroundColor Red');
+        lines.push('        Write-Host "A elevacao foi recusada ou falhou. Nada foi instalado." -ForegroundColor Red');
         lines.push('        Write-Host "Aceite o aviso do Windows (UAC) ao rodar novamente." -ForegroundColor Red');
         lines.push("        exit 1");
         lines.push("    }");
@@ -615,7 +651,6 @@
 
     // A tela de instalacao substitui a home/grade, como a /generate do winstall.
     function openPanel() {
-        fecharBandeja();
         el.home.hidden = true;
         el.grid.hidden = true;
         el.emptyState.hidden = true;
@@ -819,7 +854,7 @@
             baixarArquivo(exe, "win-auto.exe", "application/vnd.microsoft.portable-executable");
             botao.textContent = rotulo;
         } catch (err) {
-            botao.textContent = "Falhou — use o .bat";
+            botao.textContent = "Falhou. Use o .bat";
             console.warn("instalador .exe indisponivel:", err);
             setTimeout(() => (botao.textContent = rotulo), 3000);
         } finally {
@@ -840,15 +875,24 @@
             renderVista();
         });
         el.clearBtn.addEventListener("click", clearSelection);
-        el.clearAllBtn.addEventListener("click", clearSelection);
-        el.selToggle.addEventListener("click", alternarBandeja);
+        el.tabs.addEventListener("scroll", marcarAbasCortadas, { passive: true });
+        window.addEventListener("resize", marcarAbasCortadas);
+        el.categoryBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            abrirMenuCategoria(el.categoryMenu.hidden);
+        });
+        document.addEventListener("click", (e) => {
+            if (!el.categoryMenu.hidden && !e.target.closest(".cat-field")) fecharMenuCategoria();
+        });
         el.generateBtn.addEventListener("click", openPanel);
         el.panelClose.addEventListener("click", closePanel);
         el.addMoreBtn.addEventListener("click", closePanel);
         document.addEventListener("keydown", (e) => {
             if (e.key !== "Escape") return;
-            if (!el.selTray.hidden) fecharBandeja();
-            else if (!el.panel.hidden) closePanel();
+            if (!el.categoryMenu.hidden) {
+                fecharMenuCategoria();
+                el.categoryBtn.focus();
+            } else if (!el.panel.hidden) closePanel();
         });
         el.fmtTabs.addEventListener("click", (e) => {
             const tab = e.target.closest(".fmt-tab");
@@ -875,6 +919,8 @@
 
     function init() {
         initTheme();
+        if (el.anoAtual) el.anoAtual.textContent = String(new Date().getFullYear());
+        montarCampoCategoria();
         renderTabs();
         renderVista();
         updateCount();

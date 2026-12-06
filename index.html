@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WinGet Toolkit — Instale vários programas de uma vez no Windows</title>
+    <title>WinGet Toolkit: instale vários programas de uma vez no Windows</title>
 
     <!-- O GitHub Pages nao permite cabecalhos proprios, entao a politica vai
          pela meta tag. A pagina nao tem dependencias: o unico recurso externo
@@ -23,7 +23,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="WinGet Toolkit" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:title" content="WinGet Toolkit — instale vários programas de uma vez no Windows" />
+    <meta property="og:title" content="WinGet Toolkit: instale vários programas de uma vez no Windows" />
     <meta property="og:description" content="Marque os programas e baixe um instalador .exe, .bat, PowerShell ou winget import. Instala tudo de uma vez via winget." />
     <!-- PNG 1200x630: WhatsApp, LinkedIn, X e Telegram nao exibem SVG. -->
     <meta property="og:image" content="https://winget.caiomartin.dev/src/assets/brand/og-image.png" />
@@ -32,7 +32,7 @@
     <meta property="og:image:alt" content="WinGet Toolkit: escolha os programas e instale tudo de uma vez no Windows" />
     <meta property="og:url" content="https://winget.caiomartin.dev/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="WinGet Toolkit — instale vários programas de uma vez no Windows" />
+    <meta name="twitter:title" content="WinGet Toolkit: instale vários programas de uma vez no Windows" />
     <meta name="twitter:description" content="Marque os programas e baixe um instalador .exe, .bat, PowerShell ou winget import." />
     <meta name="twitter:image" content="https://winget.caiomartin.dev/src/assets/brand/og-image.png" />
 
@@ -87,12 +87,36 @@
             </div>
             <div class="search-row">
                 <div class="search-box">
-                    <input type="search" id="searchInput" placeholder="Buscar software ou categoria..." autocomplete="off" />
+                    <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><line x1="15.5" y1="15.5" x2="20.5" y2="20.5"></line></svg>
+                    <input type="search" id="searchInput" placeholder="Buscar software ou categoria..." autocomplete="off" aria-label="Buscar software ou categoria" />
                 </div>
             </div>
         </div>
         <div class="tabs-row">
-            <nav class="tabs" id="categoryTabs"></nav>
+            <div class="tabs-wrap">
+                <!-- Campo de categoria: as mesmas categorias das abas, agrupadas por
+                     uso. Fica antes de tudo na linha e serve tambem no celular, onde
+                     as abas viram rolagem lateral. Opcoes montadas em app.js. -->
+                <div class="cat-field">
+                    <button class="cat-field-btn" id="categoryBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="categoryMenu">
+                        <svg class="cat-field-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="17" x2="14" y2="17"></line></svg>
+                        <span class="cat-field-text"><span class="cat-field-label">Categoria</span><span id="categoryBtnValue">Início</span></span>
+                        <svg class="cat-field-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="cat-menu" id="categoryMenu" role="menu" aria-label="Categorias" hidden></div>
+                </div>
+                <nav class="tabs" id="categoryTabs"></nav>
+                <div class="install-actions">
+                    <button class="clear-btn" id="clearBtn" type="button" aria-label="Limpar seleção" title="Limpar seleção" disabled>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+                    </button>
+                    <button class="install-btn" id="generateBtn" type="button" disabled>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Instalar
+                        <span class="install-count" id="selectedCount" hidden>0</span>
+                    </button>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -113,7 +137,7 @@
             <section class="home-section">
                 <div class="home-section-head">
                     <h2>Mais usados</h2>
-                    <p>Lista curada — o site não tem telemetria nem contador de downloads.</p>
+                    <p>Lista curada. O site não tem telemetria nem contador de downloads.</p>
                 </div>
                 <div class="mini-grid" id="destaqueGrid"></div>
             </section>
@@ -171,11 +195,11 @@
             <div class="fmt-pane" data-pane="bat" hidden>
                 <p class="script-hint">
                     Baixe e dê duplo clique. O próprio arquivo pede permissão de administrador, instala
-                    tudo em sequência e mostra um resumo no fim — sem colar nada no PowerShell.
+                    tudo em sequência e mostra um resumo no fim, sem colar nada no PowerShell.
                 </p>
                 <p class="script-footnote">
                     Por ter vindo da internet, o Windows pergunta antes: "O fornecedor não pôde ser
-                    verificado" — clique em <strong>Executar</strong>. O aviso é mais simples que o do
+                    verificado". Clique em <strong>Executar</strong>. O aviso é mais simples que o do
                     <code>.exe</code>, mas também aparece.
                 </p>
                 <button class="btn btn-primary" id="downloadBtn" type="button">Baixar .bat</button>
@@ -203,7 +227,7 @@
                 <p class="script-hint">
                     Para quem já usa o winget:
                     <code>winget import -i winget-packages.json --ignore-unavailable --accept-package-agreements --accept-source-agreements</code>
-                    — sem <code>--ignore-unavailable</code>, um único pacote indisponível cancela a importação inteira.
+                    Sem <code>--ignore-unavailable</code>, um único pacote indisponível cancela a importação inteira.
                 </p>
                 <textarea id="jsonOutput" readonly spellcheck="false"></textarea>
                 <div class="script-panel-footer">
@@ -225,48 +249,46 @@
     </main>
 
     <footer class="site-footer">
-        <p>
-            Nada é enviado para nenhum servidor — a página só monta o texto do script no seu navegador.
-            Os pacotes são instalados via <strong>winget</strong>. Requer Windows 10 1709+ ou Windows 11
-            com o App Installer atualizado.
-        </p>
-        <p class="footer-credit">
-            Feito por <a href="https://caiomartin.dev" target="_blank" rel="noopener">Caio Martin</a>
-            — <a href="https://caiomartin.dev" target="_blank" rel="noopener">caiomartin.dev</a>
-        </p>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <img src="src/assets/brand/logo.svg" width="44" height="41" alt="" />
+                <div>
+                    <strong>WinGet Toolkit</strong>
+                    <p>Escolha os programas e instale tudo de uma vez no Windows, com o winget.</p>
+                </div>
+            </div>
+            <div class="footer-cols">
+                <div class="footer-col">
+                    <h4>Privacidade</h4>
+                    <p>Nada é enviado para nenhum servidor. O instalador é montado no seu navegador.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Requisitos</h4>
+                    <p>Windows 10 versão 1709 ou mais recente, ou Windows 11, com o App Installer atualizado.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Projeto</h4>
+                    <ul>
+                        <li><a href="https://github.com/Caio-Martin/Automate_winget_deploy" target="_blank" rel="noopener">Código no GitHub</a></li>
+                        <li><a href="https://github.com/Caio-Martin/Automate_winget_deploy/blob/main/CATALOGO.md" target="_blank" rel="noopener">Catálogo completo</a></li>
+                        <li><a href="https://caiomartin.dev" target="_blank" rel="noopener">caiomartin.dev</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- Faixa de autoria e direitos, destacada do resto do rodape. -->
+        <div class="footer-bottom">
+            <div class="footer-bottom-inner">
+                <p class="footer-credit">
+                    Criado por <a href="https://caiomartin.dev" target="_blank" rel="noopener">Caio Martin</a>
+                </p>
+                <p class="footer-copy">
+                    © <span id="anoAtual">2026</span> Caio Martin do Nascimento. Todos os direitos reservados.
+                    Código aberto sob a <a href="https://github.com/Caio-Martin/Automate_winget_deploy/blob/main/LICENSE" target="_blank" rel="noopener">licença MIT</a>.
+                </p>
+            </div>
+        </div>
     </footer>
-
-    <!-- Barra de selecao do winstall: so aparece com algo marcado, flutua no
-         rodape e expande para cima mostrando a lista para editar. -->
-    <div class="sel-bar" id="selectionBar" hidden>
-        <div class="sel-tray" id="selTray" hidden>
-            <div class="sel-tray-head">
-                <strong>Apps selecionados</strong>
-                <button class="sel-tray-clear" id="clearAllBtn" type="button">Limpar tudo</button>
-            </div>
-            <ul class="sel-tray-list" id="selTrayList"></ul>
-        </div>
-        <div class="sel-bar-inner">
-            <button class="sel-toggle" id="selToggle" type="button" aria-expanded="false" aria-controls="selTray">
-                <span class="sel-thumbs" id="selThumbs" aria-hidden="true"></span>
-                <span class="sel-text">
-                    <span class="sel-title"><span id="selectedCount">0 selecionados</span>
-                        <svg class="sel-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
-                    </span>
-                    <span class="sel-hint" id="selHint">Clique para ver e editar</span>
-                </span>
-            </button>
-            <div class="sel-actions">
-                <button class="sel-trash" id="clearBtn" type="button" aria-label="Limpar seleção" title="Limpar seleção" disabled>
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
-                </button>
-                <button class="sel-install" id="generateBtn" type="button" disabled>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    Instalar
-                </button>
-            </div>
-        </div>
-    </div>
 
     <script src="src/js/apps.js"></script>
     <script src="src/js/app.js"></script>
