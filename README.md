@@ -1,12 +1,15 @@
 # WinGet Toolkit
 
-Página web que mostra uma vitrine de softwares em cards selecionáveis e gera, ao final da
-página, um script PowerShell pronto para colar no terminal e instalar tudo de uma vez via
-[`winget`](https://learn.microsoft.com/windows/package-manager/winget/).
+**🔗 [winget.caiomartin.dev](https://winget.caiomartin.dev/)** — escolha os programas e instale tudo de
+uma vez no Windows via [`winget`](https://learn.microsoft.com/windows/package-manager/winget/).
 
-Não há backend, build ou dependências — é só HTML/CSS/JS puro.
+Marque os softwares nos cards e baixe um instalador pronto: **`.exe`**, **`.bat`**, **PowerShell**
+ou **`winget import`**. Gratuito, sem cadastro, e nada é enviado para servidor nenhum: o site
+monta o instalador no seu navegador.
 
-> 📋 **[Veja o catálogo completo](CATALOGO.md)** — os 72 aplicativos por categoria, com ícone,
+Não há backend — o site é HTML/CSS/JS puro; o `.exe` é montado no navegador sobre um stub compilado no CI.
+
+> 📋 **[Veja o catálogo completo](CATALOGO.md)** — os 74 aplicativos por categoria, com ícone,
 > Package ID do winget e descrição.
 
 ## Como usar
@@ -60,6 +63,8 @@ execução.
 .github/workflows/
 └── deploy-pages.yml           # roda os testes e publica no GitHub Pages a cada push na main
 index.html                     # marcação da página (ponto de entrada)
+robots.txt / favicon.ico       # publicados na raiz; o sitemap.xml é gerado no deploy
+scripts/seo.js                 # deploy: sitemap.xml + lista estática dos apps no HTML
 package.json                   # scripts de teste e devDependencies (jsdom) — nada em produção
 README.md
 REVISAO.md                     # decisões de projeto (.exe sem assinatura, destaques curados)
@@ -67,7 +72,8 @@ stub/                          # instalador .exe em Go (compilado no CI, nunca v
 LICENSE
 tests/
 ├── toolkit.test.js            # catálogo, packs, geração de script/JSON/bat, escaping, CSP
-└── integracao.test.js         # render e interação reais da página via jsdom
+├── integracao.test.js         # render e interação reais da página via jsdom
+└── seo.test.js                # metadados, robots.txt, sitemap e catálogo estático
 src/
 ├── css/
 │   └── style.css              # estilos (tema claro/escuro, responsivo)
@@ -88,7 +94,7 @@ npm install   # instala jsdom (só para teste; o site não tem dependência)
 npm test      # node --test "tests/*.test.js"
 ```
 
-São 54 testes em JS e 8 em Go em duas frentes: `toolkit.test.js` valida dados e geração de arquivos
+São 74 testes em JS e 8 em Go. Os principais: `toolkit.test.js` valida dados e geração de arquivos
 (incluindo escaping contra injeção no PowerShell gerado, que roda elevado), e
 `integracao.test.js` carrega o `index.html` num DOM real e clica na interface, provando
 que a página monta e responde. O CI roda a suíte antes de publicar.
