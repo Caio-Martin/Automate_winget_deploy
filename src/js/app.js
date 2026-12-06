@@ -31,6 +31,7 @@
         code: '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>',
         chat: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>',
         film: '<rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line>',
+        pack: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line>',
         grid: '<rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>',
     };
 
@@ -70,9 +71,8 @@
         iconMoon: document.querySelector(".icon-moon"),
         emptyState: document.getElementById("emptyState"),
         catalogStats: document.getElementById("catalogStats"),
-        categoryBtn: document.getElementById("categoryBtn"),
-        categoryBtnValue: document.getElementById("categoryBtnValue"),
-        categoryMenu: document.getElementById("categoryMenu"),
+        packsView: document.getElementById("packsView"),
+        packsViewGrid: document.getElementById("packsViewGrid"),
         anoAtual: document.getElementById("anoAtual"),
         // Tela "seus apps estao prontos"
         fmtTabs: document.getElementById("fmtTabs"),
@@ -134,95 +134,20 @@
         } catch { /* ignora */ }
     }
 
-    // Grupos do campo "Categoria" (antes das abas). Categoria nova que nao
-    // estiver aqui cai em "Outras", entao o campo nunca esconde uma categoria.
-    const GRUPOS_CATEGORIA = [
-        { label: "Dia a dia", keys: ["essential", "browsers", "comm"] },
-        { label: "Trabalho", keys: ["utilities", "dev"] },
-        { label: "Lazer", keys: ["media"] },
-    ];
-
-    // Monta o menu agrupado. Botoes comuns (role=menuitem): aparecem em print,
-    // video e em qualquer sistema com o mesmo visual, o que um <select> nativo
-    // nao garante.
-    function montarCampoCategoria() {
-        const menu = el.categoryMenu;
-        menu.innerHTML = "";
-        const porChave = new Map(CATEGORIES.map((c) => [c.key, c]));
-        const usadas = new Set(["all"]);
-        const grupos = [{ label: "Navegar", cats: [{ key: "home", label: "Início", icon: "home" },
-                                                    { key: "all", label: "Todos os apps", icon: "grid" }] }];
-        GRUPOS_CATEGORIA.forEach((g) => {
-            const cats = g.keys.map((k) => porChave.get(k)).filter(Boolean);
-            cats.forEach((c) => usadas.add(c.key));
-            grupos.push({ label: g.label, cats });
-        });
-        const outras = CATEGORIES.filter((c) => !usadas.has(c.key));
-        if (outras.length) grupos.push({ label: "Outras", cats: outras });
-
-        grupos.filter((g) => g.cats.length).forEach((g) => {
-            const bloco = document.createElement("div");
-            bloco.className = "cat-menu-group";
-            bloco.setAttribute("role", "group");
-            bloco.setAttribute("aria-label", g.label);
-            const titulo = document.createElement("span");
-            titulo.className = "cat-menu-title";
-            titulo.textContent = g.label;
-            bloco.appendChild(titulo);
-            g.cats.forEach((c) => {
-                const b = document.createElement("button");
-                b.type = "button";
-                b.className = "cat-menu-item";
-                b.setAttribute("role", "menuitem");
-                b.dataset.cat = c.key;
-                b.innerHTML = `${tabIconSvg(c.icon)}<span>${escapeHtml(c.label)}</span>`;
-                b.addEventListener("click", () => {
-                    fecharMenuCategoria();
-                    irPara(c.key);
-                });
-                bloco.appendChild(b);
-            });
-            menu.appendChild(bloco);
-        });
-    }
-
-    function abrirMenuCategoria(abrir) {
-        el.categoryMenu.hidden = !abrir;
-        el.categoryBtn.setAttribute("aria-expanded", String(abrir));
-        if (abrir) {
-            const ativo = el.categoryMenu.querySelector(".cat-menu-item.active") ||
-                el.categoryMenu.querySelector(".cat-menu-item");
-            if (ativo) ativo.focus();
-        }
-    }
-
-    function fecharMenuCategoria() {
-        if (!el.categoryMenu.hidden) abrirMenuCategoria(false);
-    }
-
-    function nomeCategoria(chave) {
-        if (chave === "home") return "Início";
-        if (chave === "all") return "Todos os apps";
-        const c = CATEGORIES.find((x) => x.key === chave);
-        return c ? c.label : "Início";
-    }
-
     function renderTabs() {
-        const buscandoAgora = state.query.trim().length > 0;
-        el.categoryBtnValue.textContent = buscandoAgora ? "Busca" : nomeCategoria(state.category);
-        el.categoryMenu.querySelectorAll(".cat-menu-item").forEach((b) => {
-            b.classList.toggle("active", !buscandoAgora && b.dataset.cat === state.category);
-        });
         el.tabs.innerHTML = "";
         const searching = state.query.trim().length > 0;
-        const abas = [{ key: "home", label: "Início", icon: "home" }, ...CATEGORIES];
+        // "Pacotes" entra logo antes de "Todos" (ultima aba).
+        const semTodos = CATEGORIES.filter((c) => c.key !== "all");
+        const todos = CATEGORIES.filter((c) => c.key === "all");
+        const abas = [{ key: "home", label: "Início", icon: "home" }, ...semTodos,
+                      { key: "packs", label: "Pacotes", icon: "pack" }, ...todos];
         abas.forEach((cat) => {
             const btn = document.createElement("button");
             btn.className = "tab" + (!searching && cat.key === state.category ? " active" : "");
             btn.type = "button";
-            // Sem icone: o menu "Categoria" ja mostra os icones, e assim todas as
-            // abas cabem numa linha ao lado do campo e do botao Instalar.
-            btn.innerHTML = `<span>${escapeHtml(cat.label)}</span>`;
+            btn.dataset.cat = cat.key;
+            btn.innerHTML = `${tabIconSvg(cat.icon)}<span>${escapeHtml(cat.label)}</span>`;
             btn.addEventListener("click", () => {
                 irPara(cat.key);
             });
@@ -251,11 +176,16 @@
     function renderVista() {
         const buscando = state.query.trim().length > 0;
         const naHome = state.category === "home" && !buscando;
+        const nosPacotes = state.category === "packs" && !buscando;
         el.home.hidden = !naHome;
-        el.grid.hidden = naHome;
+        el.packsView.hidden = !nosPacotes;
+        el.grid.hidden = naHome || nosPacotes;
         if (naHome) {
             el.emptyState.hidden = true;
             renderHome();
+        } else if (nosPacotes) {
+            el.emptyState.hidden = true;
+            renderPacks(el.packsViewGrid);
         } else {
             renderGrid();
         }
@@ -287,8 +217,8 @@
 
     const PACK_PREVIA = 5;
 
-    function renderPacks() {
-        el.packGrid.innerHTML = "";
+    function renderPacks(alvo = el.packGrid) {
+        alvo.innerHTML = "";
         PACKS.forEach((pack) => {
             const apps = appsPorId(pack.apps);
             const todosMarcados = apps.length > 0 && apps.every((a) => state.selected.has(a.id));
@@ -329,7 +259,7 @@
                 aposMudarSelecao();
             });
 
-            el.packGrid.appendChild(card);
+            alvo.appendChild(card);
         });
     }
 
@@ -403,6 +333,7 @@
             aplicarEstadoCard(c, state.selected.has(c.dataset.appId));
         });
         if (!el.home.hidden) renderPacks();
+        if (!el.packsView.hidden) renderPacks(el.packsViewGrid);
         updateCount();
         if (!el.panel.hidden) preencherPainel();
     }
@@ -877,22 +808,13 @@
         el.clearBtn.addEventListener("click", clearSelection);
         el.tabs.addEventListener("scroll", marcarAbasCortadas, { passive: true });
         window.addEventListener("resize", marcarAbasCortadas);
-        el.categoryBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            abrirMenuCategoria(el.categoryMenu.hidden);
-        });
-        document.addEventListener("click", (e) => {
-            if (!el.categoryMenu.hidden && !e.target.closest(".cat-field")) fecharMenuCategoria();
-        });
+
         el.generateBtn.addEventListener("click", openPanel);
         el.panelClose.addEventListener("click", closePanel);
         el.addMoreBtn.addEventListener("click", closePanel);
         document.addEventListener("keydown", (e) => {
             if (e.key !== "Escape") return;
-            if (!el.categoryMenu.hidden) {
-                fecharMenuCategoria();
-                el.categoryBtn.focus();
-            } else if (!el.panel.hidden) closePanel();
+            if (!el.panel.hidden) closePanel();
         });
         el.fmtTabs.addEventListener("click", (e) => {
             const tab = e.target.closest(".fmt-tab");
@@ -920,7 +842,6 @@
     function init() {
         initTheme();
         if (el.anoAtual) el.anoAtual.textContent = String(new Date().getFullYear());
-        montarCampoCategoria();
         renderTabs();
         renderVista();
         updateCount();

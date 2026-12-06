@@ -19,7 +19,7 @@ funcionar localmente, compile o stub antes (`npm run build:stub`).
 
 ```bash
 npm install          # instala o jsdom (só para teste)
-npm test             # 85 testes em JS
+npm test             # 86 testes em JS
 npm run test:stub    # 8 testes do instalador em Go
 npm run build:stub   # compila src/assets/bin/winget-toolkit-stub.exe
 ```
@@ -27,7 +27,7 @@ npm run build:stub   # compila src/assets/bin/winget-toolkit-stub.exe
 | Arquivo | O que cobre |
 |---|---|
 | `tests/toolkit.test.js` | Catálogo e pacotes, geração do `.ps1`, `.bat` e `.json`, escaping contra injeção, `.exe` (trailer), CSP, CSS, regressões achadas no Windows real, textos sem traço, footer |
-| `tests/integracao.test.js` | Página real no jsdom: abas, menu Categoria, busca, seleção, botão Instalar, tela de instalação, downloads, `localStorage` |
+| `tests/integracao.test.js` | Página real no jsdom: abas, aba Pacotes, busca, seleção, botão Instalar, tela de instalação, downloads, `localStorage` |
 | `tests/seo.test.js` | Metadados, `robots.txt`, sitemap, lista estática do deploy, ícones |
 | `stub/config_test.go` | Leitura e validação da lista dentro do `.exe`, inclusive ponta a ponta com o `montarExe()` do site |
 
@@ -60,8 +60,7 @@ marcas dos fabricantes, usadas só para identificar os programas.
 
 ### Adicionar uma categoria
 
-Acrescente em `CATEGORIES` (`apps.js`) e inclua a chave num grupo de `GRUPOS_CATEGORIA` (`app.js`).
-Se esquecer o grupo, a categoria aparece em "Outras" no menu.
+Acrescente em `CATEGORIES` (`apps.js`). A aba aparece sozinha, antes de Pacotes e Todos.
 
 ## Fluxo de trabalho
 

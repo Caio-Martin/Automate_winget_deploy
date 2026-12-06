@@ -28,7 +28,7 @@ Tudo o que o usuário baixa é gerado no navegador.
 |---|---|
 | `index.html` | Estrutura da página, metadados de SEO e política de segurança (CSP) |
 | `src/js/apps.js` | `CATEGORIES`, `APPS` (catálogo), `PACKS` (pacotes prontos) e `DESTAQUES` (mais usados) |
-| `src/js/app.js` | Interface (abas, menu Categoria, busca, seleção, tela de instalação) e geradores |
+| `src/js/app.js` | Interface (abas, aba Pacotes, busca, seleção, tela de instalação) e geradores |
 | `src/css/style.css` | Visual com variáveis de tema (claro e escuro) e layout responsivo |
 | `stub/` | Instalador `.exe` em Go |
 | `scripts/seo.js` | Passo do deploy que gera `sitemap.xml` e a lista estática dos apps |
@@ -37,12 +37,11 @@ Tudo o que o usuário baixa é gerado no navegador.
 
 - **Estado**: `state.selected` (IDs marcados, salvos no `localStorage`), `state.category` e
   `state.query`. Toda mudança de seleção passa por `aposMudarSelecao()`, que atualiza cards, packs,
-  destaques, o selo do botão Instalar e a tela de instalação de uma vez.
-- **Menu Categoria**: montado em `montarCampoCategoria()` a partir de `GRUPOS_CATEGORIA`. Categoria
-  nova que não estiver em nenhum grupo cai automaticamente em "Outras", então o menu nunca esconde
-  uma categoria.
-- **Abas**: sem ícone, para caberem inteiras a partir de 1280 px. Em telas menores a linha rola e a
-  borda direita esmaece (classe `tem-mais`).
+  destaques, a aba Pacotes, o selo do botão Instalar e a tela de instalação de uma vez.
+- **Abas**: Início, as categorias, **Pacotes** (antes de Todos) e Todos. A aba Pacotes reusa
+  `renderPacks()` num container próprio (`#packsViewGrid`). Em telas menores a linha rola e a borda
+  direita esmaece (classe `tem-mais`).
+- **Instalar**: botão no cabeçalho com o selo de quantidade; é o acesso à tela de download.
 - **Ícones dos apps**: locais (`src/assets/apps/`) ao abrir em `localhost`; no site publicado vêm do
   jsDelivr fixados no commit do deploy, com o arquivo local como reserva e as iniciais do nome como
   último recurso.

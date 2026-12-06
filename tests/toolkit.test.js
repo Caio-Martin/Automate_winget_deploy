@@ -429,9 +429,7 @@ test("css: toda classe nova usada pelo JS/HTML existe na folha de estilo", () =>
                         "cat-chip-label", "mini-grid", "card-mini",
                         "card-mini-icon", "card-mini-name", "card-mini-pub", "script-footnote",
                         "sel-check", "sel-tray-x", "fmt-tabs", "fmt-tab", "fmt-pane", "sel-apps", "sel-app",
-                        "search-icon", "tabs-wrap", "cat-field", "cat-field-btn", "cat-field-icon", "cat-menu",
-                        "cat-menu-group", "cat-menu-title", "cat-menu-item", "install-actions",
-                        "clear-btn", "install-btn", "install-count", "footer-inner", "footer-brand",
+                        "search-icon", "install-btn", "install-count", "packs-view", "sel-apps-acoes", "link-perigo", "footer-inner", "footer-brand",
                         "footer-cols", "footer-col", "footer-bottom", "footer-bottom-inner",
                         "footer-credit", "footer-copy",
                         "link-btn", "card-pub", "script-sub"];

@@ -32,19 +32,13 @@ interface são do site; os do Windows foram tirados num Windows 11 25H2 real.
 
 ## 2. Encontrar os programas
 
-**Menu Categoria.** O primeiro campo da linha de abas abre as categorias agrupadas:
+**Abas.** Abaixo da busca ficam as abas: Início, Essencial, Navegadores, Utilitários,
+Desenvolvimento, Comunicação, Mídia & Jogos, **Pacotes** e Todos.
 
-| Grupo | Categorias |
-|---|---|
-| Navegar | Início, Todos os apps |
-| Dia a dia | Essencial, Navegadores, Comunicação |
-| Trabalho | Utilitários, Desenvolvimento |
-| Lazer | Mídia & Jogos |
+**Pacotes.** A aba Pacotes mostra todos os pacotes prontos, cada um com os apps agrupados. O botão
+**Adicionar** marca o pacote inteiro; **Remover** desmarca.
 
-![Menu Categoria aberto](img/menu-categorias.png)
-
-O menu fecha ao escolher uma categoria, ao clicar fora ou com a tecla Esc. As **abas** ao lado levam
-às mesmas categorias com um clique.
+![Aba Pacotes](img/pacotes.png)
 
 **Busca.** Procura por nome, fabricante, descrição ou categoria. Ex.: "vpn", "pdf", "remoto".
 
@@ -56,10 +50,10 @@ O menu fecha ao escolher uma categoria, ao clicar fora ou com a tecla Esc. As **
 
 - Clique no **botão redondo** do card, ou no próprio card. Marcado, ele fica preenchido com ✓ e o
   card ganha borda azul.
-- O botão **Instalar**, no topo, mostra quantos apps estão marcados. A **lixeira** ao lado desmarca tudo.
+- O botão **Instalar**, no cabeçalho, mostra quantos apps estão marcados.
 - A seleção fica salva no navegador: dá para fechar a aba e continuar depois.
-- Na tela de instalação, a lista "Apps selecionados" permite remover itens pelo ✕ e voltar para
-  escolher mais em **Adicionar mais**.
+- Na tela de instalação, a lista "Apps selecionados" permite remover itens pelo ✕, desmarcar tudo
+  em **Limpar tudo** e voltar para escolher mais em **Adicionar mais**.
 
 ## 4. Escolher o formato
 
@@ -160,12 +154,12 @@ falhou. O `.exe` usa também 2 (lista inválida), 3 (administrador recusado) e 4
 
 ## 10. No celular
 
-O site funciona no celular para montar a lista e enviar o arquivo para o PC. O menu Categoria e o
-botão Instalar ficam no topo; as abas viram uma linha com rolagem lateral.
+O site funciona no celular para montar a lista e enviar o arquivo para o PC. O botão Instalar fica
+no cabeçalho; as abas viram uma linha com rolagem lateral.
 
-| Tela inicial | Menu Categoria |
+| Tela inicial | Aba Pacotes |
 |---|---|
-| ![Celular](img/celular.png) | ![Menu no celular](img/celular-menu.png) |
+| ![Celular](img/celular.png) | ![Pacotes no celular](img/celular-pacotes.png) |
 
 ## 11. Problemas comuns
 
