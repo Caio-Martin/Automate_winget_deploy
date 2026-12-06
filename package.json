@@ -1,0 +1,12 @@
+{
+  "name": "winget-toolkit",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Catálogo de softwares que gera script de instalação via winget. Site estático, sem dependência em produção.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\""
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
+}

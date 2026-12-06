@@ -2,6 +2,10 @@
 .DS_Store
 Thumbs.db
 
+# Dependencias de teste (jsdom). O site publicado nao tem dependencia nenhuma.
+node_modules/
+package-lock.json
+
 # Artefatos da bateria de testes (gerados a partir do index.html, nunca versionados)
 d1.html
 d2.html
