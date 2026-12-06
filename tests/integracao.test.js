@@ -123,7 +123,7 @@ test("integracao: clicar em 'Adicionar' no pack seleciona todos os apps dele", S
     assert.match(botao.textContent, /Adicionar/);
     botao.click();
 
-    assert.match(d.getElementById("selectedCount").textContent, new RegExp(`^${qtd} selecionado`));
+    assert.equal(d.getElementById("selectedCount").textContent, String(qtd));
     assert.equal(d.getElementById("generateBtn").disabled, false);
 
     // O card reflete o estado e o botao vira "Remover"
@@ -137,7 +137,7 @@ test("integracao: clicar num card de 'Mais usados' seleciona o app", SE_TEM_JSDO
     const botao = () => d.querySelector("#destaqueGrid .card-mini .sel-check");
     assert.equal(botao().getAttribute("aria-pressed"), "false");
     botao().click();
-    assert.match(d.getElementById("selectedCount").textContent, /^1 selecionado/);
+    assert.equal(d.getElementById("selectedCount").textContent, "1");
     assert.ok(d.querySelector("#destaqueGrid .card-mini").classList.contains("selected"),
         "card nao ficou marcado");
     assert.equal(botao().getAttribute("aria-pressed"), "true", "botao redondo nao refletiu a selecao");
@@ -148,22 +148,52 @@ test("integracao: clicar num card de 'Mais usados' seleciona o app", SE_TEM_JSDO
 
 // --- Selecao no padrao do site de referência -------------------------------------------
 
-test("integracao: barra de selecao so aparece com algo marcado", SE_TEM_JSDOM, () => {
+test("integracao: sem barra flutuante; contagem fica no botao Instalar", SE_TEM_JSDOM, () => {
     const d = montarPagina().document;
-    const barra = d.getElementById("selectionBar");
-    assert.equal(barra.hidden, true, "barra visivel sem nada selecionado");
+    assert.equal(d.getElementById("selectionBar"), null, "barra de selecao deveria ter sido removida");
+    const selo = d.getElementById("selectedCount");
+    assert.ok(selo.closest("#generateBtn"), "contagem deveria ficar dentro do botao Instalar");
+    assert.equal(selo.hidden, true, "selo visivel sem nada selecionado");
     d.querySelector("#destaqueGrid .card-mini").click();
-    assert.equal(barra.hidden, false, "barra nao apareceu ao selecionar");
-    assert.equal(d.querySelectorAll("#selThumbs .sel-thumb").length, 1, "miniatura do app ausente");
-    d.querySelector("#destaqueGrid .card-mini").click();
-    assert.equal(barra.hidden, true, "barra nao sumiu ao desmarcar o ultimo");
+    assert.equal(selo.hidden, false);
+    assert.equal(selo.textContent, "1");
+    assert.match(d.getElementById("generateBtn").getAttribute("aria-label"), /1 app selecionado/);
+    d.querySelectorAll("#destaqueGrid .card-mini").forEach((c, i) => { if (i > 0 && i < 8) c.click(); });
+    assert.equal(selo.textContent, "8");
+    d.getElementById("clearBtn").click();
+    assert.equal(selo.hidden, true, "limpar nao escondeu o selo");
+    assert.equal(d.getElementById("generateBtn").disabled, true);
 });
 
-test("integracao: barra mostra no maximo 5 miniaturas", SE_TEM_JSDOM, () => {
-    const d = montarPagina().document;
-    d.querySelectorAll("#destaqueGrid .card-mini").forEach((c, i) => { if (i < 8) c.click(); });
-    assert.equal(d.querySelectorAll("#selThumbs .sel-thumb").length, 5);
-    assert.match(d.getElementById("selectedCount").textContent, /^8 selecionados/);
+test("integracao: campo Categoria vem antes das abas, com opcoes agrupadas", SE_TEM_JSDOM, () => {
+    const w = montarPagina();
+    const d = w.document;
+    const btn = d.getElementById("categoryBtn");
+    const menu = d.getElementById("categoryMenu");
+    assert.ok(d.querySelector(".tabs-wrap").firstElementChild.contains(btn), "campo deveria ser o primeiro da linha");
+    assert.equal(menu.hidden, true);
+    btn.click();
+    assert.equal(menu.hidden, false, "menu nao abriu");
+    assert.equal(btn.getAttribute("aria-expanded"), "true");
+    const grupos = [...menu.querySelectorAll(".cat-menu-title")].map((t) => t.textContent);
+    assert.deepEqual(grupos, ["Navegar", "Dia a dia", "Trabalho", "Lazer"]);
+    const chaves = [...menu.querySelectorAll(".cat-menu-item")].map((b) => b.dataset.cat);
+    const { CATEGORIES } = new Function(
+        fs.readFileSync(path.join(__dirname, "..", "src", "js", "apps.js"), "utf8") + ";return { CATEGORIES };")();
+    for (const c of CATEGORIES) assert.ok(chaves.includes(c.key), `${c.key} fora do menu`);
+    menu.querySelector('[data-cat="dev"]').click();
+    assert.equal(menu.hidden, true, "menu nao fechou ao escolher");
+    assert.match(d.querySelector("#categoryTabs .tab.active").textContent, /Desenvolvimento/);
+    assert.equal(d.getElementById("categoryBtnValue").textContent, "Desenvolvimento");
+    // aba clicada atualiza o campo; Esc e clique fora fecham o menu
+    [...d.querySelectorAll("#categoryTabs .tab")].find((t) => /Navegadores/.test(t.textContent)).click();
+    assert.equal(d.getElementById("categoryBtnValue").textContent, "Navegadores");
+    btn.click();
+    d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
+    assert.equal(menu.hidden, true, "Esc nao fechou");
+    btn.click();
+    d.body.click();
+    assert.equal(menu.hidden, true, "clique fora nao fechou");
 });
 
 test("integracao: o mesmo app fica marcado na grade e nos destaques", SE_TEM_JSDOM, () => {
@@ -177,25 +207,7 @@ test("integracao: o mesmo app fica marcado na grade e nos destaques", SE_TEM_JSD
     const naGrade = d.querySelector('#appGrid [data-app-id="Google.Chrome"]');
     assert.ok(naGrade.classList.contains("selected"), "grade nao mostra o app ja selecionado");
     naGrade.querySelector(".sel-check").click();
-    assert.match(d.getElementById("selectedCount").textContent, /^0 selecionado/);
-});
-
-test("integracao: bandeja abre, lista os apps e remove pelo X", SE_TEM_JSDOM, () => {
-    const d = montarPagina().document;
-    const cards = d.querySelectorAll("#destaqueGrid .card-mini");
-    cards[0].click();
-    cards[1].click();
-    const bandeja = d.getElementById("selTray");
-    assert.equal(bandeja.hidden, true);
-    d.getElementById("selToggle").click();
-    assert.equal(bandeja.hidden, false, "bandeja nao abriu");
-    assert.equal(d.getElementById("selToggle").getAttribute("aria-expanded"), "true");
-    assert.equal(d.querySelectorAll("#selTrayList li").length, 2);
-    d.querySelector("#selTrayList .sel-tray-x").click();
-    assert.equal(d.querySelectorAll("#selTrayList li").length, 1, "X nao removeu o app");
-    assert.match(d.getElementById("selectedCount").textContent, /^1 selecionado/);
-    d.getElementById("clearAllBtn").click();
-    assert.equal(d.getElementById("selectionBar").hidden, true, "'Limpar tudo' nao zerou");
+    assert.equal(d.getElementById("selectedCount").textContent, "0");
 });
 
 test("integracao: tela de instalacao troca de formato pelas abas", SE_TEM_JSDOM, () => {
@@ -228,7 +240,7 @@ test("integracao: clicar em 'Remover' desfaz a selecao do pack", SE_TEM_JSDOM, (
     const botao = () => d.querySelector("#packGrid .pack-card button");
     botao().click();
     botao().click();
-    assert.match(d.getElementById("selectedCount").textContent, /^0 selecionado/);
+    assert.equal(d.getElementById("selectedCount").textContent, "0");
     assert.equal(d.getElementById("generateBtn").disabled, true);
 });
 
@@ -349,7 +361,7 @@ test("integracao: limpar selecao zera contagem e desmarca os packs", SE_TEM_JSDO
     const d = montarPagina().document;
     d.querySelector("#packGrid .pack-card button").click();
     d.getElementById("clearBtn").click();
-    assert.match(d.getElementById("selectedCount").textContent, /^0 selecionado/);
+    assert.equal(d.getElementById("selectedCount").textContent, "0");
 });
 
 test("integracao: nenhum erro de console durante o carregamento", SE_TEM_JSDOM, () => {
