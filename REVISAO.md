@@ -45,7 +45,7 @@ já está no ponto de receber a etapa de assinatura.
   `montarExe()` do site** — o JS gera o arquivo e o Go lê.
 - JS: stub intacto + trailer, tamanho contado em bytes UTF-8 (não caracteres), config só
   com id/nome/fonte.
-- Navegador real (Chromium): clicar em "Baixar instalador (.exe)" baixa `instalar-apps.exe`
+- Navegador real (Chromium): clicar em "Baixar instalador (.exe)" baixa `win-auto.exe`
   com o stub intacto e a config legível.
 - **Execução no Windows: em andamento na VM de teste** (ver seção de testes em VM).
 
