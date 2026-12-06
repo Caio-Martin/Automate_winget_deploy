@@ -16,17 +16,20 @@ Não há backend, build ou dependências — é só HTML/CSS/JS puro.
    via GitHub Pages).
 2. Na tela inicial, escolha um **pacote pronto** (marca vários apps de uma vez) ou navegue
    pelas categorias / use a busca.
-3. Marque os softwares desejados — o contador na barra inferior mostra quantos foram selecionados.
-4. Clique em **Gerar script**.
-5. Três formatos de saída, além de copiar o script:
-   - **`.bat`** — duplo clique e pronto. É o caminho recomendado para a máquina de destino.
-   - **`.ps1`** — script PowerShell em texto, para quem quer ler/editar/versionar antes de rodar.
-   - **`.json`** — arquivo do `winget import`: `winget import -i winget-packages.json`.
+3. Marque os softwares no botão redondo de cada card (ou clicando no card). A barra flutuante
+   embaixo mostra o que está marcado; clique nela para ver e editar a lista.
+4. Clique em **Instalar**.
+5. Quatro formatos, em abas (mesma ordem do winstall.app):
+   - **Instalador (`.exe`)** — dois cliques e pronto: pede administrador, instala app por app e
+     mostra um resumo. Não tem assinatura digital, então o Windows avisa na primeira vez
+     ("Mais informações → Executar assim mesmo").
+   - **Batch (`.bat`)** — duplo clique, sem o aviso do SmartScreen do `.exe`.
+   - **PowerShell (`.ps1`)** — para quem quer ler/editar/versionar antes de rodar.
+   - **Winget Import (`.json`)** — `winget import -i winget-packages.json`.
 
-> **Não há download em `.exe`** — e isso é deliberado. Gerar executável exigiria compilador
-> (impossível no navegador) ou um binário pré-compilado sem assinatura que dispara PowerShell,
-> o que SmartScreen bloqueia e antivírus marca. O `.bat` entrega o mesmo duplo clique sem esses
-> problemas. Detalhes em [`REVISAO.md`](REVISAO.md).
+> O `.exe` é montado no navegador: o site baixa um instalador fixo (compilado no CI a partir
+> de [`stub/`](stub/), nenhum binário vai versionado) e cola a lista de apps no fim dele.
+> Detalhes e limitações em [`REVISAO.md`](REVISAO.md).
 
 O script detecta sozinho se a sessão já é de Administrador. Se não for, ele abre uma nova janela do
 PowerShell elevada (via UAC) para rodar a instalação — sem precisar de `Set-ExecutionPolicy -Bypass`
@@ -59,7 +62,8 @@ execução.
 index.html                     # marcação da página (ponto de entrada)
 package.json                   # scripts de teste e devDependencies (jsdom) — nada em produção
 README.md
-REVISAO.md                     # decisões de projeto (por que não tem .exe, destaques curados)
+REVISAO.md                     # decisões de projeto (.exe sem assinatura, destaques curados)
+stub/                          # instalador .exe em Go (compilado no CI, nunca versionado)
 LICENSE
 tests/
 ├── toolkit.test.js            # catálogo, packs, geração de script/JSON/bat, escaping, CSP
@@ -84,7 +88,7 @@ npm install   # instala jsdom (só para teste; o site não tem dependência)
 npm test      # node --test "tests/*.test.js"
 ```
 
-São 44 testes em duas frentes: `toolkit.test.js` valida dados e geração de arquivos
+São 54 testes em JS e 8 em Go em duas frentes: `toolkit.test.js` valida dados e geração de arquivos
 (incluindo escaping contra injeção no PowerShell gerado, que roda elevado), e
 `integracao.test.js` carrega o `index.html` num DOM real e clica na interface, provando
 que a página monta e responde. O CI roda a suíte antes de publicar.
