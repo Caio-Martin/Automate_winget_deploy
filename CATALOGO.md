@@ -9,12 +9,12 @@ na interface e o *Package Identifier* usado na instalação.
 
 ## Índice
 
-- [Essencial](#essencial) — 5 aplicativos
-- [Navegadores](#navegadores) — 5 aplicativos
-- [Utilitários](#utilitários) — 29 aplicativos
-- [Desenvolvimento](#desenvolvimento) — 18 aplicativos
-- [Comunicação](#comunicação) — 5 aplicativos
-- [Mídia & Jogos](#mídia--jogos) — 14 aplicativos
+- [Essencial](#essencial) (5 aplicativos)
+- [Navegadores](#navegadores) (5 aplicativos)
+- [Utilitários](#utilitários) (29 aplicativos)
+- [Desenvolvimento](#desenvolvimento) (18 aplicativos)
+- [Comunicação](#comunicação) (5 aplicativos)
+- [Mídia & Jogos](#mídia--jogos) (14 aplicativos)
 
 ## Essencial
 
@@ -136,7 +136,7 @@ na interface e o *Package Identifier* usado na instalação.
 
 ## Observações
 
-- Todos os `Package ID` foram validados contra o `winget search` real — cada um resolve
+- Todos os `Package ID` foram validados contra o `winget search` real: cada um resolve
   para um pacote existente no momento da geração desta lista.
 - **WhatsApp**, **Dell SupportAssist**, **Lenovo Vantage** vêm da
   **Microsoft Store** (`--source msstore`), porque não há pacote equivalente no
