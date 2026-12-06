@@ -14,12 +14,19 @@ Não há backend, build ou dependências — é só HTML/CSS/JS puro.
 1. Abra `index.html` no navegador (duplo clique ou `start index.html` no PowerShell), ou
    sirva a pasta com qualquer servidor estático (ex: `python -m http.server`, ou publique
    via GitHub Pages).
-2. Filtre por categoria ou busque pelo nome do programa.
+2. Na tela inicial, escolha um **pacote pronto** (marca vários apps de uma vez) ou navegue
+   pelas categorias / use a busca.
 3. Marque os softwares desejados — o contador na barra inferior mostra quantos foram selecionados.
 4. Clique em **Gerar script**.
-5. Duas formas de rodar na máquina de destino:
-   - **Copiar e colar**: botão "Copiar script" → cole num **PowerShell** comum e pressione Enter.
-   - **Baixar e dar duplo clique**: botão "Baixar .bat" → dois cliques no arquivo baixado.
+5. Três formatos de saída, além de copiar o script:
+   - **`.bat`** — duplo clique e pronto. É o caminho recomendado para a máquina de destino.
+   - **`.ps1`** — script PowerShell em texto, para quem quer ler/editar/versionar antes de rodar.
+   - **`.json`** — arquivo do `winget import`: `winget import -i winget-packages.json`.
+
+> **Não há download em `.exe`** — e isso é deliberado. Gerar executável exigiria compilador
+> (impossível no navegador) ou um binário pré-compilado sem assinatura que dispara PowerShell,
+> o que SmartScreen bloqueia e antivírus marca. O `.bat` entrega o mesmo duplo clique sem esses
+> problemas. Detalhes em [`REVISAO.md`](REVISAO.md).
 
 O script detecta sozinho se a sessão já é de Administrador. Se não for, ele abre uma nova janela do
 PowerShell elevada (via UAC) para rodar a instalação — sem precisar de `Set-ExecutionPolicy -Bypass`
@@ -48,22 +55,39 @@ execução.
 
 ```
 .github/workflows/
-└── deploy-pages.yml           # publica no GitHub Pages a cada push na main
+└── deploy-pages.yml           # roda os testes e publica no GitHub Pages a cada push na main
 index.html                     # marcação da página (ponto de entrada)
+package.json                   # scripts de teste e devDependencies (jsdom) — nada em produção
 README.md
+REVISAO.md                     # decisões de projeto (por que não tem .exe, destaques curados)
 LICENSE
+tests/
+├── toolkit.test.js            # catálogo, packs, geração de script/JSON/bat, escaping, CSP
+└── integracao.test.js         # render e interação reais da página via jsdom
 src/
 ├── css/
 │   └── style.css              # estilos (tema claro/escuro, responsivo)
 ├── js/
-│   ├── apps.js                # catálogo: id do winget, nome, categoria, descrição
-│   └── app.js                 # lógica: filtros, seleção, geração do script, download
+│   ├── apps.js                # catálogo + PACKS (pacotes prontos) + DESTAQUES
+│   └── app.js                 # lógica: home, filtros, seleção, geração e downloads
 └── assets/
     ├── brand/                 # identidade visual — logo, favicon, ícones da interface
     │   └── logo.svg
     └── apps/                  # ícones dos aplicativos do catálogo (1 PNG por item)
         └── *.png
 ```
+
+## Testes
+
+```bash
+npm install   # instala jsdom (só para teste; o site não tem dependência)
+npm test      # node --test "tests/*.test.js"
+```
+
+São 43 testes em duas frentes: `toolkit.test.js` valida dados e geração de arquivos
+(incluindo escaping contra injeção no PowerShell gerado, que roda elevado), e
+`integracao.test.js` carrega o `index.html` num DOM real e clica na interface, provando
+que a página monta e responde. O CI roda a suíte antes de publicar.
 
 A separação entre `assets/brand/` e `assets/apps/` é proposital: `brand/` guarda o que é
 do próprio projeto (logo, favicon), enquanto `apps/` contém **somente** os ícones dos
