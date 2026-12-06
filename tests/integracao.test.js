@@ -63,6 +63,16 @@ function montarPagina() {
 
 const SE_TEM_JSDOM = { skip: !JSDOM };
 
+// Pega o pacote com mais apps renderizado e devolve quantos itens a lista
+// mostra, o total declarado no rodape e o texto do "+N mais".
+function PACKS_DO_DOM(d) {
+    return [...d.querySelectorAll("#packGrid .pack-card")].map((c) => ({
+        itens: c.querySelectorAll(".pack-list li").length,
+        total: Number(c.querySelector(".pack-count").textContent.match(/\d+/)[0]),
+        mais: (c.querySelector(".pack-more") || {}).textContent || "",
+    })).sort((a, b) => b.total - a.total)[0];
+}
+
 test("integracao: a home monta packs, destaques e categorias", SE_TEM_JSDOM, () => {
     const w = montarPagina();
     const d = w.document;
@@ -72,10 +82,19 @@ test("integracao: a home monta packs, destaques e categorias", SE_TEM_JSDOM, () 
 
     assert.ok(d.querySelectorAll("#packGrid .pack-card").length >= 5,
         "poucos packs renderizados");
-    assert.ok(d.querySelectorAll("#destaqueGrid .card").length >= 10,
+    assert.ok(d.querySelectorAll("#destaqueGrid .card-mini").length >= 10,
         "poucos destaques renderizados");
-    assert.ok(d.querySelectorAll("#categoryCards .cat-card").length >= 6,
-        "faltam cards de categoria");
+    assert.ok(d.querySelectorAll("#categoryChips .cat-chip").length >= 6,
+        "faltam chips de categoria");
+
+    // Ordem do site de referência: categorias -> destaques -> pacotes; e nada depois.
+    const secoes = [...d.querySelectorAll("#homeView .home-section h2")].map((h) => h.textContent);
+    assert.deepEqual(secoes, ["Categorias principais", "Mais usados", "Pacotes prontos"]);
+
+    // Pacote lista no maximo 5 apps e indica o resto com "+N mais".
+    const maior = PACKS_DO_DOM(d);
+    assert.ok(maior.itens <= 5, "pacote listou mais de 5 apps");
+    if (maior.total > 5) assert.match(maior.mais, new RegExp(`\\+${maior.total - 5} mais`));
 
     // Hero e estatisticas preenchidos pelo JS
     assert.match(d.getElementById("heroCount").textContent, /^\d+$/);
@@ -107,6 +126,16 @@ test("integracao: clicar em 'Adicionar' no pack seleciona todos os apps dele", S
     const cardAtualizado = d.querySelector("#packGrid .pack-card");
     assert.ok(cardAtualizado.classList.contains("selected"));
     assert.match(cardAtualizado.querySelector("button").textContent, /Remover/);
+});
+
+test("integracao: clicar num card de 'Mais usados' seleciona o app", SE_TEM_JSDOM, () => {
+    const d = montarPagina().document;
+    d.querySelector("#destaqueGrid .card-mini input").click();
+    assert.match(d.getElementById("selectedCount").textContent, /^1 selecionado/);
+    assert.ok(d.querySelector("#destaqueGrid .card-mini").classList.contains("selected"),
+        "card nao ficou marcado depois de re-renderizar");
+    assert.ok(d.querySelector("#destaqueGrid .card-mini-pub").textContent.length > 0,
+        "fabricante vazio");
 });
 
 test("integracao: clicar em 'Remover' desfaz a selecao do pack", SE_TEM_JSDOM, () => {
@@ -154,7 +183,7 @@ test("integracao: clicar numa categoria abre a grade daquela categoria", SE_TEM_
     const w = montarPagina();
     const d = w.document;
 
-    const cat = [...d.querySelectorAll("#categoryCards .cat-card")]
+    const cat = [...d.querySelectorAll("#categoryChips .cat-chip")]
         .find((b) => /Navegadores/.test(b.textContent));
     assert.ok(cat, "card da categoria Navegadores nao encontrado");
     cat.click();

@@ -64,13 +64,19 @@ quebra a premissa de privacidade; (b) usar a contagem pública de instalações 
 
 ## 3. O que foi implementado
 
-### Interface (inspirada no site de referência)
-- **Home nova** (aba "Início", padrão no primeiro acesso) com hero, pacotes, destaques e categorias
-- **6 pacotes prontos**: Essencial do Windows, Essencial de Dev, Essencial de TI,
-  Essencial de IA, Gaming, Mídia & Criação — um clique marca/desmarca o pacote inteiro,
-  com prévia dos ícones e estado visual quando está todo selecionado
-- **Cards de categoria** com contagem de apps, levando para a grade filtrada
+### Interface (layout copiado do site de referência)
+Mesma ordem da home do site de referência: categorias → apps em destaque → pacotes.
+- **Home nova** (aba "Início", padrão no primeiro acesso)
+- **Categorias principais** em chips numa linha (como "Top Categories"), com contagem,
+  levando para a grade filtrada. A seção grande de categorias no fim da página foi removida.
+- **Mais usados** em cards compactos de 4 colunas — ícone, nome e fabricante
+  (como "Trending Apps"); clicar no card seleciona o app
+- **6 pacotes prontos** em 4 colunas, cada um listando os 5 primeiros apps e "+N mais"
+  (como "Featured Packs"): Essencial do Windows, Essencial de Dev, Essencial de TI,
+  Essencial de IA, Gaming, Mídia & Criação — um clique marca/desmarca o pacote inteiro
 - Busca e clique em categoria trocam a home pela grade; "Início" volta para os destaques
+- Responsivo: 4 colunas → 2 (até 1100 px) → 1 (até 560 px); chips quebram linha sem cortar
+  texto. Conferido em 390, 768, 1100, 1440 e 1920 px.
 
 ### Formatos de download
 - `.bat` — já existia (duplo clique)
@@ -79,7 +85,7 @@ quebra a premissa de privacidade; (b) usar a contagem pública de instalações 
   por fonte (`winget` x `msstore`), como o schema 2.0 exige
 
 ### Qualidade
-- **43 testes** em `tests/`, rodando com `npm test` (`node --test`)
+- **44 testes** em `tests/`, rodando com `npm test` (`node --test`)
 - CI agora **roda a suíte antes de publicar** e valida também packs/destaques
 - `jsdom` é dependência **só de teste**; o site publicado continua sem dependência nenhuma
 
