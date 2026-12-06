@@ -336,7 +336,7 @@ test("integracao: os 3 downloads produzem conteudo com o nome certo", SE_TEM_JSD
     d.getElementById("downloadPs1Btn").click();
     d.getElementById("downloadJsonBtn").click();
 
-    assert.deepEqual(nomes, ["instalar-apps.bat", "instalar-apps.ps1", "winget-packages.json"]);
+    assert.deepEqual(nomes, ["win-auto.bat", "win-auto.ps1", "winget-packages.json"]);
     assert.equal(baixados.length, 3, "nem todo download gerou blob");
 });
 

@@ -666,7 +666,7 @@
         // entao o arquivo baixado ja funciona de primeira, sem Unblock-File e sem bypass.
         const encoded = toBase64Utf16LE(el.scriptOutput.value);
         const batContent = `@echo off\r\npowershell -NoProfile -EncodedCommand ${encoded}\r\npause\r\n`;
-        baixarArquivo(batContent, "instalar-apps.bat", "text/plain;charset=utf-8");
+        baixarArquivo(batContent, "win-auto.bat", "text/plain;charset=utf-8");
     }
 
     // --- Formatos de download ------------------------------------------------
@@ -696,7 +696,7 @@
     function downloadPs1() {
         // BOM UTF-8: sem ele o PowerShell 5.1 (padrao do Windows) le o arquivo
         // como ANSI e os acentos das mensagens viram lixo no console.
-        baixarArquivo("\ufeff" + el.scriptOutput.value, "instalar-apps.ps1",
+        baixarArquivo("\ufeff" + el.scriptOutput.value, "win-auto.ps1",
                       "text/plain;charset=utf-8");
     }
 
@@ -776,7 +776,7 @@
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const stub = new Uint8Array(await resp.arrayBuffer());
             const exe = montarExe(stub, buildExeConfig());
-            baixarArquivo(exe, "instalar-apps.exe", "application/vnd.microsoft.portable-executable");
+            baixarArquivo(exe, "win-auto.exe", "application/vnd.microsoft.portable-executable");
             botao.textContent = rotulo;
         } catch (err) {
             botao.textContent = "Falhou — use o .bat";
