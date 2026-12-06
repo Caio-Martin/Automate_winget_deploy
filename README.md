@@ -15,7 +15,7 @@
 <p align="center">
   <img alt="versão" src="https://img.shields.io/badge/vers%C3%A3o-1.2.0-1769ff" />
   <img alt="licença" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1769ff" />
-  <img alt="testes" src="https://img.shields.io/badge/testes-90%20JS%20%2B%2010%20Go-2ea043" />
+  <img alt="testes" src="https://img.shields.io/badge/testes-92%20JS%20%2B%2010%20Go-2ea043" />
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%201709%2B%20%7C%2011-0078d4" />
 </p>
 
@@ -48,7 +48,7 @@ montados no seu navegador.
 - **Pacotes prontos** que marcam vários apps de uma vez: Essencial do Windows, Essencial de Dev,
   Essencial de TI, Essencial de IA, Gaming e Mídia & Criação.
 - **Mais usados**: lista curada na tela inicial.
-- **Aba Pacotes**, antes de Todos, com todos os pacotes prontos e seus apps agrupados.
+- **Aba Pacotes**, antes de Todos, e uma **página para cada pacote** com os apps em grade.
 - **Busca** por nome, fabricante, descrição ou categoria.
 - **Quatro formatos**: instalador `.exe`, `.bat`, PowerShell (`.ps1`) e `winget import` (`.json`).
 - **Resumo no fim** de cada instalação, app por app, com o motivo de cada falha.
@@ -63,9 +63,8 @@ montados no seu navegador.
 
 1. Abra **[winget.caiomartin.dev](https://winget.caiomartin.dev/)**.
 2. Escolha um **pacote pronto** (aba Pacotes), navegue pelas abas de categoria ou use a **busca**.
-3. Marque os apps no botão redondo de cada card. O botão **Instalar**, no cabeçalho, mostra quantos
-   estão marcados.
-4. Clique em **Instalar**, escolha o formato e baixe.
+3. Marque os apps no botão redondo de cada card, ou abra um pacote e clique em **Instalar**.
+4. Na barra que aparece no rodapé da tela, clique em **Gerar script**, escolha o formato e baixe.
 5. Rode o arquivo no PC de destino e aceite o pedido de administrador. No fim aparece o resumo.
 
 ![Tela de instalação](docs/img/tela-instalar.png)
@@ -134,7 +133,7 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
 
 ```bash
 npm install            # jsdom, só para os testes (o site não tem dependência)
-npm test               # 90 testes em JS
+npm test               # 92 testes em JS
 npm run test:stub      # 10 testes do instalador .exe (Go)
 npm run build:stub     # compila o .exe (ícone e versão) em src/assets/bin/
 python3 -m http.server # abre o site em http://localhost:8000
@@ -163,7 +162,7 @@ O código é versionado no git. As mudanças de cada versão estão no [CHANGELO
 documentação de cada versão também é arquivada no servidor de arquivos interno
 ([como funciona](docs/desenvolvimento.md#versionamento-da-documentação)).
 
-![Rodapé com autoria e copyright](docs/img/footer.png)
+![Rodapé](docs/img/footer.png)
 
 ## Créditos e licença
 
