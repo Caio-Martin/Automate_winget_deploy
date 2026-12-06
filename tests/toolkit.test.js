@@ -220,6 +220,79 @@ test("script: nome hostil no catalogo nao escapa da string PowerShell", () => {
     assert.match(s, /""; calc\.exe; ""/); // aspas duplicadas = inerte
 });
 
+// ----- Regressoes achadas rodando os arquivos num Windows 11 real -----------
+
+test("script (VM): aceita o termo do pacote — app da Store nao para em prompt", () => {
+    // Na VM o WhatsApp (msstore) parou em "[Y] Yes [N] No" e o texto mandava
+    // responder 'S', que o winget nao aceita.
+    const s = montarAmbiente(["9NKSQGP7F2NH", "7zip.7zip"]).buildScript();
+    assert.match(s, /--accept-package-agreements/);
+    assert.match(s, /--accept-source-agreements/);
+    assert.match(s, /--disable-interactivity/);
+    assert.doesNotMatch(s, /responda 'S'/);
+});
+
+test("script (VM): registra o resultado de cada app e mostra resumo", () => {
+    // Antes terminava sempre com "Instalacao concluida!", mesmo com pacote
+    // inexistente no meio.
+    const s = montarAmbiente(["Google.Chrome", "7zip.7zip"]).buildScript();
+    assert.match(s, /\$rc = \$LASTEXITCODE/);
+    assert.match(s, /Resumo/);
+    assert.match(s, /\[FALHA\]/);
+    assert.match(s, /-1978335212 = "pacote nao encontrado/); // 0x8A150014
+    assert.match(s, /-1978335189 = "ja instalado/); // 0x8A15002B
+    assert.doesNotMatch(s, /Instalacao concluida!"/);
+});
+
+test("script (VM): codigos do winget batem com os do .exe (stub/main.go)", () => {
+    const go = fs.readFileSync(path.join(__dirname, "..", "stub", "main.go"), "utf8");
+    const s = montarAmbiente(["Google.Chrome"]).buildScript();
+    const doScript = [...s.matchAll(/(-\d{10}) = "/g)].map((m) => Number(m[1]));
+    assert.ok(doScript.length >= 5);
+    for (const n of doScript) {
+        const hex = "0x" + (n >>> 0).toString(16).toUpperCase();
+        assert.ok(go.includes(hex), `${n} (${hex}) nao existe no stub`);
+    }
+});
+
+test("script (VM): sai com 1 quando algo falha e repassa o codigo da janela elevada", () => {
+    const s = montarAmbiente(["Google.Chrome"]).buildScript();
+    assert.match(s, /if \(\$falhas -gt 0\) \{ exit 1 \} else \{ exit 0 \}/);
+    assert.match(s, /-PassThru/);
+    assert.match(s, /exit \$p\.ExitCode/);
+});
+
+test("script (VM): janela elevada espera Enter antes de fechar", () => {
+    // Na VM a janela do administrador fechava no fim e o resumo sumia.
+    const s = montarAmbiente(["Google.Chrome"]).buildScript();
+    assert.match(s, /\$script:JanelaElevada = `\$true/);
+    assert.match(s, /if \(\$script:JanelaElevada\) \{ Read-Host/);
+});
+
+test("script (VM): orienta como rodar o .ps1 baixado (politica Restricted)", () => {
+    const s = montarAmbiente(["Google.Chrome"]).buildScript();
+    assert.match(s, /Executar com o PowerShell/);
+    assert.match(s, /-ExecutionPolicy Bypass -File/);
+});
+
+test("bat (VM): guarda o codigo de saida antes do pause e sai com ele", () => {
+    const fonte = fs.readFileSync(path.join(__dirname, "..", "src", "js", "app.js"), "utf8");
+    const i = fonte.indexOf("function downloadScript(");
+    const corpo = fonte.slice(i, fonte.indexOf("\n    }\n", i));
+    assert.match(corpo, /set "RC=%ERRORLEVEL%"\\r\\npause\\r\\nexit \/b %RC%/);
+});
+
+test("site (VM): textos de ajuda refletem o que o Windows mostra de verdade", () => {
+    const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+    // winget import sem --ignore-unavailable cancelou TUDO por 1 pacote ausente
+    assert.match(html, /winget import -i winget-packages\.json --ignore-unavailable --accept-package-agreements/);
+    // .bat vindo da internet tambem mostra aviso (Abrir Arquivo - Aviso de Seguranca)
+    assert.match(html, /O fornecedor não pôde ser\s+verificado/);
+    assert.doesNotMatch(html, /Prefere evitar o aviso\? Use a aba Batch/);
+    // .ps1 baixado nao roda com dois cliques nem com -File puro
+    assert.match(html, /Executar com o PowerShell/);
+});
+
 // ===== BATERIA 4 — winget import ==========================================
 
 test("winget import: JSON valido com schema e versao", () => {

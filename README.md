@@ -9,7 +9,7 @@ monta o instalador no seu navegador.
 
 Não há backend — o site é HTML/CSS/JS puro; o `.exe` é montado no navegador sobre um stub compilado no CI.
 
-> 📋 **[Veja o catálogo completo](CATALOGO.md)** — os 74 aplicativos por categoria, com ícone,
+> 📋 **[Veja o catálogo completo](CATALOGO.md)** — os 76 aplicativos por categoria, com ícone,
 > Package ID do winget e descrição.
 
 ## Como usar
@@ -26,9 +26,10 @@ Não há backend — o site é HTML/CSS/JS puro; o `.exe` é montado no navegado
    - **Instalador (`.exe`)** — dois cliques e pronto: pede administrador, instala app por app e
      mostra um resumo. Não tem assinatura digital, então o Windows avisa na primeira vez
      ("Mais informações → Executar assim mesmo").
-   - **Batch (`.bat`)** — duplo clique, sem o aviso do SmartScreen do `.exe`.
+   - **Batch (`.bat`)** — duplo clique. O Windows mostra um aviso mais simples ("O fornecedor não
+     pôde ser verificado" → Executar) e o script pede administrador sozinho.
    - **PowerShell (`.ps1`)** — para quem quer ler/editar/versionar antes de rodar.
-   - **Winget Import (`.json`)** — `winget import -i winget-packages.json`.
+   - **Winget Import (`.json`)** — `winget import -i winget-packages.json --ignore-unavailable --accept-package-agreements --accept-source-agreements`.
 
 > O `.exe` é montado no navegador: o site baixa um instalador fixo (compilado no CI a partir
 > de [`stub/`](stub/), nenhum binário vai versionado) e cola a lista de apps no fim dele.
@@ -94,7 +95,7 @@ npm install   # instala jsdom (só para teste; o site não tem dependência)
 npm test      # node --test "tests/*.test.js"
 ```
 
-São 74 testes em JS e 8 em Go. Os principais: `toolkit.test.js` valida dados e geração de arquivos
+São 82 testes em JS e 8 em Go. Os principais: `toolkit.test.js` valida dados e geração de arquivos
 (incluindo escaping contra injeção no PowerShell gerado, que roda elevado), e
 `integracao.test.js` carrega o `index.html` num DOM real e clica na interface, provando
 que a página monta e responde. O CI roda a suíte antes de publicar.
