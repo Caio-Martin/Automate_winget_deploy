@@ -1084,11 +1084,6 @@ body.tem-selecao footer.site-footer { padding-bottom: 120px; }
     white-space: nowrap;
 }
 
-.cat-chip-count {
-    font-size: 11.5px;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-}
 
 /* Cards compactos dos destaques, como os "Trending Apps" do winstall:
    4 colunas, icone + nome + fabricante. */
