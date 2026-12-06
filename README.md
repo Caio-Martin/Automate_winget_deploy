@@ -15,7 +15,7 @@
 <p align="center">
   <img alt="versão" src="https://img.shields.io/badge/vers%C3%A3o-1.2.0-1769ff" />
   <img alt="licença" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1769ff" />
-  <img alt="testes" src="https://img.shields.io/badge/testes-89%20JS%20%2B%2010%20Go-2ea043" />
+  <img alt="testes" src="https://img.shields.io/badge/testes-90%20JS%20%2B%2010%20Go-2ea043" />
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%201709%2B%20%7C%2011-0078d4" />
 </p>
 
@@ -101,7 +101,7 @@ arquivo baixado da internet:
 | ![SmartScreen](docs/img/windows-smartscreen-executar.png) | ![Resumo do .exe](docs/img/windows-exe-resumo.png) |
 
 Prints tirados num Windows 11 25H2 real durante a bateria de testes
-([relatório](REVISAO.md#6-bateria-em-windows-11-real-vm-de-teste)).
+([relatório](docs/testes.md#bateria-em-windows-11-real)).
 
 ## Requisitos
 
@@ -124,17 +124,17 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
 | Documento | Conteúdo |
 |---|---|
 | [Guia de uso](docs/guia-de-uso.md) | Passo a passo com prints: seleção, formatos, avisos do Windows, resumo e celular |
-| [Arquitetura](docs/arquitetura.md) | Como o site gera cada formato, o `.exe` sem servidor, CSP, SEO e publicação |
+| [Arquitetura](docs/arquitetura.md) | Como o site gera cada formato, o `.exe` sem servidor, decisões, CSP, SEO e publicação |
 | [Desenvolvimento](docs/desenvolvimento.md) | Rodar local, testes, adicionar app, publicar e versionar a documentação |
 | [Catálogo](CATALOGO.md) | Os 76 aplicativos, com o ID do winget |
-| [Revisão e testes](REVISAO.md) | Decisões do projeto e relatório da bateria em Windows 11 real |
+| [Testes](docs/testes.md) | Bateria automática e relatório da bateria em Windows 11 real |
 | [Versões](CHANGELOG.md) | O que mudou em cada versão |
 
 ## Para desenvolvedores
 
 ```bash
 npm install            # jsdom, só para os testes (o site não tem dependência)
-npm test               # 89 testes em JS
+npm test               # 90 testes em JS
 npm run test:stub      # 10 testes do instalador .exe (Go)
 npm run build:stub     # compila o .exe (ícone e versão) em src/assets/bin/
 python3 -m http.server # abre o site em http://localhost:8000
@@ -146,8 +146,10 @@ src/js/apps.js              catálogo, pacotes prontos e mais usados
 src/js/app.js               interface e geração dos instaladores
 src/css/style.css           estilos (tema claro e escuro, responsivo)
 src/assets/                 logo, ícones dos apps, fonte e imagem de compartilhamento
-stub/                       instalador .exe em Go (compilado no CI, nunca versionado)
+stub/                       fonte do instalador .exe em Go (o binário é compilado no CI)
 scripts/seo.js              gera sitemap.xml e a lista estática dos apps no deploy
+scripts/catalogo-stub.js    gera stub/catalogo.go (códigos dos apps) a partir de apps.js
+scripts/build-stub.sh       compila o .exe com ícone e dados de versão
 tests/                      testes de dados, interface (jsdom) e SEO
 docs/                       documentação e prints
 .github/workflows/          testes em todo PR e publicação no GitHub Pages
@@ -158,8 +160,7 @@ Detalhes em [Desenvolvimento](docs/desenvolvimento.md) e [Arquitetura](docs/arqu
 ## Versões
 
 O código é versionado no git. As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md), e a
-documentação de cada versão também é arquivada no servidor de arquivos do homelab, em
-`\\192.168.1.103\dfs\Hermes\WinGet-Toolkit\v<versão>`
+documentação de cada versão também é arquivada no servidor de arquivos interno
 ([como funciona](docs/desenvolvimento.md#versionamento-da-documentação)).
 
 ![Rodapé com autoria e copyright](docs/img/footer.png)

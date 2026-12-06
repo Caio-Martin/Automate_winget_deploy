@@ -87,7 +87,7 @@ test("integracao: a home monta packs, destaques e categorias", SE_TEM_JSDOM, () 
     assert.ok(d.querySelectorAll("#categoryChips .cat-chip").length >= 6,
         "faltam chips de categoria");
 
-    // Ordem do site de referência: categorias -> destaques -> pacotes; e nada depois.
+    // Ordem da home: categorias -> destaques -> pacotes; e nada depois.
     const secoes = [...d.querySelectorAll("#homeView .home-section h2")].map((h) => h.textContent);
     assert.deepEqual(secoes, ["Categorias principais", "Mais usados", "Pacotes prontos"]);
 
@@ -146,7 +146,7 @@ test("integracao: clicar num card de 'Mais usados' seleciona o app", SE_TEM_JSDO
         "fabricante vazio");
 });
 
-// --- Selecao no padrao do site de referência -------------------------------------------
+// --- Selecao -------------------------------------------------------------------
 
 test("integracao: sem barra flutuante; contagem fica no botao Instalar", SE_TEM_JSDOM, () => {
     const d = montarPagina().document;
@@ -215,7 +215,7 @@ test("integracao: tela de instalacao troca de formato pelas abas", SE_TEM_JSDOM,
     d.getElementById("generateBtn").click();
     assert.equal(d.getElementById("homeView").hidden, true, "home deveria sumir na tela de instalacao");
     const pane = (f) => d.querySelector(`.fmt-pane[data-pane="${f}"]`);
-    assert.equal(pane("exe").hidden, false, "aba padrao deveria ser o instalador .exe (como no site de referência)");
+    assert.equal(pane("exe").hidden, false, "aba padrao deveria ser o instalador .exe");
     assert.equal(pane("bat").hidden, true);
     d.querySelector('.fmt-tab[data-fmt="json"]').click();
     assert.equal(pane("json").hidden, false);

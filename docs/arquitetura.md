@@ -78,7 +78,7 @@ JSON no esquema `winget-packages.schema.2.0`, com um bloco `Sources` por fonte (
 
 ### `.exe` sem servidor: a lista vai no nome do arquivo
 
-O site de referência monta e assina um `.exe` por pedido num servidor. Aqui o site é estático e o `.exe` é
+O site é estático, sem servidor para montar um `.exe` por pedido. O `.exe` é
 **o mesmo arquivo para todo mundo**; a lista de apps vai no **nome** dele.
 
 1. Cada app tem um código fixo `n` em `apps.js` (nunca muda nem é reaproveitado; códigos de apps
@@ -110,7 +110,23 @@ recusado, 4 winget não encontrado.
 
 **Sem assinatura digital**, o Windows mostra o SmartScreen na primeira execução. Para tirar o
 aviso é preciso um certificado de assinatura de código; como o binário é único, basta assinar
-uma vez por versão no CI ([detalhes](../REVISAO.md)).
+uma vez por versão no CI (ver [Decisões](#decisões)).
+
+## Decisões
+
+### Assinatura do `.exe`
+
+Sem certificado de assinatura de código, o Windows mostra **"O Windows protegeu o computador"** na
+primeira execução, e antivírus heurístico pode desconfiar. A interface avisa isso na própria aba, e
+o `.bat` continua disponível como alternativa. Para tirar o aviso: Azure Trusted Signing (cerca de
+US$ 10/mês, conferir se aceita pessoa física no Brasil) ou certificado tradicional (US$ 200 a
+400/ano). Como o binário é único, a assinatura entra como uma etapa do CI, uma vez por versão.
+
+### "Mais usados" é lista curada
+
+O site não tem telemetria: nenhum contador de download, nenhum analytics. Logo não existe dado de
+"mais baixado" para ordenar. Em vez de inventar um ranking ou rastrear usuários, a seção é editorial
+e diz isso abaixo do título. A ordem fica em `DESTAQUES`, em `src/js/apps.js`.
 
 ## Segurança
 

@@ -34,13 +34,13 @@ jobs:
       # contra injecao no PowerShell, CSP e render real da pagina (jsdom).
       # Falha aqui derruba a publicacao.
       - name: Instalar dependencias de teste
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Rodar a bateria de testes
         run: npm test
 
-      # O .exe e montado no navegador sobre um stub compilado aqui, a partir
-      # do fonte em stub/ -- nenhum binario e versionado no repositorio.
+      # O .exe e compilado aqui a partir do fonte em stub/, com icone e
+      # versao; nenhum binario e versionado no repositorio.
       - uses: actions/setup-go@v5
         with:
           go-version-file: stub/go.mod

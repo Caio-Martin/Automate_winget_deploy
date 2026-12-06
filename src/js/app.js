@@ -198,7 +198,7 @@
         return ids.map((id) => porId.get(id)).filter(Boolean);
     }
 
-    // Ordem copiada do site de referência: categorias em chips no topo, depois os
+    // Ordem da home: categorias em chips no topo, depois os
     // apps em destaque e por ultimo os pacotes.
     function renderHome() {
         renderCategoryChips();
@@ -270,7 +270,7 @@
         return app.id.split(".")[0];
     }
 
-    // Card compacto no estilo "Trending Apps" do site de referência: icone, nome e
+    // Card compacto dos destaques: icone, nome e
     // fabricante, com o botao redondo de selecao no canto.
     function criarCardMini(app) {
         const card = document.createElement("div");
@@ -290,11 +290,11 @@
         return card;
     }
 
-    // --- Selecao no padrao do site de referência ---------------------------------------
+    // --- Selecao --------------------------------------------------------------
     // Botao redondo no canto do card: vazio (so o aro) quando livre, cheio com
-    // um check quando marcado; o card ganha borda na cor de destaque. Diferente
-    // do site de referência, clicar em qualquer ponto do card tambem marca, porque aqui
-    // nao existe pagina de detalhe do app para o clique levar.
+    // um check quando marcado; o card ganha borda na cor de destaque. Clicar em
+    // qualquer ponto do card tambem marca, porque nao existe pagina de detalhe
+    // do app para o clique levar.
     function botaoSelecao(app) {
         return `<button type="button" class="sel-check" aria-pressed="false"
                     aria-label="Selecionar ${escapeHtml(app.name)}">${CHECK_SVG}</button>`;
@@ -580,7 +580,7 @@
             .replace(/\$/g, "`$");
     }
 
-    // A tela de instalacao substitui a home/grade, como a /generate do site de referência.
+    // A tela de instalacao substitui a home/grade.
     function openPanel() {
         el.home.hidden = true;
         el.grid.hidden = true;
@@ -676,16 +676,9 @@
     }
 
     // --- Formatos de download ------------------------------------------------
-    // Alem do .bat (duplo clique, ja funcionava), o painel oferece:
+    // Alem do .exe (ver downloadExe) e do .bat (duplo clique), o painel oferece:
     //   .ps1  -> para quem versiona/edita o script antes de rodar
     //   .json -> consumido por "winget import", o formato nativo da Microsoft
-    //
-    // Sobre .exe: NAO e gerado aqui, de proposito. Compilar binario exige
-    // toolchain (impossivel no navegador) e a alternativa -- concatenar um stub
-    // pre-compilado com o payload -- produziria um executavel sem assinatura
-    // que le o proprio final e dispara PowerShell: exatamente a assinatura
-    // comportamental que SmartScreen e antivirus bloqueiam. O .bat entrega o
-    // mesmo duplo clique sem nenhuma dessas desvantagens. Ver REVISAO.md.
 
     function baixarArquivo(conteudo, nome, mime) {
         const blob = new Blob([conteudo], { type: mime });
@@ -743,9 +736,9 @@
                       "application/json;charset=utf-8");
     }
 
-    // --- Instalador .exe (copia do "Download installer" do site de referência) ---------
-    // O site de referência monta e assina um .exe por pedido no servidor. Aqui o site e
-    // estatico: o .exe (compilado no CI a partir de stub/) e o MESMO arquivo
+    // --- Instalador .exe -------------------------------------------------------
+    // O site e estatico, sem servidor para montar um .exe por pedido. O .exe
+    // (compilado no CI a partir de stub/) e o MESMO arquivo
     // para todo mundo, e a lista de apps vai no NOME dele:
     //   win-auto_<versao "1"><modo s|i><mapa de bits base 32 dos codigos "n">.exe
     // Um arquivo unico acumula reputacao no antivirus/SmartScreen e pode ser
