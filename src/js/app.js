@@ -24,6 +24,7 @@
     const ICON_BASE = isLocal ? LOCAL_ICON_BASE : REMOTE_ICON_BASE;
 
     const TAB_ICONS = {
+        home: '<path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V9.5z"></path>',
         star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>',
         globe: '<circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>',
         tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>',
@@ -40,13 +41,17 @@
 
     const state = {
         selected: new Set(loadSelection()),
-        category: "essential",
+        category: "home",
         query: "",
     };
 
     const el = {
         tabs: document.getElementById("categoryTabs"),
         grid: document.getElementById("appGrid"),
+        home: document.getElementById("homeView"),
+        packGrid: document.getElementById("packGrid"),
+        destaqueGrid: document.getElementById("destaqueGrid"),
+        catGrid: document.getElementById("categoryCards"),
         search: document.getElementById("searchInput"),
         count: document.getElementById("selectedCount"),
         clearBtn: document.getElementById("clearBtn"),
@@ -56,12 +61,15 @@
         scriptOutput: document.getElementById("scriptOutput"),
         copyBtn: document.getElementById("copyBtn"),
         downloadBtn: document.getElementById("downloadBtn"),
+        downloadPs1Btn: document.getElementById("downloadPs1Btn"),
+        downloadJsonBtn: document.getElementById("downloadJsonBtn"),
         silentToggle: document.getElementById("silentToggle"),
         themeToggle: document.getElementById("themeToggle"),
         iconSun: document.querySelector(".icon-sun"),
         iconMoon: document.querySelector(".icon-moon"),
         emptyState: document.getElementById("emptyState"),
         catalogStats: document.getElementById("catalogStats"),
+        heroCount: document.getElementById("heroCount"),
     };
 
     function loadSelection() {
@@ -116,19 +124,124 @@
     function renderTabs() {
         el.tabs.innerHTML = "";
         const searching = state.query.trim().length > 0;
-        CATEGORIES.forEach((cat) => {
+        const abas = [{ key: "home", label: "Início", icon: "home" }, ...CATEGORIES];
+        abas.forEach((cat) => {
             const btn = document.createElement("button");
             btn.className = "tab" + (!searching && cat.key === state.category ? " active" : "");
             btn.type = "button";
             btn.innerHTML = `${tabIconSvg(cat.icon)}<span>${escapeHtml(cat.label)}</span>`;
             btn.addEventListener("click", () => {
-                state.category = cat.key;
-                state.query = "";
-                el.search.value = "";
-                renderTabs();
-                renderGrid();
+                irPara(cat.key);
             });
             el.tabs.appendChild(btn);
+        });
+    }
+
+    function irPara(categoria) {
+        state.category = categoria;
+        state.query = "";
+        el.search.value = "";
+        renderTabs();
+        renderVista();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // A home e a grade sao mutuamente exclusivas: busca ou categoria mostram a
+    // grade; "Inicio" sem busca mostra os destaques.
+    function renderVista() {
+        const buscando = state.query.trim().length > 0;
+        const naHome = state.category === "home" && !buscando;
+        el.home.hidden = !naHome;
+        el.grid.hidden = naHome;
+        if (naHome) {
+            el.emptyState.hidden = true;
+            renderHome();
+        } else {
+            renderGrid();
+        }
+    }
+
+    function appsPorId(ids) {
+        // Preserva a ordem da lista curada e descarta id inexistente em vez de
+        // renderizar card vazio (o CI ja barra isso, aqui e so defesa em runtime).
+        const porId = new Map(APPS.map((a) => [a.id, a]));
+        return ids.map((id) => porId.get(id)).filter(Boolean);
+    }
+
+    function renderHome() {
+        renderPacks();
+        renderDestaques();
+        renderCategoryCards();
+    }
+
+    function renderPacks() {
+        el.packGrid.innerHTML = "";
+        PACKS.forEach((pack) => {
+            const apps = appsPorId(pack.apps);
+            const todosMarcados = apps.length > 0 && apps.every((a) => state.selected.has(a.id));
+
+            const card = document.createElement("article");
+            card.className = "pack-card" + (todosMarcados ? " selected" : "");
+            card.innerHTML = `
+                <div class="pack-head">
+                    ${tabIconSvg(pack.icon)}
+                    <h3>${escapeHtml(pack.label)}</h3>
+                </div>
+                <p class="pack-desc">${escapeHtml(pack.desc)}</p>
+                <div class="pack-icons" aria-hidden="true"></div>
+                <div class="pack-foot">
+                    <span class="pack-count">${apps.length} apps</span>
+                    <button class="btn btn-sm" type="button">${todosMarcados ? "Remover" : "Adicionar"}</button>
+                </div>
+            `;
+
+            const faixa = card.querySelector(".pack-icons");
+            apps.slice(0, 6).forEach((app) => {
+                const img = document.createElement("img");
+                img.src = ICON_BASE + cssSafe(app.id) + ".png";
+                img.alt = "";
+                img.loading = "lazy";
+                img.title = app.name;
+                ligarFallbackIcone(img, app);
+                faixa.appendChild(img);
+            });
+
+            card.querySelector("button").addEventListener("click", () => {
+                const marcar = !todosMarcados;
+                apps.forEach((a) => {
+                    if (marcar) state.selected.add(a.id);
+                    else state.selected.delete(a.id);
+                });
+                saveSelection();
+                updateCount();
+                renderHome();
+            });
+
+            el.packGrid.appendChild(card);
+        });
+    }
+
+    function renderDestaques() {
+        el.destaqueGrid.innerHTML = "";
+        appsPorId(DESTAQUES).forEach((app) => {
+            el.destaqueGrid.appendChild(criarCardApp(app, () => renderHome()));
+        });
+    }
+
+    function renderCategoryCards() {
+        el.catGrid.innerHTML = "";
+        CATEGORIES.filter((c) => c.key !== "all").forEach((cat) => {
+            const total = APPS.filter((a) => a.category === cat.key).length;
+            const btn = document.createElement("button");
+            btn.className = "cat-card";
+            btn.type = "button";
+            btn.innerHTML = `
+                ${tabIconSvg(cat.icon)}
+                <span class="cat-card-label">${escapeHtml(cat.label)}</span>
+                <span class="cat-card-count">${total} apps</span>
+            `;
+            btn.addEventListener("click", () => irPara(cat.key));
+            el.catGrid.appendChild(btn);
         });
     }
 
@@ -152,61 +265,66 @@
         return state.category === "all" || app.category === state.category;
     }
 
+    // Se o CDN estiver fora do ar, ainda existe uma copia dos icones publicada
+    // junto com o site: tenta ela antes de desistir. So depois das duas
+    // falharem o card cai para as iniciais do nome.
+    function ligarFallbackIcone(img, app) {
+        let tentouLocal = ICON_BASE === LOCAL_ICON_BASE;
+        img.addEventListener("error", function aoFalhar() {
+            if (!tentouLocal) {
+                tentouLocal = true;
+                img.src = LOCAL_ICON_BASE + cssSafe(app.id) + ".png";
+                return;
+            }
+            img.removeEventListener("error", aoFalhar);
+            const fallback = document.createElement("span");
+            fallback.className = "card-icon-fallback";
+            fallback.textContent = initials(app.name);
+            img.replaceWith(fallback);
+        });
+    }
+
+    // Um unico construtor de card serve a grade de categoria e os destaques da
+    // home. `aoAlternar` deixa quem chamou re-renderizar o que precisa (a home
+    // precisa atualizar o estado dos packs; a grade, nao).
+    function criarCardApp(app, aoAlternar) {
+        const card = document.createElement("label");
+        card.className = "card" + (state.selected.has(app.id) ? " selected" : "");
+        card.setAttribute("for", "chk-" + cssSafe(app.id));
+
+        card.innerHTML = `
+            <input type="checkbox" id="chk-${cssSafe(app.id)}" ${state.selected.has(app.id) ? "checked" : ""} />
+            <span class="card-icon" aria-hidden="true">
+                <img src="${ICON_BASE}${cssSafe(app.id)}.png" alt="" loading="lazy" />
+            </span>
+            <span class="card-body">
+                <code class="card-tag" title="${escapeHtml(app.id)}">${escapeHtml(app.id)}</code>
+                <span class="card-name">${escapeHtml(app.name)}</span>
+                <span class="card-desc" title="${escapeHtml(app.desc)}">${escapeHtml(app.desc)}</span>
+            </span>
+            <span class="card-check" aria-hidden="true">✓</span>
+        `;
+
+        ligarFallbackIcone(card.querySelector(".card-icon img"), app);
+
+        const checkbox = card.querySelector("input");
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) state.selected.add(app.id);
+            else state.selected.delete(app.id);
+            card.classList.toggle("selected", checkbox.checked);
+            saveSelection();
+            updateCount();
+            if (typeof aoAlternar === "function") aoAlternar();
+        });
+
+        return card;
+    }
+
     function renderGrid() {
         const filtered = APPS.filter(matchesFilter);
         el.grid.innerHTML = "";
         el.emptyState.hidden = filtered.length !== 0;
-
-        filtered.forEach((app) => {
-            const card = document.createElement("label");
-            card.className = "card" + (state.selected.has(app.id) ? " selected" : "");
-            card.setAttribute("for", "chk-" + cssSafe(app.id));
-
-            card.innerHTML = `
-                <input type="checkbox" id="chk-${cssSafe(app.id)}" ${state.selected.has(app.id) ? "checked" : ""} />
-                <span class="card-icon" aria-hidden="true">
-                    <img src="${ICON_BASE}${cssSafe(app.id)}.png" alt="" loading="lazy" />
-                </span>
-                <span class="card-body">
-                    <code class="card-tag" title="${escapeHtml(app.id)}">${escapeHtml(app.id)}</code>
-                    <span class="card-name">${escapeHtml(app.name)}</span>
-                    <span class="card-desc" title="${escapeHtml(app.desc)}">${escapeHtml(app.desc)}</span>
-                </span>
-                <span class="card-check" aria-hidden="true">✓</span>
-            `;
-
-            const icon = card.querySelector(".card-icon img");
-            // Se o CDN estiver fora do ar, ainda existe uma copia dos icones
-            // publicada junto com o site: tenta ela antes de desistir. So depois
-            // das duas falharem o card cai para as iniciais do nome.
-            let tentouLocal = ICON_BASE === LOCAL_ICON_BASE;
-            icon.addEventListener("error", function aoFalhar() {
-                if (!tentouLocal) {
-                    tentouLocal = true;
-                    icon.src = LOCAL_ICON_BASE + cssSafe(app.id) + ".png";
-                    return;
-                }
-                icon.removeEventListener("error", aoFalhar);
-                const fallback = document.createElement("span");
-                fallback.className = "card-icon-fallback";
-                fallback.textContent = initials(app.name);
-                icon.replaceWith(fallback);
-            });
-
-            const checkbox = card.querySelector("input");
-            checkbox.addEventListener("change", () => {
-                if (checkbox.checked) {
-                    state.selected.add(app.id);
-                } else {
-                    state.selected.delete(app.id);
-                }
-                card.classList.toggle("selected", checkbox.checked);
-                saveSelection();
-                updateCount();
-            });
-
-            el.grid.appendChild(card);
-        });
+        filtered.forEach((app) => el.grid.appendChild(criarCardApp(app)));
     }
 
     function cssSafe(str) {
@@ -356,16 +474,75 @@
         // entao o arquivo baixado ja funciona de primeira, sem Unblock-File e sem bypass.
         const encoded = toBase64Utf16LE(el.scriptOutput.value);
         const batContent = `@echo off\r\npowershell -NoProfile -EncodedCommand ${encoded}\r\npause\r\n`;
+        baixarArquivo(batContent, "instalar-apps.bat", "text/plain;charset=utf-8");
+    }
 
-        const blob = new Blob([batContent], { type: "text/plain;charset=utf-8" });
+    // --- Formatos de download ------------------------------------------------
+    // Alem do .bat (duplo clique, ja funcionava), o painel oferece:
+    //   .ps1  -> para quem versiona/edita o script antes de rodar
+    //   .json -> consumido por "winget import", o formato nativo da Microsoft
+    //
+    // Sobre .exe: NAO e gerado aqui, de proposito. Compilar binario exige
+    // toolchain (impossivel no navegador) e a alternativa -- concatenar um stub
+    // pre-compilado com o payload -- produziria um executavel sem assinatura
+    // que le o proprio final e dispara PowerShell: exatamente a assinatura
+    // comportamental que SmartScreen e antivirus bloqueiam. O .bat entrega o
+    // mesmo duplo clique sem nenhuma dessas desvantagens. Ver REVISAO.md.
+
+    function baixarArquivo(conteudo, nome, mime) {
+        const blob = new Blob([conteudo], { type: mime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "instalar-apps.bat";
+        a.download = nome;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+    }
+
+    function downloadPs1() {
+        // BOM UTF-8: sem ele o PowerShell 5.1 (padrao do Windows) le o arquivo
+        // como ANSI e os acentos das mensagens viram lixo no console.
+        baixarArquivo("\ufeff" + el.scriptOutput.value, "instalar-apps.ps1",
+                      "text/plain;charset=utf-8");
+    }
+
+    function buildWingetImport() {
+        // Formato aceito por "winget import -i arquivo.json".
+        // Fontes diferentes (winget x msstore) exigem blocos Sources separados.
+        const chosen = APPS.filter((a) => state.selected.has(a.id));
+        const porFonte = new Map();
+        chosen.forEach((app) => {
+            const fonte = app.source || "winget";
+            if (!porFonte.has(fonte)) porFonte.set(fonte, []);
+            porFonte.get(fonte).push({ PackageIdentifier: app.id });
+        });
+
+        const IDENTIFIER = { winget: "Microsoft.Winget.Source_8wekyb3d8bbwe",
+                             msstore: "Microsoft.Winget.MSStore.Source_8wekyb3d8bbwe" };
+        const ARGUMENT = { winget: "https://cdn.winget.microsoft.com/cache",
+                           msstore: "https://storeedgefd.dsx.mp.microsoft.com/v9.0" };
+
+        return JSON.stringify({
+            "$schema": "https://aka.ms/winget-packages.schema.2.0.json",
+            CreationDate: new Date().toISOString(),
+            Sources: [...porFonte.entries()].map(([fonte, pacotes]) => ({
+                Packages: pacotes,
+                SourceDetails: {
+                    Argument: ARGUMENT[fonte] || ARGUMENT.winget,
+                    Identifier: IDENTIFIER[fonte] || IDENTIFIER.winget,
+                    Name: fonte,
+                    Type: fonte === "msstore" ? "Microsoft.Rest" : "Microsoft.PreIndexed.Package",
+                },
+            })),
+            WinGetVersion: "1.9.0",
+        }, null, 2);
+    }
+
+    function downloadWingetImport() {
+        baixarArquivo(buildWingetImport(), "winget-packages.json",
+                      "application/json;charset=utf-8");
     }
 
     function clearSelection() {
@@ -379,7 +556,7 @@
         el.search.addEventListener("input", (e) => {
             state.query = e.target.value;
             renderTabs();
-            renderGrid();
+            renderVista();
         });
         el.clearBtn.addEventListener("click", clearSelection);
         el.generateBtn.addEventListener("click", openPanel);
@@ -389,6 +566,8 @@
         });
         el.copyBtn.addEventListener("click", copyScript);
         el.downloadBtn.addEventListener("click", downloadScript);
+        el.downloadPs1Btn.addEventListener("click", downloadPs1);
+        el.downloadJsonBtn.addEventListener("click", downloadWingetImport);
         el.silentToggle.addEventListener("change", () => {
             el.scriptOutput.value = buildScript();
         });
@@ -397,13 +576,15 @@
 
     function renderCatalogStats() {
         const totalCategories = CATEGORIES.length - 1; // exclui "Todos"
-        el.catalogStats.textContent = `· ${APPS.length} aplicativos em ${totalCategories} categorias`;
+        el.catalogStats.textContent =
+            `· ${APPS.length} aplicativos em ${totalCategories} categorias · ${PACKS.length} pacotes prontos`;
+        if (el.heroCount) el.heroCount.textContent = String(APPS.length);
     }
 
     function init() {
         initTheme();
         renderTabs();
-        renderGrid();
+        renderVista();
         updateCount();
         renderCatalogStats();
         bindEvents();
