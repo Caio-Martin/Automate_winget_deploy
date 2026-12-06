@@ -1,0 +1,56 @@
+name: Testes
+
+# O deploy-pages.yml roda a suite, mas so dispara em push na main -- ou seja,
+# nenhum PR era guardado pelos testes, incluindo os de feature -> dev. Este
+# workflow fecha essa lacuna: a bateria roda em todo PR e em todo push nas
+# branches de integracao, antes de qualquer merge.
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Bateria de testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Termo proibido: arquivos, mensagens de commit e nome da branch.
+      - name: Conferir termos proibidos
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          bash scripts/termos-proibidos.sh arvore
+          if [ -n "$BASE" ]; then bash scripts/termos-proibidos.sh historico "origin/$BASE"; fi
+          if echo "$BRANCH" | grep -qi "win""stall"; then echo "ERRO: nome da branch" >&2; exit 1; fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar dependencias de teste
+        run: npm ci --no-audit --no-fund
+
+      - name: Rodar a bateria
+        run: npm test
+
+      # Instalador .exe: testa a leitura da lista pelo nome do arquivo
+      # (inclusive contra o nomeExe() do site) e compila com icone e versao.
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: stub/go.mod
+          cache-dependency-path: stub/go.sum
+
+      - name: Testar o stub do .exe
+        run: npm run test:stub
+
+      - name: Compilar o stub para Windows
+        run: npm run build:stub && ls -la src/assets/bin/
