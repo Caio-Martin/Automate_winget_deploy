@@ -200,9 +200,9 @@ test("deploy: publica robots.txt e favicon.ico e roda o seo.js", () => {
 
 // ===== Catalogo: clientes OpenVPN ==========================================
 
-test("catalogo: clientes OpenVPN presentes, em Utilitarios, com icone", () => {
+test("catalogo: OpenVPN, AnyDesk e TeamViewer presentes, em Utilitarios, com icone", () => {
     const { APPS } = seo.carregarCatalogo(path.join(RAIZ, "src/js/apps.js"));
-    for (const id of ["OpenVPNTechnologies.OpenVPNConnect", "OpenVPNTechnologies.OpenVPN"]) {
+    for (const id of ["OpenVPNTechnologies.OpenVPNConnect", "OpenVPNTechnologies.OpenVPN", "AnyDesk.AnyDesk", "TeamViewer.TeamViewer"]) {
         const a = APPS.find((x) => x.id === id);
         assert.ok(a, `${id} ausente`);
         assert.equal(a.category, "utilities");

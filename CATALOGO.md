@@ -5,13 +5,13 @@
 Lista completa dos softwares disponíveis no **WinGet Toolkit**, com o ícone exibido
 na interface e o *Package Identifier* usado na instalação.
 
-**74 aplicativos** em **6 categorias**.
+**76 aplicativos** em **6 categorias**.
 
 ## Índice
 
 - [Essencial](#essencial) — 5 aplicativos
 - [Navegadores](#navegadores) — 5 aplicativos
-- [Utilitários](#utilitários) — 27 aplicativos
+- [Utilitários](#utilitários) — 29 aplicativos
 - [Desenvolvimento](#desenvolvimento) — 18 aplicativos
 - [Comunicação](#comunicação) — 5 aplicativos
 - [Mídia & Jogos](#mídia--jogos) — 14 aplicativos
@@ -65,6 +65,8 @@ na interface e o *Package Identifier* usado na instalação.
 | <img src="src/assets/apps/Cloudflare-Warp.png" width="28" alt="" /> | **Cloudflare WARP** | `Cloudflare.Warp` | VPN e DNS seguro da Cloudflare | winget |
 | <img src="src/assets/apps/OpenVPNTechnologies-OpenVPNConnect.png" width="28" alt="" /> | **OpenVPN Connect** | `OpenVPNTechnologies.OpenVPNConnect` | Cliente VPN oficial (perfis .ovpn e Access Server) | winget |
 | <img src="src/assets/apps/OpenVPNTechnologies-OpenVPN.png" width="28" alt="" /> | **OpenVPN** | `OpenVPNTechnologies.OpenVPN` | Cliente VPN comunitário (OpenVPN GUI) | winget |
+| <img src="src/assets/apps/AnyDesk-AnyDesk.png" width="28" alt="" /> | **AnyDesk** | `AnyDesk.AnyDesk` | Acesso remoto e suporte a distância | winget |
+| <img src="src/assets/apps/TeamViewer-TeamViewer.png" width="28" alt="" /> | **TeamViewer** | `TeamViewer.TeamViewer` | Acesso remoto e suporte a distância | winget |
 | <img src="src/assets/apps/XPDCCXDN26VNBT.png" width="28" alt="" /> | **Dell SupportAssist** | `XPDCCXDN26VNBT` | Diagnóstico e drivers para PCs Dell | Microsoft Store |
 | <img src="src/assets/apps/9WZDNCRFJ4MV.png" width="28" alt="" /> | **Lenovo Vantage** | `9WZDNCRFJ4MV` | Diagnóstico e drivers para PCs Lenovo | Microsoft Store |
 
@@ -126,11 +128,11 @@ na interface e o *Package Identifier* usado na instalação.
 | --- | ---: |
 | Essencial | 5 |
 | Navegadores | 5 |
-| Utilitários | 27 |
+| Utilitários | 29 |
 | Desenvolvimento | 18 |
 | Comunicação | 5 |
 | Mídia & Jogos | 14 |
-| **Total** | **74** |
+| **Total** | **76** |
 
 ## Observações
 
