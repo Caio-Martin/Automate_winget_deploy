@@ -340,48 +340,69 @@ test("bat: payload codificado nao contem espaco nem aspa (o bug que quebrava o .
 });
 
 // ===== BATERIA 5b — instalador .exe =========================================
+// A lista vai no NOME do arquivo (win-auto_<codigos>.exe); o
+// binario e o mesmo para todo mundo. Formato espelhado em stub/config.go.
 
-function montarExeDoSite() {
-    const ctx = { TextEncoder, DataView, Uint8Array };
+function nomeExeDoSite() {
+    const ctx = {};
     vm.createContext(ctx);
-    vm.runInContext(`const EXE_MAGIC = "WGTKCFG1";\n${extrairFuncao("montarExe")}`, ctx);
-    return ctx.montarExe;
+    vm.runInContext(extrairFuncao("nomeExe"), ctx);
+    return ctx.nomeExe;
 }
 
-// Le o trailer como o stub Go faz (stub/config.go), mas em JS.
-function lerTrailer(buf) {
-    const b = Buffer.from(buf);
-    assert.equal(b.subarray(b.length - 8).toString("latin1"), "WGTKCFG1", "magic ausente no fim");
-    const n = b.readUInt32LE(b.length - 12);
-    return JSON.parse(b.subarray(b.length - 12 - n, b.length - 12).toString("utf8"));
+// Decodifica como o stub Go faz, mas em JS.
+function lerNome(nome) {
+    const m = nome.match(/win-auto_1([si])([0-9a-v]+)\.exe$/);
+    assert.ok(m, `nome fora do formato: ${nome}`);
+    const codigos = [];
+    [...m[2]].forEach((ch, i) => {
+        const v = "0123456789abcdefghijklmnopqrstuv".indexOf(ch);
+        for (let b = 0; b < 5; b++) if ((v >> b) & 1) codigos.push(i * 5 + b);
+    });
+    return { silent: m[1] === "s", codigos };
 }
 
-test("exe: stub fica intacto e a config vai no fim com trailer", () => {
-    const montarExe = montarExeDoSite();
-    const stub = new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 7, 7, 7]);
-    const cfg = { v: 1, silent: true, apps: [{ id: "7zip.7zip", name: "7-Zip", source: "winget" }] };
-    const exe = montarExe(stub, cfg);
-    assert.deepEqual(Array.from(exe.subarray(0, stub.length)), Array.from(stub), "stub alterado");
-    assert.deepEqual(lerTrailer(exe), cfg);
+test("exe: todo app tem codigo n unico e estavel", () => {
+    const { CODIGOS_APOSENTADOS } = new Function(lerTexto("src/js/apps.js") + ";return { CODIGOS_APOSENTADOS };")();
+    const ns = APPS.map((a) => a.n);
+    ns.forEach((n, i) => assert.ok(Number.isInteger(n) && n >= 1 && n <= 1000, `${APPS[i].id} sem codigo valido`));
+    assert.equal(new Set(ns).size, ns.length, "codigo n repetido");
+    ns.forEach((n) => assert.ok(!CODIGOS_APOSENTADOS.includes(n), `codigo ${n} aposentado em uso`));
 });
 
-test("exe: tamanho no trailer conta BYTES UTF-8, nao caracteres", () => {
-    // "Mídia & Criação" tem 15 caracteres e 18 bytes; usar .length da string
-    // faria o stub cortar o JSON no meio.
-    const montarExe = montarExeDoSite();
-    const cfg = { v: 1, silent: false, apps: [{ id: "A.B", name: "Mídia & Criação", source: "winget" }] };
-    assert.deepEqual(lerTrailer(montarExe(new Uint8Array([0x4d, 0x5a]), cfg)), cfg);
+test("exe: codigos ja publicados nao mudam (instaladores baixados dependem deles)", () => {
+    // Amostra fixa: se alguem renumerar o catalogo, instaladores antigos
+    // passariam a instalar outros apps. Nunca altere estes valores.
+    const fixos = { "Google.Chrome": 1, "7zip.7zip": 11, "VideoLAN.VLC": 63, "GOG.Galaxy": 76 };
+    for (const [id, n] of Object.entries(fixos)) {
+        assert.equal(APPS.find((a) => a.id === id).n, n, `codigo de ${id} mudou`);
+    }
 });
 
-test("exe: config do site usa so id/nome/fonte de apps do catalogo", () => {
-    const ctx = montarAmbiente(["Google.Chrome", "9NKSQGP7F2NH"]);
-    vm.runInContext(extrairFuncao("buildExeConfig") + "\n" +
-        "function appsSelecionados(){ return APPS.filter(a => state.selected.has(a.id)); }", ctx);
-    const cfg = ctx.buildExeConfig();
-    assert.equal(cfg.v, 1);
-    assert.equal(cfg.silent, true);
-    assert.deepEqual(cfg.apps.map((a) => a.source).sort(), ["msstore", "winget"]);
-    cfg.apps.forEach((a) => assert.deepEqual(Object.keys(a).sort(), ["id", "name", "source"]));
+test("exe: nome do arquivo leva a lista e o modo, e volta igual", () => {
+    const nomeExe = nomeExeDoSite();
+    const escolhidos = APPS.filter((a) => ["Google.Chrome", "9NKSQGP7F2NH", "GOG.Galaxy"].includes(a.id));
+    const silencioso = lerNome(nomeExe(escolhidos, true));
+    assert.equal(silencioso.silent, true);
+    assert.deepEqual(silencioso.codigos, escolhidos.map((a) => a.n).sort((x, y) => x - y));
+    assert.equal(lerNome(nomeExe(escolhidos, false)).silent, false);
+});
+
+test("exe: catalogo inteiro cabe num nome curto", () => {
+    const nome = nomeExeDoSite()(APPS, true);
+    assert.ok(nome.length <= 40, `nome com ${nome.length} caracteres: ${nome}`);
+    assert.equal(lerNome(nome).codigos.length, APPS.length);
+});
+
+test("exe: stub/catalogo.go esta em dia com apps.js", () => {
+    const { gerar } = require("../scripts/catalogo-stub.js");
+    assert.equal(lerTexto("stub/catalogo.go"), gerar(), "rode: node scripts/catalogo-stub.js");
+});
+
+test("exe: o site baixa o mesmo binario para todo mundo (nada colado no arquivo)", () => {
+    const corpo = APP_JS.slice(APP_JS.indexOf("async function downloadExe("));
+    assert.match(corpo, /baixarArquivo\(exe, nomeExe\(/);
+    assert.doesNotMatch(APP_JS, /montarExe|WGTKCFG1/);
 });
 
 // ===== BATERIA 6 — HTML, CSS e CSP ========================================

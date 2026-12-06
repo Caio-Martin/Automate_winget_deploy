@@ -19,17 +19,17 @@ funcionar localmente, compile o stub antes (`npm run build:stub`).
 
 ```bash
 npm install          # instala o jsdom (só para teste)
-npm test             # 86 testes em JS
+npm test             # 89 testes em JS
 npm run test:stub    # 8 testes do instalador em Go
-npm run build:stub   # compila src/assets/bin/winget-toolkit-stub.exe
+npm run build:stub   # compila src/assets/bin/winget-toolkit-stub.exe com ícone e versão
 ```
 
 | Arquivo | O que cobre |
 |---|---|
-| `tests/toolkit.test.js` | Catálogo e pacotes, geração do `.ps1`, `.bat` e `.json`, escaping contra injeção, `.exe` (trailer), CSP, CSS, regressões achadas no Windows real, textos sem traço, footer |
+| `tests/toolkit.test.js` | Catálogo e pacotes, geração do `.ps1`, `.bat` e `.json`, escaping contra injeção, `.exe` (nome do arquivo e códigos dos apps), CSP, CSS, regressões achadas no Windows real, textos sem traço, footer |
 | `tests/integracao.test.js` | Página real no jsdom: abas, aba Pacotes, busca, seleção, botão Instalar, tela de instalação, downloads, `localStorage` |
 | `tests/seo.test.js` | Metadados, `robots.txt`, sitemap, lista estática do deploy, ícones |
-| `stub/config_test.go` | Leitura e validação da lista dentro do `.exe`, inclusive ponta a ponta com o `montarExe()` do site |
+| `stub/config_test.go` | Leitura da lista pelo nome do `.exe`, arquivo renomeado, " (1)" do navegador, catálogo hostil e ponta a ponta com o `nomeExe()` do site |
 
 O CI roda tudo em todo PR. O deploy só publica se a bateria passar.
 
@@ -46,13 +46,17 @@ internet (SmartScreen e UAC) e listas de 10 a 40 apps. Resultado e bugs corrigid
 2. Acrescente em `APPS`, em `src/js/apps.js`:
 
    ```js
-   { id: "Fabricante.Pacote", name: "Nome exibido", category: "utilities", desc: "Descrição curta" },
+   { id: "Fabricante.Pacote", n: 77, name: "Nome exibido", category: "utilities", desc: "Descrição curta" },
    ```
+
+   `n` é o código do app no nome do instalador `.exe`: use o maior `n` existente + 1. **Nunca mude
+   nem reaproveite um `n`**, porque instaladores já baixados dependem dele. Ao remover um app,
+   anote o `n` dele em `CODIGOS_APOSENTADOS`.
 
    Para app da Microsoft Store, use o ID da Store e `source: "msstore"`.
 3. Salve o ícone em `src/assets/apps/<id com pontos trocados por hífen>.png`, de preferência 512 px
    (ex.: `Google.Chrome` usa `Google-Chrome.png`).
-4. Atualize o [CATALOGO.md](../CATALOGO.md) e rode `npm test`. O deploy falha se faltar ícone,
+4. Rode `npm run catalogo:stub` (atualiza `stub/catalogo.go`), atualize o [CATALOGO.md](../CATALOGO.md) e rode `npm test`. O deploy falha se faltar ícone,
    nome, descrição ou se a categoria não existir.
 
 Os ícones vêm do site oficial de cada fabricante (favicon em alta resolução ou logo público). São

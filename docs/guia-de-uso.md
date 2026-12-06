@@ -73,7 +73,8 @@ desmarcada, a maioria dos pacotes instala sem perguntar nada, porque esse é o p
 
 ## 5. Rodar o instalador `.exe`
 
-1. Baixe o `win-auto.exe` e dê dois cliques.
+1. Baixe o arquivo (o nome é algo como `win-auto_1s00i0g.exe`) e dê dois cliques. **Não renomeie:**
+   a lista de apps vai no nome do arquivo. O ícone é o logo do WinGet Toolkit.
 2. Como o arquivo não tem assinatura digital, o Windows mostra **"O Windows protegeu o
    computador"**. Clique em **Mais informações**:
 
@@ -150,7 +151,8 @@ O `.exe`, o `.bat` e o `.ps1` terminam com um resumo app por app:
 | falhou (código ...) | Outro erro do winget ou do instalador | Não |
 
 Para quem automatiza: os três saem com código **0** quando tudo deu certo e **1** quando algum app
-falhou. O `.exe` usa também 2 (lista inválida), 3 (administrador recusado) e 4 (winget não encontrado).
+falhou. O `.exe` usa também 2 (lista inválida ou arquivo renomeado), 3 (administrador recusado) e 4
+(winget não encontrado).
 
 ## 10. No celular
 
@@ -166,6 +168,7 @@ no cabeçalho; as abas viram uma linha com rolagem lateral.
 | Sintoma | Causa e solução |
 |---|---|
 | "winget não encontrado" | Atualize o **Instalador de Aplicativo** (App Installer) pela Microsoft Store |
+| "não achei a lista de apps no nome deste arquivo" | O `.exe` foi renomeado. Baixe de novo pelo site e mantenha o nome |
 | "A permissão de administrador foi recusada" | O pedido de administrador foi negado. Rode de novo e clique em Sim |
 | Um app falhou com "outro instalador em andamento" | Espere o Windows Update terminar e rode de novo; o que já foi instalado aparece como "já instalado" |
 | O `.ps1` não abre ao dar dois cliques | Use botão direito > Executar com o PowerShell (seção 7) |

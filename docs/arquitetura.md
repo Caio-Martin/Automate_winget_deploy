@@ -13,12 +13,12 @@ Tudo o que o usuário baixa é gerado no navegador.
 ```
  navegador                                     PC de destino (Windows)
  ┌──────────────────────────────┐              ┌────────────────────────────────┐
- │ apps.js  (catálogo)          │              │ win-auto.exe / .bat / .ps1     │
+ │ apps.js  (catálogo)          │              │ win-auto_….exe / .bat / .ps1   │
  │ app.js   (interface)         │  download    │   pede administrador (UAC)     │
  │   ├ buildScript()  -> .ps1   ├─────────────►│   winget install --id ... -e   │
  │   ├ .bat  (EncodedCommand)   │              │   resumo app por app           │
  │   ├ buildWingetImport() .json│              │ winget-packages.json           │
- │   └ montarExe() stub + lista │              │   winget import ...            │
+ │   └ nomeExe() lista no nome  │              │   winget import ...            │
  └──────────────────────────────┘              └────────────────────────────────┘
 ```
 
@@ -27,11 +27,13 @@ Tudo o que o usuário baixa é gerado no navegador.
 | Arquivo | Papel |
 |---|---|
 | `index.html` | Estrutura da página, metadados de SEO e política de segurança (CSP) |
-| `src/js/apps.js` | `CATEGORIES`, `APPS` (catálogo), `PACKS` (pacotes prontos) e `DESTAQUES` (mais usados) |
+| `src/js/apps.js` | `CATEGORIES`, `APPS` (catálogo, com o código fixo `n` de cada app), `PACKS` (pacotes prontos) e `DESTAQUES` (mais usados) |
 | `src/js/app.js` | Interface (abas, aba Pacotes, busca, seleção, tela de instalação) e geradores |
 | `src/css/style.css` | Visual com variáveis de tema (claro e escuro) e layout responsivo |
 | `stub/` | Instalador `.exe` em Go |
 | `scripts/seo.js` | Passo do deploy que gera `sitemap.xml` e a lista estática dos apps |
+| `scripts/catalogo-stub.js` | Gera `stub/catalogo.go` (códigos dos apps) a partir de `apps.js` |
+| `scripts/build-stub.sh` | Compila o `.exe` com ícone e dados de versão |
 
 ## Interface
 
@@ -74,29 +76,41 @@ execução do PowerShell não se aplica. Foi testado com 40 apps (linha de 16 mi
 
 JSON no esquema `winget-packages.schema.2.0`, com um bloco `Sources` por fonte (`winget` e `msstore`).
 
-### `.exe` sem servidor (`montarExe`)
+### `.exe` sem servidor: a lista vai no nome do arquivo
 
-O site de referência monta o `.exe` num servidor e assina. Aqui o site é estático, então:
+O site de referência monta e assina um `.exe` por pedido num servidor. Aqui o site é estático e o `.exe` é
+**o mesmo arquivo para todo mundo**; a lista de apps vai no **nome** dele.
 
-1. O CI compila `stub/` (Go) para Windows e publica o binário em `src/assets/bin/`. Nenhum binário
-   fica no repositório.
-2. Ao clicar em baixar, o navegador busca esse stub e cola a lista no fim:
+1. Cada app tem um código fixo `n` em `apps.js` (nunca muda nem é reaproveitado; códigos de apps
+   removidos ficam em `CODIGOS_APOSENTADOS`).
+2. `scripts/catalogo-stub.js` gera `stub/catalogo.go` com esses códigos. O teste falha se o arquivo
+   gerado estiver desatualizado.
+3. `scripts/build-stub.sh` compila `stub/` (Go) para Windows com ícone do logo, versão do
+   `package.json`, nome do produto e copyright (go-winres). Nenhum binário fica no repositório.
+4. Ao clicar em baixar, o navegador busca o `.exe` e salva com o nome gerado por `nomeExe()`:
 
    ```
-   [stub .exe][JSON da lista][tamanho do JSON: uint32 little endian]["WGTKCFG1"]
+   win-auto_<versão "1"><modo "s" silencioso | "i" interativo><códigos em base 32>.exe
    ```
 
-3. Ao rodar, o stub lê o próprio arquivo de trás para frente, valida a lista (ID no formato do
-   winget, fonte `winget` ou `msstore`, lista não vazia, tamanho coerente) e só então executa.
-4. Ele se reabre como administrador (`ShellExecute` com `runas`), roda o winget app por app com as
+   Os códigos são um mapa de bits: o caractere *i* guarda os bits 5*i* a 5*i*+4, e o bit *k* ligado
+   significa o app de código *k*. O catálogo inteiro (76 apps) cabe em 16 caracteres.
+5. Ao rodar, o `.exe` lê o próprio nome (ignora o " (1)" que o navegador acrescenta em download
+   repetido), confere os apps no catálogo embutido e só então executa. Código que não existe mais
+   no catálogo é avisado e pulado. Arquivo renomeado dá erro claro pedindo para baixar de novo.
+6. Ele se reabre como administrador (`ShellExecute` com `runas`), roda o winget app por app com as
    mesmas opções do script, mostra o resumo e grava o log em `%TEMP%`.
+
+**Por que o nome e não o conteúdo:** com um único binário, o antivírus e o SmartScreen acumulam
+reputação num só hash, e o arquivo pode ser assinado. Colar dados no fim de um `.exe` assinado
+invalida a assinatura.
 
 Códigos de saída do `.exe`: 0 sucesso, 1 algum app falhou, 2 lista inválida, 3 administrador
 recusado, 4 winget não encontrado.
 
 **Sem assinatura digital**, o Windows mostra o SmartScreen na primeira execução. Para tirar o
-aviso seria preciso um certificado de assinatura de código; o build do CI já está pronto para
-receber essa etapa ([detalhes](../REVISAO.md)).
+aviso é preciso um certificado de assinatura de código; como o binário é único, basta assinar
+uma vez por versão no CI ([detalhes](../REVISAO.md)).
 
 ## Segurança
 
