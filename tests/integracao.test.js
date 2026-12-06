@@ -96,8 +96,7 @@ test("integracao: a home monta packs, destaques e categorias", SE_TEM_JSDOM, () 
     assert.ok(maior.itens <= 5, "pacote listou mais de 5 apps");
     if (maior.total > 5) assert.match(maior.mais, new RegExp(`\\+${maior.total - 5} mais`));
 
-    // Hero e estatisticas preenchidos pelo JS
-    assert.match(d.getElementById("heroCount").textContent, /^\d+$/);
+    // Estatisticas preenchidas pelo JS
     assert.match(d.getElementById("catalogStats").textContent, /pacotes prontos/);
 });
 
@@ -130,12 +129,93 @@ test("integracao: clicar em 'Adicionar' no pack seleciona todos os apps dele", S
 
 test("integracao: clicar num card de 'Mais usados' seleciona o app", SE_TEM_JSDOM, () => {
     const d = montarPagina().document;
-    d.querySelector("#destaqueGrid .card-mini input").click();
+    const botao = () => d.querySelector("#destaqueGrid .card-mini .sel-check");
+    assert.equal(botao().getAttribute("aria-pressed"), "false");
+    botao().click();
     assert.match(d.getElementById("selectedCount").textContent, /^1 selecionado/);
     assert.ok(d.querySelector("#destaqueGrid .card-mini").classList.contains("selected"),
-        "card nao ficou marcado depois de re-renderizar");
+        "card nao ficou marcado");
+    assert.equal(botao().getAttribute("aria-pressed"), "true", "botao redondo nao refletiu a selecao");
+    assert.match(botao().getAttribute("aria-label"), /^Remover /);
     assert.ok(d.querySelector("#destaqueGrid .card-mini-pub").textContent.length > 0,
         "fabricante vazio");
+});
+
+// --- Selecao no padrao do winstall -------------------------------------------
+
+test("integracao: barra de selecao so aparece com algo marcado", SE_TEM_JSDOM, () => {
+    const d = montarPagina().document;
+    const barra = d.getElementById("selectionBar");
+    assert.equal(barra.hidden, true, "barra visivel sem nada selecionado");
+    d.querySelector("#destaqueGrid .card-mini").click();
+    assert.equal(barra.hidden, false, "barra nao apareceu ao selecionar");
+    assert.equal(d.querySelectorAll("#selThumbs .sel-thumb").length, 1, "miniatura do app ausente");
+    d.querySelector("#destaqueGrid .card-mini").click();
+    assert.equal(barra.hidden, true, "barra nao sumiu ao desmarcar o ultimo");
+});
+
+test("integracao: barra mostra no maximo 5 miniaturas", SE_TEM_JSDOM, () => {
+    const d = montarPagina().document;
+    d.querySelectorAll("#destaqueGrid .card-mini").forEach((c, i) => { if (i < 8) c.click(); });
+    assert.equal(d.querySelectorAll("#selThumbs .sel-thumb").length, 5);
+    assert.match(d.getElementById("selectedCount").textContent, /^8 selecionados/);
+});
+
+test("integracao: o mesmo app fica marcado na grade e nos destaques", SE_TEM_JSDOM, () => {
+    const w = montarPagina();
+    const d = w.document;
+    const chrome = d.querySelector('#destaqueGrid [data-app-id="Google.Chrome"]');
+    chrome.click();
+    const busca = d.getElementById("searchInput");
+    busca.value = "chrome";
+    busca.dispatchEvent(new w.Event("input"));
+    const naGrade = d.querySelector('#appGrid [data-app-id="Google.Chrome"]');
+    assert.ok(naGrade.classList.contains("selected"), "grade nao mostra o app ja selecionado");
+    naGrade.querySelector(".sel-check").click();
+    assert.match(d.getElementById("selectedCount").textContent, /^0 selecionado/);
+});
+
+test("integracao: bandeja abre, lista os apps e remove pelo X", SE_TEM_JSDOM, () => {
+    const d = montarPagina().document;
+    const cards = d.querySelectorAll("#destaqueGrid .card-mini");
+    cards[0].click();
+    cards[1].click();
+    const bandeja = d.getElementById("selTray");
+    assert.equal(bandeja.hidden, true);
+    d.getElementById("selToggle").click();
+    assert.equal(bandeja.hidden, false, "bandeja nao abriu");
+    assert.equal(d.getElementById("selToggle").getAttribute("aria-expanded"), "true");
+    assert.equal(d.querySelectorAll("#selTrayList li").length, 2);
+    d.querySelector("#selTrayList .sel-tray-x").click();
+    assert.equal(d.querySelectorAll("#selTrayList li").length, 1, "X nao removeu o app");
+    assert.match(d.getElementById("selectedCount").textContent, /^1 selecionado/);
+    d.getElementById("clearAllBtn").click();
+    assert.equal(d.getElementById("selectionBar").hidden, true, "'Limpar tudo' nao zerou");
+});
+
+test("integracao: tela de instalacao troca de formato pelas abas", SE_TEM_JSDOM, () => {
+    const d = montarPagina().document;
+    d.querySelector("#packGrid .pack-card button").click();
+    d.getElementById("generateBtn").click();
+    assert.equal(d.getElementById("homeView").hidden, true, "home deveria sumir na tela de instalacao");
+    const pane = (f) => d.querySelector(`.fmt-pane[data-pane="${f}"]`);
+    assert.equal(pane("exe").hidden, false, "aba padrao deveria ser o instalador .exe (como no winstall)");
+    assert.equal(pane("bat").hidden, true);
+    d.querySelector('.fmt-tab[data-fmt="json"]').click();
+    assert.equal(pane("json").hidden, false);
+    assert.equal(pane("bat").hidden, true);
+    assert.ok(JSON.parse(d.getElementById("jsonOutput").value).Sources.length > 0, "JSON vazio na aba");
+    assert.match(d.getElementById("selAppsTitle").textContent, /Apps selecionados \(\d+\)/);
+});
+
+test("integracao: remover o ultimo app na tela de instalacao volta para a home", SE_TEM_JSDOM, () => {
+    const d = montarPagina().document;
+    d.querySelector("#destaqueGrid .card-mini").click();
+    d.getElementById("generateBtn").click();
+    assert.equal(d.getElementById("scriptPanel").hidden, false);
+    d.querySelector("#selApps .sel-tray-x").click();
+    assert.equal(d.getElementById("scriptPanel").hidden, true, "tela de instalacao ficou vazia aberta");
+    assert.equal(d.getElementById("homeView").hidden, false);
 });
 
 test("integracao: clicar em 'Remover' desfaz a selecao do pack", SE_TEM_JSDOM, () => {
