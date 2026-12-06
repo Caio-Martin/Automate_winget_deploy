@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WinGet Toolkit — Instalador de Softwares</title>
+    <title>WinGet Toolkit — Instale vários programas de uma vez no Windows</title>
 
     <!-- O GitHub Pages nao permite cabecalhos proprios, entao a politica vai
          pela meta tag. A pagina nao tem dependencias: o unico recurso externo
@@ -13,17 +13,52 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.jsdelivr.net data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-    <meta name="description" content="Selecione softwares e gere um script PowerShell pronto para instalar tudo de uma vez via winget. Roda inteiro no navegador, sem servidor." />
+    <meta name="description" content="Escolha os programas e instale tudo de uma vez no Windows via winget: baixe um instalador .exe, .bat, PowerShell ou winget import. Grátis e sem cadastro." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#0b0e14" />
+    <!-- Endereco unico do site. O github.io redireciona para ca; sem isto o
+         Google pode indexar as duas URLs como paginas duplicadas. -->
+    <link rel="canonical" href="https://winget.caiomartin.dev/" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="WinGet Toolkit — Instalador de Softwares" />
-    <meta property="og:description" content="Marque os programas que quer e receba um script pronto para colar no PowerShell. Instala tudo de uma vez via winget." />
-    <meta property="og:image" content="https://caio-martin.github.io/Automate_winget_deploy/src/assets/brand/logo.svg" />
-    <meta property="og:url" content="https://caio-martin.github.io/Automate_winget_deploy/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:site_name" content="WinGet Toolkit" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:title" content="WinGet Toolkit — instale vários programas de uma vez no Windows" />
+    <meta property="og:description" content="Marque os programas e baixe um instalador .exe, .bat, PowerShell ou winget import. Instala tudo de uma vez via winget." />
+    <!-- PNG 1200x630: WhatsApp, LinkedIn, X e Telegram nao exibem SVG. -->
+    <meta property="og:image" content="https://winget.caiomartin.dev/src/assets/brand/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="WinGet Toolkit: escolha os programas e instale tudo de uma vez no Windows" />
+    <meta property="og:url" content="https://winget.caiomartin.dev/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="WinGet Toolkit — instale vários programas de uma vez no Windows" />
+    <meta name="twitter:description" content="Marque os programas e baixe um instalador .exe, .bat, PowerShell ou winget import." />
+    <meta name="twitter:image" content="https://winget.caiomartin.dev/src/assets/brand/og-image.png" />
+
+    <!-- Dados estruturados (schema.org). type=application/ld+json e bloco de
+         dados, nao script executavel: a CSP (script-src 'self') nao bloqueia. -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "WinGet Toolkit",
+        "url": "https://winget.caiomartin.dev/",
+        "description": "Escolha os programas e instale tudo de uma vez no Windows via winget: instalador .exe, .bat, PowerShell ou winget import.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows 10, Windows 11",
+        "inLanguage": "pt-BR",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" },
+        "image": "https://winget.caiomartin.dev/src/assets/brand/og-image.png",
+        "author": { "@type": "Person", "name": "Caio Martin", "url": "https://github.com/Caio-Martin" },
+        "sameAs": ["https://github.com/Caio-Martin/Automate_winget_deploy"]
+    }
+    </script>
 
     <link rel="icon" type="image/svg+xml" href="src/assets/brand/logo.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="src/assets/brand/icon-192.png" />
+    <link rel="apple-touch-icon" href="src/assets/brand/icon-192.png" />
     <link rel="stylesheet" href="src/css/style.css" />
 </head>
 <body>
@@ -170,6 +205,10 @@
             </div>
             <div class="sel-apps" id="selApps"></div>
         </section>
+
+        <!-- Lista estatica dos apps, gerada no deploy (scripts/seo.js) a partir
+             de apps.js. Fica em <noscript>: o buscador le, o usuario nao ve. -->
+        <!-- SEO:CATALOGO -->
     </main>
 
     <footer class="site-footer">

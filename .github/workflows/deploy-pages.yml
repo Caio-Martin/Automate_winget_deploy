@@ -113,8 +113,12 @@ jobs:
       - name: Montar o site
         run: |
           mkdir -p _site
-          cp index.html _site/
+          cp index.html robots.txt favicon.ico _site/
           cp -r src _site/
+
+      # sitemap.xml (data do commit) + lista estatica dos apps no HTML.
+      - name: Gerar SEO (sitemap e catalogo estatico)
+        run: node scripts/seo.js _site "$(git log -1 --format=%cs)"
 
       # Os icones do site publicado vem do CDN apontando para a main. Trocar
       # "@main" pelo SHA do commit faz cada deploy ter sua propria URL, entao o
