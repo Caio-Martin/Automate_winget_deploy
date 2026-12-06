@@ -98,3 +98,118 @@ const APPS = [
     { id: "EpicGames.EpicGamesLauncher", name: "Epic Games Launcher", category: "media", desc: "Plataforma de jogos" },
     { id: "GOG.Galaxy", name: "GOG Galaxy", category: "media", desc: "Plataforma de jogos" },
 ];
+
+/**
+ * Pacotes prontos ("packs") exibidos em destaque na home.
+ *
+ * Cada pack e uma selecao curada: um clique marca todos os apps dele de uma vez.
+ * O campo `apps` guarda Package Identifiers que PRECISAM existir em APPS -- a
+ * validacao do CI falha o deploy se algum id nao existir, para nao publicar um
+ * pack que seleciona nada.
+ */
+const PACKS = [
+    {
+        key: "windows-essentials",
+        label: "Essencial do Windows",
+        desc: "O básico para um PC novo: navegador, compactador, PDF e utilitários.",
+        icon: "star",
+        apps: [
+            "Google.Chrome",
+            "7zip.7zip",
+            "Adobe.Acrobat.Reader.64-bit",
+            "Microsoft.PowerToys",
+            "voidtools.Everything",
+            "VideoLAN.VLC",
+            "Notepad++.Notepad++",
+        ],
+    },
+    {
+        key: "dev-essentials",
+        label: "Essencial de Dev",
+        desc: "Editor, versionamento, runtimes e cliente de API para começar a programar.",
+        icon: "code",
+        apps: [
+            "Microsoft.VisualStudioCode",
+            "Git.Git",
+            "OpenJS.NodeJS.LTS",
+            "Python.Python.3.12",
+            "Microsoft.WindowsTerminal",
+            "Postman.Postman",
+            "Microsoft.PowerShell",
+        ],
+    },
+    {
+        key: "it-admin",
+        label: "Essencial de TI",
+        desc: "Ferramentas de diagnóstico, acesso remoto e análise de disco e rede.",
+        icon: "tool",
+        apps: [
+            "mRemoteNG.mRemoteNG",
+            "PuTTY.PuTTY",
+            "CrystalDewWorld.CrystalDiskInfo",
+            "JAMSoftware.TreeSize.Free",
+            "Ubiquiti.WiFimanDesktop",
+            "Rufus.Rufus",
+            "RevoUninstaller.RevoUninstaller",
+            "Microsoft.WindowsApp",
+        ],
+    },
+    {
+        key: "ia-essentials",
+        label: "Essencial de IA",
+        desc: "Assistentes e IDEs com agentes de inteligência artificial.",
+        icon: "chat",
+        apps: ["Anthropic.Claude", "Google.Antigravity", "Microsoft.VisualStudioCode"],
+    },
+    {
+        key: "gaming",
+        label: "Gaming",
+        desc: "Lojas de jogos, captura de tela e comunicação por voz.",
+        icon: "film",
+        apps: [
+            "Valve.Steam",
+            "EpicGames.EpicGamesLauncher",
+            "GOG.Galaxy",
+            "Discord.Discord",
+            "ShareX.ShareX",
+            "OBSProject.OBSStudio",
+        ],
+    },
+    {
+        key: "media-creator",
+        label: "Mídia & Criação",
+        desc: "Edição de imagem, vídeo, áudio e vetores.",
+        icon: "film",
+        apps: [
+            "GIMP.GIMP",
+            "Inkscape.Inkscape",
+            "Audacity.Audacity",
+            "HandBrake.HandBrake",
+            "dotPDN.PaintDotNet",
+            "OBSProject.OBSStudio",
+        ],
+    },
+];
+
+/**
+ * Apps em destaque na home ("Mais usados").
+ *
+ * IMPORTANTE: esta ordem e CURADA, nao medida. O site e estatico e nao tem
+ * telemetria -- nao existe contador de download para ranquear de verdade.
+ * Ranking real exigiria analytics, que o projeto deliberadamente nao usa
+ * ("nada e enviado para nenhum servidor"). Tratar como vitrine editorial.
+ */
+const DESTAQUES = [
+    "Google.Chrome",
+    "7zip.7zip",
+    "Microsoft.VisualStudioCode",
+    "VideoLAN.VLC",
+    "Microsoft.PowerToys",
+    "Git.Git",
+    "Notepad++.Notepad++",
+    "voidtools.Everything",
+    "Spotify.Spotify",
+    "Discord.Discord",
+    "Adobe.Acrobat.Reader.64-bit",
+    "ShareX.ShareX",
+];
