@@ -98,6 +98,11 @@ test("integracao: a home monta packs, destaques e categorias", SE_TEM_JSDOM, () 
 
     // Estatisticas preenchidas pelo JS
     assert.match(d.getElementById("catalogStats").textContent, /pacotes prontos/);
+
+    // Chips de categoria mostram so o nome, sem contagem.
+    d.querySelectorAll("#categoryChips .cat-chip").forEach((c) => {
+        assert.doesNotMatch(c.textContent, /\d/, `chip com numero: "${c.textContent.trim()}"`);
+    });
 });
 
 test("integracao: aba Inicio existe e e a ativa no primeiro carregamento", SE_TEM_JSDOM, () => {

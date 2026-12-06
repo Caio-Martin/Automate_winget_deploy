@@ -352,7 +352,7 @@ test("css: toda classe nova usada pelo JS/HTML existe na folha de estilo", () =>
     const essenciais = ["home", "hero", "home-section", "home-section-head",
                         "pack-grid", "pack-card", "pack-head", "pack-desc", "pack-list",
                         "pack-more", "pack-foot", "pack-count", "btn-sm", "cat-chips", "cat-chip",
-                        "cat-chip-label", "cat-chip-count", "mini-grid", "card-mini",
+                        "cat-chip-label", "mini-grid", "card-mini",
                         "card-mini-icon", "card-mini-name", "card-mini-pub", "script-footnote",
                         "sel-check", "sel-bar", "sel-bar-inner", "sel-toggle", "sel-thumbs", "sel-thumb",
                         "sel-title", "sel-hint", "sel-trash", "sel-install", "sel-tray", "sel-tray-list",

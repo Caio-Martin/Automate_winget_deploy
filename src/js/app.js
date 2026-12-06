@@ -335,13 +335,11 @@
     function renderCategoryChips() {
         el.catChips.innerHTML = "";
         CATEGORIES.filter((c) => c.key !== "all").forEach((cat) => {
-            const total = APPS.filter((a) => a.category === cat.key).length;
             const btn = document.createElement("button");
             btn.className = "cat-chip";
             btn.type = "button";
             btn.innerHTML = `
                 <span class="cat-chip-label">${escapeHtml(cat.label)}</span>
-                <span class="cat-chip-count">${total}</span>
                 ${tabIconSvg(cat.icon)}
             `;
             btn.addEventListener("click", () => irPara(cat.key));
