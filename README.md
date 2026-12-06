@@ -84,7 +84,7 @@ npm install   # instala jsdom (só para teste; o site não tem dependência)
 npm test      # node --test "tests/*.test.js"
 ```
 
-São 43 testes em duas frentes: `toolkit.test.js` valida dados e geração de arquivos
+São 44 testes em duas frentes: `toolkit.test.js` valida dados e geração de arquivos
 (incluindo escaping contra injeção no PowerShell gerado, que roda elevado), e
 `integracao.test.js` carrega o `index.html` num DOM real e clica na interface, provando
 que a página monta e responde. O CI roda a suíte antes de publicar.
