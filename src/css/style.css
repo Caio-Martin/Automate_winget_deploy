@@ -262,14 +262,6 @@ header.topbar {
     padding: 9px 24px;
 }
 
-.tabs-wrap {
-    max-width: 1140px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
 .tabs {
     flex: 1 1 auto;
     min-width: 0;
@@ -285,118 +277,7 @@ header.topbar {
     mask-image: linear-gradient(90deg, black calc(100% - 36px), transparent);
 }
 
-/* Campo "Categoria": botao flat que abre o menu com as categorias agrupadas. */
-.cat-field {
-    position: relative;
-    flex: 0 0 auto;
-}
-
-.cat-field-btn {
-    height: 38px;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 0 12px 0 12px;
-    border-radius: 12px;
-    border: 1.5px solid var(--accent);
-    background: color-mix(in srgb, var(--accent) 9%, transparent);
-    color: var(--text);
-    font-family: inherit;
-    cursor: pointer;
-    transition: background 0.15s ease;
-}
-
-.cat-field-btn:hover,
-.cat-field-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
-
-.cat-field-icon { flex: 0 0 auto; color: var(--accent); }
-
-.cat-field-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
-.cat-field-label {
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-}
-#categoryBtnValue { font-size: 13px; font-weight: 800; white-space: nowrap; }
-
-.cat-field-chevron { color: var(--accent); transition: transform 0.18s ease; }
-.cat-field-btn[aria-expanded="true"] .cat-field-chevron { transform: rotate(180deg); }
-
-.cat-menu {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    z-index: 60;
-    width: min(560px, calc(100vw - 32px));
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px 10px;
-    padding: 14px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22), 0 28px 60px rgba(0, 0, 0, 0.34);
-}
-
-.cat-menu-group { display: flex; flex-direction: column; gap: 2px; padding: 4px; }
-
-.cat-menu-title {
-    padding: 2px 8px 6px;
-    font-size: 10.5px;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-}
-
-.cat-menu-item {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 8px 10px;
-    border-radius: 9px;
-    border: 0;
-    background: transparent;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 13.5px;
-    font-weight: 700;
-    text-align: left;
-    cursor: pointer;
-}
-
-.cat-menu-item:hover,
-.cat-menu-item:focus-visible { background: var(--surface-hover); outline: none; }
-
-.cat-menu-item.active {
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
-    color: var(--accent);
-}
-
-/* Acoes de selecao (substituem a barra flutuante). */
-.install-actions {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.clear-btn {
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    border: 1.5px solid var(--border);
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-}
-
-.clear-btn:hover:not(:disabled) { color: #e5484d; border-color: #e5484d; }
-
+/* Botao Instalar no cabecalho (unico acesso a tela de download). */
 .install-btn {
     height: 34px;
     display: flex;
@@ -416,7 +297,12 @@ header.topbar {
 
 .install-btn:hover:not(:disabled) { filter: brightness(1.12); }
 .install-btn:active:not(:disabled) { transform: scale(0.97); }
-.install-btn:disabled, .clear-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.install-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.topbar .install-btn { margin-left: auto; flex: 0 0 auto; }
+
+.packs-view { padding-top: 28px; }
+.sel-apps-acoes { display: flex; gap: 14px; }
+.link-perigo { color: #e5484d; }
 
 .install-count {
     min-width: 21px;
@@ -1224,10 +1110,6 @@ footer.site-footer {
     .topbar-inner { gap: 10px; }
     .topbar-dark { padding: 14px 16px 16px; }
     .tabs-row { padding: 10px 16px; }
-    .tabs-wrap { flex-wrap: wrap; }
-    .tabs { order: 3; flex-basis: 100%; }
-    .install-actions { margin-left: auto; }
-    .cat-menu { grid-template-columns: 1fr 1fr; padding: 10px; }
     main { padding: 0 16px; }
 }
 
