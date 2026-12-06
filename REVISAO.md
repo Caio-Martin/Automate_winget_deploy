@@ -5,41 +5,49 @@ Registra o que foi feito, o que **não** foi feito e por quê.
 
 ---
 
-## 1. Download em `.exe` — não implementado (e a recomendação é não implementar)
+## 1. Instalador `.exe` — implementado copiando o site de referência, **sem assinatura**
 
-**O que foi pedido:** opção de baixar `.exe`.
-**O que foi entregue:** `.ps1` e `.json` (winget import), além do `.bat` que já existia.
+**O que foi pedido:** opção de baixar `.exe`, copiando o comportamento do site de referência.
 
-### Por que não dá para gerar `.exe` aqui
+### Como o site de referência faz (validado desmontando um `.exe` real baixado de lá)
 
-O site é estático e roda inteiro no navegador — não há servidor nem etapa de build.
-Gerar um executável exige um compilador/linker, que não existe em JavaScript no browser.
+- O site manda a lista de apps para o servidor; um serviço fechado ("Installer_Builder")
+  pega um executável pronto, grava o JSON como recurso `RT_RCDATA`, **assina** com certificado
+  DigiCert da Splashtop e sobe no S3. O navegador espera e baixa.
+- O executável (C++, 670 KB) chama a API do WinGet direto, pede elevação sozinho
+  (`--elevated-install`) e traduz os códigos de erro do winget.
 
-A única alternativa tecnicamente viável seria **concatenar um stub `.exe` pré-compilado**
-(versionado no repositório) com o payload do script, fazendo o stub ler o próprio final do
-arquivo em tempo de execução. Isso funciona, mas traz quatro problemas sérios:
+### Como fica aqui (o site continua estático, sem servidor)
 
-| Problema | Consequência prática |
-|---|---|
-| Binário sem assinatura de código | SmartScreen exibe "aplicativo não reconhecido" e bloqueia por padrão |
-| Comportamento `exe → lê o próprio tail → executa PowerShell` | É a assinatura comportamental clássica de *dropper*; antivírus heurístico marca |
-| Binário versionado no repo | Quebra a premissa do projeto (sem build, sem dependência, auditável lendo o fonte) |
-| Manutenção | Alguém precisa recompilar e re-hospedar o stub a cada mudança |
+- `stub/` — instalador em Go, compilado no CI (nenhum binário versionado). Lê a lista
+  colada no fim de si mesmo, pede administrador (UAC), roda o winget app por app com
+  `--accept-package-agreements --disable-interactivity`, traduz os códigos de erro
+  conhecidos e mostra um resumo; log em `%TEMP%\winget-toolkit-*.log`.
+- O navegador baixa o stub (`src/assets/bin/`) e cola o JSON com um trailer:
+  `[stub][JSON][uint32 LE tamanho]["WGTKCFG1"]`. Mesma ideia do instalador "tagueado" do Chrome.
+- A CSP abriu `connect-src` **só para `'self'`** (para buscar o stub); há teste garantindo isso.
+- O stub valida a config antes de usar: id fora do formato do winget, fonte desconhecida,
+  tamanho adulterado ou lista vazia são recusados.
 
-### O que o `.bat` já resolve
+### O que NÃO dá para copiar: a assinatura
 
-O requisito real por trás do pedido é **"quero dar duplo clique e instalar"**. O `.bat`
-atual faz exatamente isso: duplo clique, roda, pede elevação sozinho. Não é governado pela
-política de execução do PowerShell e usa `-EncodedCommand`, então não precisa de
-`Unblock-File` nem bypass. Em capacidade, o `.exe` não adicionaria nada — só os quatro
-problemas acima.
+Sem certificado de assinatura de código, o Windows mostra **"O Windows protegeu o computador"**
+na primeira execução (Mais informações → Executar assim mesmo), e antivírus heurístico pode
+desconfiar. A interface avisa isso na própria aba. O `.bat` continua disponível como
+alternativa sem aviso. Para tirar o aviso: Azure Trusted Signing (~US$ 10/mês, conferir se
+aceita pessoa física no Brasil) ou certificado tradicional (US$ 200–400/ano); o build no CI
+já está no ponto de receber a etapa de assinatura.
 
-A interface explica isso ao usuário no rodapé do painel, em vez de apenas omitir a opção.
+### Testes do `.exe`
 
-**Se você quiser `.exe` mesmo assim**, o caminho honesto é um passo de build no CI
-(IExpress ou PS2EXE rodando em runner Windows) publicando o executável como *release asset*
-assinado — não gerado no navegador. É uma mudança de arquitetura, não um ajuste de UI, e
-precisa de um certificado de assinatura de código para valer a pena.
+- Go (`stub/config_test.go`, 8 testes): leitura válida, acento em UTF-8, stub sem config,
+  tamanho adulterado, id hostil, fonte arbitrária, lista vazia e **ponta a ponta com o
+  `montarExe()` do site** — o JS gera o arquivo e o Go lê.
+- JS: stub intacto + trailer, tamanho contado em bytes UTF-8 (não caracteres), config só
+  com id/nome/fonte.
+- Navegador real (Chromium): clicar em "Baixar instalador (.exe)" baixa `instalar-apps.exe`
+  com o stub intacto e a config legível.
+- **Execução no Windows: em andamento na VM de teste** (ver seção de testes em VM).
 
 ---
 
