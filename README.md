@@ -15,7 +15,7 @@
 <p align="center">
   <img alt="versão" src="https://img.shields.io/badge/vers%C3%A3o-1.2.0-1769ff" />
   <img alt="licença" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1769ff" />
-  <img alt="testes" src="https://img.shields.io/badge/testes-86%20JS%20%2B%208%20Go-2ea043" />
+  <img alt="testes" src="https://img.shields.io/badge/testes-89%20JS%20%2B%2010%20Go-2ea043" />
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%201709%2B%20%7C%2011-0078d4" />
 </p>
 
@@ -77,7 +77,7 @@ O passo a passo completo, com os avisos do Windows em cada formato, está no
 
 | Formato | Como rodar | Para quem |
 |---|---|---|
-| **Instalador `.exe`** | Dois cliques | Quem quer o caminho mais simples |
+| **Instalador `.exe`** | Dois cliques (não renomeie o arquivo) | Quem quer o caminho mais simples |
 | **Batch `.bat`** | Dois cliques | Quem prefere um aviso do Windows mais simples que o do `.exe` |
 | **PowerShell `.ps1`** | Colar no PowerShell, ou botão direito no arquivo > **Executar com o PowerShell** | Quem quer ler ou editar antes |
 | **Winget Import `.json`** | `winget import -i winget-packages.json --ignore-unavailable --accept-package-agreements --accept-source-agreements` | Quem já usa o winget |
@@ -134,9 +134,9 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
 
 ```bash
 npm install            # jsdom, só para os testes (o site não tem dependência)
-npm test               # 86 testes em JS
-npm run test:stub      # 8 testes do instalador .exe (Go)
-npm run build:stub     # compila o .exe base em src/assets/bin/
+npm test               # 89 testes em JS
+npm run test:stub      # 10 testes do instalador .exe (Go)
+npm run build:stub     # compila o .exe (ícone e versão) em src/assets/bin/
 python3 -m http.server # abre o site em http://localhost:8000
 ```
 

@@ -1,122 +1,148 @@
 package main
 
 import (
-	"bytes"
-	"encoding/binary"
-	"encoding/json"
-	"os"
 	"os/exec"
-	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
 
-// montar replica montarExe() do site em Go, para testar o parser isolado.
-func montar(stub []byte, json string) []byte {
-	var b bytes.Buffer
-	b.Write(stub)
-	b.WriteString(json)
-	t := make([]byte, 4)
-	binary.LittleEndian.PutUint32(t, uint32(len(json)))
-	b.Write(t)
-	b.WriteString(magic)
-	return b.Bytes()
+var catTeste = map[int]App{
+	1: {ID: "Google.Chrome", Name: "Google Chrome", Source: "winget"},
+	2: {ID: "7zip.7zip", Name: "7-Zip", Source: "winget"},
+	5: {ID: "9NKSQGP7F2NH", Name: "WhatsApp", Source: "msstore"},
+	9: {ID: "Notepad++.Notepad++", Name: "Notepad++", Source: "winget"},
 }
 
-func parse(t *testing.T, dados []byte) (Config, error) {
-	t.Helper()
-	return parseConfig(bytes.NewReader(dados), int64(len(dados)))
+func ids(c Config) []string {
+	var r []string
+	for _, a := range c.Apps {
+		r = append(r, a.ID)
+	}
+	return r
 }
 
-func TestLeConfigValida(t *testing.T) {
-	stub := bytes.Repeat([]byte{0x4D, 0x5A, 0x90, 0x00}, 1000) // "MZ..." de mentira
-	cfg, err := parse(t, montar(stub, `{"v":1,"silent":true,"apps":[{"id":"7zip.7zip","name":"7-Zip","source":"winget"},{"id":"9NKSQGP7F2NH","name":"WhatsApp","source":"msstore"}]}`))
+func TestLeListaDoNome(t *testing.T) {
+	// "4" = bit 2 (app 2); "1" no 2o caractere = bit 5 (app 5)
+	cfg, err := configDoNome(`C:\Users\x\Downloads\win-auto_1s41.exe`, catTeste)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !cfg.Silent || len(cfg.Apps) != 2 || cfg.Apps[1].Source != "msstore" {
-		t.Fatalf("config lida errada: %+v", cfg)
+	if !cfg.Silent || !reflect.DeepEqual(ids(cfg), []string{"7zip.7zip", "9NKSQGP7F2NH"}) {
+		t.Fatalf("lido errado: %+v", cfg)
 	}
 }
 
-func TestAcentoNoNomeSobreviveAoUTF8(t *testing.T) {
-	cfg, err := parse(t, montar([]byte("MZ"), `{"v":1,"apps":[{"id":"A.B","name":"Mídia & Criação"}]}`))
-	if err != nil || cfg.Apps[0].Name != "Mídia & Criação" {
-		t.Fatalf("nome com acento corrompido: %v %+v", err, cfg)
+func TestModoInterativo(t *testing.T) {
+	cfg, err := configDoNome("win-auto_1i2.exe", catTeste) // "2" = bit 1 (app 1)
+	if err != nil || cfg.Silent || ids(cfg)[0] != "Google.Chrome" {
+		t.Fatalf("modo interativo lido errado: %v %+v", err, cfg)
 	}
 }
 
-func TestStubSemConfigDaMensagemClara(t *testing.T) {
-	_, err := parse(t, []byte("MZ apenas o executavel, sem trailer"))
-	if err == nil || !strings.Contains(err.Error(), "baixe de novo") {
-		t.Fatalf("esperava erro orientando a baixar de novo, veio: %v", err)
-	}
-}
-
-func TestTamanhoMaiorQueArquivoNaoEstoura(t *testing.T) {
-	dados := montar([]byte("MZ"), `{"v":1,"apps":[{"id":"A.B"}]}`)
-	binary.LittleEndian.PutUint32(dados[len(dados)-12:], 0xFFFFFFF0) // tamanho adulterado
-	if _, err := parse(t, dados); err == nil {
-		t.Fatal("tamanho adulterado deveria ser rejeitado")
-	}
-}
-
-func TestIdHostilEhRejeitado(t *testing.T) {
-	for _, id := range []string{"A.B --override x", `A"B`, "-h", "A.B;calc", ""} {
-		j := `{"v":1,"apps":[{"id":` + strconvQuote(id) + `}]}`
-		if _, err := parse(t, montar([]byte("MZ"), j)); err == nil {
-			t.Errorf("id hostil aceito: %q", id)
+func TestNavegadorAcrescentaNumeroAoNome(t *testing.T) {
+	for _, nome := range []string{"win-auto_1s41 (1).exe", "WIN-AUTO_1S41.EXE", "win-auto_1s41(2).exe"} {
+		cfg, err := configDoNome(nome, catTeste)
+		if err != nil || len(cfg.Apps) != 2 {
+			t.Errorf("%q: %v %+v", nome, err, cfg)
 		}
 	}
 }
 
-func TestFonteDesconhecidaEhRejeitada(t *testing.T) {
-	if _, err := parse(t, montar([]byte("MZ"), `{"v":1,"apps":[{"id":"A.B","source":"https://evil"}]}`)); err == nil {
-		t.Fatal("fonte arbitraria aceita")
+func TestNomeRenomeadoDaMensagemClara(t *testing.T) {
+	for _, nome := range []string{"instalador.exe", "win-auto.exe", "win-auto_.exe", "win-auto_1x41.exe"} {
+		_, err := configDoNome(nome, catTeste)
+		if err == nil || !strings.Contains(err.Error(), "Baixe de novo") {
+			t.Errorf("%q: esperava erro orientando a baixar de novo, veio %v", nome, err)
+		}
+	}
+}
+
+func TestVersaoFuturaDoFormato(t *testing.T) {
+	_, err := configDoNome("win-auto_2s41.exe", catTeste)
+	if err == nil || !strings.Contains(err.Error(), "versão mais nova") {
+		t.Fatalf("formato desconhecido deveria ser recusado: %v", err)
+	}
+}
+
+func TestCodigoForaDoCatalogoEhPulado(t *testing.T) {
+	// "6" = bits 1 e 2 (apps 1 e 2); "0" nada; "g" (16) = bit 4 do 3o caractere = codigo 14
+	cfg, err := configDoNome("win-auto_1s60g.exe", catTeste)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cfg.Apps) != 2 || !reflect.DeepEqual(cfg.Ignorados, []int{14}) {
+		t.Fatalf("esperava 2 apps e o 14 ignorado: %+v", cfg)
 	}
 }
 
 func TestListaVaziaEhRejeitada(t *testing.T) {
-	if _, err := parse(t, montar([]byte("MZ"), `{"v":1,"apps":[]}`)); err == nil {
+	if _, err := configDoNome("win-auto_1s000.exe", catTeste); err == nil {
 		t.Fatal("lista vazia aceita")
 	}
 }
 
-// Prova de ponta a ponta entre as duas linguagens: o MESMO montarExe() do
-// site (JS, via node) gera o arquivo e o parser Go le. Se alguem mudar o
-// formato de um lado so, este teste quebra.
-func TestFormatoBateComOSite(t *testing.T) {
+func TestCatalogoHostilEhRecusado(t *testing.T) {
+	hostil := map[int]App{1: {ID: "A.B --override x", Name: "x", Source: "winget"}}
+	if _, err := configDoNome("win-auto_1s2.exe", hostil); err == nil {
+		t.Fatal("id hostil aceito")
+	}
+	fonte := map[int]App{1: {ID: "A.B", Name: "x", Source: "https://evil"}}
+	if _, err := configDoNome("win-auto_1s2.exe", fonte); err == nil {
+		t.Fatal("fonte arbitraria aceita")
+	}
+}
+
+func TestCatalogoGeradoEhValido(t *testing.T) {
+	if len(catalogo) < 50 {
+		t.Fatalf("catalogo gerado pequeno demais: %d", len(catalogo))
+	}
+	for n, a := range catalogo {
+		if !idValido.MatchString(a.ID) || (a.Source != "winget" && a.Source != "msstore") || a.Name == "" {
+			t.Errorf("app %d invalido: %+v", n, a)
+		}
+	}
+}
+
+// Ponta a ponta entre as duas linguagens: o nomeExe() do site (JS, via node)
+// gera o nome a partir do catalogo real, e o Go le de volta os mesmos apps.
+func TestNomeBateComOSite(t *testing.T) {
 	node, err := exec.LookPath("node")
 	if err != nil {
 		t.Skip("node nao disponivel")
 	}
-	dir := t.TempDir()
-	saida := filepath.Join(dir, "x.exe")
 	script := `
 const fs=require("fs");const src=fs.readFileSync(process.argv[1],"utf8");
-const i=src.indexOf("function montarExe(");let n=0,j=src.indexOf("{",i);
+const {APPS}=new Function(fs.readFileSync(process.argv[2],"utf8")+";return {APPS};")();
+const i=src.indexOf("function nomeExe(");let n=0,j=src.indexOf("{",i);
 for(;j<src.length;j++){if(src[j]==="{")n++;else if(src[j]==="}"&&--n===0)break;}
-const EXE_MAGIC="WGTKCFG1";const montarExe=eval("("+src.slice(i,j+1)+")");
-const out=montarExe(new Uint8Array([0x4d,0x5a,1,2,3]),{v:1,silent:false,apps:[{id:"Notepad++.Notepad++",name:"Notepad++ ção",source:"winget"}]});
-fs.writeFileSync(process.argv[2],Buffer.from(out));`
-	cmd := exec.Command(node, "-e", script, "../src/js/app.js", saida)
-	if out, err := cmd.CombinedOutput(); err != nil {
+const nomeExe=eval("("+src.slice(i,j+1)+")");
+const escolhidos=APPS.filter(a=>["Google.Chrome","Notepad++.Notepad++","9NKSQGP7F2NH","GOG.Galaxy"].includes(a.id));
+console.log(nomeExe(escolhidos,false)+"\n"+nomeExe(APPS,true));`
+	out, err := exec.Command(node, "-e", script, "../src/js/app.js", "../src/js/apps.js").CombinedOutput()
+	if err != nil {
 		t.Fatalf("node falhou: %v\n%s", err, out)
 	}
-	dados, _ := os.ReadFile(saida)
-	cfg, err := parse(t, dados)
+	nomes := strings.Fields(strings.TrimSpace(string(out)))
+	cfg, err := configDoNome(nomes[0], catalogo)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Silent || cfg.Apps[0].ID != "Notepad++.Notepad++" || cfg.Apps[0].Name != "Notepad++ ção" {
-		t.Fatalf("config do site lida errado: %+v", cfg)
+	got := ids(cfg)
+	want := []string{"Google.Chrome", "9NKSQGP7F2NH", "Notepad++.Notepad++", "GOG.Galaxy"}
+	if cfg.Silent || len(got) != 4 {
+		t.Fatalf("nome do site lido errado (%s): %+v", nomes[0], cfg)
 	}
-	if !bytes.HasPrefix(dados, []byte{0x4d, 0x5a, 1, 2, 3}) {
-		t.Fatal("stub foi alterado pela montagem")
+	for _, w := range want {
+		if !strings.Contains(strings.Join(got, ","), w) {
+			t.Fatalf("faltou %s em %v", w, got)
+		}
 	}
-}
-
-func strconvQuote(s string) string {
-	b, _ := json.Marshal(s)
-	return string(b)
+	todos, err := configDoNome(nomes[1], catalogo)
+	if err != nil || len(todos.Apps) != len(catalogo) || !todos.Silent {
+		t.Fatalf("catalogo inteiro pelo nome: %v (%d de %d)", err, len(todos.Apps), len(catalogo))
+	}
+	if len(nomes[1]) > 60 {
+		t.Fatalf("nome com o catalogo inteiro ficou longo demais: %d caracteres", len(nomes[1]))
+	}
 }

@@ -1,77 +1,103 @@
 package main
 
-// Leitura da configuracao embutida no fim do executavel. Codigo puro (sem
-// dependencia de Windows) para os testes rodarem no Linux/CI.
+// Lista de apps do instalador .exe, lida do NOME do proprio arquivo, como no
+// Ninite. Codigo puro (sem dependencia de Windows) para os testes rodarem no
+// Linux/CI.
 //
-// Formato, espelhado em montarExe() de src/js/app.js:
+// Por que o nome e nao o conteudo: assim o .exe e o MESMO arquivo para todo
+// mundo. Isso deixa o antivirus e o SmartScreen acumularem reputacao num unico
+// hash e permite assinar o executavel (dado colado no fim de um .exe assinado
+// invalida a assinatura).
 //
-//	[stub.exe][JSON da config][uint32 LE tamanho do JSON]["WGTKCFG1"]
+// Formato, espelhado em nomeExe() de src/js/app.js:
+//
+//	win-auto_<versao><modo><codigos>.exe
+//	  versao  "1"
+//	  modo    "s" (instalacao silenciosa) ou "i" (interativa)
+//	  codigos mapa de bits em base 32 (0-9, a-v): o caractere i guarda os
+//	          bits 5i..5i+4; bit k ligado = app com codigo "n" = k
+//
+// Ex.: win-auto_1s41.exe = silencioso, apps 2 ("4" = bit 2) e 5 ("1" = bit 0
+// do segundo caractere, 5*1+0). O navegador pode acrescentar " (1)" ao nome; isso
+// e ignorado.
 
 import (
-	"encoding/binary"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
+	"path/filepath"
 	"regexp"
+	"sort"
+	"strings"
 )
 
-const (
-	magic        = "WGTKCFG1"
-	tamTrailer   = 12
-	maxConfigLen = 1 << 20 // 1 MB: lista de apps nunca chega perto disso
-)
+const alfabeto = "0123456789abcdefghijklmnopqrstuv"
 
 type App struct {
-	ID     string `json:"id"`
-	Name   string `json:"name"`
-	Source string `json:"source"`
+	ID     string
+	Name   string
+	Source string
 }
 
 type Config struct {
-	V      int   `json:"v"`
-	Silent bool  `json:"silent"`
-	Apps   []App `json:"apps"`
+	Silent bool
+	Apps   []App
+	// Codigos que estao no nome mas nao no catalogo deste instalador (app
+	// removido do site). Sao avisados e pulados.
+	Ignorados []int
 }
 
-// Mesmo criterio do CI para Package Identifier. A config vem de um arquivo
-// que o usuario baixou; um id com espaco ou aspas viraria argumento extra do
-// winget. exec.Command nao passa por shell, mas validar aqui fecha a porta.
+var reNome = regexp.MustCompile(`(?i)win-auto_([0-9a-v]{3,220})`)
+
+// Mesmo criterio do CI para Package Identifier: defesa extra, o catalogo vem
+// compilado no proprio .exe.
 var idValido = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9.+_-]*$`)
 
-func parseConfig(r io.ReaderAt, tamanho int64) (Config, error) {
+const erroNome = "não achei a lista de apps no nome deste arquivo. " +
+	"O nome precisa continuar como o site gerou (win-auto_...exe). Baixe de novo pelo site e não renomeie"
+
+func configDoNome(caminho string, cat map[int]App) (Config, error) {
 	var cfg Config
-	if tamanho < tamTrailer {
-		return cfg, errors.New("arquivo truncado")
+	m := reNome.FindStringSubmatch(filepath.Base(caminho))
+	if m == nil {
+		return cfg, errors.New(erroNome)
 	}
-	trailer := make([]byte, tamTrailer)
-	if _, err := r.ReadAt(trailer, tamanho-tamTrailer); err != nil {
-		return cfg, err
+	carga := strings.ToLower(m[1])
+	if carga[0] != '1' {
+		return cfg, fmt.Errorf("este arquivo foi gerado por uma versão mais nova do site (formato %q). Baixe o instalador de novo", carga[:1])
 	}
-	if string(trailer[4:]) != magic {
-		return cfg, errors.New("este instalador não tem lista de apps (baixe de novo pelo site)")
+	switch carga[1] {
+	case 's':
+		cfg.Silent = true
+	case 'i':
+	default:
+		return cfg, errors.New(erroNome)
 	}
-	n := int64(binary.LittleEndian.Uint32(trailer[:4]))
-	if n <= 0 || n > maxConfigLen || n > tamanho-tamTrailer {
-		return cfg, fmt.Errorf("tamanho de configuração inválido: %d", n)
+	var codigos []int
+	for i, ch := range carga[2:] {
+		v := strings.IndexRune(alfabeto, ch)
+		for b := 0; b < 5; b++ {
+			if v>>b&1 == 1 {
+				codigos = append(codigos, i*5+b)
+			}
+		}
 	}
-	buf := make([]byte, n)
-	if _, err := r.ReadAt(buf, tamanho-tamTrailer-n); err != nil {
-		return cfg, err
-	}
-	if err := json.Unmarshal(buf, &cfg); err != nil {
-		return cfg, fmt.Errorf("configuração ilegível: %w", err)
+	sort.Ints(codigos)
+	for _, n := range codigos {
+		app, ok := cat[n]
+		if !ok {
+			cfg.Ignorados = append(cfg.Ignorados, n)
+			continue
+		}
+		if !idValido.MatchString(app.ID) {
+			return cfg, fmt.Errorf("id de pacote inválido no catálogo: %q", app.ID)
+		}
+		if app.Source != "winget" && app.Source != "msstore" {
+			return cfg, fmt.Errorf("fonte inválida em %s: %q", app.ID, app.Source)
+		}
+		cfg.Apps = append(cfg.Apps, app)
 	}
 	if len(cfg.Apps) == 0 {
-		return cfg, errors.New("a lista de apps está vazia")
-	}
-	for _, a := range cfg.Apps {
-		if !idValido.MatchString(a.ID) {
-			return cfg, fmt.Errorf("id de pacote inválido: %q", a.ID)
-		}
-		if a.Source != "" && a.Source != "winget" && a.Source != "msstore" {
-			return cfg, fmt.Errorf("fonte inválida em %s: %q", a.ID, a.Source)
-		}
+		return cfg, errors.New("a lista de apps está vazia. Escolha os apps no site e baixe de novo")
 	}
 	return cfg, nil
 }

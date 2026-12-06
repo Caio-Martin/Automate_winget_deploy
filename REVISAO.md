@@ -19,15 +19,18 @@ Registra o que foi feito, o que **não** foi feito e por quê.
 
 ### Como fica aqui (o site continua estático, sem servidor)
 
-- `stub/`: instalador em Go, compilado no CI (nenhum binário versionado). Lê a lista
-  colada no fim de si mesmo, pede administrador (UAC), roda o winget app por app com
-  `--accept-package-agreements --disable-interactivity`, traduz os códigos de erro
-  conhecidos e mostra um resumo; log em `%TEMP%\winget-toolkit-*.log`.
-- O navegador baixa o stub (`src/assets/bin/`) e cola o JSON com um trailer:
-  `[stub][JSON][uint32 LE tamanho]["WGTKCFG1"]`. Mesma ideia do instalador "tagueado" do Chrome.
-- A CSP abriu `connect-src` **só para `'self'`** (para buscar o stub); há teste garantindo isso.
-- O stub valida a config antes de usar: id fora do formato do winget, fonte desconhecida,
-  tamanho adulterado ou lista vazia são recusados.
+- `stub/`: instalador em Go, compilado no CI com ícone do logo e dados de versão (nenhum binário
+  versionado). Pede administrador (UAC), roda o winget app por app com
+  `--accept-package-agreements --disable-interactivity`, traduz os códigos de erro conhecidos e
+  mostra um resumo; log em `%TEMP%\winget-toolkit-*.log`.
+- **A lista de apps vai no nome do arquivo**, como no Ninite: `win-auto_1s00i0g.exe`. Cada app tem
+  um código fixo em `apps.js`, e o nome leva um mapa de bits desses códigos. O `.exe` é idêntico para
+  todo mundo (mesmo hash), então acumula reputação no antivírus e no SmartScreen e pode ser assinado.
+  A primeira versão colava a lista no fim do arquivo; foi trocada porque isso muda o hash a cada
+  download e invalida qualquer assinatura.
+- A CSP abriu `connect-src` **só para `'self'`** (para buscar o `.exe`); há teste garantindo isso.
+- O `.exe` valida a lista antes de usar: nome fora do formato, versão de formato desconhecida, lista
+  vazia e catálogo com ID ou fonte inválidos são recusados; código fora do catálogo é pulado com aviso.
 
 ### O que NÃO dá para copiar: a assinatura
 
@@ -35,19 +38,20 @@ Sem certificado de assinatura de código, o Windows mostra **"O Windows protegeu
 na primeira execução (Mais informações → Executar assim mesmo), e antivírus heurístico pode
 desconfiar. A interface avisa isso na própria aba. O `.bat` continua disponível como
 alternativa sem aviso. Para tirar o aviso: Azure Trusted Signing (~US$ 10/mês, conferir se
-aceita pessoa física no Brasil) ou certificado tradicional (US$ 200400/ano); o build no CI
+aceita pessoa física no Brasil) ou certificado tradicional (US$ 200 a 400/ano); o build no CI
 já está no ponto de receber a etapa de assinatura.
 
 ### Testes do `.exe`
 
-- Go (`stub/config_test.go`, 8 testes): leitura válida, acento em UTF-8, stub sem config,
-  tamanho adulterado, id hostil, fonte arbitrária, lista vazia e **ponta a ponta com o
-  `montarExe()` do site**: o JS gera o arquivo e o Go lê.
-- JS: stub intacto + trailer, tamanho contado em bytes UTF-8 (não caracteres), config só
-  com id/nome/fonte.
-- Navegador real (Chromium): clicar em "Baixar instalador (.exe)" baixa `win-auto.exe`
-  com o stub intacto e a config legível.
-- **Execução no Windows 11 real: aprovada** (ver seção 6).
+- Go (`stub/config_test.go`, 10 testes): leitura pelo nome, modo interativo, " (1)" do navegador e
+  maiúsculas, arquivo renomeado, versão futura do formato, código fora do catálogo, lista vazia,
+  catálogo hostil, catálogo gerado válido e **ponta a ponta com o `nomeExe()` do site**.
+- JS: código `n` único e estável (com amostra fixa que não pode mudar), ida e volta do nome, catálogo
+  inteiro num nome curto, `stub/catalogo.go` em dia e nenhum dado colado no binário.
+- Windows 11 real: dois downloads com listas diferentes têm o mesmo hash; Explorer mostra o ícone do
+  logo; Propriedades mostra produto, versão 1.2.0.0 e copyright; Defender não detecta ameaça;
+  SmartScreen > Executar assim mesmo > UAC > instalou 3 de 3; arquivo renomeado dá erro claro
+  (código 2); nome com " (1)" funciona.
 
 ---
 

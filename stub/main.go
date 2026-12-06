@@ -7,13 +7,10 @@
 // app por app via winget e explica os erros comuns em portugues.
 //
 // Diferenca de desenho em relacao ao site de referência: la o servidor grava a lista
-// como recurso do PE e assina o arquivo. Aqui o site e estatico, entao o
-// NAVEGADOR cola a lista no FIM do executavel (overlay), com um trailer fixo:
-//
-//	[stub.exe][JSON da config][uint32 LE tamanho do JSON]["WGTKCFG1"]
-//
-// O stub le os ultimos 12 bytes de si mesmo para achar o JSON. O stub nao e
-// assinado (sem certificado), entao o SmartScreen avisa na primeira execucao.
+// como recurso do PE e assina cada arquivo. Aqui o site e estatico, entao a
+// lista vai no NOME do arquivo (win-auto_<codigos>.exe), como no Ninite, e o
+// executavel e o mesmo para todo mundo (ver config.go). Sem certificado, o
+// SmartScreen avisa na primeira execucao; o formato ja permite assinar.
 package main
 
 import (
@@ -54,16 +51,7 @@ func lerConfig() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
-	f, err := os.Open(exe)
-	if err != nil {
-		return Config{}, err
-	}
-	defer f.Close()
-	st, err := f.Stat()
-	if err != nil {
-		return Config{}, err
-	}
-	return parseConfig(f, st.Size())
+	return configDoNome(exe, catalogo)
 }
 
 func elevado() bool {
@@ -194,6 +182,9 @@ func main() {
 	}
 
 	fmt.Printf("%d aplicativo(s) para instalar.\n", len(cfg.Apps))
+	if len(cfg.Ignorados) > 0 {
+		fmt.Printf("Aviso: %d app(s) do seu pedido não existem mais no catálogo e serão pulados.\n", len(cfg.Ignorados))
+	}
 	var res []resultado
 	for i, app := range cfg.Apps {
 		fmt.Printf("\n[%d/%d] %s (%s)\n", i+1, len(cfg.Apps), app.Name, app.ID)

@@ -30,8 +30,8 @@ jobs:
       - name: Rodar a bateria
         run: npm test
 
-      # Instalador .exe: testa o leitor da config (inclusive contra o
-      # montarExe() do site) e confirma que o stub compila para Windows.
+      # Instalador .exe: testa a leitura da lista pelo nome do arquivo
+      # (inclusive contra o nomeExe() do site) e compila com icone e versao.
       - uses: actions/setup-go@v5
         with:
           go-version-file: stub/go.mod
