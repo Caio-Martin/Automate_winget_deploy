@@ -39,6 +39,19 @@ jobs:
       - name: Rodar a bateria de testes
         run: npm test
 
+      # O .exe e montado no navegador sobre um stub compilado aqui, a partir
+      # do fonte em stub/ -- nenhum binario e versionado no repositorio.
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: stub/go.mod
+          cache-dependency-path: stub/go.sum
+
+      - name: Testar e compilar o stub do .exe
+        run: |
+          npm run test:stub
+          npm run build:stub
+          test -s src/assets/bin/winget-toolkit-stub.exe
+
       # O site nao tem build, entao um app sem o .png correspondente so
       # apareceria como card quebrado depois de publicado. Este passo derruba
       # o deploy antes disso.

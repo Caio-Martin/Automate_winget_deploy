@@ -6,6 +6,12 @@ Thumbs.db
 node_modules/
 package-lock.json
 
+# Binario do instalador .exe: compilado de stub/ (localmente com
+# `npm run build:stub` e no CI antes de publicar). Nunca versionado — quem
+# audita le o fonte em stub/, nao um binario.
+build/
+src/assets/bin/
+
 # Artefatos da bateria de testes (gerados a partir do index.html, nunca versionados)
 d1.html
 d2.html
