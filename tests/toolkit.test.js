@@ -450,9 +450,9 @@ test("css: toda classe nova usada pelo JS/HTML existe na folha de estilo", () =>
                         "cat-chip-label", "mini-grid", "card-mini",
                         "card-mini-icon", "card-mini-name", "card-mini-pub", "script-footnote",
                         "sel-check", "sel-tray-x", "fmt-tabs", "fmt-tab", "fmt-pane", "sel-apps", "sel-app",
-                        "search-icon", "install-btn", "install-count", "packs-view", "sel-apps-acoes", "link-perigo", "footer-inner", "footer-brand",
+                        "search-icon", "action-bar", "action-bar-inner", "action-count", "pack-detail", "pack-voltar", "pack-detail-head", "pack-detail-info", "pack-badges", "pack-badge", "pack-detail-acoes", "pack-detail-grid", "pack-app", "pack-app-top", "pack-app-meta", "packs-view", "sel-apps-acoes", "link-perigo", "footer-inner", "footer-brand",
                         "footer-cols", "footer-col", "footer-bottom", "footer-bottom-inner",
-                        "footer-credit", "footer-copy",
+                        "footer-copy",
                         "link-btn", "card-pub", "script-sub"];
     const ausentes = essenciais.filter((c) => !new RegExp(`\\.${c}[\\s,{:.]`).test(CSS));
     assert.deepEqual(ausentes, [], "classe usada sem estilo definido");
@@ -473,13 +473,15 @@ test("js: mensagens para o usuario sem traco separador", () => {
     assert.deepEqual(achados, []);
 });
 
-test("footer: autoria e copyright destacados na faixa final", () => {
+test("footer: copyright destacado e centralizado na faixa final, sem linha de autoria", () => {
     const faixa = HTML.match(/<div class="footer-bottom">[\s\S]*?<\/footer>/);
-    assert.ok(faixa, "faixa de autoria ausente");
-    assert.match(faixa[0], /Criado por <a [^>]*>Caio Martin<\/a>/);
+    assert.ok(faixa, "faixa de direitos ausente");
+    assert.doesNotMatch(faixa[0], /Criado por/);
+    assert.doesNotMatch(CSS, /\.footer-credit/);
     assert.match(faixa[0], /©/);
     assert.match(faixa[0], /licença MIT/);
     assert.match(CSS, /\.footer-bottom\s*\{[^}]*background/);
+    assert.match(CSS, /\.footer-bottom-inner\s*\{[^}]*text-align: center/);
 });
 
 test("css: lupa da busca e SVG flat, nao emoji", () => {
@@ -523,4 +525,14 @@ test("repositorio: nenhum arquivo versionado menciona termo proibido", () => {
     const achados = arquivos.filter((f) => f.toLowerCase().includes(termo) ||
         (fs.existsSync(path.join(RAIZ, f)) && fs.readFileSync(path.join(RAIZ, f)).toString("latin1").toLowerCase().includes(termo)));
     assert.deepEqual(achados, [], "termo proibido versionado");
+});
+
+test("css: abas centralizadas sem cortar a primeira quando rolam", () => {
+    const css = lerTexto("src/css/style.css");
+    // margem automatica nas pontas (e nao justify-content: center, que corta a
+    // primeira aba quando a linha precisa rolar no celular)
+    assert.match(css, /\.tabs > \.tab:first-child \{ margin-left: auto; \}/);
+    assert.match(css, /\.tabs > \.tab:last-child \{ margin-right: auto; \}/);
+    const regra = css.slice(css.indexOf(".tabs {"), css.indexOf("}", css.indexOf(".tabs {")));
+    assert.doesNotMatch(regra, /justify-content:\s*center/);
 });

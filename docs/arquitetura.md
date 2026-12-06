@@ -39,11 +39,14 @@ Tudo o que o usuário baixa é gerado no navegador.
 
 - **Estado**: `state.selected` (IDs marcados, salvos no `localStorage`), `state.category` e
   `state.query`. Toda mudança de seleção passa por `aposMudarSelecao()`, que atualiza cards, packs,
-  destaques, a aba Pacotes, o selo do botão Instalar e a tela de instalação de uma vez.
+  destaques, a aba Pacotes, a página do pacote, a barra do rodapé e a tela de instalação de uma vez.
 - **Abas**: Início, as categorias, **Pacotes** (antes de Todos) e Todos. A aba Pacotes reusa
   `renderPacks()` num container próprio (`#packsViewGrid`). Em telas menores a linha rola e a borda
   direita esmaece (classe `tem-mais`).
-- **Instalar**: botão no cabeçalho com o selo de quantidade; é o acesso à tela de download.
+- **Página do pacote** (`#packDetail`): abre ao clicar num pacote (`state.pack`); cabeçalho com
+  selos e ações, apps em grade de 4 colunas (2 até 1100 px, 1 até 560 px).
+- **Barra do rodapé** (`#actionBar`): fixa embaixo, só com algum app marcado e fora da tela de
+  instalação; tem a quantidade, Limpar seleção e Gerar script (acesso à tela de download).
 - **Ícones dos apps**: locais (`src/assets/apps/`) ao abrir em `localhost`; no site publicado vêm do
   jsDelivr fixados no commit do deploy, com o arquivo local como reserva e as iniciais do nome como
   último recurso.

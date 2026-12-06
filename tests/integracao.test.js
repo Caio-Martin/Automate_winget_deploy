@@ -96,8 +96,9 @@ test("integracao: a home monta packs, destaques e categorias", SE_TEM_JSDOM, () 
     assert.ok(maior.itens <= 5, "pacote listou mais de 5 apps");
     if (maior.total > 5) assert.match(maior.mais, new RegExp(`\\+${maior.total - 5} mais`));
 
-    // Estatisticas preenchidas pelo JS
-    assert.match(d.getElementById("catalogStats").textContent, /pacotes prontos/);
+    // Cabecalho sem contagem de apps, categorias e pacotes
+    assert.equal(d.getElementById("catalogStats"), null);
+    assert.doesNotMatch(d.querySelector(".brand").textContent, /aplicativos em|pacotes prontos/);
 
     // Chips de categoria mostram so o nome, sem contagem.
     d.querySelectorAll("#categoryChips .cat-chip").forEach((c) => {
@@ -148,20 +149,24 @@ test("integracao: clicar num card de 'Mais usados' seleciona o app", SE_TEM_JSDO
 
 // --- Selecao -------------------------------------------------------------------
 
-test("integracao: sem barra flutuante; contagem fica no botao Instalar", SE_TEM_JSDOM, () => {
+test("integracao: barra fixa no rodape aparece so com app marcado", SE_TEM_JSDOM, () => {
     const d = montarPagina().document;
-    assert.equal(d.getElementById("selectionBar"), null, "barra de selecao deveria ter sido removida");
-    const selo = d.getElementById("selectedCount");
-    assert.ok(selo.closest("#generateBtn"), "contagem deveria ficar dentro do botao Instalar");
-    assert.equal(selo.hidden, true, "selo visivel sem nada selecionado");
+    const barra = d.getElementById("actionBar");
+    assert.equal(barra.hidden, true, "barra visivel sem nada selecionado");
+    assert.equal(d.getElementById("generateBtn").closest("#actionBar"), barra, "Gerar script fora da barra");
     d.querySelector("#destaqueGrid .card-mini").click();
-    assert.equal(selo.hidden, false);
-    assert.equal(selo.textContent, "1");
-    assert.match(d.getElementById("generateBtn").getAttribute("aria-label"), /1 app selecionado/);
+    assert.equal(barra.hidden, false);
+    assert.equal(barra.textContent.replace(/\s+/g, " ").trim().startsWith("1 selecionado "), true);
     d.querySelectorAll("#destaqueGrid .card-mini").forEach((c, i) => { if (i > 0 && i < 8) c.click(); });
-    assert.equal(selo.textContent, "8");
-    d.getElementById("clearBtn").click();
-    assert.equal(selo.hidden, true, "limpar nao escondeu o selo");
+    assert.equal(d.getElementById("selectedCount").textContent, "8");
+    assert.equal(d.getElementById("selectedLabel").textContent, "selecionados");
+    // some na tela de instalacao e volta ao fechar
+    d.getElementById("generateBtn").click();
+    assert.equal(barra.hidden, true, "barra deveria sumir na tela de instalacao");
+    d.getElementById("addMoreBtn").click();
+    assert.equal(barra.hidden, false);
+    d.getElementById("clearSelBtn").click();
+    assert.equal(barra.hidden, true, "limpar nao escondeu a barra");
     assert.equal(d.getElementById("generateBtn").disabled, true);
 });
 
@@ -183,12 +188,11 @@ test("integracao: aba Pacotes fica antes de Todos e mostra os pacotes agrupados"
     assert.match(d.querySelector("#packsViewGrid .pack-card button").textContent, /Remover/);
 });
 
-test("integracao: linha das abas sem lixeira nem Instalar; Instalar fica no cabecalho", SE_TEM_JSDOM, () => {
+test("integracao: nem cabecalho nem linha das abas tem botao de instalar ou limpar", SE_TEM_JSDOM, () => {
     const d = montarPagina().document;
-    const linha = d.querySelector(".tabs-row");
-    assert.equal(linha.querySelector("#generateBtn"), null);
-    assert.equal(linha.querySelector("button[aria-label='Limpar seleção']"), null);
-    assert.ok(d.querySelector(".topbar-inner #generateBtn"), "Instalar deveria estar no cabecalho");
+    const topo = d.querySelector(".topbar");
+    assert.equal(topo.querySelector("#generateBtn"), null);
+    assert.equal(topo.querySelector("#clearSelBtn, #clearBtn"), null);
     // limpar fica na lista da tela de instalacao
     d.querySelector("#destaqueGrid .card-mini").click();
     d.getElementById("generateBtn").click();
@@ -381,4 +385,43 @@ test("integracao: nenhum erro de console durante o carregamento", SE_TEM_JSDOM, 
     w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
 
     assert.deepEqual(erros, []);
+});
+
+test("integracao: clicar no pacote abre a pagina do pacote", SE_TEM_JSDOM, () => {
+    const d = montarPagina().document;
+    const card = d.querySelector("#packGrid .pack-card");
+    card.querySelector("h3").click();
+    const pag = d.getElementById("packDetail");
+    assert.equal(pag.hidden, false, "pagina do pacote nao abriu");
+    assert.equal(d.getElementById("homeView").hidden, true);
+    assert.equal(d.getElementById("packDetailTitle").textContent, card.querySelector("h3").textContent);
+    const cards = d.querySelectorAll("#packDetailGrid .pack-app");
+    const total = Number(card.querySelector(".pack-count").textContent.match(/\d+/)[0]);
+    assert.equal(cards.length, total, "pagina nao lista todos os apps do pacote");
+    assert.ok(cards[0].querySelector(".card-icon img") && cards[0].querySelector(".pack-app-meta code"));
+    assert.match(d.getElementById("packDetailBadges").textContent, new RegExp(`${total} apps`));
+    // nada marcado ao abrir
+    assert.equal(d.getElementById("selectedCount").textContent, "0");
+
+    // Adicionar a selecao marca tudo; desmarcar um app pelo card funciona
+    d.getElementById("packAdicionarBtn").click();
+    assert.equal(d.getElementById("selectedCount").textContent, String(total));
+    assert.match(d.getElementById("packAdicionarBtn").textContent, /Remover/);
+    cards[0].querySelector(".sel-check").click();
+    assert.equal(d.getElementById("selectedCount").textContent, String(total - 1));
+    assert.match(d.getElementById("packDetailBadges").textContent, /na seleção/);
+
+    // Instalar marca tudo e abre a tela de instalacao
+    d.getElementById("packInstalarBtn").click();
+    assert.equal(d.getElementById("scriptPanel").hidden, false);
+    assert.equal(pag.hidden, true, "pagina do pacote ficou visivel junto com a tela de instalacao");
+    assert.equal(d.getElementById("selectedCount").textContent, String(total));
+
+    // Voltar sai da pagina; o botao do card continua so marcando, sem abrir
+    d.getElementById("addMoreBtn").click();
+    d.getElementById("packVoltar").click();
+    assert.equal(pag.hidden, true);
+    d.querySelector('#categoryTabs .tab[data-cat="packs"]').click();
+    d.querySelector("#packsViewGrid .pack-card button").click();
+    assert.equal(pag.hidden, true, "botao do card nao deveria abrir a pagina");
 });
