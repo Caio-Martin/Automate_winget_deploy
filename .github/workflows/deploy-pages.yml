@@ -26,6 +26,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # A suite cobre catalogo, packs, geracao de script/JSON/bat, escaping
+      # contra injecao no PowerShell, CSP e render real da pagina (jsdom).
+      # Falha aqui derruba a publicacao.
+      - name: Instalar dependencias de teste
+        run: npm install --no-audit --no-fund
+
+      - name: Rodar a bateria de testes
+        run: npm test
+
       # O site nao tem build, entao um app sem o .png correspondente so
       # apareceria como card quebrado depois de publicado. Este passo derruba
       # o deploy antes disso.
@@ -35,8 +48,8 @@ jobs:
           import fs from "node:fs";
 
           const src = fs.readFileSync("src/js/apps.js", "utf8");
-          const { APPS, CATEGORIES } = await import(
-              "data:text/javascript," + encodeURIComponent(src + "\nexport { APPS, CATEGORIES };")
+          const { APPS, CATEGORIES, PACKS, DESTAQUES } = await import(
+              "data:text/javascript," + encodeURIComponent(src + "\nexport { APPS, CATEGORIES, PACKS, DESTAQUES };")
           );
 
           const icone = (id) => "src/assets/apps/" + id.replace(/[^a-zA-Z0-9]/g, "-") + ".png";
@@ -62,14 +75,28 @@ jobs:
               if (a.source && !/^(winget|msstore)$/.test(a.source)) erros.push(`source invalido em ${a.id}: ${JSON.stringify(a.source)}`);
           });
 
+          // Pack apontando para id inexistente publicaria um botao que nao
+          // seleciona nada -- falha silenciosa para o usuario.
+          const existentes = new Set(ids);
+          PACKS.forEach((p) => {
+              if (!p.apps.length) erros.push(`pack vazio: ${p.key}`);
+              p.apps.forEach((id) => {
+                  if (!existentes.has(id)) erros.push(`pack ${p.key} aponta para id inexistente: ${id}`);
+              });
+          });
+          DESTAQUES.forEach((id) => {
+              if (!existentes.has(id)) erros.push(`destaque aponta para id inexistente: ${id}`);
+          });
+
           if (erros.length) {
               console.error("Catalogo invalido, publicacao abortada:");
               erros.forEach((e) => console.error("  - " + e));
               process.exit(1);
           }
-          console.log(`Catalogo ok: ${APPS.length} aplicativos, todos com icone.`);
+          console.log(`Catalogo ok: ${APPS.length} aplicativos, ${PACKS.length} packs, todos com icone.`);
           JS
 
+      # Copia explicita: node_modules e tests/ NAO vao para o site publicado.
       - name: Montar o site
         run: |
           mkdir -p _site
