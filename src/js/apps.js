@@ -52,6 +52,8 @@ const APPS = [
     { id: "CrystalDewWorld.CrystalDiskInfo", name: "CrystalDiskInfo", category: "utilities", desc: "Saúde dos discos via S.M.A.R.T." },
     { id: "Ubiquiti.WiFimanDesktop", name: "WiFiman Desktop", category: "utilities", desc: "Análise de redes Wi-Fi da Ubiquiti" },
     { id: "Cloudflare.Warp", name: "Cloudflare WARP", category: "utilities", desc: "VPN e DNS seguro da Cloudflare" },
+    { id: "OpenVPNTechnologies.OpenVPNConnect", name: "OpenVPN Connect", category: "utilities", desc: "Cliente VPN oficial (perfis .ovpn e Access Server)" },
+    { id: "OpenVPNTechnologies.OpenVPN", name: "OpenVPN", category: "utilities", desc: "Cliente VPN comunitário (OpenVPN GUI)" },
     { id: "XPDCCXDN26VNBT", name: "Dell SupportAssist", category: "utilities", desc: "Diagnóstico e drivers para PCs Dell", source: "msstore" },
     { id: "9WZDNCRFJ4MV", name: "Lenovo Vantage", category: "utilities", desc: "Diagnóstico e drivers para PCs Lenovo", source: "msstore" },
 
