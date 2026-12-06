@@ -294,9 +294,10 @@ test("html: nenhum script ou style inline (a CSP bloquearia em producao)", () =>
 
 test("css: toda classe nova usada pelo JS/HTML existe na folha de estilo", () => {
     const essenciais = ["home", "hero", "home-section", "home-section-head", "home-note",
-                        "pack-grid", "pack-card", "pack-head", "pack-desc", "pack-icons",
-                        "pack-foot", "pack-count", "btn-sm", "cat-grid", "cat-card",
-                        "cat-card-label", "cat-card-count", "script-footnote"];
+                        "pack-grid", "pack-card", "pack-head", "pack-desc", "pack-list",
+                        "pack-more", "pack-foot", "pack-count", "btn-sm", "cat-chips", "cat-chip",
+                        "cat-chip-label", "cat-chip-count", "mini-grid", "card-mini",
+                        "card-mini-icon", "card-mini-name", "card-mini-pub", "script-footnote"];
     const ausentes = essenciais.filter((c) => !new RegExp(`\\.${c}[\\s,{:.]`).test(CSS));
     assert.deepEqual(ausentes, [], "classe usada sem estilo definido");
 });

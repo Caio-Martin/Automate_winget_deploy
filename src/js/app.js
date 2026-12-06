@@ -51,7 +51,7 @@
         home: document.getElementById("homeView"),
         packGrid: document.getElementById("packGrid"),
         destaqueGrid: document.getElementById("destaqueGrid"),
-        catGrid: document.getElementById("categoryCards"),
+        catChips: document.getElementById("categoryChips"),
         search: document.getElementById("searchInput"),
         count: document.getElementById("selectedCount"),
         clearBtn: document.getElementById("clearBtn"),
@@ -168,17 +168,31 @@
         return ids.map((id) => porId.get(id)).filter(Boolean);
     }
 
+    // Ordem copiada do winstall.app: categorias em chips no topo, depois os
+    // apps em destaque e por ultimo os pacotes.
     function renderHome() {
-        renderPacks();
+        renderCategoryChips();
         renderDestaques();
-        renderCategoryCards();
+        renderPacks();
     }
+
+    function criarIcone(app) {
+        const img = document.createElement("img");
+        img.src = ICON_BASE + cssSafe(app.id) + ".png";
+        img.alt = "";
+        img.loading = "lazy";
+        ligarFallbackIcone(img, app);
+        return img;
+    }
+
+    const PACK_PREVIA = 5;
 
     function renderPacks() {
         el.packGrid.innerHTML = "";
         PACKS.forEach((pack) => {
             const apps = appsPorId(pack.apps);
             const todosMarcados = apps.length > 0 && apps.every((a) => state.selected.has(a.id));
+            const resto = apps.length - PACK_PREVIA;
 
             const card = document.createElement("article");
             card.className = "pack-card" + (todosMarcados ? " selected" : "");
@@ -188,22 +202,22 @@
                     <h3>${escapeHtml(pack.label)}</h3>
                 </div>
                 <p class="pack-desc">${escapeHtml(pack.desc)}</p>
-                <div class="pack-icons" aria-hidden="true"></div>
+                <ul class="pack-list"></ul>
+                ${resto > 0 ? `<span class="pack-more">+${resto} mais</span>` : ""}
                 <div class="pack-foot">
                     <span class="pack-count">${apps.length} apps</span>
                     <button class="btn btn-sm" type="button">${todosMarcados ? "Remover" : "Adicionar"}</button>
                 </div>
             `;
 
-            const faixa = card.querySelector(".pack-icons");
-            apps.slice(0, 6).forEach((app) => {
-                const img = document.createElement("img");
-                img.src = ICON_BASE + cssSafe(app.id) + ".png";
-                img.alt = "";
-                img.loading = "lazy";
-                img.title = app.name;
-                ligarFallbackIcone(img, app);
-                faixa.appendChild(img);
+            const lista = card.querySelector(".pack-list");
+            apps.slice(0, PACK_PREVIA).forEach((app) => {
+                const li = document.createElement("li");
+                li.appendChild(criarIcone(app));
+                const nome = document.createElement("span");
+                nome.textContent = app.name;
+                li.appendChild(nome);
+                lista.appendChild(li);
             });
 
             card.querySelector("button").addEventListener("click", () => {
@@ -221,27 +235,62 @@
         });
     }
 
+    // Fabricante a partir do Package Identifier ("Google.Chrome" -> "Google").
+    // Apps da Microsoft Store tem id opaco (ex. 9NKSQGP7F2NH), sem fabricante.
+    function fabricante(app) {
+        if (app.source === "msstore" || !app.id.includes(".")) return "Microsoft Store";
+        return app.id.split(".")[0];
+    }
+
+    // Card compacto no estilo "Trending Apps" do winstall: icone, nome e
+    // fabricante. Continua sendo um checkbox, entao seleciona como na grade.
+    function criarCardMini(app) {
+        const marcado = state.selected.has(app.id);
+        const card = document.createElement("label");
+        card.className = "card-mini" + (marcado ? " selected" : "");
+        card.title = app.desc;
+        card.innerHTML = `
+            <input type="checkbox" ${marcado ? "checked" : ""} />
+            <span class="card-icon card-mini-icon" aria-hidden="true"></span>
+            <span class="card-mini-body">
+                <span class="card-mini-name">${escapeHtml(app.name)}</span>
+                <span class="card-mini-pub">${escapeHtml(fabricante(app))}</span>
+            </span>
+            <span class="card-check" aria-hidden="true">✓</span>
+        `;
+        card.querySelector(".card-mini-icon").appendChild(criarIcone(app));
+        const checkbox = card.querySelector("input");
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) state.selected.add(app.id);
+            else state.selected.delete(app.id);
+            saveSelection();
+            updateCount();
+            renderHome();
+        });
+        return card;
+    }
+
     function renderDestaques() {
         el.destaqueGrid.innerHTML = "";
         appsPorId(DESTAQUES).forEach((app) => {
-            el.destaqueGrid.appendChild(criarCardApp(app, () => renderHome()));
+            el.destaqueGrid.appendChild(criarCardMini(app));
         });
     }
 
-    function renderCategoryCards() {
-        el.catGrid.innerHTML = "";
+    function renderCategoryChips() {
+        el.catChips.innerHTML = "";
         CATEGORIES.filter((c) => c.key !== "all").forEach((cat) => {
             const total = APPS.filter((a) => a.category === cat.key).length;
             const btn = document.createElement("button");
-            btn.className = "cat-card";
+            btn.className = "cat-chip";
             btn.type = "button";
             btn.innerHTML = `
+                <span class="cat-chip-label">${escapeHtml(cat.label)}</span>
+                <span class="cat-chip-count">${total}</span>
                 ${tabIconSvg(cat.icon)}
-                <span class="cat-card-label">${escapeHtml(cat.label)}</span>
-                <span class="cat-card-count">${total} apps</span>
             `;
             btn.addEventListener("click", () => irPara(cat.key));
-            el.catGrid.appendChild(btn);
+            el.catChips.appendChild(btn);
         });
     }
 

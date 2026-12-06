@@ -651,7 +651,7 @@ main {
 
 .pack-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
 }
 
@@ -699,19 +699,44 @@ main {
     flex: 1 1 auto;
 }
 
-.pack-icons {
+/* Lista dos primeiros apps do pacote, como nos "Featured Packs" do winstall. */
+.pack-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: flex;
-    gap: 7px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 8px;
 }
 
-.pack-icons img {
-    width: 28px;
-    height: 28px;
+.pack-list li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    min-width: 0;
+}
+
+.pack-list li span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pack-list img,
+.pack-list .card-icon-fallback {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
     object-fit: contain;
-    border-radius: 6px;
-    background: var(--surface-hover);
-    padding: 3px;
+    border-radius: 5px;
+    font-size: 9px;
+}
+
+.pack-more {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
 }
 
 .pack-foot {
@@ -745,50 +770,139 @@ main {
     border-color: var(--accent);
 }
 
-.cat-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 14px;
+/* Categorias em chips numa linha, como os "Top Categories" do winstall.
+   Flex em vez de grade fixa: com 6 colunas iguais, "Desenvolvimento" era
+   cortado; assim cada chip tem a largura do proprio texto e cresce para
+   preencher a linha. */
+.cat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
-.cat-card {
+.cat-chip {
+    flex: 1 1 auto;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 7px;
-    padding: 16px;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: var(--shadow-sm);
     cursor: pointer;
     font: inherit;
     color: var(--accent);
     text-align: left;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.cat-card:hover {
+.cat-chip:hover {
     border-color: var(--accent);
     box-shadow: var(--shadow);
-    transform: translateY(-1px);
 }
 
-.cat-card-label {
-    font-size: 14.5px;
+.cat-chip svg { margin-left: auto; flex: 0 0 auto; }
+
+.cat-chip-label {
+    font-size: 14px;
     font-weight: 700;
     color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.cat-card-count {
-    font-size: 12px;
+.cat-chip-count {
+    font-size: 11.5px;
     color: var(--text-muted);
     font-family: var(--font-mono);
 }
 
+/* Cards compactos dos destaques, como os "Trending Apps" do winstall:
+   4 colunas, icone + nome + fabricante. */
+.mini-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.card-mini {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 40px 12px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card-mini:hover {
+    border-color: var(--text-muted);
+    box-shadow: var(--shadow);
+}
+
+.card-mini.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+}
+
+.card-mini input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.card-mini-icon {
+    width: 40px;
+    height: 40px;
+    padding: 5px;
+}
+
+.card-mini-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.card-mini-name {
+    font-size: 14px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card-mini-pub {
+    font-size: 12px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card-mini .card-check {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.card-mini.selected .card-check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+}
+
+@media (max-width: 1100px) {
+    .pack-grid, .mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 560px) {
-    .pack-grid { grid-template-columns: 1fr; }
-    .cat-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    .pack-grid, .mini-grid { grid-template-columns: 1fr; }
+    .cat-chips { gap: 8px; }
+    .cat-chip { padding: 10px 12px; }
     .script-panel-footer { justify-content: stretch; }
     .script-panel-footer .btn { flex: 1 1 auto; }
 }
