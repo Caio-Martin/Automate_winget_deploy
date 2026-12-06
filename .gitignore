@@ -2,6 +2,15 @@
 .DS_Store
 Thumbs.db
 
+# Dependencias de teste (jsdom). O site publicado nao tem dependencia nenhuma.
+node_modules/
+
+# Binario do instalador .exe: compilado de stub/ (localmente com
+# `npm run build:stub` e no CI antes de publicar). Nunca versionado — quem
+# audita le o fonte em stub/, nao um binario.
+build/
+src/assets/bin/
+
 # Artefatos da bateria de testes (gerados a partir do index.html, nunca versionados)
 d1.html
 d2.html
@@ -10,3 +19,6 @@ _ui_tests.js
 _resp_tests.js
 _mobile.html
 _catalogo_preview.html
+
+# Recursos do .exe (icone/versao), gerados por scripts/build-stub.sh
+stub/*.syso
