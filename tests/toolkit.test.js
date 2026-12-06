@@ -266,6 +266,51 @@ test("bat: payload codificado nao contem espaco nem aspa (o bug que quebrava o .
     assert.doesNotMatch(b64, /[ "'\r\n]/);
 });
 
+// ===== BATERIA 5b — instalador .exe =========================================
+
+function montarExeDoSite() {
+    const ctx = { TextEncoder, DataView, Uint8Array };
+    vm.createContext(ctx);
+    vm.runInContext(`const EXE_MAGIC = "WGTKCFG1";\n${extrairFuncao("montarExe")}`, ctx);
+    return ctx.montarExe;
+}
+
+// Le o trailer como o stub Go faz (stub/config.go), mas em JS.
+function lerTrailer(buf) {
+    const b = Buffer.from(buf);
+    assert.equal(b.subarray(b.length - 8).toString("latin1"), "WGTKCFG1", "magic ausente no fim");
+    const n = b.readUInt32LE(b.length - 12);
+    return JSON.parse(b.subarray(b.length - 12 - n, b.length - 12).toString("utf8"));
+}
+
+test("exe: stub fica intacto e a config vai no fim com trailer", () => {
+    const montarExe = montarExeDoSite();
+    const stub = new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 7, 7, 7]);
+    const cfg = { v: 1, silent: true, apps: [{ id: "7zip.7zip", name: "7-Zip", source: "winget" }] };
+    const exe = montarExe(stub, cfg);
+    assert.deepEqual(Array.from(exe.subarray(0, stub.length)), Array.from(stub), "stub alterado");
+    assert.deepEqual(lerTrailer(exe), cfg);
+});
+
+test("exe: tamanho no trailer conta BYTES UTF-8, nao caracteres", () => {
+    // "Mídia & Criação" tem 15 caracteres e 18 bytes; usar .length da string
+    // faria o stub cortar o JSON no meio.
+    const montarExe = montarExeDoSite();
+    const cfg = { v: 1, silent: false, apps: [{ id: "A.B", name: "Mídia & Criação", source: "winget" }] };
+    assert.deepEqual(lerTrailer(montarExe(new Uint8Array([0x4d, 0x5a]), cfg)), cfg);
+});
+
+test("exe: config do site usa so id/nome/fonte de apps do catalogo", () => {
+    const ctx = montarAmbiente(["Google.Chrome", "9NKSQGP7F2NH"]);
+    vm.runInContext(extrairFuncao("buildExeConfig") + "\n" +
+        "function appsSelecionados(){ return APPS.filter(a => state.selected.has(a.id)); }", ctx);
+    const cfg = ctx.buildExeConfig();
+    assert.equal(cfg.v, 1);
+    assert.equal(cfg.silent, true);
+    assert.deepEqual(cfg.apps.map((a) => a.source).sort(), ["msstore", "winget"]);
+    cfg.apps.forEach((a) => assert.deepEqual(Object.keys(a).sort(), ["id", "name", "source"]));
+});
+
 // ===== BATERIA 6 — HTML, CSS e CSP ========================================
 
 test("html: todo getElementById de app.js tem elemento correspondente", () => {
@@ -281,6 +326,10 @@ test("html: CSP continua restritiva (sem unsafe-inline nem eval)", () => {
     assert.doesNotMatch(m[1], /unsafe-eval/);
     assert.match(m[1], /default-src 'none'/);
     assert.match(m[1], /script-src 'self'/);
+    // connect-src abriu para 'self' so para o site buscar o proprio stub do
+    // .exe; qualquer origem externa aqui permitiria vazar a selecao.
+    const connect = (m[1].match(/connect-src ([^;]+)/) || [, ""])[1].trim();
+    assert.equal(connect, "'self'", "connect-src deve ser exatamente 'self'");
 });
 
 test("html: nenhum script ou style inline (a CSP bloquearia em producao)", () => {
@@ -292,12 +341,23 @@ test("html: nenhum script ou style inline (a CSP bloquearia em producao)", () =>
         "atributo de evento inline (onclick=...) e bloqueado pela CSP");
 });
 
+test("css: atributo hidden vence regras de display (senao a home nunca some)", () => {
+    // jsdom nao calcula CSS, entao os testes de integracao viam `hidden=true`
+    // e passavam enquanto, no navegador, `.home { display: block }` mantinha
+    // a home visivel na busca. Esta regra global e o que garante o comportamento.
+    assert.match(CSS, /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/);
+});
+
 test("css: toda classe nova usada pelo JS/HTML existe na folha de estilo", () => {
-    const essenciais = ["home", "hero", "home-section", "home-section-head", "home-note",
+    const essenciais = ["home", "hero", "home-section", "home-section-head",
                         "pack-grid", "pack-card", "pack-head", "pack-desc", "pack-list",
                         "pack-more", "pack-foot", "pack-count", "btn-sm", "cat-chips", "cat-chip",
                         "cat-chip-label", "cat-chip-count", "mini-grid", "card-mini",
-                        "card-mini-icon", "card-mini-name", "card-mini-pub", "script-footnote"];
+                        "card-mini-icon", "card-mini-name", "card-mini-pub", "script-footnote",
+                        "sel-check", "sel-bar", "sel-bar-inner", "sel-toggle", "sel-thumbs", "sel-thumb",
+                        "sel-title", "sel-hint", "sel-trash", "sel-install", "sel-tray", "sel-tray-list",
+                        "sel-tray-x", "fmt-tabs", "fmt-tab", "fmt-pane", "sel-apps", "sel-app",
+                        "link-btn", "card-pub", "script-sub"];
     const ausentes = essenciais.filter((c) => !new RegExp(`\\.${c}[\\s,{:.]`).test(CSS));
     assert.deepEqual(ausentes, [], "classe usada sem estilo definido");
 });
