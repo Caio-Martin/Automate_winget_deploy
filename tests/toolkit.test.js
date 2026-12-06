@@ -333,8 +333,9 @@ test("html: CSP continua restritiva (sem unsafe-inline nem eval)", () => {
 });
 
 test("html: nenhum script ou style inline (a CSP bloquearia em producao)", () => {
-    // <script src=...> e permitido; <script>codigo</script> nao.
-    const inline = [...HTML.matchAll(/<script(?![^>]*\bsrc=)[^>]*>/g)];
+    // <script src=...> e permitido; <script>codigo</script> nao. Blocos de
+    // dados (application/ld+json) nao executam e a CSP nao os bloqueia.
+    const inline = [...HTML.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>/g)];
     assert.deepEqual(inline.map((m) => m[0]), []);
     assert.deepEqual([...HTML.matchAll(/<style[^>]*>/g)].map((m) => m[0]), []);
     assert.deepEqual([...HTML.matchAll(/\son\w+="/g)].map((m) => m[0]), [],
