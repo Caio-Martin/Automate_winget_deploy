@@ -164,14 +164,19 @@
                 <p class="script-footnote">
                     O <code>.exe</code> não tem assinatura digital, então na primeira vez o Windows mostra
                     "O Windows protegeu o computador": clique em <strong>Mais informações → Executar assim
-                    mesmo</strong>. Prefere evitar o aviso? Use a aba Batch.
+                    mesmo</strong> e depois em <strong>Sim</strong> no pedido de administrador.
                 </p>
             </div>
 
             <div class="fmt-pane" data-pane="bat" hidden>
                 <p class="script-hint">
-                    Baixe e dê duplo clique. O próprio arquivo pede permissão de administrador e instala
-                    tudo em sequência — sem colar nada no PowerShell.
+                    Baixe e dê duplo clique. O próprio arquivo pede permissão de administrador, instala
+                    tudo em sequência e mostra um resumo no fim — sem colar nada no PowerShell.
+                </p>
+                <p class="script-footnote">
+                    Por ter vindo da internet, o Windows pergunta antes: "O fornecedor não pôde ser
+                    verificado" — clique em <strong>Executar</strong>. O aviso é mais simples que o do
+                    <code>.exe</code>, mas também aparece.
                 </p>
                 <button class="btn btn-primary" id="downloadBtn" type="button">Baixar .bat</button>
             </div>
@@ -180,6 +185,12 @@
                 <p class="script-hint">
                     Abra o <strong>PowerShell</strong>, cole e pressione Enter. Não precisa abrir como
                     administrador: o script pede elevação sozinho.
+                </p>
+                <p class="script-footnote">
+                    Baixou o <code>.ps1</code>? Clique com o botão direito nele e escolha
+                    <strong>Executar com o PowerShell</strong>. Dois cliques só abrem o arquivo no Bloco de
+                    Notas, e <code>powershell -File</code> é bloqueado pela política padrão do Windows
+                    (use <code>powershell -ExecutionPolicy Bypass -File .\win-auto.ps1</code>).
                 </p>
                 <textarea id="scriptOutput" readonly spellcheck="false"></textarea>
                 <div class="script-panel-footer">
@@ -190,7 +201,9 @@
 
             <div class="fmt-pane" data-pane="json" hidden>
                 <p class="script-hint">
-                    Para quem já usa o winget: <code>winget import -i winget-packages.json</code>
+                    Para quem já usa o winget:
+                    <code>winget import -i winget-packages.json --ignore-unavailable --accept-package-agreements --accept-source-agreements</code>
+                    — sem <code>--ignore-unavailable</code>, um único pacote indisponível cancela a importação inteira.
                 </p>
                 <textarea id="jsonOutput" readonly spellcheck="false"></textarea>
                 <div class="script-panel-footer">

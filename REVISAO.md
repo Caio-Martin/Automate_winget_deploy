@@ -47,7 +47,7 @@ já está no ponto de receber a etapa de assinatura.
   com id/nome/fonte.
 - Navegador real (Chromium): clicar em "Baixar instalador (.exe)" baixa `win-auto.exe`
   com o stub intacto e a config legível.
-- **Execução no Windows: em andamento na VM de teste** (ver seção de testes em VM).
+- **Execução no Windows 11 real: aprovada** (ver seção 6).
 
 ---
 
@@ -120,3 +120,56 @@ Registrados porque os três passariam desapercebidos em revisão visual:
 - Os dois hex literais pré-existentes (fundo de ícone, linhas ~334 e ~354 do CSS) foram
   deixados como estão: são anteriores a esta mudança, e falhar por causa deles deixaria a
   suíte vermelha por motivo alheio ao PR
+
+---
+
+## 6. Bateria em Windows 11 real (VM de teste)
+
+Windows 11 Pro 25H2, winget 1.26 → 1.29 (atualizou sozinho durante os testes). Arquivos gerados
+**pelo próprio site** num Chromium (seleção → Instalar → baixar), enviados à VM com hash conferido
+e executados como o usuário logado. Instalação conferida com `winget list` / `Get-AppxPackage`.
+
+### Rodada 1 — o que passou
+
+- `.bat`, `.ps1` (com bypass), `winget import` e `.exe`: 7-Zip + Notepad++ + SumatraPDF instalados.
+- App já instalado: segue sem travar ("nenhuma versão mais nova").
+- `.exe` com pacote inexistente: instala o resto, resumo "2 de 3", sai com código 1.
+- `.exe` com app da Microsoft Store (WhatsApp): instala sem prompt.
+- `.exe` "baixado da internet" (Mark of the Web), duplo clique sem admin: SmartScreen →
+  Mais informações → **Executar assim mesmo** → UAC amarelo (fornecedor desconhecido) → Sim →
+  instala; acentos, ✓ e linhas do resumo corretos no console.
+- Colar o script no PowerShell: funciona (a política de execução não vale para comando colado).
+- Modo não silencioso: instala (o winget usa "silencioso com progresso" por padrão na maioria).
+- `.bat` com 10, 20 e 40 apps (linha de até 16 mil caracteres): inicia normalmente.
+
+### Rodada 1 — bugs encontrados (todos corrigidos)
+
+| # | Problema na execução real | Correção |
+|---|---|---|
+| 1 | `.ps1` baixado não roda: "a execução de scripts foi desabilitada" (política padrão Restricted) | Aba e cabeçalho do script ensinam "botão direito → Executar com o PowerShell" e o comando com `-ExecutionPolicy Bypass` |
+| 2 | `.bat`/`.ps1` diziam "Instalação concluída!" mesmo com app falhando | Resultado por app via `$LASTEXITCODE`, códigos traduzidos (os mesmos do `.exe`) e resumo `[OK]/[FALHA]` |
+| 3 | `.bat`/`.ps1` saíam sempre com código 0 | Saem com 1 se algo falhou; o `.bat` guarda o código antes do `pause` |
+| 4 | `winget import -i` (comando da aba) cancelava TUDO por um pacote indisponível | Comando passa a ter `--ignore-unavailable --accept-package-agreements --accept-source-agreements` |
+| 5 | App da Store parava em "[Y] Yes [N] No" e o texto mandava responder "S" | `--accept-package-agreements --disable-interactivity`; aviso do "S" removido |
+| 6 | Site dizia que o `.bat` não tinha aviso; baixado, o Windows mostra "O fornecedor não pôde ser verificado" | Texto corrigido nas abas `.exe` e Batch e no README |
+| 7 | Janela do administrador fechava no fim: o usuário nunca via o resultado | Janela elevada espera Enter; a original informa se terminou com falhas |
+
+Cada correção tem teste de regressão em `tests/toolkit.test.js` (bloco "Regressões achadas rodando
+os arquivos num Windows 11 real").
+
+### Rodada 2 — reteste com os arquivos corrigidos
+
+- `.bat` com pacote inexistente: resumo `[OK] 7-Zip`, `[OK] Notepad++`, `[FALHA] … pacote não
+  encontrado`, "2 de 3", código 1.
+- `.bat` com WhatsApp (Store): instalou sem prompt, "2 de 2", código 0.
+- `winget import` com o comando novo: pulou o pacote ausente e instalou os outros dois.
+- `.bat` baixado + duplo clique: aviso → Executar → UAC → Sim → janela do administrador **fica
+  aberta** com o resumo; a original mostra "Terminou com falhas: confira o resumo…".
+- `.ps1` baixado (com marca de internet) pelo comando do "Executar com o PowerShell": "3 de 3", código 0.
+
+### Limitações conhecidas
+
+- `.exe` e `.bat` sem assinatura continuam mostrando aviso do Windows na primeira execução.
+- O winget pode se atualizar sozinho pela Store durante uma instalação e abortar o app em curso
+  (visto uma vez na VM: código 0x80004004). Rodar de novo resolve.
+

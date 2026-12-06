@@ -498,7 +498,12 @@
     function buildScript() {
         const chosen = APPS.filter((a) => state.selected.has(a.id));
         const silent = el.silentToggle.checked;
-        const flags = ["-e", "--accept-source-agreements"];
+        // --accept-package-agreements: sem ele, pacotes com termo proprio (os
+        // da Microsoft Store, por ex.) param num prompt "[Y] Yes [N] No" no
+        // meio da instalacao. Quem escolheu o app no site ja decidiu instala-lo;
+        // o .exe faz o mesmo.
+        const flags = ["-e", "--accept-source-agreements", "--accept-package-agreements",
+                       "--disable-interactivity"];
         if (silent) flags.push("--silent");
         const flagsStr = flags.join(" ");
 
@@ -511,6 +516,8 @@
         lines.push(`  Gerado em: ${stamp}`);
         lines.push(`  Total de aplicativos: ${chosen.length}`);
         lines.push("  Este script pede elevacao de Administrador sozinho, se precisar.");
+        lines.push("  Para rodar o arquivo .ps1: botao direito > Executar com o PowerShell");
+        lines.push("  (ou: powershell -ExecutionPolicy Bypass -File .\\win-auto.ps1).");
         lines.push("#>");
         lines.push("");
         lines.push("$payload = {");
@@ -523,16 +530,40 @@
         });
         lines.push("    )");
         lines.push("");
-        lines.push('    Write-Host "Iniciando instalacao de $($apps.Count) aplicativo(s)..." -ForegroundColor Cyan');
-        lines.push(`    Write-Host "O aceite inicial do winget (se for a primeira vez nesta maquina) e feito automaticamente. Porem, alguns pacotes tem termos de licenca proprios: se aparecer um pedido assim, fique atento e responda 'S' quando solicitado." -ForegroundColor Yellow`);
-        lines.push('    Write-Host ""');
+        lines.push("    # Codigos de saida do winget (os mesmos que o .exe traduz).");
+        lines.push("    $motivos = @{");
+        lines.push('        -1978335189 = "ja instalado (nenhuma versao mais nova)"');
+        lines.push('        -1978335212 = "pacote nao encontrado no winget"');
+        lines.push('        -1978334967 = "instalado; reinicie o Windows para concluir"');
+        lines.push('        -1978334975 = "outro instalador em andamento (ex. Windows Update)"');
+        lines.push('        -1978334965 = "aplicativo em uso; feche-o e tente de novo"');
+        lines.push('        -1978335215 = "hash do instalador nao confere"');
+        lines.push("    }");
+        lines.push("    $contaComoOk = @(0, -1978335189, -1978334967)");
         lines.push("");
+        lines.push('    Write-Host "Iniciando instalacao de $($apps.Count) aplicativo(s)..." -ForegroundColor Cyan');
+        lines.push("    $resultado = @()");
         lines.push("    foreach ($app in $apps) {");
         lines.push('        Write-Host "`n>> Instalando $($app.Nome) ($($app.Id))..." -ForegroundColor Yellow');
         lines.push(`        winget install --id $($app.Id) --source $($app.Source) ${flagsStr}`);
+        lines.push("        $rc = $LASTEXITCODE");
+        lines.push('        if ($rc -eq 0) { $msg = "instalado" }');
+        lines.push("        elseif ($motivos.ContainsKey($rc)) { $msg = $motivos[$rc] }");
+        lines.push('        else { $msg = "falhou (codigo $rc)" }');
+        lines.push("        $resultado += [PSCustomObject]@{ Nome = $app.Nome; Ok = ($contaComoOk -contains $rc); Msg = $msg }");
         lines.push("    }");
         lines.push("");
-        lines.push('    Write-Host "`nInstalacao concluida!" -ForegroundColor Green');
+        lines.push('    Write-Host "`n==================== Resumo ====================" -ForegroundColor Cyan');
+        lines.push("    foreach ($r in $resultado) {");
+        lines.push('        if ($r.Ok) { Write-Host ("  [OK]    {0,-28} {1}" -f $r.Nome, $r.Msg) -ForegroundColor Green }');
+        lines.push('        else       { Write-Host ("  [FALHA] {0,-28} {1}" -f $r.Nome, $r.Msg) -ForegroundColor Red }');
+        lines.push("    }");
+        lines.push("    $falhas = @($resultado | Where-Object { -not $_.Ok }).Count");
+        lines.push('    Write-Host ("`n{0} de {1} concluido(s)." -f ($resultado.Count - $falhas), $resultado.Count) -ForegroundColor Cyan');
+        lines.push("    # Na janela elevada (aberta pelo pedido de administrador), segura a tela:");
+        lines.push("    # sem isso ela fechava no fim e o resumo sumia antes de ser lido.");
+        lines.push('    if ($script:JanelaElevada) { Read-Host "`nPressione Enter para fechar" | Out-Null }');
+        lines.push("    if ($falhas -gt 0) { exit 1 } else { exit 0 }");
         lines.push("}");
         lines.push("");
         lines.push("$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)");
@@ -547,15 +578,23 @@
         lines.push("    # rejuntado em uma linha so, perdendo as quebras de linha e fazendo o '>>'");
         lines.push("    # das mensagens virar operador de redirecionamento. A janela elevada abria");
         lines.push("    # e fechava sem executar nada. Em base64 nao ha espaco nem aspa para quebrar.");
-        lines.push("    $bytes = [System.Text.Encoding]::Unicode.GetBytes($payload.ToString())");
+        lines.push('    $codigo = "`$script:JanelaElevada = `$true`n& {" + $payload.ToString() + "}"');
+        lines.push("    $bytes = [System.Text.Encoding]::Unicode.GetBytes($codigo)");
         lines.push("    $encoded = [Convert]::ToBase64String($bytes)");
         lines.push("");
         lines.push("    try {");
-        lines.push('        Start-Process powershell -Verb RunAs -Wait -ArgumentList "-NoProfile", "-EncodedCommand", $encoded -ErrorAction Stop');
+        lines.push('        $p = Start-Process powershell -Verb RunAs -Wait -PassThru -ArgumentList "-NoProfile", "-EncodedCommand", $encoded -ErrorAction Stop');
+        lines.push("        if ($p.ExitCode -eq 0) {");
+        lines.push('            Write-Host "Instalacao concluida. O resumo ficou na janela do administrador." -ForegroundColor Green');
+        lines.push("        } else {");
+        lines.push('            Write-Host "Terminou com falhas: confira o resumo na janela do administrador." -ForegroundColor Red');
+        lines.push("        }");
+        lines.push("        exit $p.ExitCode");
         lines.push("    } catch {");
         lines.push('        Write-Host "" ');
         lines.push('        Write-Host "A elevacao foi recusada ou falhou - nada foi instalado." -ForegroundColor Red');
         lines.push('        Write-Host "Aceite o aviso do Windows (UAC) ao rodar novamente." -ForegroundColor Red');
+        lines.push("        exit 1");
         lines.push("    }");
         lines.push("}");
 
@@ -663,7 +702,10 @@
         // -EncodedCommand roda como comando (nao como arquivo .ps1 assinado/bloqueado),
         // entao o arquivo baixado ja funciona de primeira, sem Unblock-File e sem bypass.
         const encoded = toBase64Utf16LE(el.scriptOutput.value);
-        const batContent = `@echo off\r\npowershell -NoProfile -EncodedCommand ${encoded}\r\npause\r\n`;
+        // RC guardado antes do pause: quem roda o .bat por automacao recebe
+        // 1 quando algum app falhou (o pause nao altera, mas o exit /b deixa
+        // explicito qual codigo sai).
+        const batContent = `@echo off\r\npowershell -NoProfile -EncodedCommand ${encoded}\r\nset "RC=%ERRORLEVEL%"\r\npause\r\nexit /b %RC%\r\n`;
         baixarArquivo(batContent, "win-auto.bat", "text/plain;charset=utf-8");
     }
 
