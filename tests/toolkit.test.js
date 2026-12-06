@@ -428,12 +428,44 @@ test("css: toda classe nova usada pelo JS/HTML existe na folha de estilo", () =>
                         "pack-more", "pack-foot", "pack-count", "btn-sm", "cat-chips", "cat-chip",
                         "cat-chip-label", "mini-grid", "card-mini",
                         "card-mini-icon", "card-mini-name", "card-mini-pub", "script-footnote",
-                        "sel-check", "sel-bar", "sel-bar-inner", "sel-toggle", "sel-thumbs", "sel-thumb",
-                        "sel-title", "sel-hint", "sel-trash", "sel-install", "sel-tray", "sel-tray-list",
-                        "sel-tray-x", "fmt-tabs", "fmt-tab", "fmt-pane", "sel-apps", "sel-app",
+                        "sel-check", "sel-tray-x", "fmt-tabs", "fmt-tab", "fmt-pane", "sel-apps", "sel-app",
+                        "search-icon", "tabs-wrap", "cat-field", "cat-field-btn", "cat-field-icon", "cat-menu",
+                        "cat-menu-group", "cat-menu-title", "cat-menu-item", "install-actions",
+                        "clear-btn", "install-btn", "install-count", "footer-inner", "footer-brand",
+                        "footer-cols", "footer-col", "footer-bottom", "footer-bottom-inner",
+                        "footer-credit", "footer-copy",
                         "link-btn", "card-pub", "script-sub"];
     const ausentes = essenciais.filter((c) => !new RegExp(`\\.${c}[\\s,{:.]`).test(CSS));
     assert.deepEqual(ausentes, [], "classe usada sem estilo definido");
+});
+
+test("html: nenhum texto visivel usa traco como separador", () => {
+    // Pedido do Caio: nada de "texto - texto" / "texto — texto" no site.
+    let vis = HTML.replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, "");
+    const titulos = [...vis.matchAll(/(?:content|alt|title|aria-label|placeholder)="([^"]*)"/g)].map((m) => m[1]);
+    vis = vis.replace(/<[^>]+>/g, " ") + " " + titulos.join(" ");
+    const achados = vis.match(/.{0,30}(?: - | — | – |—|–).{0,30}/g) || [];
+    assert.deepEqual(achados, []);
+});
+
+test("js: mensagens para o usuario sem traco separador", () => {
+    const strings = [...APP_JS.matchAll(/"([^"\n]*)"/g)].map((m) => m[1]).filter((t) => /[A-Za-zÀ-ú]{3}/.test(t));
+    const achados = strings.filter((t) => / - |—|–/.test(t));
+    assert.deepEqual(achados, []);
+});
+
+test("footer: autoria e copyright destacados na faixa final", () => {
+    const faixa = HTML.match(/<div class="footer-bottom">[\s\S]*?<\/footer>/);
+    assert.ok(faixa, "faixa de autoria ausente");
+    assert.match(faixa[0], /Criado por <a [^>]*>Caio Martin<\/a>/);
+    assert.match(faixa[0], /©/);
+    assert.match(faixa[0], /licença MIT/);
+    assert.match(CSS, /\.footer-bottom\s*\{[^}]*background/);
+});
+
+test("css: lupa da busca e SVG flat, nao emoji", () => {
+    assert.match(HTML, /<svg class="search-icon"/);
+    assert.doesNotMatch(CSS, /🔎/);
 });
 
 test("css: cores das secoes novas usam variaveis do tema, nao hex solto", () => {
