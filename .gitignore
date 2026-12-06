@@ -20,3 +20,6 @@ _ui_tests.js
 _resp_tests.js
 _mobile.html
 _catalogo_preview.html
+
+# Recursos do .exe (icone/versao), gerados por scripts/build-stub.sh
+stub/*.syso

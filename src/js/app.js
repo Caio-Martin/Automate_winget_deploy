@@ -744,32 +744,25 @@
     }
 
     // --- Instalador .exe (copia do "Download installer" do winstall) ---------
-    // O winstall monta o .exe no servidor. Aqui o site e estatico, entao o
-    // navegador baixa um executavel fixo (compilado no CI a partir de stub/)
-    // e cola a lista de apps no fim dele:
-    //   [stub][JSON][uint32 LE tamanho do JSON]["WGTKCFG1"]
-    // O stub le esse trailer de si mesmo. Formato espelhado em stub/config.go.
+    // O winstall monta e assina um .exe por pedido no servidor. Aqui o site e
+    // estatico: o .exe (compilado no CI a partir de stub/) e o MESMO arquivo
+    // para todo mundo, e a lista de apps vai no NOME dele, como no Ninite:
+    //   win-auto_<versao "1"><modo s|i><mapa de bits base 32 dos codigos "n">.exe
+    // Um arquivo unico acumula reputacao no antivirus/SmartScreen e pode ser
+    // assinado. Formato espelhado em stub/config.go.
     const STUB_URL = "src/assets/bin/winget-toolkit-stub.exe";
-    const EXE_MAGIC = "WGTKCFG1";
 
-    function buildExeConfig() {
-        return {
-            v: 1,
-            silent: el.silentToggle.checked,
-            apps: appsSelecionados().map((a) => ({ id: a.id, name: a.name, source: a.source || "winget" })),
-        };
-    }
-
-    function montarExe(stubBytes, config) {
-        const json = new TextEncoder().encode(JSON.stringify(config));
-        const trailer = new Uint8Array(12);
-        new DataView(trailer.buffer).setUint32(0, json.length, true);
-        trailer.set(new TextEncoder().encode(EXE_MAGIC), 4);
-        const out = new Uint8Array(stubBytes.length + json.length + trailer.length);
-        out.set(stubBytes, 0);
-        out.set(json, stubBytes.length);
-        out.set(trailer, stubBytes.length + json.length);
-        return out;
+    function nomeExe(apps, silent) {
+        const ALFABETO = "0123456789abcdefghijklmnopqrstuv";
+        const bits = [];
+        apps.forEach((a) => { bits[a.n] = 1; });
+        let codigos = "";
+        for (let i = 0; i * 5 < bits.length; i++) {
+            let v = 0;
+            for (let b = 0; b < 5; b++) if (bits[i * 5 + b]) v |= 1 << b;
+            codigos += ALFABETO[v];
+        }
+        return `win-auto_1${silent ? "s" : "i"}${codigos}.exe`;
     }
 
     async function downloadExe() {
@@ -780,9 +773,9 @@
         try {
             const resp = await fetch(STUB_URL, { cache: "no-cache" });
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            const stub = new Uint8Array(await resp.arrayBuffer());
-            const exe = montarExe(stub, buildExeConfig());
-            baixarArquivo(exe, "win-auto.exe", "application/vnd.microsoft.portable-executable");
+            const exe = new Uint8Array(await resp.arrayBuffer());
+            baixarArquivo(exe, nomeExe(appsSelecionados(), el.silentToggle.checked),
+                          "application/vnd.microsoft.portable-executable");
             botao.textContent = rotulo;
         } catch (err) {
             botao.textContent = "Falhou. Use o .bat";

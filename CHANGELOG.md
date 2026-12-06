@@ -9,7 +9,9 @@ PR [#6](https://github.com/Caio-Martin/Automate_winget_deploy/pull/6), branch `f
 
 ### Novo
 
-- **Instalador `.exe`** montado no navegador sobre um stub em Go compilado no CI, sem servidor.
+- **Instalador `.exe`** em Go compilado no CI, com o ícone do logo e dados de versão. É o mesmo
+  arquivo para todo mundo: a lista de apps vai no nome (`win-auto_<códigos>.exe`), como no Ninite,
+  o que permite acumular reputação no antivírus e assinar no futuro.
 - **Formatos PowerShell (`.ps1`) e Winget Import (`.json`)**, além do `.bat`.
 - **Tela inicial** com categorias principais, "Mais usados" e **pacotes prontos** (Essencial do
   Windows, Dev, TI, IA, Gaming, Mídia & Criação).
@@ -20,7 +22,7 @@ PR [#6](https://github.com/Caio-Martin/Automate_winget_deploy/pull/6), branch `f
 - **Footer novo** em colunas, com faixa própria para autoria e copyright.
 - **Resumo app por app** no fim do `.bat` e do `.ps1`, com os mesmos motivos de falha do `.exe`.
 - **SEO**: `canonical`, Open Graph com imagem PNG, JSON-LD, `robots.txt`, `sitemap.xml` e lista
-  estática dos apps gerados no deploy; `favicon.ico`.
+  estática dos apps gerados no deploy; `favicon.ico` e ícones PNG.
 - **Catálogo**: OpenVPN Connect, OpenVPN, AnyDesk e TeamViewer (76 apps).
 - Fonte Nunito servida pelo próprio site; lupa da busca em SVG.
 - Documentação completa com prints (`docs/`).
@@ -37,14 +39,14 @@ PR [#6](https://github.com/Caio-Martin/Automate_winget_deploy/pull/6), branch `f
 
 ### Alterado
 
-- Arquivos baixados passam a se chamar `win-auto.exe`, `win-auto.bat` e `win-auto.ps1`.
+- Arquivos baixados passam a se chamar `win-auto_<códigos>.exe`, `win-auto.bat` e `win-auto.ps1`.
 - Chips de categoria sem contagem.
 - Removida a barra flutuante de apps selecionados.
 - Nenhum texto do site usa traço como separador.
 
 ### Testes
 
-- 86 testes em JS e 8 em Go, rodando em todo PR e antes de cada publicação.
+- 89 testes em JS e 10 em Go, rodando em todo PR e antes de cada publicação.
 - Bateria manual em VM Windows 11 25H2 com os quatro formatos ([relatório](REVISAO.md)).
 
 ## v1.1.0 (25/11/2026)
