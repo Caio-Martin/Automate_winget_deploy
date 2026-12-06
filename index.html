@@ -62,7 +62,45 @@
     </header>
 
     <main>
-        <div class="grid" id="appGrid"></div>
+        <section class="home" id="homeView">
+            <div class="hero">
+                <h2>Monte seu PC novo em um clique</h2>
+                <p>
+                    Escolha um pacote pronto ou garimpe no catálogo de <strong id="heroCount"></strong>
+                    aplicativos. No fim você leva um script, um <code>.bat</code> de duplo clique
+                    ou um JSON para <code>winget import</code> — tudo gerado no seu navegador.
+                </p>
+            </div>
+
+            <section class="home-section">
+                <div class="home-section-head">
+                    <h2>Pacotes prontos</h2>
+                    <p>Seleções curadas por perfil de uso. Um clique marca todos os apps do pacote.</p>
+                </div>
+                <div class="pack-grid" id="packGrid"></div>
+            </section>
+
+            <section class="home-section">
+                <div class="home-section-head">
+                    <h2>Mais usados</h2>
+                    <p>
+                        Os aplicativos que quase todo PC acaba precisando.
+                        <span class="home-note">Lista curada — o site não tem telemetria nem contador de downloads.</span>
+                    </p>
+                </div>
+                <div class="grid grid-destaque" id="destaqueGrid"></div>
+            </section>
+
+            <section class="home-section">
+                <div class="home-section-head">
+                    <h2>Categorias</h2>
+                    <p>Prefere navegar por tipo? Comece por aqui.</p>
+                </div>
+                <div class="cat-grid" id="categoryCards"></div>
+            </section>
+        </section>
+
+        <div class="grid" id="appGrid" hidden></div>
         <div class="empty-state" id="emptyState" hidden>
             Nenhum aplicativo encontrado para esse filtro.
         </div>
@@ -89,9 +127,18 @@
             <textarea id="scriptOutput" readonly spellcheck="false"></textarea>
 
             <div class="script-panel-footer">
-                <button class="btn btn-ghost" id="downloadBtn" type="button">Baixar .bat</button>
+                <button class="btn btn-ghost" id="downloadJsonBtn" type="button" title="Arquivo para 'winget import -i winget-packages.json'">Baixar .json (winget import)</button>
+                <button class="btn btn-ghost" id="downloadPs1Btn" type="button" title="Script PowerShell em texto">Baixar .ps1</button>
+                <button class="btn btn-ghost" id="downloadBtn" type="button" title="Executa com duplo clique">Baixar .bat</button>
                 <button class="btn btn-primary" id="copyBtn" type="button">Copiar script</button>
             </div>
+
+            <p class="script-footnote">
+                <strong>Por que não tem <code>.exe</code>?</strong> Gerar executável exige compilador, o que não
+                existe no navegador — e um binário sem assinatura digital que dispara PowerShell é bloqueado pelo
+                SmartScreen e marcado por antivírus. O <code>.bat</code> entrega o mesmo duplo clique sem esse
+                problema.
+            </p>
         </section>
     </main>
 

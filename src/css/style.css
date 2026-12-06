@@ -565,6 +565,232 @@ main {
     gap: 10px;
     justify-content: flex-end;
     padding-top: 16px;
+    flex-wrap: wrap;
+}
+
+/* Rodape explicando a ausencia do .exe -- fica discreto, mas presente. */
+.script-footnote {
+    margin: 14px 0 0;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+.script-footnote code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface-hover);
+}
+
+/* ===== Home: hero, packs, destaques e categorias ======================== */
+
+/* Container da home. Existe para o JS alternar entre home e grade com `hidden`
+   e para dar o espacamento base das secoes. */
+.home {
+    display: block;
+}
+
+.hero {
+    padding: 8px 0 4px;
+    margin-bottom: 30px;
+}
+
+.hero h2 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 4.2vw, 38px);
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+}
+
+.hero p {
+    margin: 0;
+    max-width: 68ch;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--text-muted);
+}
+
+.hero code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.home-section { margin-bottom: 40px; }
+
+.home-section-head { margin-bottom: 16px; }
+
+.home-section-head h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    letter-spacing: -0.2px;
+}
+
+.home-section-head p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+}
+
+/* A ressalva de "lista curada" precisa aparecer junto do titulo, nao escondida
+   em rodape: quem le "Mais usados" supoe medicao, e nao ha medicao. */
+.home-note {
+    display: block;
+    margin-top: 3px;
+    font-size: 12.5px;
+    font-style: italic;
+    opacity: 0.85;
+}
+
+.pack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+}
+
+.pack-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.pack-card:hover {
+    border-color: var(--text-muted);
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
+}
+
+.pack-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent) inset, var(--shadow);
+}
+
+.pack-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--accent);
+}
+
+.pack-head h3 {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.pack-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-muted);
+    flex: 1 1 auto;
+}
+
+.pack-icons {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.pack-icons img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: var(--surface-hover);
+    padding: 3px;
+}
+
+.pack-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.pack-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+
+.btn-sm {
+    padding: 7px 15px;
+    font-size: 13px;
+    background: var(--surface-hover);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+}
+
+.btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+
+.pack-card.selected .btn-sm {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    border-color: var(--accent);
+}
+
+.cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+}
+
+.cat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    font: inherit;
+    color: var(--accent);
+    text-align: left;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.cat-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
+}
+
+.cat-card-label {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.cat-card-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+}
+
+@media (max-width: 560px) {
+    .pack-grid { grid-template-columns: 1fr; }
+    .cat-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    .script-panel-footer { justify-content: stretch; }
+    .script-panel-footer .btn { flex: 1 1 auto; }
 }
 
 footer.site-footer {
