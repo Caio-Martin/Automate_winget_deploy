@@ -5,7 +5,7 @@ documentação de cada versão também fica arquivada no servidor de arquivos in
 
 ## v1.2.0 (06/12/2026)
 
-PR [#6](https://github.com/Caio-Martin/Automate_winget_deploy/pull/6).
+PR [#7](https://github.com/Caio-Martin/Automate_winget_deploy/pull/7).
 
 ### Novo
 
