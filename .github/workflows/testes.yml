@@ -1,0 +1,31 @@
+name: Testes
+
+# O deploy-pages.yml roda a suite, mas so dispara em push na main -- ou seja,
+# nenhum PR era guardado pelos testes, incluindo os de feature -> dev. Este
+# workflow fecha essa lacuna: a bateria roda em todo PR e em todo push nas
+# branches de integracao, antes de qualquer merge.
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Bateria de testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar dependencias de teste
+        run: npm install --no-audit --no-fund
+
+      - name: Rodar a bateria
+        run: npm test
