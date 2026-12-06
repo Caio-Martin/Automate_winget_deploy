@@ -165,35 +165,34 @@ test("integracao: sem barra flutuante; contagem fica no botao Instalar", SE_TEM_
     assert.equal(d.getElementById("generateBtn").disabled, true);
 });
 
-test("integracao: campo Categoria vem antes das abas, com opcoes agrupadas", SE_TEM_JSDOM, () => {
-    const w = montarPagina();
-    const d = w.document;
-    const btn = d.getElementById("categoryBtn");
-    const menu = d.getElementById("categoryMenu");
-    assert.ok(d.querySelector(".tabs-wrap").firstElementChild.contains(btn), "campo deveria ser o primeiro da linha");
-    assert.equal(menu.hidden, true);
-    btn.click();
-    assert.equal(menu.hidden, false, "menu nao abriu");
-    assert.equal(btn.getAttribute("aria-expanded"), "true");
-    const grupos = [...menu.querySelectorAll(".cat-menu-title")].map((t) => t.textContent);
-    assert.deepEqual(grupos, ["Navegar", "Dia a dia", "Trabalho", "Lazer"]);
-    const chaves = [...menu.querySelectorAll(".cat-menu-item")].map((b) => b.dataset.cat);
-    const { CATEGORIES } = new Function(
-        fs.readFileSync(path.join(__dirname, "..", "src", "js", "apps.js"), "utf8") + ";return { CATEGORIES };")();
-    for (const c of CATEGORIES) assert.ok(chaves.includes(c.key), `${c.key} fora do menu`);
-    menu.querySelector('[data-cat="dev"]').click();
-    assert.equal(menu.hidden, true, "menu nao fechou ao escolher");
-    assert.match(d.querySelector("#categoryTabs .tab.active").textContent, /Desenvolvimento/);
-    assert.equal(d.getElementById("categoryBtnValue").textContent, "Desenvolvimento");
-    // aba clicada atualiza o campo; Esc e clique fora fecham o menu
-    [...d.querySelectorAll("#categoryTabs .tab")].find((t) => /Navegadores/.test(t.textContent)).click();
-    assert.equal(d.getElementById("categoryBtnValue").textContent, "Navegadores");
-    btn.click();
-    d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" }));
-    assert.equal(menu.hidden, true, "Esc nao fechou");
-    btn.click();
-    d.body.click();
-    assert.equal(menu.hidden, true, "clique fora nao fechou");
+test("integracao: aba Pacotes fica antes de Todos e mostra os pacotes agrupados", SE_TEM_JSDOM, () => {
+    const d = montarPagina().document;
+    assert.equal(d.getElementById("categoryMenu"), null, "menu Categoria deveria ter sido removido");
+    const nomes = [...d.querySelectorAll("#categoryTabs .tab")].map((t) => t.textContent.trim());
+    assert.deepEqual(nomes.slice(-2), ["Pacotes", "Todos"]);
+    assert.ok(d.querySelector('#categoryTabs .tab[data-cat="packs"] svg'), "aba sem icone");
+    d.querySelector('#categoryTabs .tab[data-cat="packs"]').click();
+    assert.equal(d.getElementById("packsView").hidden, false);
+    assert.equal(d.getElementById("homeView").hidden, true);
+    assert.equal(d.getElementById("appGrid").hidden, true);
+    const cards = d.querySelectorAll("#packsViewGrid .pack-card");
+    assert.ok(cards.length >= 6, "pacotes nao renderizados");
+    const qtd = Number(cards[0].querySelector(".pack-count").textContent.match(/\d+/)[0]);
+    cards[0].querySelector("button").click();
+    assert.equal(d.getElementById("selectedCount").textContent, String(qtd));
+    assert.match(d.querySelector("#packsViewGrid .pack-card button").textContent, /Remover/);
+});
+
+test("integracao: linha das abas sem lixeira nem Instalar; Instalar fica no cabecalho", SE_TEM_JSDOM, () => {
+    const d = montarPagina().document;
+    const linha = d.querySelector(".tabs-row");
+    assert.equal(linha.querySelector("#generateBtn"), null);
+    assert.equal(linha.querySelector("button[aria-label='Limpar seleção']"), null);
+    assert.ok(d.querySelector(".topbar-inner #generateBtn"), "Instalar deveria estar no cabecalho");
+    // limpar fica na lista da tela de instalacao
+    d.querySelector("#destaqueGrid .card-mini").click();
+    d.getElementById("generateBtn").click();
+    assert.ok(d.getElementById("clearBtn").closest("#scriptPanel"));
 });
 
 test("integracao: o mesmo app fica marcado na grade e nos destaques", SE_TEM_JSDOM, () => {

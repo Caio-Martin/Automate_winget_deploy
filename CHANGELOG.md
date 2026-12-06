@@ -15,8 +15,8 @@ PR [#6](https://github.com/Caio-Martin/Automate_winget_deploy/pull/6), branch `f
   Windows, Dev, TI, IA, Gaming, Mídia & Criação).
 - **Seleção no estilo do winstall.app**: botão redondo no card e tela "Seus apps estão prontos"
   com abas de formato e lista dos selecionados.
-- **Menu Categoria** antes das abas, com as categorias agrupadas (Dia a dia, Trabalho, Lazer).
-- **Botão Instalar no topo** com a contagem de selecionados e lixeira para limpar.
+- **Aba Pacotes**, antes de Todos, com os pacotes prontos e seus apps agrupados.
+- **Botão Instalar no cabeçalho** com a contagem de selecionados; "Limpar tudo" na tela de instalação.
 - **Footer novo** em colunas, com faixa própria para autoria e copyright.
 - **Resumo app por app** no fim do `.bat` e do `.ps1`, com os mesmos motivos de falha do `.exe`.
 - **SEO**: `canonical`, Open Graph com imagem PNG, JSON-LD, `robots.txt`, `sitemap.xml` e lista
@@ -38,13 +38,13 @@ PR [#6](https://github.com/Caio-Martin/Automate_winget_deploy/pull/6), branch `f
 ### Alterado
 
 - Arquivos baixados passam a se chamar `win-auto.exe`, `win-auto.bat` e `win-auto.ps1`.
-- Chips e abas de categoria sem contagem nem ícone.
+- Chips de categoria sem contagem.
 - Removida a barra flutuante de apps selecionados.
 - Nenhum texto do site usa traço como separador.
 
 ### Testes
 
-- 85 testes em JS e 8 em Go, rodando em todo PR e antes de cada publicação.
+- 86 testes em JS e 8 em Go, rodando em todo PR e antes de cada publicação.
 - Bateria manual em VM Windows 11 25H2 com os quatro formatos ([relatório](REVISAO.md)).
 
 ## v1.1.0 (25/11/2026)

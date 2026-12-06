@@ -75,6 +75,12 @@
                         </p>
                     </div>
                 </div>
+                <!-- Unico acesso a tela de download; mostra quantos apps estao marcados. -->
+                <button class="install-btn" id="generateBtn" type="button" disabled>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Instalar
+                    <span class="install-count" id="selectedCount" hidden>0</span>
+                </button>
                 <button class="icon-btn theme-toggle" id="themeToggle" title="Alternar tema" type="button" aria-label="Alternar tema claro/escuro">
                     <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="4"></circle>
@@ -93,30 +99,7 @@
             </div>
         </div>
         <div class="tabs-row">
-            <div class="tabs-wrap">
-                <!-- Campo de categoria: as mesmas categorias das abas, agrupadas por
-                     uso. Fica antes de tudo na linha e serve tambem no celular, onde
-                     as abas viram rolagem lateral. Opcoes montadas em app.js. -->
-                <div class="cat-field">
-                    <button class="cat-field-btn" id="categoryBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="categoryMenu">
-                        <svg class="cat-field-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="17" x2="14" y2="17"></line></svg>
-                        <span class="cat-field-text"><span class="cat-field-label">Categoria</span><span id="categoryBtnValue">Início</span></span>
-                        <svg class="cat-field-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
-                    <div class="cat-menu" id="categoryMenu" role="menu" aria-label="Categorias" hidden></div>
-                </div>
-                <nav class="tabs" id="categoryTabs"></nav>
-                <div class="install-actions">
-                    <button class="clear-btn" id="clearBtn" type="button" aria-label="Limpar seleção" title="Limpar seleção" disabled>
-                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
-                    </button>
-                    <button class="install-btn" id="generateBtn" type="button" disabled>
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        Instalar
-                        <span class="install-count" id="selectedCount" hidden>0</span>
-                    </button>
-                </div>
-            </div>
+            <nav class="tabs" id="categoryTabs"></nav>
         </div>
     </header>
 
@@ -149,6 +132,15 @@
                 </div>
                 <div class="pack-grid" id="packGrid"></div>
             </section>
+        </section>
+
+        <!-- Aba "Pacotes": os mesmos pacotes da tela inicial, com os apps agrupados. -->
+        <section class="packs-view" id="packsView" hidden>
+            <div class="home-section-head">
+                <h2>Pacotes</h2>
+                <p>Coleções prontas: um clique marca todos os apps do pacote.</p>
+            </div>
+            <div class="pack-grid" id="packsViewGrid"></div>
         </section>
 
         <div class="grid" id="appGrid" hidden></div>
@@ -238,7 +230,10 @@
 
             <div class="sel-apps-head">
                 <h3 id="selAppsTitle">Apps selecionados</h3>
-                <button class="link-btn" id="addMoreBtn" type="button">Adicionar mais</button>
+                <span class="sel-apps-acoes">
+                    <button class="link-btn" id="addMoreBtn" type="button">Adicionar mais</button>
+                    <button class="link-btn link-perigo" id="clearBtn" type="button">Limpar tudo</button>
+                </span>
             </div>
             <div class="sel-apps" id="selApps"></div>
         </section>
