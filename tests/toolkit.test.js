@@ -507,3 +507,20 @@ test("app.js: nao sobrou referencia a renderGrid como ponto de entrada da vista"
     assert.match(APP_JS, /renderVista\(\);[\s\S]*updateCount\(\);/,
         "init deve chamar renderVista, nao renderGrid");
 });
+
+// ===== Repositorio ==========================================================
+// Termo que nunca pode ir para o git (partido para este arquivo nao conte-lo).
+// Mesma regra de scripts/termos-proibidos.sh, que roda nos ganchos e no CI.
+test("repositorio: nenhum arquivo versionado menciona termo proibido", () => {
+    const { execFileSync } = require("child_process");
+    const termo = ["win", "stall"].join("");
+    let arquivos;
+    try {
+        arquivos = execFileSync("git", ["ls-files", "-z"], { cwd: RAIZ, encoding: "utf8" }).split("\0").filter(Boolean);
+    } catch {
+        return; // fora de um checkout git (ex.: pacote publicado) nao ha o que conferir
+    }
+    const achados = arquivos.filter((f) => f.toLowerCase().includes(termo) ||
+        (fs.existsSync(path.join(RAIZ, f)) && fs.readFileSync(path.join(RAIZ, f)).toString("latin1").toLowerCase().includes(termo)));
+    assert.deepEqual(achados, [], "termo proibido versionado");
+});

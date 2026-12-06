@@ -2,15 +2,11 @@
 
 // Instalador .exe do WinGet Toolkit.
 //
-// Copia o comportamento do "site de referência express installer": um executavel fixo
-// que le a lista de apps embutida nele mesmo, pede elevacao sozinho, instala
-// app por app via winget e explica os erros comuns em portugues.
-//
-// Diferenca de desenho em relacao ao site de referência: la o servidor grava a lista
-// como recurso do PE e assina cada arquivo. Aqui o site e estatico, entao a
-// lista vai no NOME do arquivo (win-auto_<codigos>.exe), como no Ninite, e o
-// executavel e o mesmo para todo mundo (ver config.go). Sem certificado, o
-// SmartScreen avisa na primeira execucao; o formato ja permite assinar.
+// Executavel fixo que le a lista de apps do proprio nome
+// (win-auto_<codigos>.exe, ver config.go), pede elevacao sozinho, instala app
+// por app via winget e explica os erros comuns em portugues. E o mesmo arquivo
+// para todo mundo, entao pode ser assinado. Sem certificado, o SmartScreen
+// avisa na primeira execucao.
 package main
 
 import (
@@ -58,8 +54,8 @@ func elevado() bool {
 	return windows.GetCurrentProcessToken().IsElevated()
 }
 
-// Reabre o proprio executavel como administrador (aviso do UAC), igual ao
-// site de referência com --elevated-install. O processo original termina em seguida.
+// Reabre o proprio executavel como administrador (aviso do UAC). O processo
+// original termina em seguida.
 func reabrirComoAdmin() error {
 	exe, err := os.Executable()
 	if err != nil {

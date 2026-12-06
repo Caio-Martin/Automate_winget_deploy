@@ -19,26 +19,24 @@ funcionar localmente, compile o stub antes (`npm run build:stub`).
 
 ```bash
 npm install          # instala o jsdom (só para teste)
-npm test             # 89 testes em JS
-npm run test:stub    # 8 testes do instalador em Go
+npm test             # 90 testes em JS
+npm run test:stub    # 10 testes do instalador em Go
 npm run build:stub   # compila src/assets/bin/winget-toolkit-stub.exe com ícone e versão
 ```
 
-| Arquivo | O que cobre |
-|---|---|
-| `tests/toolkit.test.js` | Catálogo e pacotes, geração do `.ps1`, `.bat` e `.json`, escaping contra injeção, `.exe` (nome do arquivo e códigos dos apps), CSP, CSS, regressões achadas no Windows real, textos sem traço, footer |
-| `tests/integracao.test.js` | Página real no jsdom: abas, aba Pacotes, busca, seleção, botão Instalar, tela de instalação, downloads, `localStorage` |
-| `tests/seo.test.js` | Metadados, `robots.txt`, sitemap, lista estática do deploy, ícones |
-| `stub/config_test.go` | Leitura da lista pelo nome do `.exe`, arquivo renomeado, " (1)" do navegador, catálogo hostil e ponta a ponta com o `nomeExe()` do site |
+Para ativar os ganchos do git (barram termos proibidos no commit), rode uma vez
+`git config core.hooksPath .githooks`. O CI faz a mesma checagem nos arquivos, nas mensagens de
+commit e no nome da branch.
 
-O CI roda tudo em todo PR. O deploy só publica se a bateria passar.
+O que cada arquivo cobre está em [Testes](testes.md). O CI roda tudo em todo PR e o deploy só
+publica se a bateria passar.
 
 ### Teste em Windows real
 
 A bateria completa foi feita numa VM Windows 11 com arquivos baixados do próprio site: os quatro
 formatos, app já instalado, pacote inexistente, app da Microsoft Store, arquivo com a marca de
 internet (SmartScreen e UAC) e listas de 10 a 40 apps. Resultado e bugs corrigidos em
-[REVISAO.md, seção 6](../REVISAO.md#6-bateria-em-windows-11-real-vm-de-teste).
+[Testes](testes.md#bateria-em-windows-11-real).
 
 ## Adicionar um aplicativo
 
@@ -84,16 +82,15 @@ Na primeira publicação, **Settings > Pages > Source** precisa estar em **GitHu
 
 ### Versionamento da documentação
 
-Além do git, a documentação de cada versão é arquivada no servidor de arquivos do homelab:
+Além do git, a documentação de cada versão é arquivada no servidor de arquivos interno:
 
 ```
-\\192.168.1.103\dfs\Hermes\WinGet-Toolkit\
+\\<servidor de arquivos>\WinGet-Toolkit\
 ├── v1.2.0\
 │   ├── VERSAO.txt          versão, data, branch, commit e PR
 │   ├── README.md
 │   ├── CHANGELOG.md
 │   ├── CATALOGO.md
-│   ├── REVISAO.md
 │   ├── LICENSE
 │   └── docs\               guia de uso, arquitetura, desenvolvimento e imagens
 └── ...

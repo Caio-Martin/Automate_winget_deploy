@@ -4,7 +4,6 @@ Thumbs.db
 
 # Dependencias de teste (jsdom). O site publicado nao tem dependencia nenhuma.
 node_modules/
-package-lock.json
 
 # Binario do instalador .exe: compilado de stub/ (localmente com
 # `npm run build:stub` e no CI antes de publicar). Nunca versionado — quem

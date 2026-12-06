@@ -1,11 +1,11 @@
 # Versões
 
 Todas as mudanças relevantes do WinGet Toolkit, por versão. O código de cada versão está no git; a
-documentação de cada versão também fica arquivada em `\\192.168.1.103\dfs\Hermes\WinGet-Toolkit\`.
+documentação de cada versão também fica arquivada no servidor de arquivos interno.
 
 ## v1.2.0 (06/12/2026)
 
-PR [#6](https://github.com/Caio-Martin/Automate_winget_deploy/pull/6), branch `feat/nova-interface`.
+PR [#6](https://github.com/Caio-Martin/Automate_winget_deploy/pull/6).
 
 ### Novo
 
@@ -15,7 +15,7 @@ PR [#6](https://github.com/Caio-Martin/Automate_winget_deploy/pull/6), branch `f
 - **Formatos PowerShell (`.ps1`) e Winget Import (`.json`)**, além do `.bat`.
 - **Tela inicial** com categorias principais, "Mais usados" e **pacotes prontos** (Essencial do
   Windows, Dev, TI, IA, Gaming, Mídia & Criação).
-- **Seleção no estilo do site de referência**: botão redondo no card e tela "Seus apps estão prontos"
+- **Nova seleção**: botão redondo no card e tela "Seus apps estão prontos"
   com abas de formato e lista dos selecionados.
 - **Aba Pacotes**, antes de Todos, com os pacotes prontos e seus apps agrupados.
 - **Botão Instalar no cabeçalho** com a contagem de selecionados; "Limpar tudo" na tela de instalação.
@@ -46,8 +46,8 @@ PR [#6](https://github.com/Caio-Martin/Automate_winget_deploy/pull/6), branch `f
 
 ### Testes
 
-- 89 testes em JS e 10 em Go, rodando em todo PR e antes de cada publicação.
-- Bateria manual em VM Windows 11 25H2 com os quatro formatos ([relatório](REVISAO.md)).
+- 90 testes em JS e 10 em Go, rodando em todo PR e antes de cada publicação.
+- Bateria manual em VM Windows 11 25H2 com os quatro formatos ([relatório](docs/testes.md)).
 
 ## v1.1.0 (25/11/2026)
 
