@@ -61,6 +61,7 @@
         scriptOutput: document.getElementById("scriptOutput"),
         copyBtn: document.getElementById("copyBtn"),
         downloadBtn: document.getElementById("downloadBtn"),
+        downloadExeBtn: document.getElementById("downloadExeBtn"),
         downloadPs1Btn: document.getElementById("downloadPs1Btn"),
         downloadJsonBtn: document.getElementById("downloadJsonBtn"),
         silentToggle: document.getElementById("silentToggle"),
@@ -69,8 +70,24 @@
         iconMoon: document.querySelector(".icon-moon"),
         emptyState: document.getElementById("emptyState"),
         catalogStats: document.getElementById("catalogStats"),
-        heroCount: document.getElementById("heroCount"),
+        // Barra de selecao (copiada do site de referência) e a bandeja que ela expande
+        selBar: document.getElementById("selectionBar"),
+        selToggle: document.getElementById("selToggle"),
+        selThumbs: document.getElementById("selThumbs"),
+        selTray: document.getElementById("selTray"),
+        selTrayList: document.getElementById("selTrayList"),
+        selHint: document.getElementById("selHint"),
+        clearAllBtn: document.getElementById("clearAllBtn"),
+        // Tela "seus apps estao prontos"
+        fmtTabs: document.getElementById("fmtTabs"),
+        jsonOutput: document.getElementById("jsonOutput"),
+        copyJsonBtn: document.getElementById("copyJsonBtn"),
+        selApps: document.getElementById("selApps"),
+        selAppsTitle: document.getElementById("selAppsTitle"),
+        addMoreBtn: document.getElementById("addMoreBtn"),
     };
+
+    const CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
     function loadSelection() {
         try {
@@ -141,6 +158,7 @@
         state.category = categoria;
         state.query = "";
         el.search.value = "";
+        el.panel.hidden = true;
         renderTabs();
         renderVista();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -226,9 +244,7 @@
                     if (marcar) state.selected.add(a.id);
                     else state.selected.delete(a.id);
                 });
-                saveSelection();
-                updateCount();
-                renderHome();
+                aposMudarSelecao();
             });
 
             el.packGrid.appendChild(card);
@@ -243,31 +259,70 @@
     }
 
     // Card compacto no estilo "Trending Apps" do site de referência: icone, nome e
-    // fabricante. Continua sendo um checkbox, entao seleciona como na grade.
+    // fabricante, com o botao redondo de selecao no canto.
     function criarCardMini(app) {
-        const marcado = state.selected.has(app.id);
-        const card = document.createElement("label");
-        card.className = "card-mini" + (marcado ? " selected" : "");
+        const card = document.createElement("div");
+        card.className = "card-mini";
+        card.dataset.appId = app.id;
         card.title = app.desc;
         card.innerHTML = `
-            <input type="checkbox" ${marcado ? "checked" : ""} />
             <span class="card-icon card-mini-icon" aria-hidden="true"></span>
             <span class="card-mini-body">
                 <span class="card-mini-name">${escapeHtml(app.name)}</span>
                 <span class="card-mini-pub">${escapeHtml(fabricante(app))}</span>
             </span>
-            <span class="card-check" aria-hidden="true">✓</span>
+            ${botaoSelecao(app)}
         `;
         card.querySelector(".card-mini-icon").appendChild(criarIcone(app));
-        const checkbox = card.querySelector("input");
-        checkbox.addEventListener("change", () => {
-            if (checkbox.checked) state.selected.add(app.id);
-            else state.selected.delete(app.id);
-            saveSelection();
-            updateCount();
-            renderHome();
-        });
+        ligarSelecao(card, app);
         return card;
+    }
+
+    // --- Selecao no padrao do site de referência ---------------------------------------
+    // Botao redondo no canto do card: vazio (so o aro) quando livre, cheio com
+    // um check quando marcado; o card ganha borda na cor de destaque. Diferente
+    // do site de referência, clicar em qualquer ponto do card tambem marca, porque aqui
+    // nao existe pagina de detalhe do app para o clique levar.
+    function botaoSelecao(app) {
+        return `<button type="button" class="sel-check" aria-pressed="false"
+                    aria-label="Selecionar ${escapeHtml(app.name)}">${CHECK_SVG}</button>`;
+    }
+
+    function ligarSelecao(card, app) {
+        aplicarEstadoCard(card, state.selected.has(app.id));
+        card.addEventListener("click", (e) => {
+            if (e.target.closest("a")) return;
+            alternarApp(app.id);
+        });
+    }
+
+    function aplicarEstadoCard(card, marcado) {
+        card.classList.toggle("selected", marcado);
+        const btn = card.querySelector(".sel-check");
+        if (!btn) return;
+        btn.setAttribute("aria-pressed", String(marcado));
+        const nome = btn.getAttribute("aria-label").replace(/^(Selecionar|Remover) /, "");
+        btn.setAttribute("aria-label", (marcado ? "Remover " : "Selecionar ") + nome);
+    }
+
+    // Ponto unico de mudanca de selecao: atualiza o estado, persiste e
+    // sincroniza todo lugar onde o app aparece (grade, destaques, pacotes,
+    // barra, bandeja e a tela de instalacao).
+    function alternarApp(id, marcar) {
+        const vai = typeof marcar === "boolean" ? marcar : !state.selected.has(id);
+        if (vai) state.selected.add(id);
+        else state.selected.delete(id);
+        aposMudarSelecao();
+    }
+
+    function aposMudarSelecao() {
+        saveSelection();
+        document.querySelectorAll("[data-app-id]").forEach((c) => {
+            aplicarEstadoCard(c, state.selected.has(c.dataset.appId));
+        });
+        if (!el.home.hidden) renderPacks();
+        updateCount();
+        if (!el.panel.hidden) preencherPainel();
     }
 
     function renderDestaques() {
@@ -333,39 +388,26 @@
         });
     }
 
-    // Um unico construtor de card serve a grade de categoria e os destaques da
-    // home. `aoAlternar` deixa quem chamou re-renderizar o que precisa (a home
-    // precisa atualizar o estado dos packs; a grade, nao).
-    function criarCardApp(app, aoAlternar) {
-        const card = document.createElement("label");
-        card.className = "card" + (state.selected.has(app.id) ? " selected" : "");
-        card.setAttribute("for", "chk-" + cssSafe(app.id));
+    // Card da grade (categoria/busca): mesmo controle de selecao dos destaques.
+    function criarCardApp(app) {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.dataset.appId = app.id;
 
         card.innerHTML = `
-            <input type="checkbox" id="chk-${cssSafe(app.id)}" ${state.selected.has(app.id) ? "checked" : ""} />
             <span class="card-icon" aria-hidden="true">
                 <img src="${ICON_BASE}${cssSafe(app.id)}.png" alt="" loading="lazy" />
             </span>
             <span class="card-body">
-                <code class="card-tag" title="${escapeHtml(app.id)}">${escapeHtml(app.id)}</code>
                 <span class="card-name">${escapeHtml(app.name)}</span>
+                <span class="card-pub">${escapeHtml(fabricante(app))}</span>
                 <span class="card-desc" title="${escapeHtml(app.desc)}">${escapeHtml(app.desc)}</span>
             </span>
-            <span class="card-check" aria-hidden="true">✓</span>
+            ${botaoSelecao(app)}
         `;
 
         ligarFallbackIcone(card.querySelector(".card-icon img"), app);
-
-        const checkbox = card.querySelector("input");
-        checkbox.addEventListener("change", () => {
-            if (checkbox.checked) state.selected.add(app.id);
-            else state.selected.delete(app.id);
-            card.classList.toggle("selected", checkbox.checked);
-            saveSelection();
-            updateCount();
-            if (typeof aoAlternar === "function") aoAlternar();
-        });
-
+        ligarSelecao(card, app);
         return card;
     }
 
@@ -394,11 +436,65 @@
 
     function updateCount() {
         const n = state.selected.size;
-        el.count.textContent = n === 1 ? "1 selecionado" : `${n} selecionados`;
-        // Versao curta usada pelo CSS em telas estreitas (evita truncar em "0 ...").
-        el.count.dataset.compact = `${n} sel.`;
+        el.count.textContent = n === 1 ? "1 selecionado até agora" : `${n} selecionados até agora`;
+        // Versao curta usada pelo CSS em telas estreitas.
+        el.count.dataset.compact = n === 1 ? "1 app" : `${n} apps`;
         el.generateBtn.disabled = n === 0;
         el.clearBtn.disabled = n === 0;
+        renderBarra();
+    }
+
+    // Barra do site de referência: so existe com algo marcado; mostra miniaturas dos
+    // primeiros apps e expande uma bandeja para editar a lista.
+    const MINIATURAS = 5;
+
+    function renderBarra() {
+        const escolhidos = appsSelecionados();
+        el.selBar.hidden = escolhidos.length === 0;
+        document.body.classList.toggle("tem-selecao", escolhidos.length > 0);
+        if (escolhidos.length === 0) fecharBandeja();
+
+        el.selThumbs.innerHTML = "";
+        escolhidos.slice(0, MINIATURAS).forEach((app) => {
+            const t = document.createElement("span");
+            t.className = "sel-thumb";
+            t.appendChild(criarIcone(app));
+            el.selThumbs.appendChild(t);
+        });
+
+        el.selTrayList.innerHTML = "";
+        escolhidos.forEach((app) => {
+            const li = document.createElement("li");
+            li.appendChild(criarIcone(app));
+            const nome = document.createElement("span");
+            nome.textContent = app.name;
+            li.appendChild(nome);
+            const x = document.createElement("button");
+            x.type = "button";
+            x.className = "sel-tray-x";
+            x.setAttribute("aria-label", "Remover " + app.name);
+            x.textContent = "✕";
+            x.addEventListener("click", () => alternarApp(app.id, false));
+            li.appendChild(x);
+            el.selTrayList.appendChild(li);
+        });
+    }
+
+    function appsSelecionados() {
+        // Ordem do catalogo, para a lista nao "pular" a cada clique.
+        return APPS.filter((a) => state.selected.has(a.id));
+    }
+
+    function alternarBandeja() {
+        const abrir = el.selTray.hidden;
+        el.selTray.hidden = !abrir;
+        el.selToggle.setAttribute("aria-expanded", String(abrir));
+        el.selBar.classList.toggle("aberta", abrir);
+        el.selHint.textContent = abrir ? "Clique para recolher" : "Clique para ver e editar";
+    }
+
+    function fecharBandeja() {
+        if (!el.selTray.hidden) alternarBandeja();
     }
 
     function buildScript() {
@@ -480,28 +576,75 @@
             .replace(/\$/g, "`$");
     }
 
+    // A tela de instalacao substitui a home/grade, como a /generate do site de referência.
     function openPanel() {
-        el.scriptOutput.value = buildScript();
+        fecharBandeja();
+        el.home.hidden = true;
+        el.grid.hidden = true;
+        el.emptyState.hidden = true;
         el.panel.hidden = false;
-        el.panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        preencherPainel();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function preencherPainel() {
+        if (state.selected.size === 0) {
+            closePanel();
+            return;
+        }
+        el.scriptOutput.value = buildScript();
+        el.jsonOutput.value = buildWingetImport();
+        const escolhidos = appsSelecionados();
+        el.selAppsTitle.textContent = `Apps selecionados (${escolhidos.length})`;
+        el.selApps.innerHTML = "";
+        escolhidos.forEach((app) => {
+            const card = document.createElement("div");
+            card.className = "sel-app";
+            card.innerHTML = `
+                <span class="card-icon sel-app-icon" aria-hidden="true"></span>
+                <span class="sel-app-body">
+                    <span class="sel-app-name">${escapeHtml(app.name)}</span>
+                    <span class="sel-app-desc">${escapeHtml(app.desc)}</span>
+                </span>
+                <button type="button" class="sel-tray-x" aria-label="Remover ${escapeHtml(app.name)}">✕</button>
+            `;
+            card.querySelector(".sel-app-icon").appendChild(criarIcone(app));
+            card.querySelector("button").addEventListener("click", () => alternarApp(app.id, false));
+            el.selApps.appendChild(card);
+        });
     }
 
     function closePanel() {
         el.panel.hidden = true;
-        el.copyBtn.textContent = "Copiar script";
+        el.copyBtn.textContent = "Copiar";
+        el.copyJsonBtn.textContent = "Copiar";
+        renderVista();
     }
 
-    async function copyScript() {
+    function trocarFormato(fmt) {
+        el.fmtTabs.querySelectorAll(".fmt-tab").forEach((t) => {
+            const ativo = t.dataset.fmt === fmt;
+            t.classList.toggle("active", ativo);
+            t.setAttribute("aria-selected", String(ativo));
+        });
+        el.panel.querySelectorAll(".fmt-pane").forEach((p) => {
+            p.hidden = p.dataset.pane !== fmt;
+        });
+    }
+
+    async function copiar(texto, botao, textarea) {
         try {
-            await navigator.clipboard.writeText(el.scriptOutput.value);
-            el.copyBtn.textContent = "Copiado!";
-            setTimeout(() => (el.copyBtn.textContent = "Copiar script"), 1800);
+            await navigator.clipboard.writeText(texto);
         } catch {
-            el.scriptOutput.select();
+            textarea.select();
             document.execCommand("copy");
-            el.copyBtn.textContent = "Copiado!";
-            setTimeout(() => (el.copyBtn.textContent = "Copiar script"), 1800);
         }
+        botao.textContent = "Copiado!";
+        setTimeout(() => (botao.textContent = "Copiar"), 1800);
+    }
+
+    function copyScript() {
+        return copiar(el.scriptOutput.value, el.copyBtn, el.scriptOutput);
     }
 
     function toBase64Utf16LE(str) {
@@ -594,27 +737,88 @@
                       "application/json;charset=utf-8");
     }
 
+    // --- Instalador .exe (copia do "Download installer" do site de referência) ---------
+    // O site de referência monta o .exe no servidor. Aqui o site e estatico, entao o
+    // navegador baixa um executavel fixo (compilado no CI a partir de stub/)
+    // e cola a lista de apps no fim dele:
+    //   [stub][JSON][uint32 LE tamanho do JSON]["WGTKCFG1"]
+    // O stub le esse trailer de si mesmo. Formato espelhado em stub/config.go.
+    const STUB_URL = "src/assets/bin/winget-toolkit-stub.exe";
+    const EXE_MAGIC = "WGTKCFG1";
+
+    function buildExeConfig() {
+        return {
+            v: 1,
+            silent: el.silentToggle.checked,
+            apps: appsSelecionados().map((a) => ({ id: a.id, name: a.name, source: a.source || "winget" })),
+        };
+    }
+
+    function montarExe(stubBytes, config) {
+        const json = new TextEncoder().encode(JSON.stringify(config));
+        const trailer = new Uint8Array(12);
+        new DataView(trailer.buffer).setUint32(0, json.length, true);
+        trailer.set(new TextEncoder().encode(EXE_MAGIC), 4);
+        const out = new Uint8Array(stubBytes.length + json.length + trailer.length);
+        out.set(stubBytes, 0);
+        out.set(json, stubBytes.length);
+        out.set(trailer, stubBytes.length + json.length);
+        return out;
+    }
+
+    async function downloadExe() {
+        const botao = el.downloadExeBtn;
+        const rotulo = botao.textContent;
+        botao.disabled = true;
+        botao.textContent = "Preparando...";
+        try {
+            const resp = await fetch(STUB_URL, { cache: "no-cache" });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const stub = new Uint8Array(await resp.arrayBuffer());
+            const exe = montarExe(stub, buildExeConfig());
+            baixarArquivo(exe, "instalar-apps.exe", "application/vnd.microsoft.portable-executable");
+            botao.textContent = rotulo;
+        } catch (err) {
+            botao.textContent = "Falhou — use o .bat";
+            console.warn("instalador .exe indisponivel:", err);
+            setTimeout(() => (botao.textContent = rotulo), 3000);
+        } finally {
+            botao.disabled = false;
+        }
+    }
+
     function clearSelection() {
         state.selected.clear();
-        saveSelection();
-        updateCount();
-        renderGrid();
+        aposMudarSelecao();
     }
 
     function bindEvents() {
         el.search.addEventListener("input", (e) => {
             state.query = e.target.value;
+            if (!el.panel.hidden) el.panel.hidden = true;
             renderTabs();
             renderVista();
         });
         el.clearBtn.addEventListener("click", clearSelection);
+        el.clearAllBtn.addEventListener("click", clearSelection);
+        el.selToggle.addEventListener("click", alternarBandeja);
         el.generateBtn.addEventListener("click", openPanel);
         el.panelClose.addEventListener("click", closePanel);
+        el.addMoreBtn.addEventListener("click", closePanel);
         document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape" && !el.panel.hidden) closePanel();
+            if (e.key !== "Escape") return;
+            if (!el.selTray.hidden) fecharBandeja();
+            else if (!el.panel.hidden) closePanel();
+        });
+        el.fmtTabs.addEventListener("click", (e) => {
+            const tab = e.target.closest(".fmt-tab");
+            if (tab) trocarFormato(tab.dataset.fmt);
         });
         el.copyBtn.addEventListener("click", copyScript);
+        el.copyJsonBtn.addEventListener("click", () =>
+            copiar(el.jsonOutput.value, el.copyJsonBtn, el.jsonOutput));
         el.downloadBtn.addEventListener("click", downloadScript);
+        el.downloadExeBtn.addEventListener("click", downloadExe);
         el.downloadPs1Btn.addEventListener("click", downloadPs1);
         el.downloadJsonBtn.addEventListener("click", downloadWingetImport);
         el.silentToggle.addEventListener("change", () => {
@@ -627,7 +831,6 @@
         const totalCategories = CATEGORIES.length - 1; // exclui "Todos"
         el.catalogStats.textContent =
             `· ${APPS.length} aplicativos em ${totalCategories} categorias · ${PACKS.length} pacotes prontos`;
-        if (el.heroCount) el.heroCount.textContent = String(APPS.length);
     }
 
     function init() {

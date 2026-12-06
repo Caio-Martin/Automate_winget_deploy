@@ -10,7 +10,7 @@
          sao os icones no jsDelivr. frame-ancestors nao funciona via meta - se
          o site passar por um proxy (Cloudflare), vale repetir isso em
          cabecalho de resposta e acrescentar X-Frame-Options. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.jsdelivr.net data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.jsdelivr.net data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <meta name="description" content="Selecione softwares e gere um script PowerShell pronto para instalar tudo de uma vez via winget. Roda inteiro no navegador, sem servidor." />
@@ -65,11 +65,7 @@
         <section class="home" id="homeView">
             <div class="hero">
                 <h2>Monte seu PC novo em um clique</h2>
-                <p>
-                    Escolha um pacote pronto ou garimpe no catálogo de <strong id="heroCount"></strong>
-                    aplicativos. No fim você leva um script, um <code>.bat</code> de duplo clique
-                    ou um JSON para <code>winget import</code> — tudo gerado no seu navegador.
-                </p>
+                <p>Marque os apps e baixe um instalador pronto. Tudo roda no seu navegador.</p>
             </div>
 
             <section class="home-section">
@@ -82,10 +78,7 @@
             <section class="home-section">
                 <div class="home-section-head">
                     <h2>Mais usados</h2>
-                    <p>
-                        Os aplicativos que quase todo PC acaba precisando.
-                        <span class="home-note">Lista curada — o site não tem telemetria nem contador de downloads.</span>
-                    </p>
+                    <p>Lista curada — o site não tem telemetria nem contador de downloads.</p>
                 </div>
                 <div class="mini-grid" id="destaqueGrid"></div>
             </section>
@@ -93,7 +86,7 @@
             <section class="home-section">
                 <div class="home-section-head">
                     <h2>Pacotes prontos</h2>
-                    <p>Coleções para instalar de uma vez. Um clique marca todos os apps do pacote.</p>
+                    <p>Coleções para instalar de uma vez.</p>
                 </div>
                 <div class="pack-grid" id="packGrid"></div>
             </section>
@@ -104,40 +97,78 @@
             Nenhum aplicativo encontrado para esse filtro.
         </div>
 
+        <!-- Tela "seus apps estao prontos", no formato da /generate do site de referência:
+             abas de formato, opcoes e a lista do que foi selecionado. -->
         <section class="script-panel" id="scriptPanel" hidden>
             <div class="script-panel-header">
-                <h2>Script de instalação</h2>
+                <div>
+                    <h2>Seus apps estão prontos</h2>
+                    <p class="script-sub">Confira se o winget está instalado na máquina :)</p>
+                </div>
                 <button class="icon-btn" id="panelClose" type="button" aria-label="Fechar">✕</button>
             </div>
 
-            <p class="script-hint">
-                Abra o <strong>PowerShell</strong> (não precisa ser como Administrador — o próprio script pede
-                elevação quando necessário), cole o conteúdo abaixo e pressione Enter — <strong>ou</strong> baixe o
-                <code>.bat</code> e dê duplo clique: ele já roda direto, em qualquer máquina, sem passos extra.
-                O aceite inicial do winget (primeira vez na máquina) é automático. Alguns pacotes têm termos de
-                licença próprios se aparecer um pedido assim, fique atento e responda.
-            </p>
+            <div class="fmt-tabs" role="tablist" id="fmtTabs">
+                <button class="fmt-tab active" type="button" role="tab" data-fmt="exe" aria-selected="true">Instalador (.exe)</button>
+                <button class="fmt-tab" type="button" role="tab" data-fmt="bat" aria-selected="false">Batch (.bat)</button>
+                <button class="fmt-tab" type="button" role="tab" data-fmt="ps1" aria-selected="false">PowerShell</button>
+                <button class="fmt-tab" type="button" role="tab" data-fmt="json" aria-selected="false">Winget Import</button>
+            </div>
 
             <label class="script-options">
                 <input type="checkbox" id="silentToggle" checked />
                 Instalação silenciosa (sem janelas dos instaladores)
             </label>
 
-            <textarea id="scriptOutput" readonly spellcheck="false"></textarea>
-
-            <div class="script-panel-footer">
-                <button class="btn btn-ghost" id="downloadJsonBtn" type="button" title="Arquivo para 'winget import -i winget-packages.json'">Baixar .json (winget import)</button>
-                <button class="btn btn-ghost" id="downloadPs1Btn" type="button" title="Script PowerShell em texto">Baixar .ps1</button>
-                <button class="btn btn-ghost" id="downloadBtn" type="button" title="Executa com duplo clique">Baixar .bat</button>
-                <button class="btn btn-primary" id="copyBtn" type="button">Copiar script</button>
+            <div class="fmt-pane" data-pane="exe">
+                <p class="script-hint">
+                    Baixe e dê dois cliques. O instalador pede permissão de administrador, instala um app
+                    por vez e mostra um resumo no fim.
+                </p>
+                <button class="btn btn-primary" id="downloadExeBtn" type="button">Baixar instalador (.exe)</button>
+                <p class="script-footnote">
+                    O <code>.exe</code> não tem assinatura digital, então na primeira vez o Windows mostra
+                    "O Windows protegeu o computador": clique em <strong>Mais informações → Executar assim
+                    mesmo</strong>. Prefere evitar o aviso? Use a aba Batch.
+                </p>
             </div>
 
-            <p class="script-footnote">
-                <strong>Por que não tem <code>.exe</code>?</strong> Gerar executável exige compilador, o que não
-                existe no navegador — e um binário sem assinatura digital que dispara PowerShell é bloqueado pelo
-                SmartScreen e marcado por antivírus. O <code>.bat</code> entrega o mesmo duplo clique sem esse
-                problema.
-            </p>
+            <div class="fmt-pane" data-pane="bat" hidden>
+                <p class="script-hint">
+                    Baixe e dê duplo clique. O próprio arquivo pede permissão de administrador e instala
+                    tudo em sequência — sem colar nada no PowerShell.
+                </p>
+                <button class="btn btn-primary" id="downloadBtn" type="button">Baixar .bat</button>
+            </div>
+
+            <div class="fmt-pane" data-pane="ps1" hidden>
+                <p class="script-hint">
+                    Abra o <strong>PowerShell</strong>, cole e pressione Enter. Não precisa abrir como
+                    administrador: o script pede elevação sozinho.
+                </p>
+                <textarea id="scriptOutput" readonly spellcheck="false"></textarea>
+                <div class="script-panel-footer">
+                    <button class="btn btn-ghost" id="copyBtn" type="button">Copiar</button>
+                    <button class="btn btn-primary" id="downloadPs1Btn" type="button">Baixar .ps1</button>
+                </div>
+            </div>
+
+            <div class="fmt-pane" data-pane="json" hidden>
+                <p class="script-hint">
+                    Para quem já usa o winget: <code>winget import -i winget-packages.json</code>
+                </p>
+                <textarea id="jsonOutput" readonly spellcheck="false"></textarea>
+                <div class="script-panel-footer">
+                    <button class="btn btn-ghost" id="copyJsonBtn" type="button">Copiar</button>
+                    <button class="btn btn-primary" id="downloadJsonBtn" type="button">Baixar .json</button>
+                </div>
+            </div>
+
+            <div class="sel-apps-head">
+                <h3 id="selAppsTitle">Apps selecionados</h3>
+                <button class="link-btn" id="addMoreBtn" type="button">Adicionar mais</button>
+            </div>
+            <div class="sel-apps" id="selApps"></div>
         </section>
     </main>
 
@@ -153,11 +184,35 @@
         </p>
     </footer>
 
-    <div class="action-bar">
-        <div class="action-bar-inner">
-            <span id="selectedCount">0 selecionados</span>
-            <button class="btn btn-ghost" id="clearBtn" type="button" disabled>Limpar seleção</button>
-            <button class="btn btn-primary" id="generateBtn" type="button" disabled>Gerar script ⟶</button>
+    <!-- Barra de selecao do site de referência: so aparece com algo marcado, flutua no
+         rodape e expande para cima mostrando a lista para editar. -->
+    <div class="sel-bar" id="selectionBar" hidden>
+        <div class="sel-tray" id="selTray" hidden>
+            <div class="sel-tray-head">
+                <strong>Apps selecionados</strong>
+                <button class="sel-tray-clear" id="clearAllBtn" type="button">Limpar tudo</button>
+            </div>
+            <ul class="sel-tray-list" id="selTrayList"></ul>
+        </div>
+        <div class="sel-bar-inner">
+            <button class="sel-toggle" id="selToggle" type="button" aria-expanded="false" aria-controls="selTray">
+                <span class="sel-thumbs" id="selThumbs" aria-hidden="true"></span>
+                <span class="sel-text">
+                    <span class="sel-title"><span id="selectedCount">0 selecionados</span>
+                        <svg class="sel-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                    </span>
+                    <span class="sel-hint" id="selHint">Clique para ver e editar</span>
+                </span>
+            </button>
+            <div class="sel-actions">
+                <button class="sel-trash" id="clearBtn" type="button" aria-label="Limpar seleção" title="Limpar seleção" disabled>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+                </button>
+                <button class="sel-install" id="generateBtn" type="button" disabled>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Instalar
+                </button>
+            </div>
         </div>
     </div>
 
