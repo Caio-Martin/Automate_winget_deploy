@@ -1,125 +1,175 @@
-# WinGet Toolkit
+<p align="center">
+  <img src="src/assets/brand/og-image.png" alt="WinGet Toolkit: escolha os programas e instale tudo de uma vez no Windows" width="100%" />
+</p>
 
-Página web que mostra uma vitrine de softwares em cards selecionáveis e gera, ao final da
-página, um script PowerShell pronto para colar no terminal e instalar tudo de uma vez via
-[`winget`](https://learn.microsoft.com/windows/package-manager/winget/).
+<h1 align="center">WinGet Toolkit</h1>
 
-Não há backend, build ou dependências — é só HTML/CSS/JS puro.
+<p align="center">
+  <strong>Escolha os programas e instale tudo de uma vez no Windows, com o winget.</strong><br />
+  <a href="https://winget.caiomartin.dev/">winget.caiomartin.dev</a> ·
+  <a href="docs/guia-de-uso.md">Guia de uso</a> ·
+  <a href="CATALOGO.md">Catálogo</a> ·
+  <a href="CHANGELOG.md">Versões</a>
+</p>
 
-> 📋 **[Veja o catálogo completo](CATALOGO.md)** — os 72 aplicativos por categoria, com ícone,
-> Package ID do winget e descrição.
+<p align="center">
+  <img alt="versão" src="https://img.shields.io/badge/vers%C3%A3o-1.2.0-1769ff" />
+  <img alt="licença" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1769ff" />
+  <img alt="testes" src="https://img.shields.io/badge/testes-90%20JS%20%2B%2010%20Go-2ea043" />
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-10%201709%2B%20%7C%2011-0078d4" />
+</p>
+
+O WinGet Toolkit é um site estático onde você marca os programas que quer num PC novo e baixa um
+instalador pronto. Ele usa o [winget](https://learn.microsoft.com/windows/package-manager/winget/),
+o gerenciador de pacotes oficial do Windows, que baixa cada programa do fabricante e confere o hash
+do instalador antes de executar.
+
+Gratuito e sem cadastro. **Nada é enviado para servidor nenhum**: a lista, o script e o `.exe` são
+montados no seu navegador.
+
+![Tela inicial](docs/img/home.png)
+
+## Sumário
+
+1. [Funcionalidades](#funcionalidades)
+2. [Como usar](#como-usar)
+3. [Formatos de instalação](#formatos-de-instalação)
+4. [Avisos do Windows](#avisos-do-windows)
+5. [Requisitos](#requisitos)
+6. [Privacidade e segurança](#privacidade-e-segurança)
+7. [Documentação completa](#documentação-completa)
+8. [Para desenvolvedores](#para-desenvolvedores)
+9. [Versões](#versões)
+10. [Créditos e licença](#créditos-e-licença)
+
+## Funcionalidades
+
+- **76 aplicativos em 6 categorias**, com ícone, fabricante e descrição ([catálogo](CATALOGO.md)).
+- **Pacotes prontos** que marcam vários apps de uma vez: Essencial do Windows, Essencial de Dev,
+  Essencial de TI, Essencial de IA, Gaming e Mídia & Criação.
+- **Mais usados**: lista curada na tela inicial.
+- **Aba Pacotes**, antes de Todos, com todos os pacotes prontos e seus apps agrupados.
+- **Busca** por nome, fabricante, descrição ou categoria.
+- **Quatro formatos**: instalador `.exe`, `.bat`, PowerShell (`.ps1`) e `winget import` (`.json`).
+- **Resumo no fim** de cada instalação, app por app, com o motivo de cada falha.
+- **Tema claro e escuro**, layout para celular e seleção salva no navegador.
+- **Pronto para buscadores**: `sitemap.xml`, `robots.txt`, dados estruturados e imagem de compartilhamento.
+
+| Aba Pacotes | Tema claro |
+|---|---|
+| ![Aba Pacotes](docs/img/pacotes.png) | ![Tema claro](docs/img/tema-claro.png) |
 
 ## Como usar
 
-1. Abra `index.html` no navegador (duplo clique ou `start index.html` no PowerShell), ou
-   sirva a pasta com qualquer servidor estático (ex: `python -m http.server`, ou publique
-   via GitHub Pages).
-2. Filtre por categoria ou busque pelo nome do programa.
-3. Marque os softwares desejados — o contador na barra inferior mostra quantos foram selecionados.
-4. Clique em **Gerar script**.
-5. Duas formas de rodar na máquina de destino:
-   - **Copiar e colar**: botão "Copiar script" → cole num **PowerShell** comum e pressione Enter.
-   - **Baixar e dar duplo clique**: botão "Baixar .bat" → dois cliques no arquivo baixado.
+1. Abra **[winget.caiomartin.dev](https://winget.caiomartin.dev/)**.
+2. Escolha um **pacote pronto** (aba Pacotes), navegue pelas abas de categoria ou use a **busca**.
+3. Marque os apps no botão redondo de cada card. O botão **Instalar**, no cabeçalho, mostra quantos
+   estão marcados.
+4. Clique em **Instalar**, escolha o formato e baixe.
+5. Rode o arquivo no PC de destino e aceite o pedido de administrador. No fim aparece o resumo.
 
-O script detecta sozinho se a sessão já é de Administrador. Se não for, ele abre uma nova janela do
-PowerShell elevada (via UAC) para rodar a instalação — sem precisar de `Set-ExecutionPolicy -Bypass`
-nem de qualquer configuração extra, porque o conteúdo é executado como comando (`-Command`), não como
-um arquivo `.ps1` assinado/bloqueado.
+![Tela de instalação](docs/img/tela-instalar.png)
 
-O arquivo baixado é um `.bat` (não `.ps1`) que internamente chama `powershell -EncodedCommand`. Isso
-importa porque arquivos `.ps1` baixados do navegador ganham a "Zona de Segurança da Internet" (Mark of
-the Web) do Windows e ficam bloqueados por exigirem assinatura digital — mesmo em máquinas configuradas
-como `RemoteSigned`, não só nas com a política `Restricted` de fábrica. Arquivos `.bat` não passam por
-esse mecanismo do PowerShell, e `-EncodedCommand` roda como comando, não como script — então o `.bat`
-baixado já funciona de primeira, em qualquer máquina, sem `Unblock-File` e sem mexer em política de
-execução.
+O passo a passo completo, com os avisos do Windows em cada formato, está no
+**[Guia de uso](docs/guia-de-uso.md)**.
 
-> O script aceita automaticamente o termo inicial do winget (`--accept-source-agreements`), que só
-> aparece na primeira vez que a máquina usa o winget. Ele **não** aceita termos de licença de pacotes
-> específicos (`--accept-package-agreements`) — se algum app exigir isso, vai aparecer um prompt
-> pedindo para aceitar; fique de olho na janela do PowerShell e responda quando solicitado.
+## Formatos de instalação
 
-## Requisitos na máquina de destino
+| Formato | Como rodar | Para quem |
+|---|---|---|
+| **Instalador `.exe`** | Dois cliques (não renomeie o arquivo) | Quem quer o caminho mais simples |
+| **Batch `.bat`** | Dois cliques | Quem prefere um aviso do Windows mais simples que o do `.exe` |
+| **PowerShell `.ps1`** | Colar no PowerShell, ou botão direito no arquivo > **Executar com o PowerShell** | Quem quer ler ou editar antes |
+| **Winget Import `.json`** | `winget import -i winget-packages.json --ignore-unavailable --accept-package-agreements --accept-source-agreements` | Quem já usa o winget |
 
-- Windows 10 1709+ ou Windows 11 com o **App Installer** (winget) atualizado.
-- Permissão para aprovar o UAC (elevação de Administrador) na máquina onde o script roda.
+Todos os formatos pedem administrador sozinhos, aceitam os termos do winget e dos pacotes (você já
+escolheu instalar ao marcar o app) e seguem para o próximo app quando um falha.
 
-## Estrutura do projeto
+## Avisos do Windows
 
-```
-.github/workflows/
-└── deploy-pages.yml           # publica no GitHub Pages a cada push na main
-index.html                     # marcação da página (ponto de entrada)
-README.md
-LICENSE
-src/
-├── css/
-│   └── style.css              # estilos (tema claro/escuro, responsivo)
-├── js/
-│   ├── apps.js                # catálogo: id do winget, nome, categoria, descrição
-│   └── app.js                 # lógica: filtros, seleção, geração do script, download
-└── assets/
-    ├── brand/                 # identidade visual — logo, favicon, ícones da interface
-    │   └── logo.svg
-    └── apps/                  # ícones dos aplicativos do catálogo (1 PNG por item)
-        └── *.png
-```
+O `.exe` e o `.bat` não têm assinatura digital, então o Windows avisa na primeira execução de um
+arquivo baixado da internet:
 
-A separação entre `assets/brand/` e `assets/apps/` é proposital: `brand/` guarda o que é
-do próprio projeto (logo, favicon), enquanto `apps/` contém **somente** os ícones dos
-softwares do catálogo — todos juntos num único diretório, com o nome derivado do ID do
-winget.
+| Arquivo | O que aparece | O que fazer |
+|---|---|---|
+| `.exe` | "O Windows protegeu o computador" (SmartScreen) | **Mais informações** > **Executar assim mesmo** |
+| `.bat` | "O fornecedor não pôde ser verificado" | **Executar** |
+| Os dois | Controle de Conta de Usuário | **Sim** |
 
-## Publicação
+| SmartScreen do `.exe` | Resumo do `.exe` |
+|---|---|
+| ![SmartScreen](docs/img/windows-smartscreen-executar.png) | ![Resumo do .exe](docs/img/windows-exe-resumo.png) |
 
-O site é publicado no **GitHub Pages** por
-[`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml). O gatilho é
-qualquer push na `main` — ou seja, **todo PR de `dev` → `main` que for mergeado republica o
-site**. Também dá para republicar na mão pelo botão *Run workflow* na aba Actions.
+Prints tirados num Windows 11 25H2 real durante a bateria de testes
+([relatório](docs/testes.md#bateria-em-windows-11-real)).
 
-Antes de publicar, a pipeline valida o catálogo: se algum app em `apps.js` estiver sem o PNG
-correspondente, com categoria inválida ou sem nome/descrição, o deploy falha em vez de
-subir um card quebrado.
+## Requisitos
 
-> Na primeira execução é preciso que **Settings → Pages → Source** esteja como
-> **GitHub Actions**. O workflow tenta ativar isso sozinho (`enablement: true`), mas se a
-> conta não permitir, basta trocar manualmente uma vez.
+- Windows 10 versão 1709 ou mais recente, ou Windows 11.
+- **App Installer** (winget) atualizado. Já vem no Windows 11; no Windows 10, instale pela Microsoft Store.
+- Permissão para aprovar o pedido de administrador (UAC).
+- Internet no PC de destino: o winget baixa cada instalador do fabricante.
 
-### De onde vêm os ícones
+## Privacidade e segurança
 
-Abrindo o `index.html` localmente (`file://` ou `localhost`), os ícones vêm da pasta
-`src/assets/apps/` do disco — assim dá para trabalhar offline e ver a troca de um ícone na
-hora.
+- O site não tem servidor, banco de dados, telemetria nem contador de downloads.
+- A seleção fica só no `localStorage` do seu navegador.
+- Política de segurança (CSP) restrita: nenhum script de terceiros; o site só busca arquivos dele
+  mesmo e os ícones no jsDelivr.
+- Nomes e IDs que entram no script são escapados contra injeção, porque o script roda como administrador.
+- O winget confere o **hash** de cada instalador antes de executar.
 
-Já no site publicado eles vêm do próprio repositório na branch `main`, servidos pelo
-jsDelivr. A pipeline substitui `@main` pelo SHA do commit publicado, então cada versão do
-site tem a sua própria URL de ícone e o cache do CDN nunca devolve uma imagem de uma versão
-anterior. Os PNGs continuam indo junto no deploy: se o CDN estiver fora do ar, a página cai
-para a cópia local antes de recorrer às iniciais do nome.
+## Documentação completa
 
-## Adicionando novos aplicativos
+| Documento | Conteúdo |
+|---|---|
+| [Guia de uso](docs/guia-de-uso.md) | Passo a passo com prints: seleção, formatos, avisos do Windows, resumo e celular |
+| [Arquitetura](docs/arquitetura.md) | Como o site gera cada formato, o `.exe` sem servidor, decisões, CSP, SEO e publicação |
+| [Desenvolvimento](docs/desenvolvimento.md) | Rodar local, testes, adicionar app, publicar e versionar a documentação |
+| [Catálogo](CATALOGO.md) | Os 76 aplicativos, com o ID do winget |
+| [Testes](docs/testes.md) | Bateria automática e relatório da bateria em Windows 11 real |
+| [Versões](CHANGELOG.md) | O que mudou em cada versão |
 
-Edite `src/js/apps.js` e acrescente um item ao array `APPS`:
+## Para desenvolvedores
 
-```js
-{ id: "Fabricante.NomeDoPacote", name: "Nome exibido", category: "utilities", desc: "Descrição curta" }
+```bash
+npm install            # jsdom, só para os testes (o site não tem dependência)
+npm test               # 90 testes em JS
+npm run test:stub      # 10 testes do instalador .exe (Go)
+npm run build:stub     # compila o .exe (ícone e versão) em src/assets/bin/
+python3 -m http.server # abre o site em http://localhost:8000
 ```
 
-O `id` deve ser o **Package Identifier** do winget (confira com `winget search <nome>` ou em
-[winget.run](https://winget.run/)). As categorias disponíveis estão em `CATEGORIES`
-no mesmo arquivo.
+```
+index.html                  página (ponto de entrada)
+src/js/apps.js              catálogo, pacotes prontos e mais usados
+src/js/app.js               interface e geração dos instaladores
+src/css/style.css           estilos (tema claro e escuro, responsivo)
+src/assets/                 logo, ícones dos apps, fonte e imagem de compartilhamento
+stub/                       fonte do instalador .exe em Go (o binário é compilado no CI)
+scripts/seo.js              gera sitemap.xml e a lista estática dos apps no deploy
+scripts/catalogo-stub.js    gera stub/catalogo.go (códigos dos apps) a partir de apps.js
+scripts/build-stub.sh       compila o .exe com ícone e dados de versão
+tests/                      testes de dados, interface (jsdom) e SEO
+docs/                       documentação e prints
+.github/workflows/          testes em todo PR e publicação no GitHub Pages
+```
 
-Depois, salve o ícone em `src/assets/apps/<id-com-pontos-trocados-por-hifen>.png` (ex: o app
-`Google.Chrome` usa `src/assets/apps/Google-Chrome.png`). Se o arquivo não existir, a página
-cai automaticamente para um ícone com as iniciais do nome.
+Detalhes em [Desenvolvimento](docs/desenvolvimento.md) e [Arquitetura](docs/arquitetura.md).
 
-## Sobre os ícones
+## Versões
 
-Os ícones em `src/assets/apps/` foram baixados do favicon oficial do site de cada fabricante (via
-`https://www.google.com/s2/favicons`) ou, quando o favicon não era representativo, direto
-do asset público do próprio projeto. São marcas registradas de seus respectivos
-fabricantes, incluídas aqui apenas para identificação visual dos softwares na interface.
+O código é versionado no git. As mudanças de cada versão estão no [CHANGELOG](CHANGELOG.md), e a
+documentação de cada versão também é arquivada no servidor de arquivos interno
+([como funciona](docs/desenvolvimento.md#versionamento-da-documentação)).
 
-## Licença
+![Rodapé com autoria e copyright](docs/img/footer.png)
 
-Projeto interno de automação de deploy de software via winget.
+## Créditos e licença
+
+**Criado por [Caio Martin](https://caiomartin.dev).**
+
+© 2026 Caio Martin do Nascimento. Código aberto sob a [licença MIT](LICENSE).
+
+Os ícones em `src/assets/apps/` são marcas dos respectivos fabricantes, usadas só para identificar
+os programas. A fonte Nunito é distribuída sob a [SIL Open Font License](src/assets/fonts/OFL-Nunito.txt).
