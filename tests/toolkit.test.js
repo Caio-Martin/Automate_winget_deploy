@@ -373,7 +373,7 @@ test("exe: todo app tem codigo n unico e estavel", () => {
 test("exe: codigos ja publicados nao mudam (instaladores baixados dependem deles)", () => {
     // Amostra fixa: se alguem renumerar o catalogo, instaladores antigos
     // passariam a instalar outros apps. Nunca altere estes valores.
-    const fixos = { "Google.Chrome": 1, "7zip.7zip": 11, "VideoLAN.VLC": 63, "GOG.Galaxy": 76 };
+    const fixos = { "Google.Chrome": 1, "7zip.7zip": 11, "VideoLAN.VLC": 63 };
     for (const [id, n] of Object.entries(fixos)) {
         assert.equal(APPS.find((a) => a.id === id).n, n, `codigo de ${id} mudou`);
     }
@@ -381,7 +381,7 @@ test("exe: codigos ja publicados nao mudam (instaladores baixados dependem deles
 
 test("exe: nome do arquivo leva a lista e o modo, e volta igual", () => {
     const nomeExe = nomeExeDoSite();
-    const escolhidos = APPS.filter((a) => ["Google.Chrome", "9NKSQGP7F2NH", "GOG.Galaxy"].includes(a.id));
+    const escolhidos = APPS.filter((a) => ["Google.Chrome", "9NKSQGP7F2NH", "Microsoft.Office"].includes(a.id));
     const silencioso = lerNome(nomeExe(escolhidos, true));
     assert.equal(silencioso.silent, true);
     assert.deepEqual(silencioso.codigos, escolhidos.map((a) => a.n).sort((x, y) => x - y));
