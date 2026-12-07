@@ -117,7 +117,7 @@ const {APPS}=new Function(fs.readFileSync(process.argv[2],"utf8")+";return {APPS
 const i=src.indexOf("function nomeExe(");let n=0,j=src.indexOf("{",i);
 for(;j<src.length;j++){if(src[j]==="{")n++;else if(src[j]==="}"&&--n===0)break;}
 const nomeExe=eval("("+src.slice(i,j+1)+")");
-const escolhidos=APPS.filter(a=>["Google.Chrome","Notepad++.Notepad++","9NKSQGP7F2NH","GOG.Galaxy"].includes(a.id));
+const escolhidos=APPS.filter(a=>["Google.Chrome","Notepad++.Notepad++","9NKSQGP7F2NH","Microsoft.Office"].includes(a.id));
 console.log(nomeExe(escolhidos,false)+"\n"+nomeExe(APPS,true));`
 	out, err := exec.Command(node, "-e", script, "../src/js/app.js", "../src/js/apps.js").CombinedOutput()
 	if err != nil {
@@ -129,7 +129,7 @@ console.log(nomeExe(escolhidos,false)+"\n"+nomeExe(APPS,true));`
 		t.Fatal(err)
 	}
 	got := ids(cfg)
-	want := []string{"Google.Chrome", "9NKSQGP7F2NH", "Notepad++.Notepad++", "GOG.Galaxy"}
+	want := []string{"Google.Chrome", "9NKSQGP7F2NH", "Notepad++.Notepad++", "Microsoft.Office"}
 	if cfg.Silent || len(got) != 4 {
 		t.Fatalf("nome do site lido errado (%s): %+v", nomes[0], cfg)
 	}
