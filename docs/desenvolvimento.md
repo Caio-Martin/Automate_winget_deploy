@@ -54,7 +54,7 @@ internet (SmartScreen e UAC) e listas de 10 a 40 apps. Resultado e bugs corrigid
    Para app da Microsoft Store, use o ID da Store e `source: "msstore"`.
 3. Salve o ícone em `src/assets/apps/<id com pontos trocados por hífen>.png`, de preferência 512 px
    (ex.: `Google.Chrome` usa `Google-Chrome.png`).
-4. Rode `npm run catalogo:stub` (atualiza `stub/catalogo.go`), atualize o [CATALOGO.md](../CATALOGO.md) e rode `npm test`. O deploy falha se faltar ícone,
+4. Rode `npm run catalogo:stub` (atualiza `stub/catalogo.go`) e rode `npm test`. O deploy falha se faltar ícone,
    nome, descrição ou se a categoria não existir.
 
 Os ícones vêm do site oficial de cada fabricante (favicon em alta resolução ou logo público). São
@@ -90,7 +90,6 @@ Além do git, a documentação de cada versão é arquivada no servidor de arqui
 │   ├── VERSAO.txt          versão, data, branch, commit e PR
 │   ├── README.md
 │   ├── CHANGELOG.md
-│   ├── CATALOGO.md
 │   ├── LICENSE
 │   └── docs\               guia de uso, arquitetura, desenvolvimento e imagens
 └── ...

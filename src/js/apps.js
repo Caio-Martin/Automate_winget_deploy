@@ -224,4 +224,5 @@ const DESTAQUES = [
     "VideoLAN.VLC",
     "9NCBCSZSJRSB",
     "Adobe.Acrobat.Reader.64-bit",
+    "Oracle.JavaRuntimeEnvironment",
 ];

@@ -495,6 +495,9 @@ test("footer: copyright destacado e centralizado na faixa final, sem linha de au
     assert.doesNotMatch(CSS, /\.footer-credit/);
     assert.match(faixa[0], /©/);
     assert.match(faixa[0], /licença MIT/);
+    // nome no copyright leva ao site do autor; rodape sem link de codigo nem de catalogo
+    assert.match(faixa[0], /<a href="https:\/\/caiomartin\.dev"[^>]*>Caio Martin do Nascimento<\/a>/);
+    assert.doesNotMatch(HTML, /CATALOGO\.md|Código no GitHub|Catálogo completo/);
     assert.match(CSS, /\.footer-bottom\s*\{[^}]*background/);
     assert.match(CSS, /\.footer-bottom-inner\s*\{[^}]*text-align: center/);
 });
