@@ -370,10 +370,26 @@ test("exe: todo app tem codigo n unico e estavel", () => {
     ns.forEach((n) => assert.ok(!CODIGOS_APOSENTADOS.includes(n), `codigo ${n} aposentado em uso`));
 });
 
+test("exe: app removido sai do site mas o .exe antigo continua instalando", () => {
+    const { CODIGOS_APOSENTADOS, APPS_REMOVIDOS, PACKS, DESTAQUES } = new Function(
+        lerTexto("src/js/apps.js") + ";return { CODIGOS_APOSENTADOS, APPS_REMOVIDOS, PACKS, DESTAQUES };")();
+    assert.ok(CODIGOS_APOSENTADOS.every(Number.isInteger), "CODIGOS_APOSENTADOS precisa ser lista de numeros");
+    const goCat = lerTexto("stub/catalogo.go");
+    for (const r of APPS_REMOVIDOS) {
+        assert.ok(CODIGOS_APOSENTADOS.includes(r.n), `${r.id} removido sem aposentar o codigo ${r.n}`);
+        assert.ok(!APPS.some((a) => a.id === r.id), `${r.id} removido mas ainda no site`);
+        assert.ok(!PACKS.some((p) => p.apps.includes(r.id)), `${r.id} removido mas ainda num pacote`);
+        assert.ok(!DESTAQUES.includes(r.id), `${r.id} removido mas ainda nos destaques`);
+        assert.ok(goCat.includes(`\t${r.n}: {ID: "${r.id}"`), `${r.id} sumiu do catalogo do .exe`);
+    }
+    // codigos publicados de apps removidos continuam apontando para o mesmo pacote
+    assert.ok(goCat.includes('\t76: {ID: "GOG.Galaxy"'));
+});
+
 test("exe: codigos ja publicados nao mudam (instaladores baixados dependem deles)", () => {
     // Amostra fixa: se alguem renumerar o catalogo, instaladores antigos
     // passariam a instalar outros apps. Nunca altere estes valores.
-    const fixos = { "Google.Chrome": 1, "7zip.7zip": 11, "VideoLAN.VLC": 63, "GOG.Galaxy": 76 };
+    const fixos = { "Google.Chrome": 1, "7zip.7zip": 11, "VideoLAN.VLC": 63 };
     for (const [id, n] of Object.entries(fixos)) {
         assert.equal(APPS.find((a) => a.id === id).n, n, `codigo de ${id} mudou`);
     }
@@ -381,7 +397,7 @@ test("exe: codigos ja publicados nao mudam (instaladores baixados dependem deles
 
 test("exe: nome do arquivo leva a lista e o modo, e volta igual", () => {
     const nomeExe = nomeExeDoSite();
-    const escolhidos = APPS.filter((a) => ["Google.Chrome", "9NKSQGP7F2NH", "GOG.Galaxy"].includes(a.id));
+    const escolhidos = APPS.filter((a) => ["Google.Chrome", "9NKSQGP7F2NH", "Microsoft.Office"].includes(a.id));
     const silencioso = lerNome(nomeExe(escolhidos, true));
     assert.equal(silencioso.silent, true);
     assert.deepEqual(silencioso.codigos, escolhidos.map((a) => a.n).sort((x, y) => x - y));
@@ -446,13 +462,12 @@ test("css: atributo hidden vence regras de display (senao a home nunca some)", (
 test("css: toda classe nova usada pelo JS/HTML existe na folha de estilo", () => {
     const essenciais = ["home", "hero", "home-section", "home-section-head",
                         "pack-grid", "pack-card", "pack-head", "pack-desc", "pack-list",
-                        "pack-more", "pack-foot", "pack-count", "btn-sm", "cat-chips", "cat-chip",
-                        "cat-chip-label", "mini-grid", "card-mini",
+                        "pack-more", "pack-foot", "pack-count", "btn-sm", "mini-grid", "card-mini",
                         "card-mini-icon", "card-mini-name", "card-mini-pub", "script-footnote",
                         "sel-check", "sel-tray-x", "fmt-tabs", "fmt-tab", "fmt-pane", "sel-apps", "sel-app",
-                        "search-icon", "install-btn", "install-count", "packs-view", "sel-apps-acoes", "link-perigo", "footer-inner", "footer-brand",
+                        "search-icon", "action-bar", "action-bar-inner", "action-count", "pack-detail", "pack-voltar", "pack-detail-head", "pack-detail-info", "pack-badges", "pack-badge", "pack-detail-acoes", "pack-detail-grid", "pack-app", "pack-app-top", "pack-app-meta", "packs-view", "sel-apps-acoes", "link-perigo", "footer-inner", "footer-brand",
                         "footer-cols", "footer-col", "footer-bottom", "footer-bottom-inner",
-                        "footer-credit", "footer-copy",
+                        "footer-copy",
                         "link-btn", "card-pub", "script-sub"];
     const ausentes = essenciais.filter((c) => !new RegExp(`\\.${c}[\\s,{:.]`).test(CSS));
     assert.deepEqual(ausentes, [], "classe usada sem estilo definido");
@@ -473,13 +488,15 @@ test("js: mensagens para o usuario sem traco separador", () => {
     assert.deepEqual(achados, []);
 });
 
-test("footer: autoria e copyright destacados na faixa final", () => {
+test("footer: copyright destacado e centralizado na faixa final, sem linha de autoria", () => {
     const faixa = HTML.match(/<div class="footer-bottom">[\s\S]*?<\/footer>/);
-    assert.ok(faixa, "faixa de autoria ausente");
-    assert.match(faixa[0], /Criado por <a [^>]*>Caio Martin<\/a>/);
+    assert.ok(faixa, "faixa de direitos ausente");
+    assert.doesNotMatch(faixa[0], /Criado por/);
+    assert.doesNotMatch(CSS, /\.footer-credit/);
     assert.match(faixa[0], /©/);
     assert.match(faixa[0], /licença MIT/);
     assert.match(CSS, /\.footer-bottom\s*\{[^}]*background/);
+    assert.match(CSS, /\.footer-bottom-inner\s*\{[^}]*text-align: center/);
 });
 
 test("css: lupa da busca e SVG flat, nao emoji", () => {
@@ -523,4 +540,14 @@ test("repositorio: nenhum arquivo versionado menciona termo proibido", () => {
     const achados = arquivos.filter((f) => f.toLowerCase().includes(termo) ||
         (fs.existsSync(path.join(RAIZ, f)) && fs.readFileSync(path.join(RAIZ, f)).toString("latin1").toLowerCase().includes(termo)));
     assert.deepEqual(achados, [], "termo proibido versionado");
+});
+
+test("css: abas centralizadas sem cortar a primeira quando rolam", () => {
+    const css = lerTexto("src/css/style.css");
+    // margem automatica nas pontas (e nao justify-content: center, que corta a
+    // primeira aba quando a linha precisa rolar no celular)
+    assert.match(css, /\.tabs > \.tab:first-child \{ margin-left: auto; \}/);
+    assert.match(css, /\.tabs > \.tab:last-child \{ margin-right: auto; \}/);
+    const regra = css.slice(css.indexOf(".tabs {"), css.indexOf("}", css.indexOf(".tabs {")));
+    assert.doesNotMatch(regra, /justify-content:\s*center/);
 });

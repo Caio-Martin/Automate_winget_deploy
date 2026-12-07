@@ -69,18 +69,9 @@
                     <img class="brand-logo" src="src/assets/brand/logo.svg" width="77" height="72" alt="" />
                     <div>
                         <h1><span class="brand-prompt" aria-hidden="true">PS&gt;</span> WinGet Toolkit</h1>
-                        <p>
-                            Selecione os softwares e gere o script de instalação. Tudo roda no seu navegador.
-                            <span class="catalog-stats" id="catalogStats"></span>
-                        </p>
+                        <p>Selecione os softwares e gere o script de instalação. Tudo roda no seu navegador.</p>
                     </div>
                 </div>
-                <!-- Unico acesso a tela de download; mostra quantos apps estao marcados. -->
-                <button class="install-btn" id="generateBtn" type="button" disabled>
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    Instalar
-                    <span class="install-count" id="selectedCount" hidden>0</span>
-                </button>
                 <button class="icon-btn theme-toggle" id="themeToggle" title="Alternar tema" type="button" aria-label="Alternar tema claro/escuro">
                     <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="4"></circle>
@@ -112,13 +103,6 @@
 
             <section class="home-section">
                 <div class="home-section-head">
-                    <h2>Categorias principais</h2>
-                </div>
-                <div class="cat-chips" id="categoryChips"></div>
-            </section>
-
-            <section class="home-section">
-                <div class="home-section-head">
                     <h2>Mais usados</h2>
                     <p>Lista curada. O site não tem telemetria nem contador de downloads.</p>
                 </div>
@@ -138,9 +122,33 @@
         <section class="packs-view" id="packsView" hidden>
             <div class="home-section-head">
                 <h2>Pacotes</h2>
-                <p>Coleções prontas: um clique marca todos os apps do pacote.</p>
+                <p>Coleções prontas. Abra um pacote para ver os apps e instalar.</p>
             </div>
             <div class="pack-grid" id="packsViewGrid"></div>
+        </section>
+
+        <!-- Pagina de um pacote: cabecalho com titulo, descricao, selos e acoes,
+             e os apps do pacote em grade. Abre ao clicar num pacote. -->
+        <section class="pack-detail" id="packDetail" hidden>
+            <button class="link-btn pack-voltar" id="packVoltar" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                Voltar
+            </button>
+            <div class="pack-detail-head">
+                <div class="pack-detail-info">
+                    <h2 id="packDetailTitle"></h2>
+                    <p id="packDetailDesc"></p>
+                    <div class="pack-badges" id="packDetailBadges"></div>
+                </div>
+                <div class="pack-detail-acoes">
+                    <button class="btn btn-primary" id="packInstalarBtn" type="button">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Instalar
+                    </button>
+                    <button class="btn btn-ghost" id="packAdicionarBtn" type="button">Adicionar à seleção</button>
+                </div>
+            </div>
+            <div class="pack-detail-grid" id="packDetailGrid"></div>
         </section>
 
         <div class="grid" id="appGrid" hidden></div>
@@ -275,12 +283,9 @@
                 </div>
             </div>
         </div>
-        <!-- Faixa de autoria e direitos, destacada do resto do rodape. -->
+        <!-- Faixa de direitos, destacada do resto do rodape. -->
         <div class="footer-bottom">
             <div class="footer-bottom-inner">
-                <p class="footer-credit">
-                    Criado por <a href="https://caiomartin.dev" target="_blank" rel="noopener">Caio Martin</a>
-                </p>
                 <p class="footer-copy">
                     © <span id="anoAtual">2026</span> Caio Martin do Nascimento. Todos os direitos reservados.
                     Código aberto sob a <a href="https://github.com/Caio-Martin/Automate_winget_deploy/blob/main/LICENSE" target="_blank" rel="noopener">licença MIT</a>.
@@ -288,6 +293,16 @@
             </div>
         </div>
     </footer>
+
+    <!-- Barra fixa no rodape da tela: so aparece com algum app marcado e leva
+         para a tela de instalacao. -->
+    <div class="action-bar" id="actionBar" hidden>
+        <div class="action-bar-inner">
+            <span class="action-count"><strong id="selectedCount">0</strong> <span id="selectedLabel">selecionados</span></span>
+            <button class="btn btn-ghost" id="clearSelBtn" type="button">Limpar seleção</button>
+            <button class="btn btn-primary" id="generateBtn" type="button" disabled>Gerar script</button>
+        </div>
+    </div>
 
     <script src="src/js/apps.js"></script>
     <script src="src/js/app.js"></script>

@@ -3,6 +3,19 @@
 Todas as mudanças relevantes do WinGet Toolkit, por versão. O código de cada versão está no git; a
 documentação de cada versão também fica arquivada no servidor de arquivos interno.
 
+## Próxima versão (em desenvolvimento)
+
+PR [#9](https://github.com/Caio-Martin/Automate_winget_deploy/pull/9).
+
+- **Catálogo (75 apps)**: entram **ChatGPT** (`OpenAI.ChatGPT`) e **Codex** (`OpenAI.Codex`), também
+  no pacote Essencial de IA; saem **LibreOffice**, **Sumatra PDF** e **GOG Galaxy**. Os códigos dos
+  removidos ficam aposentados e o `.exe` continua instalando-os quando o instalador foi baixado antes.
+- **Spotify** passa a vir da Microsoft Store: o pacote `Spotify.Spotify` recusa rodar como administrador.
+- **Winget Import (`.json`)**: fonte da Store com o identificador certo (`StoreEdgeFD`); antes o
+  `winget import` abortava com "Source required for import is not installed: msstore".
+- Ícone novo do **Windows App**; "Mais usados" com Office no lugar de PowerToys, Git, Notepad++,
+  Everything, ShareX e Discord; tela inicial sem "Categorias principais".
+
 ## v1.2.0 (06/12/2026)
 
 PR [#7](https://github.com/Caio-Martin/Automate_winget_deploy/pull/7).
@@ -17,9 +30,12 @@ PR [#7](https://github.com/Caio-Martin/Automate_winget_deploy/pull/7).
   Windows, Dev, TI, IA, Gaming, Mídia & Criação).
 - **Nova seleção**: botão redondo no card e tela "Seus apps estão prontos"
   com abas de formato e lista dos selecionados.
-- **Aba Pacotes**, antes de Todos, com os pacotes prontos e seus apps agrupados.
-- **Botão Instalar no cabeçalho** com a contagem de selecionados; "Limpar tudo" na tela de instalação.
-- **Footer novo** em colunas, com faixa própria para autoria e copyright.
+- **Aba Pacotes**, antes de Todos, e **página de cada pacote**: título, descrição, selos, Instalar,
+  Adicionar à seleção e os apps em grade com fabricante e ID.
+- **Barra fixa no rodapé da tela** com a quantidade de selecionados, Limpar seleção e Gerar script;
+  só aparece com algum app marcado.
+- **Abas de categoria centralizadas**; cabeçalho sem contagem de apps, categorias e pacotes.
+- **Footer novo** em colunas, com faixa própria e centralizada para o copyright.
 - **Resumo app por app** no fim do `.bat` e do `.ps1`, com os mesmos motivos de falha do `.exe`.
 - **SEO**: `canonical`, Open Graph com imagem PNG, JSON-LD, `robots.txt`, `sitemap.xml` e lista
   estática dos apps gerados no deploy; `favicon.ico` e ícones PNG.
@@ -46,7 +62,7 @@ PR [#7](https://github.com/Caio-Martin/Automate_winget_deploy/pull/7).
 
 ### Testes
 
-- 90 testes em JS e 10 em Go, rodando em todo PR e antes de cada publicação.
+- 92 testes em JS e 10 em Go, rodando em todo PR e antes de cada publicação.
 - Bateria manual em VM Windows 11 25H2 com os quatro formatos ([relatório](docs/testes.md)).
 
 ## v1.1.0 (25/11/2026)

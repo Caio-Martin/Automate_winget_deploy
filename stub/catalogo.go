@@ -67,7 +67,7 @@ var catalogo = map[int]App{
 	61: {ID: "Microsoft.Teams", Name: "Microsoft Teams", Source: "winget"},
 	62: {ID: "Telegram.TelegramDesktop", Name: "Telegram", Source: "winget"},
 	63: {ID: "VideoLAN.VLC", Name: "VLC Media Player", Source: "winget"},
-	64: {ID: "Spotify.Spotify", Name: "Spotify", Source: "winget"},
+	64: {ID: "9NCBCSZSJRSB", Name: "Spotify", Source: "msstore"},
 	65: {ID: "OBSProject.OBSStudio", Name: "OBS Studio", Source: "winget"},
 	66: {ID: "HandBrake.HandBrake", Name: "HandBrake", Source: "winget"},
 	67: {ID: "Audacity.Audacity", Name: "Audacity", Source: "winget"},
@@ -80,4 +80,6 @@ var catalogo = map[int]App{
 	74: {ID: "Valve.Steam", Name: "Steam", Source: "winget"},
 	75: {ID: "EpicGames.EpicGamesLauncher", Name: "Epic Games Launcher", Source: "winget"},
 	76: {ID: "GOG.Galaxy", Name: "GOG Galaxy", Source: "winget"},
+	77: {ID: "OpenAI.ChatGPT", Name: "ChatGPT", Source: "winget"},
+	78: {ID: "OpenAI.Codex", Name: "Codex", Source: "winget"},
 }

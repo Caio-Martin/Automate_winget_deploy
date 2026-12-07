@@ -44,6 +44,7 @@
         selected: new Set(loadSelection()),
         category: "home",
         query: "",
+        pack: null, // chave do pacote aberto (pagina do pacote) ou null
     };
 
     const el = {
@@ -52,9 +53,11 @@
         home: document.getElementById("homeView"),
         packGrid: document.getElementById("packGrid"),
         destaqueGrid: document.getElementById("destaqueGrid"),
-        catChips: document.getElementById("categoryChips"),
         search: document.getElementById("searchInput"),
         count: document.getElementById("selectedCount"),
+        countLabel: document.getElementById("selectedLabel"),
+        actionBar: document.getElementById("actionBar"),
+        clearSelBtn: document.getElementById("clearSelBtn"),
         clearBtn: document.getElementById("clearBtn"),
         generateBtn: document.getElementById("generateBtn"),
         panel: document.getElementById("scriptPanel"),
@@ -70,9 +73,16 @@
         iconSun: document.querySelector(".icon-sun"),
         iconMoon: document.querySelector(".icon-moon"),
         emptyState: document.getElementById("emptyState"),
-        catalogStats: document.getElementById("catalogStats"),
         packsView: document.getElementById("packsView"),
         packsViewGrid: document.getElementById("packsViewGrid"),
+        packDetail: document.getElementById("packDetail"),
+        packDetailTitle: document.getElementById("packDetailTitle"),
+        packDetailDesc: document.getElementById("packDetailDesc"),
+        packDetailBadges: document.getElementById("packDetailBadges"),
+        packDetailGrid: document.getElementById("packDetailGrid"),
+        packInstalarBtn: document.getElementById("packInstalarBtn"),
+        packAdicionarBtn: document.getElementById("packAdicionarBtn"),
+        packVoltar: document.getElementById("packVoltar"),
         anoAtual: document.getElementById("anoAtual"),
         // Tela "seus apps estao prontos"
         fmtTabs: document.getElementById("fmtTabs"),
@@ -163,6 +173,7 @@
 
     function irPara(categoria) {
         state.category = categoria;
+        state.pack = null;
         state.query = "";
         el.search.value = "";
         el.panel.hidden = true;
@@ -175,12 +186,17 @@
     // grade; "Inicio" sem busca mostra os destaques.
     function renderVista() {
         const buscando = state.query.trim().length > 0;
-        const naHome = state.category === "home" && !buscando;
-        const nosPacotes = state.category === "packs" && !buscando;
+        const noPacote = Boolean(state.pack) && !buscando;
+        const naHome = state.category === "home" && !buscando && !noPacote;
+        const nosPacotes = state.category === "packs" && !buscando && !noPacote;
         el.home.hidden = !naHome;
         el.packsView.hidden = !nosPacotes;
-        el.grid.hidden = naHome || nosPacotes;
-        if (naHome) {
+        el.packDetail.hidden = !noPacote;
+        el.grid.hidden = naHome || nosPacotes || noPacote;
+        if (noPacote) {
+            el.emptyState.hidden = true;
+            renderPacoteAberto();
+        } else if (naHome) {
             el.emptyState.hidden = true;
             renderHome();
         } else if (nosPacotes) {
@@ -201,7 +217,6 @@
     // Ordem da home: categorias em chips no topo, depois os
     // apps em destaque e por ultimo os pacotes.
     function renderHome() {
-        renderCategoryChips();
         renderDestaques();
         renderPacks();
     }
@@ -226,6 +241,8 @@
 
             const card = document.createElement("article");
             card.className = "pack-card" + (todosMarcados ? " selected" : "");
+            card.dataset.pack = pack.key;
+            card.title = `Abrir o pacote ${pack.label}`;
             card.innerHTML = `
                 <div class="pack-head">
                     ${tabIconSvg(pack.icon)}
@@ -250,17 +267,95 @@
                 lista.appendChild(li);
             });
 
-            card.querySelector("button").addEventListener("click", () => {
-                const marcar = !todosMarcados;
-                apps.forEach((a) => {
-                    if (marcar) state.selected.add(a.id);
-                    else state.selected.delete(a.id);
-                });
-                aposMudarSelecao();
+            card.querySelector("button").addEventListener("click", (e) => {
+                e.stopPropagation();
+                marcarPacote(apps, !todosMarcados);
             });
+            // Clicar no resto do card abre a pagina do pacote.
+            card.addEventListener("click", () => abrirPacote(pack.key));
 
             alvo.appendChild(card);
         });
+    }
+
+    function marcarPacote(apps, marcar) {
+        apps.forEach((a) => {
+            if (marcar) state.selected.add(a.id);
+            else state.selected.delete(a.id);
+        });
+        aposMudarSelecao();
+    }
+
+    // --- Pagina do pacote ---------------------------------------------------
+    // Cabecalho (titulo, descricao, selos, Instalar e Adicionar a selecao) e
+    // os apps do pacote em grade de 4 colunas; cada card pode ser desmarcado.
+    function pacoteAberto() {
+        return PACKS.find((p) => p.key === state.pack) || null;
+    }
+
+    function abrirPacote(chave) {
+        state.pack = chave;
+        el.panel.hidden = true;
+        renderVista();
+        updateCount();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function fecharPacote() {
+        state.pack = null;
+        renderVista();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderPacoteAberto() {
+        const pack = pacoteAberto();
+        if (!pack) {
+            state.pack = null;
+            renderVista();
+            return;
+        }
+        const apps = appsPorId(pack.apps);
+        el.packDetailTitle.textContent = pack.label;
+        el.packDetailDesc.textContent = pack.desc;
+        el.packDetailGrid.innerHTML = "";
+        apps.forEach((app) => el.packDetailGrid.appendChild(criarCardPacote(app)));
+        atualizarCabecalhoPacote();
+    }
+
+    function atualizarCabecalhoPacote() {
+        const pack = pacoteAberto();
+        if (!pack) return;
+        const apps = appsPorId(pack.apps);
+        const marcados = apps.filter((a) => state.selected.has(a.id)).length;
+        const selos = [`${apps.length} apps`];
+        if (marcados > 0 && marcados < apps.length) selos.push(`${marcados} na seleção`);
+        if (marcados === apps.length) selos.push("Todos na seleção");
+        el.packDetailBadges.innerHTML = selos
+            .map((t) => `<span class="pack-badge">${escapeHtml(t)}</span>`).join("");
+        el.packAdicionarBtn.textContent = marcados === apps.length ? "Remover da seleção" : "Adicionar à seleção";
+    }
+
+    // Card da pagina do pacote: icone e nome na mesma linha, descricao e, no
+    // rodape, fabricante e ID do winget.
+    function criarCardPacote(app) {
+        const card = document.createElement("div");
+        card.className = "card pack-app";
+        card.dataset.appId = app.id;
+        card.innerHTML = `
+            <span class="pack-app-top">
+                <span class="card-icon" aria-hidden="true"></span>
+                <span class="card-name">${escapeHtml(app.name)}</span>
+            </span>
+            <span class="card-desc">${escapeHtml(app.desc)}</span>
+            <span class="pack-app-meta">
+                <span>${escapeHtml(fabricante(app))}</span>
+                <code>${escapeHtml(app.id)}</code>
+            </span>
+            ${botaoSelecao(app)}
+        `;
+        card.querySelector(".card-icon").appendChild(criarIcone(app));
+        ligarSelecao(card, app);
+        return card;
     }
 
     // Fabricante a partir do Package Identifier ("Google.Chrome" -> "Google").
@@ -334,6 +429,7 @@
         });
         if (!el.home.hidden) renderPacks();
         if (!el.packsView.hidden) renderPacks(el.packsViewGrid);
+        if (!el.packDetail.hidden) atualizarCabecalhoPacote();
         updateCount();
         if (!el.panel.hidden) preencherPainel();
     }
@@ -342,21 +438,6 @@
         el.destaqueGrid.innerHTML = "";
         appsPorId(DESTAQUES).forEach((app) => {
             el.destaqueGrid.appendChild(criarCardMini(app));
-        });
-    }
-
-    function renderCategoryChips() {
-        el.catChips.innerHTML = "";
-        CATEGORIES.filter((c) => c.key !== "all").forEach((cat) => {
-            const btn = document.createElement("button");
-            btn.className = "cat-chip";
-            btn.type = "button";
-            btn.innerHTML = `
-                <span class="cat-chip-label">${escapeHtml(cat.label)}</span>
-                ${tabIconSvg(cat.icon)}
-            `;
-            btn.addEventListener("click", () => irPara(cat.key));
-            el.catChips.appendChild(btn);
         });
     }
 
@@ -445,15 +526,16 @@
             .replace(/'/g, "&#39;");
     }
 
-    // Sem barra flutuante: a contagem fica num selo no botao "Instalar", na
-    // linha das abas (que e fixa no topo junto com o cabecalho).
+    // Barra fixa no rodape da tela: aparece com algum app marcado e some na
+    // tela de instalacao (la ja estao a lista e o "Limpar tudo").
     function updateCount() {
         const n = state.selected.size;
         el.count.textContent = String(n);
-        el.count.hidden = n === 0;
-        el.generateBtn.setAttribute("aria-label",
-            n === 0 ? "Instalar (nenhum app selecionado)" : `Instalar ${n} ${n === 1 ? "app selecionado" : "apps selecionados"}`);
+        el.countLabel.textContent = n === 1 ? "selecionado" : "selecionados";
+        el.actionBar.hidden = n === 0 || !el.panel.hidden;
+        document.body.classList.toggle("com-barra", !el.actionBar.hidden);
         el.generateBtn.disabled = n === 0;
+        el.clearSelBtn.disabled = n === 0;
         el.clearBtn.disabled = n === 0;
     }
 
@@ -583,9 +665,12 @@
     // A tela de instalacao substitui a home/grade.
     function openPanel() {
         el.home.hidden = true;
+        el.packsView.hidden = true;
+        el.packDetail.hidden = true;
         el.grid.hidden = true;
         el.emptyState.hidden = true;
         el.panel.hidden = false;
+        updateCount();
         preencherPainel();
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -619,6 +704,7 @@
 
     function closePanel() {
         el.panel.hidden = true;
+        updateCount();
         el.copyBtn.textContent = "Copiar";
         el.copyJsonBtn.textContent = "Copiar";
         renderVista();
@@ -711,7 +797,7 @@
         });
 
         const IDENTIFIER = { winget: "Microsoft.Winget.Source_8wekyb3d8bbwe",
-                             msstore: "Microsoft.Winget.MSStore.Source_8wekyb3d8bbwe" };
+                             msstore: "StoreEdgeFD" };
         const ARGUMENT = { winget: "https://cdn.winget.microsoft.com/cache",
                            msstore: "https://storeedgefd.dsx.mp.microsoft.com/v9.0" };
 
@@ -787,15 +873,26 @@
     function bindEvents() {
         el.search.addEventListener("input", (e) => {
             state.query = e.target.value;
+            state.pack = null;
             if (!el.panel.hidden) el.panel.hidden = true;
             renderTabs();
             renderVista();
         });
         el.clearBtn.addEventListener("click", clearSelection);
+        el.clearSelBtn.addEventListener("click", clearSelection);
         el.tabs.addEventListener("scroll", marcarAbasCortadas, { passive: true });
         window.addEventListener("resize", marcarAbasCortadas);
 
         el.generateBtn.addEventListener("click", openPanel);
+        el.packVoltar.addEventListener("click", fecharPacote);
+        el.packAdicionarBtn.addEventListener("click", () => {
+            const apps = appsPorId(pacoteAberto().apps);
+            marcarPacote(apps, !apps.every((a) => state.selected.has(a.id)));
+        });
+        el.packInstalarBtn.addEventListener("click", () => {
+            marcarPacote(appsPorId(pacoteAberto().apps), true);
+            openPanel();
+        });
         el.panelClose.addEventListener("click", closePanel);
         el.addMoreBtn.addEventListener("click", closePanel);
         document.addEventListener("keydown", (e) => {
@@ -819,11 +916,6 @@
         el.themeToggle.addEventListener("click", toggleTheme);
     }
 
-    function renderCatalogStats() {
-        const totalCategories = CATEGORIES.length - 1; // exclui "Todos"
-        el.catalogStats.textContent =
-            `· ${APPS.length} aplicativos em ${totalCategories} categorias · ${PACKS.length} pacotes prontos`;
-    }
 
     function init() {
         initTheme();
@@ -831,7 +923,6 @@
         renderTabs();
         renderVista();
         updateCount();
-        renderCatalogStats();
         bindEvents();
     }
 
