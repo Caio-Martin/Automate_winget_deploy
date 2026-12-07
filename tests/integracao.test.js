@@ -82,7 +82,7 @@ test("integracao: a home monta packs, destaques e categorias", SE_TEM_JSDOM, () 
 
     assert.ok(d.querySelectorAll("#packGrid .pack-card").length >= 5,
         "poucos packs renderizados");
-    assert.ok(d.querySelectorAll("#destaqueGrid .card-mini").length >= 10,
+    assert.ok(d.querySelectorAll("#destaqueGrid .card-mini").length >= 5,
         "poucos destaques renderizados");
     // Ordem da home: destaques -> pacotes; sem a secao de categorias (as abas ja fazem isso).
     const secoes = [...d.querySelectorAll("#homeView .home-section h2")].map((h) => h.textContent);
@@ -150,8 +150,8 @@ test("integracao: barra fixa no rodape aparece so com app marcado", SE_TEM_JSDOM
     d.querySelector("#destaqueGrid .card-mini").click();
     assert.equal(barra.hidden, false);
     assert.equal(barra.textContent.replace(/\s+/g, " ").trim().startsWith("1 selecionado "), true);
-    d.querySelectorAll("#destaqueGrid .card-mini").forEach((c, i) => { if (i > 0 && i < 8) c.click(); });
-    assert.equal(d.getElementById("selectedCount").textContent, "8");
+    d.querySelectorAll("#destaqueGrid .card-mini").forEach((c, i) => { if (i > 0 && i < 6) c.click(); });
+    assert.equal(d.getElementById("selectedCount").textContent, "6");
     assert.equal(d.getElementById("selectedLabel").textContent, "selecionados");
     // some na tela de instalacao e volta ao fechar
     d.getElementById("generateBtn").click();

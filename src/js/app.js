@@ -797,7 +797,7 @@
         });
 
         const IDENTIFIER = { winget: "Microsoft.Winget.Source_8wekyb3d8bbwe",
-                             msstore: "Microsoft.Winget.MSStore.Source_8wekyb3d8bbwe" };
+                             msstore: "StoreEdgeFD" };
         const ARGUMENT = { winget: "https://cdn.winget.microsoft.com/cache",
                            msstore: "https://storeedgefd.dsx.mp.microsoft.com/v9.0" };
 
