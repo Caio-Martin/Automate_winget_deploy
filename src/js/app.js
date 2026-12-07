@@ -53,7 +53,6 @@
         home: document.getElementById("homeView"),
         packGrid: document.getElementById("packGrid"),
         destaqueGrid: document.getElementById("destaqueGrid"),
-        catChips: document.getElementById("categoryChips"),
         search: document.getElementById("searchInput"),
         count: document.getElementById("selectedCount"),
         countLabel: document.getElementById("selectedLabel"),
@@ -218,7 +217,6 @@
     // Ordem da home: categorias em chips no topo, depois os
     // apps em destaque e por ultimo os pacotes.
     function renderHome() {
-        renderCategoryChips();
         renderDestaques();
         renderPacks();
     }
@@ -440,21 +438,6 @@
         el.destaqueGrid.innerHTML = "";
         appsPorId(DESTAQUES).forEach((app) => {
             el.destaqueGrid.appendChild(criarCardMini(app));
-        });
-    }
-
-    function renderCategoryChips() {
-        el.catChips.innerHTML = "";
-        CATEGORIES.filter((c) => c.key !== "all").forEach((cat) => {
-            const btn = document.createElement("button");
-            btn.className = "cat-chip";
-            btn.type = "button";
-            btn.innerHTML = `
-                <span class="cat-chip-label">${escapeHtml(cat.label)}</span>
-                ${tabIconSvg(cat.icon)}
-            `;
-            btn.addEventListener("click", () => irPara(cat.key));
-            el.catChips.appendChild(btn);
         });
     }
 

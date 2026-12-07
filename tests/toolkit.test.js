@@ -446,8 +446,7 @@ test("css: atributo hidden vence regras de display (senao a home nunca some)", (
 test("css: toda classe nova usada pelo JS/HTML existe na folha de estilo", () => {
     const essenciais = ["home", "hero", "home-section", "home-section-head",
                         "pack-grid", "pack-card", "pack-head", "pack-desc", "pack-list",
-                        "pack-more", "pack-foot", "pack-count", "btn-sm", "cat-chips", "cat-chip",
-                        "cat-chip-label", "mini-grid", "card-mini",
+                        "pack-more", "pack-foot", "pack-count", "btn-sm", "mini-grid", "card-mini",
                         "card-mini-icon", "card-mini-name", "card-mini-pub", "script-footnote",
                         "sel-check", "sel-tray-x", "fmt-tabs", "fmt-tab", "fmt-pane", "sel-apps", "sel-app",
                         "search-icon", "action-bar", "action-bar-inner", "action-count", "pack-detail", "pack-voltar", "pack-detail-head", "pack-detail-info", "pack-badges", "pack-badge", "pack-detail-acoes", "pack-detail-grid", "pack-app", "pack-app-top", "pack-app-meta", "packs-view", "sel-apps-acoes", "link-perigo", "footer-inner", "footer-brand",

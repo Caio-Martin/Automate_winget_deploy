@@ -84,12 +84,10 @@ test("integracao: a home monta packs, destaques e categorias", SE_TEM_JSDOM, () 
         "poucos packs renderizados");
     assert.ok(d.querySelectorAll("#destaqueGrid .card-mini").length >= 10,
         "poucos destaques renderizados");
-    assert.ok(d.querySelectorAll("#categoryChips .cat-chip").length >= 6,
-        "faltam chips de categoria");
-
-    // Ordem da home: categorias -> destaques -> pacotes; e nada depois.
+    // Ordem da home: destaques -> pacotes; sem a secao de categorias (as abas ja fazem isso).
     const secoes = [...d.querySelectorAll("#homeView .home-section h2")].map((h) => h.textContent);
-    assert.deepEqual(secoes, ["Categorias principais", "Mais usados", "Pacotes prontos"]);
+    assert.deepEqual(secoes, ["Mais usados", "Pacotes prontos"]);
+    assert.equal(d.getElementById("categoryChips"), null, "secao de categorias voltou para a home");
 
     // Pacote lista no maximo 5 apps e indica o resto com "+N mais".
     const maior = PACKS_DO_DOM(d);
@@ -99,11 +97,6 @@ test("integracao: a home monta packs, destaques e categorias", SE_TEM_JSDOM, () 
     // Cabecalho sem contagem de apps, categorias e pacotes
     assert.equal(d.getElementById("catalogStats"), null);
     assert.doesNotMatch(d.querySelector(".brand").textContent, /aplicativos em|pacotes prontos/);
-
-    // Chips de categoria mostram so o nome, sem contagem.
-    d.querySelectorAll("#categoryChips .cat-chip").forEach((c) => {
-        assert.doesNotMatch(c.textContent, /\d/, `chip com numero: "${c.textContent.trim()}"`);
-    });
 });
 
 test("integracao: aba Inicio existe e e a ativa no primeiro carregamento", SE_TEM_JSDOM, () => {
@@ -283,9 +276,9 @@ test("integracao: clicar numa categoria abre a grade daquela categoria", SE_TEM_
     const w = montarPagina();
     const d = w.document;
 
-    const cat = [...d.querySelectorAll("#categoryChips .cat-chip")]
+    const cat = [...d.querySelectorAll("#categoryTabs .tab")]
         .find((b) => /Navegadores/.test(b.textContent));
-    assert.ok(cat, "card da categoria Navegadores nao encontrado");
+    assert.ok(cat, "aba Navegadores nao encontrada");
     cat.click();
 
     assert.equal(d.getElementById("homeView").hidden, true);
