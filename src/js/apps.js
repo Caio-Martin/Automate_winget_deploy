@@ -17,7 +17,11 @@ const CATEGORIES = [
 // o mesmo .exe serve para todo mundo e le a lista do proprio nome, como o
 // Ninite. Regras: nunca mude nem reaproveite um "n"; app novo recebe o maior
 // "n" + 1; app removido tem o "n" anotado em CODIGOS_APOSENTADOS.
-const CODIGOS_APOSENTADOS = [];
+const CODIGOS_APOSENTADOS = [
+    { id: "TheDocumentFoundation.LibreOffice", n: 23 },
+    { id: "SumatraPDF.SumatraPDF", n: 24 },
+    { id: "GOG.Galaxy", n: 76 }
+];
 
 const APPS = [
     // Essencial - o basico para qualquer PC
@@ -47,8 +51,6 @@ const APPS = [
     { id: "Google.GoogleDrive", n: 20, name: "Google Drive", category: "utilities", desc: "Armazenamento em nuvem" },
     { id: "Dropbox.Dropbox", n: 21, name: "Dropbox", category: "utilities", desc: "Armazenamento em nuvem" },
     { id: "Adobe.Acrobat.Reader.64-bit", n: 22, name: "Adobe Acrobat Reader", category: "utilities", desc: "Leitor de PDF" },
-    { id: "TheDocumentFoundation.LibreOffice", n: 23, name: "LibreOffice", category: "utilities", desc: "Suíte de escritório" },
-    { id: "SumatraPDF.SumatraPDF", n: 24, name: "Sumatra PDF", category: "utilities", desc: "Leitor de PDF leve" },
     { id: "Foxit.FoxitReader", n: 25, name: "Foxit PDF Reader", category: "utilities", desc: "Leitor de PDF" },
     { id: "Malwarebytes.Malwarebytes", n: 26, name: "Malwarebytes", category: "utilities", desc: "Anti-malware" },
     { id: "Bitwarden.Bitwarden", n: 27, name: "Bitwarden", category: "utilities", desc: "Gerenciador de senhas" },
@@ -106,7 +108,8 @@ const APPS = [
     { id: "ShareX.ShareX", n: 73, name: "ShareX", category: "media", desc: "Captura de tela e anotações" },
     { id: "Valve.Steam", n: 74, name: "Steam", category: "media", desc: "Plataforma de jogos" },
     { id: "EpicGames.EpicGamesLauncher", n: 75, name: "Epic Games Launcher", category: "media", desc: "Plataforma de jogos" },
-    { id: "GOG.Galaxy", n: 76, name: "GOG Galaxy", category: "media", desc: "Plataforma de jogos" },
+    { id: "OpenAI.ChatGPT", n: 77, name: "ChatGPT", category: "dev", desc: "Aplicativo oficial do ChatGPT para Windows" },
+    { id: "GitHub.Copilot", n: 78, name: "GitHub Copilot", category: "dev", desc: "Assistente de IA para programação" },
 ];
 
 /**
@@ -179,7 +182,6 @@ const PACKS = [
         apps: [
             "Valve.Steam",
             "EpicGames.EpicGamesLauncher",
-            "GOG.Galaxy",
             "Discord.Discord",
             "ShareX.ShareX",
             "OBSProject.OBSStudio",

@@ -26,8 +26,6 @@ var catalogo = map[int]App{
 	20: {ID: "Google.GoogleDrive", Name: "Google Drive", Source: "winget"},
 	21: {ID: "Dropbox.Dropbox", Name: "Dropbox", Source: "winget"},
 	22: {ID: "Adobe.Acrobat.Reader.64-bit", Name: "Adobe Acrobat Reader", Source: "winget"},
-	23: {ID: "TheDocumentFoundation.LibreOffice", Name: "LibreOffice", Source: "winget"},
-	24: {ID: "SumatraPDF.SumatraPDF", Name: "Sumatra PDF", Source: "winget"},
 	25: {ID: "Foxit.FoxitReader", Name: "Foxit PDF Reader", Source: "winget"},
 	26: {ID: "Malwarebytes.Malwarebytes", Name: "Malwarebytes", Source: "winget"},
 	27: {ID: "Bitwarden.Bitwarden", Name: "Bitwarden", Source: "winget"},
@@ -79,5 +77,6 @@ var catalogo = map[int]App{
 	73: {ID: "ShareX.ShareX", Name: "ShareX", Source: "winget"},
 	74: {ID: "Valve.Steam", Name: "Steam", Source: "winget"},
 	75: {ID: "EpicGames.EpicGamesLauncher", Name: "Epic Games Launcher", Source: "winget"},
-	76: {ID: "GOG.Galaxy", Name: "GOG Galaxy", Source: "winget"},
+	77: {ID: "OpenAI.ChatGPT", Name: "ChatGPT", Source: "winget"},
+	78: {ID: "GitHub.Copilot", Name: "GitHub Copilot", Source: "winget"},
 }
