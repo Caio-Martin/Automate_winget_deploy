@@ -44,7 +44,7 @@ montados no seu navegador.
 
 ## Funcionalidades
 
-- **76 aplicativos em 6 categorias**, com ícone, fabricante e descrição ([catálogo](CATALOGO.md)).
+- **75 aplicativos em 6 categorias**, com ícone, fabricante e descrição ([catálogo](CATALOGO.md)).
 - **Pacotes prontos** que marcam vários apps de uma vez: Essencial do Windows, Essencial de Dev,
   Essencial de TI, Essencial de IA, Gaming e Mídia & Criação.
 - **Mais usados**: lista curada na tela inicial.
@@ -125,7 +125,7 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
 | [Guia de uso](docs/guia-de-uso.md) | Passo a passo com prints: seleção, formatos, avisos do Windows, resumo e celular |
 | [Arquitetura](docs/arquitetura.md) | Como o site gera cada formato, o `.exe` sem servidor, decisões, CSP, SEO e publicação |
 | [Desenvolvimento](docs/desenvolvimento.md) | Rodar local, testes, adicionar app, publicar e versionar a documentação |
-| [Catálogo](CATALOGO.md) | Os 76 aplicativos, com o ID do winget |
+| [Catálogo](CATALOGO.md) | Os 75 aplicativos, com o ID do winget |
 | [Testes](docs/testes.md) | Bateria automática e relatório da bateria em Windows 11 real |
 | [Versões](CHANGELOG.md) | O que mudou em cada versão |
 

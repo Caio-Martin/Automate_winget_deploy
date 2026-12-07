@@ -97,7 +97,7 @@ O site é estático, sem servidor para montar um `.exe` por pedido. O `.exe` é
    ```
 
    Os códigos são um mapa de bits: o caractere *i* guarda os bits 5*i* a 5*i*+4, e o bit *k* ligado
-   significa o app de código *k*. O catálogo inteiro (76 apps) cabe em 16 caracteres.
+   significa o app de código *k*. O catálogo inteiro (75 apps) cabe em 16 caracteres.
 5. Ao rodar, o `.exe` lê o próprio nome (ignora o " (1)" que o navegador acrescenta em download
    repetido), confere os apps no catálogo embutido e só então executa. Código que não existe mais
    no catálogo é avisado e pulado. Arquivo renomeado dá erro claro pedindo para baixar de novo.

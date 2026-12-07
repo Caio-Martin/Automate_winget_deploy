@@ -17,10 +17,15 @@ const CATEGORIES = [
 // o mesmo .exe serve para todo mundo e le a lista do proprio nome.
 // Regras: nunca mude nem reaproveite um "n"; app novo recebe o maior
 // "n" + 1; app removido tem o "n" anotado em CODIGOS_APOSENTADOS.
-const CODIGOS_APOSENTADOS = [
-    { id: "TheDocumentFoundation.LibreOffice", n: 23 },
-    { id: "SumatraPDF.SumatraPDF", n: 24 },
-    { id: "GOG.Galaxy", n: 76 }
+const CODIGOS_APOSENTADOS = [23, 24, 76];
+
+// Apps que sairam do site. Nao aparecem em lugar nenhum da pagina, mas o .exe
+// continua sabendo instala-los: um instalador baixado antes da remocao ainda
+// traz o codigo deles no nome. Todo "n" daqui precisa estar em CODIGOS_APOSENTADOS.
+const APPS_REMOVIDOS = [
+    { id: "TheDocumentFoundation.LibreOffice", n: 23, name: "LibreOffice" },
+    { id: "SumatraPDF.SumatraPDF", n: 24, name: "Sumatra PDF" },
+    { id: "GOG.Galaxy", n: 76, name: "GOG Galaxy" },
 ];
 
 const APPS = [
@@ -86,6 +91,8 @@ const APPS = [
     { id: "Microsoft.WindowsApp", n: 55, name: "Windows App", category: "dev", desc: "Área de trabalho remota da Microsoft" },
     { id: "Anthropic.Claude", n: 56, name: "Claude", category: "dev", desc: "Assistente de IA da Anthropic" },
     { id: "Google.Antigravity", n: 57, name: "Antigravity", category: "dev", desc: "IDE com agentes de IA do Google" },
+    { id: "OpenAI.ChatGPT", n: 77, name: "ChatGPT", category: "dev", desc: "Assistente de IA da OpenAI" },
+    { id: "OpenAI.Codex", n: 78, name: "Codex", category: "dev", desc: "Agente de programação da OpenAI no terminal" },
 
     // Comunicacao
     { id: "Discord.Discord", n: 58, name: "Discord", category: "comm", desc: "Chat de voz e texto" },
@@ -108,8 +115,6 @@ const APPS = [
     { id: "ShareX.ShareX", n: 73, name: "ShareX", category: "media", desc: "Captura de tela e anotações" },
     { id: "Valve.Steam", n: 74, name: "Steam", category: "media", desc: "Plataforma de jogos" },
     { id: "EpicGames.EpicGamesLauncher", n: 75, name: "Epic Games Launcher", category: "media", desc: "Plataforma de jogos" },
-    { id: "OpenAI.ChatGPT", n: 77, name: "ChatGPT", category: "dev", desc: "Aplicativo oficial do ChatGPT para Windows" },
-    { id: "GitHub.Copilot", n: 78, name: "GitHub Copilot", category: "dev", desc: "Assistente de IA para programação" },
 ];
 
 /**
@@ -172,7 +177,7 @@ const PACKS = [
         label: "Essencial de IA",
         desc: "Assistentes e IDEs com agentes de inteligência artificial.",
         icon: "chat",
-        apps: ["Anthropic.Claude", "Google.Antigravity", "Microsoft.VisualStudioCode"],
+        apps: ["Anthropic.Claude", "OpenAI.ChatGPT", "OpenAI.Codex", "Google.Antigravity", "Microsoft.VisualStudioCode"],
     },
     {
         key: "gaming",
