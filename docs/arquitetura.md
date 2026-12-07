@@ -39,11 +39,14 @@ Tudo o que o usuário baixa é gerado no navegador.
 
 - **Estado**: `state.selected` (IDs marcados, salvos no `localStorage`), `state.category` e
   `state.query`. Toda mudança de seleção passa por `aposMudarSelecao()`, que atualiza cards, packs,
-  destaques, a aba Pacotes, o selo do botão Instalar e a tela de instalação de uma vez.
+  destaques, a aba Pacotes, a página do pacote, a barra do rodapé e a tela de instalação de uma vez.
 - **Abas**: Início, as categorias, **Pacotes** (antes de Todos) e Todos. A aba Pacotes reusa
   `renderPacks()` num container próprio (`#packsViewGrid`). Em telas menores a linha rola e a borda
   direita esmaece (classe `tem-mais`).
-- **Instalar**: botão no cabeçalho com o selo de quantidade; é o acesso à tela de download.
+- **Página do pacote** (`#packDetail`): abre ao clicar num pacote (`state.pack`); cabeçalho com
+  selos e ações, apps em grade de 4 colunas (2 até 1100 px, 1 até 560 px).
+- **Barra do rodapé** (`#actionBar`): fixa embaixo, só com algum app marcado e fora da tela de
+  instalação; tem a quantidade, Limpar seleção e Gerar script (acesso à tela de download).
 - **Ícones dos apps**: locais (`src/assets/apps/`) ao abrir em `localhost`; no site publicado vêm do
   jsDelivr fixados no commit do deploy, com o arquivo local como reserva e as iniciais do nome como
   último recurso.
@@ -94,7 +97,7 @@ O site é estático, sem servidor para montar um `.exe` por pedido. O `.exe` é
    ```
 
    Os códigos são um mapa de bits: o caractere *i* guarda os bits 5*i* a 5*i*+4, e o bit *k* ligado
-   significa o app de código *k*. O catálogo inteiro (76 apps) cabe em 16 caracteres.
+   significa o app de código *k*. O catálogo inteiro (75 apps) cabe em 16 caracteres.
 5. Ao rodar, o `.exe` lê o próprio nome (ignora o " (1)" que o navegador acrescenta em download
    repetido), confere os apps no catálogo embutido e só então executa. Código que não existe mais
    no catálogo é avisado e pulado. Arquivo renomeado dá erro claro pedindo para baixar de novo.

@@ -76,7 +76,7 @@
 * { box-sizing: border-box; }
 
 /* O atributo `hidden` so esconde via estilo padrao do navegador, que perde
-   para qualquer regra de autor com `display` (.home, .grid, .install-count...).
+   para qualquer regra de autor com `display` (.home, .grid, .action-bar...).
    Sem isto, a home continuava visivel durante a busca e por baixo da tela
    de instalacao. */
 [hidden] { display: none !important; }
@@ -164,10 +164,6 @@ header.topbar {
     margin: 2px 0 0;
     font-size: 12px;
     color: var(--header-muted);
-}
-
-.catalog-stats {
-    opacity: 0.85;
 }
 
 .search-row {
@@ -271,54 +267,60 @@ header.topbar {
     padding-bottom: 2px;
 }
 
+/* Abas centralizadas na linha. Margem automatica nas pontas em vez de
+   justify-content: center: quando as abas nao cabem (celular), as margens
+   viram zero e a rolagem continua comecando na primeira aba; com center, as
+   primeiras ficariam cortadas fora do alcance da rolagem. */
+.tabs > .tab:first-child { margin-left: auto; }
+.tabs > .tab:last-child { margin-right: auto; }
+
 /* Quando ainda sobra aba para rolar, a borda esmaece em vez de cortar seco. */
 .tabs.tem-mais {
     -webkit-mask-image: linear-gradient(90deg, black calc(100% - 36px), transparent);
     mask-image: linear-gradient(90deg, black calc(100% - 36px), transparent);
 }
 
-/* Botao Instalar no cabecalho (unico acesso a tela de download). */
-.install-btn {
-    height: 34px;
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 0 14px 0 13px;
-    border-radius: 999px;
-    border: 0;
-    background: var(--accent);
-    color: var(--accent-contrast);
-    font-family: inherit;
-    font-size: 13.5px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: filter 0.15s ease, transform 0.1s ease;
-}
-
-.install-btn:hover:not(:disabled) { filter: brightness(1.12); }
-.install-btn:active:not(:disabled) { transform: scale(0.97); }
-.install-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.topbar .install-btn { margin-left: auto; flex: 0 0 auto; }
-
 .packs-view { padding-top: 28px; }
 .sel-apps-acoes { display: flex; gap: 14px; }
 .link-perigo { color: #e5484d; }
 
-.install-count {
-    min-width: 21px;
-    height: 21px;
-    padding: 0 6px;
-    display: inline-grid;
-    place-items: center;
-    border-radius: 999px;
-    background: var(--accent-contrast);
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 900;
+/* Barra fixa no rodape da tela, so com algum app marcado. */
+.action-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
 }
 
-/* hidden precisa vencer o display acima (mesma regra global do [hidden]). */
-.install-count[hidden] { display: none; }
+.action-bar-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.action-count {
+    margin-right: auto;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.action-count strong { color: var(--text); font-weight: 900; }
+
+/* Espaco no fim da pagina para a barra nao cobrir o rodape. */
+body.com-barra { padding-bottom: 76px; }
+
+@media (max-width: 480px) {
+    .action-bar-inner { padding: 10px 14px; gap: 8px; }
+    .action-bar .btn { padding: 10px 12px; font-size: 13px; }
+}
 
 .tab {
     flex: 0 0 auto;
@@ -902,49 +904,6 @@ main {
     border-color: var(--accent);
 }
 
-/* Categorias em chips numa linha.
-   Flex em vez de grade fixa: com 6 colunas iguais, "Desenvolvimento" era
-   cortado; assim cada chip tem a largura do proprio texto e cresce para
-   preencher a linha. */
-.cat-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.cat-chip {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 14px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    cursor: pointer;
-    font: inherit;
-    color: var(--accent);
-    text-align: left;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.cat-chip:hover {
-    border-color: var(--accent);
-    box-shadow: var(--shadow);
-}
-
-.cat-chip svg { margin-left: auto; flex: 0 0 auto; }
-
-.cat-chip-label {
-    font-size: 13.5px;
-    font-weight: 800;
-    color: var(--text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-
 /* Cards compactos dos destaques:
    4 colunas, icone + nome + fabricante. */
 .mini-grid {
@@ -1013,8 +972,6 @@ main {
 
 @media (max-width: 560px) {
     .pack-grid, .mini-grid { grid-template-columns: 1fr; }
-    .cat-chips { gap: 8px; }
-    .cat-chip { padding: 10px 12px; }
     .script-panel-footer { justify-content: stretch; }
     .script-panel-footer .btn { flex: 1 1 auto; }
 }
@@ -1063,7 +1020,7 @@ footer.site-footer {
 
 .footer-col a:hover, .footer-copy a:hover { color: var(--accent); }
 
-/* Faixa de autoria e direitos: destaque proprio no fim da pagina. */
+/* Faixa de direitos: destaque proprio no fim da pagina, texto centralizado. */
 .footer-bottom {
     background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, black), color-mix(in srgb, var(--accent) 70%, black));
     color: rgba(255, 255, 255, 0.86);
@@ -1073,25 +1030,10 @@ footer.site-footer {
     max-width: 1140px;
     margin: 0 auto;
     padding: 16px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 24px;
-    flex-wrap: wrap;
+    text-align: center;
 }
 
 .footer-bottom p { margin: 0; }
-
-.footer-credit { font-size: 15px; font-weight: 700; color: var(--accent-contrast); }
-
-.footer-credit a {
-    color: var(--accent-contrast);
-    font-weight: 900;
-    text-decoration: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-}
-
-.footer-credit a:hover { border-bottom-color: var(--accent-contrast); }
 
 .footer-copy { font-size: 12.5px; }
 .footer-bottom .footer-copy a { color: var(--accent-contrast); text-decoration: underline; text-underline-offset: 2px; }
@@ -1103,7 +1045,6 @@ footer.site-footer {
 
 @media (max-width: 480px) {
     .footer-cols { grid-template-columns: 1fr; }
-    .footer-bottom-inner { flex-direction: column; align-items: flex-start; }
 }
 
 @media (max-width: 560px) {
@@ -1139,4 +1080,89 @@ footer.site-footer {
 .tabs::-webkit-scrollbar-thumb {
     background: var(--border);
     border-radius: 999px;
+}
+
+/* ===== Pagina do pacote ==================================================== */
+.pack-card { cursor: pointer; }
+
+.pack-detail { padding-top: 24px; }
+
+.pack-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 14px;
+}
+
+.pack-detail-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px 24px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.pack-detail-info { min-width: 0; flex: 1 1 420px; }
+.pack-detail-info h2 { margin: 0 0 6px; font-size: 26px; font-weight: 900; color: var(--text); }
+.pack-detail-info p { margin: 0 0 12px; max-width: 720px; color: var(--text-muted); line-height: 1.5; }
+
+.pack-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.pack-badge {
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 800;
+}
+
+.pack-detail-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+.pack-detail-acoes .btn { display: inline-flex; align-items: center; gap: 7px; }
+
+.pack-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+/* Card vertical: icone e nome no topo, descricao e meta no rodape. */
+.card.pack-app {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-right: 46px;
+}
+
+.pack-app-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pack-app-top .card-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pack-app .card-desc {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    line-height: 1.45;
+}
+
+.pack-app-meta {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+    color: var(--text-muted);
+    min-width: 0;
+}
+
+.pack-app-meta code { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 1100px) {
+    .pack-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+    .pack-detail-grid { grid-template-columns: 1fr; }
+    .pack-detail-info h2 { font-size: 22px; }
 }

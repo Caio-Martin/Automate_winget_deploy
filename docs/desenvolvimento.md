@@ -19,7 +19,7 @@ funcionar localmente, compile o stub antes (`npm run build:stub`).
 
 ```bash
 npm install          # instala o jsdom (só para teste)
-npm test             # 90 testes em JS
+npm test             # 92 testes em JS
 npm run test:stub    # 10 testes do instalador em Go
 npm run build:stub   # compila src/assets/bin/winget-toolkit-stub.exe com ícone e versão
 ```

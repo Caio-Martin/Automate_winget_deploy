@@ -3,6 +3,7 @@ package main
 import (
 	"os/exec"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -117,8 +118,8 @@ const {APPS}=new Function(fs.readFileSync(process.argv[2],"utf8")+";return {APPS
 const i=src.indexOf("function nomeExe(");let n=0,j=src.indexOf("{",i);
 for(;j<src.length;j++){if(src[j]==="{")n++;else if(src[j]==="}"&&--n===0)break;}
 const nomeExe=eval("("+src.slice(i,j+1)+")");
-const escolhidos=APPS.filter(a=>["Google.Chrome","Notepad++.Notepad++","9NKSQGP7F2NH","GOG.Galaxy"].includes(a.id));
-console.log(nomeExe(escolhidos,false)+"\n"+nomeExe(APPS,true));`
+const escolhidos=APPS.filter(a=>["Google.Chrome","Notepad++.Notepad++","9NKSQGP7F2NH","Microsoft.Office"].includes(a.id));
+console.log(nomeExe(escolhidos,false)+"\n"+nomeExe(APPS,true)+"\n"+APPS.length);`
 	out, err := exec.Command(node, "-e", script, "../src/js/app.js", "../src/js/apps.js").CombinedOutput()
 	if err != nil {
 		t.Fatalf("node falhou: %v\n%s", err, out)
@@ -129,7 +130,7 @@ console.log(nomeExe(escolhidos,false)+"\n"+nomeExe(APPS,true));`
 		t.Fatal(err)
 	}
 	got := ids(cfg)
-	want := []string{"Google.Chrome", "9NKSQGP7F2NH", "Notepad++.Notepad++", "GOG.Galaxy"}
+	want := []string{"Google.Chrome", "9NKSQGP7F2NH", "Notepad++.Notepad++", "Microsoft.Office"}
 	if cfg.Silent || len(got) != 4 {
 		t.Fatalf("nome do site lido errado (%s): %+v", nomes[0], cfg)
 	}
@@ -138,9 +139,12 @@ console.log(nomeExe(escolhidos,false)+"\n"+nomeExe(APPS,true));`
 			t.Fatalf("faltou %s em %v", w, got)
 		}
 	}
+	// O site so lista os apps ativos; o catalogo do .exe tem tambem os removidos
+	// (para instaladores antigos), entao a comparacao e com o total do site.
+	noSite, _ := strconv.Atoi(nomes[2])
 	todos, err := configDoNome(nomes[1], catalogo)
-	if err != nil || len(todos.Apps) != len(catalogo) || !todos.Silent {
-		t.Fatalf("catalogo inteiro pelo nome: %v (%d de %d)", err, len(todos.Apps), len(catalogo))
+	if err != nil || noSite == 0 || len(todos.Apps) != noSite || !todos.Silent {
+		t.Fatalf("catalogo inteiro pelo nome: %v (%d de %d)", err, len(todos.Apps), noSite)
 	}
 	if len(nomes[1]) > 60 {
 		t.Fatalf("nome com o catalogo inteiro ficou longo demais: %d caracteres", len(nomes[1]))
