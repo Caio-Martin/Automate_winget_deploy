@@ -108,7 +108,7 @@ na interface e o *Package Identifier* usado na instalação.
 | Ícone | Aplicativo | Package ID (winget) | Descrição | Fonte |
 | :---: | --- | --- | --- | --- |
 | <img src="src/assets/apps/VideoLAN-VLC.png" width="28" alt="" /> | **VLC Media Player** | `VideoLAN.VLC` | Player de vídeo universal | winget |
-| <img src="src/assets/apps/Spotify-Spotify.png" width="28" alt="" /> | **Spotify** | `Spotify.Spotify` | Streaming de música | winget |
+| <img src="src/assets/apps/9NCBCSZSJRSB.png" width="28" alt="" /> | **Spotify** | `9NCBCSZSJRSB` | Streaming de música | msstore |
 | <img src="src/assets/apps/OBSProject-OBSStudio.png" width="28" alt="" /> | **OBS Studio** | `OBSProject.OBSStudio` | Gravação e transmissão de vídeo | winget |
 | <img src="src/assets/apps/HandBrake-HandBrake.png" width="28" alt="" /> | **HandBrake** | `HandBrake.HandBrake` | Conversor de vídeo | winget |
 | <img src="src/assets/apps/Audacity-Audacity.png" width="28" alt="" /> | **Audacity** | `Audacity.Audacity` | Edição de áudio | winget |
@@ -140,7 +140,11 @@ na interface e o *Package Identifier* usado na instalação.
   para um pacote existente no momento da geração desta lista.
 - **WhatsApp**, **Dell SupportAssist**, **Lenovo Vantage** vêm da
   **Microsoft Store** (`--source msstore`), porque não há pacote equivalente no
-  repositório padrão do winget. Todos os demais vêm do repositório `winget`.
+  repositório padrão do winget. O **Spotify** também vem da Store: o instalador do
+  pacote `Spotify.Spotify` recusa rodar como administrador, e o Toolkit sempre
+  instala com elevação. Todos os demais vêm do repositório `winget`.
+- **Dell SupportAssist** só instala em computadores Dell: em outro hardware o
+  instalador do fabricante encerra com o código 15.
 - **Java 8 (JRE)** é a única versão da Oracle publicada no winget. Para versões mais
   novas use uma distribuição OpenJDK (ex.: Eclipse Temurin).
 - Os ícones são marcas registradas de seus respectivos fabricantes, incluídos aqui

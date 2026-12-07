@@ -94,7 +94,7 @@ const APPS = [
 
     // Midia, criacao e jogos
     { id: "VideoLAN.VLC", n: 63, name: "VLC Media Player", category: "media", desc: "Player de vídeo universal" },
-    { id: "Spotify.Spotify", n: 64, name: "Spotify", category: "media", desc: "Streaming de música" },
+    { id: "9NCBCSZSJRSB", n: 64, name: "Spotify", category: "media", desc: "Streaming de música", source: "msstore" },
     { id: "OBSProject.OBSStudio", n: 65, name: "OBS Studio", category: "media", desc: "Gravação e transmissão de vídeo" },
     { id: "HandBrake.HandBrake", n: 66, name: "HandBrake", category: "media", desc: "Conversor de vídeo" },
     { id: "Audacity.Audacity", n: 67, name: "Audacity", category: "media", desc: "Edição de áudio" },
@@ -211,15 +211,10 @@ const PACKS = [
  */
 const DESTAQUES = [
     "Google.Chrome",
+    "Microsoft.Office",
     "7zip.7zip",
     "Microsoft.VisualStudioCode",
     "VideoLAN.VLC",
-    "Microsoft.PowerToys",
-    "Git.Git",
-    "Notepad++.Notepad++",
-    "voidtools.Everything",
-    "Spotify.Spotify",
-    "Discord.Discord",
+    "9NCBCSZSJRSB",
     "Adobe.Acrobat.Reader.64-bit",
-    "ShareX.ShareX",
 ];
