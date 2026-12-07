@@ -904,49 +904,6 @@ main {
     border-color: var(--accent);
 }
 
-/* Categorias em chips numa linha.
-   Flex em vez de grade fixa: com 6 colunas iguais, "Desenvolvimento" era
-   cortado; assim cada chip tem a largura do proprio texto e cresce para
-   preencher a linha. */
-.cat-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.cat-chip {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 14px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    cursor: pointer;
-    font: inherit;
-    color: var(--accent);
-    text-align: left;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.cat-chip:hover {
-    border-color: var(--accent);
-    box-shadow: var(--shadow);
-}
-
-.cat-chip svg { margin-left: auto; flex: 0 0 auto; }
-
-.cat-chip-label {
-    font-size: 13.5px;
-    font-weight: 800;
-    color: var(--text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-
 /* Cards compactos dos destaques:
    4 colunas, icone + nome + fabricante. */
 .mini-grid {
@@ -1015,8 +972,6 @@ main {
 
 @media (max-width: 560px) {
     .pack-grid, .mini-grid { grid-template-columns: 1fr; }
-    .cat-chips { gap: 8px; }
-    .cat-chip { padding: 10px 12px; }
     .script-panel-footer { justify-content: stretch; }
     .script-panel-footer .btn { flex: 1 1 auto; }
 }

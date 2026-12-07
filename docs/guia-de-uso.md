@@ -23,7 +23,6 @@ interface são do site; os do Windows foram tirados num Windows 11 25H2 real.
 
 ![Tela inicial](img/home.png)
 
-- **Categorias principais**: atalhos para cada categoria.
 - **Mais usados**: lista curada dos programas mais comuns num PC novo. O site não tem telemetria,
   então a lista é escolhida à mão, não contada.
 - **Pacotes prontos**: coleções que marcam vários apps com um clique (Essencial do Windows,
