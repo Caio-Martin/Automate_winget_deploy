@@ -23,7 +23,6 @@ interface são do site; os do Windows foram tirados num Windows 11 25H2 real.
 
 ![Tela inicial](img/home.png)
 
-- **Categorias principais**: atalhos para cada categoria.
 - **Mais usados**: lista curada dos programas mais comuns num PC novo. O site não tem telemetria,
   então a lista é escolhida à mão, não contada.
 - **Pacotes prontos**: coleções que marcam vários apps com um clique (Essencial do Windows,
@@ -35,10 +34,16 @@ interface são do site; os do Windows foram tirados num Windows 11 25H2 real.
 **Abas.** Abaixo da busca ficam as abas: Início, Essencial, Navegadores, Utilitários,
 Desenvolvimento, Comunicação, Mídia & Jogos, **Pacotes** e Todos.
 
-**Pacotes.** A aba Pacotes mostra todos os pacotes prontos, cada um com os apps agrupados. O botão
-**Adicionar** marca o pacote inteiro; **Remover** desmarca.
+**Pacotes.** A aba Pacotes mostra todos os pacotes prontos. O botão **Adicionar** do card marca o
+pacote inteiro; **Remover** desmarca.
 
 ![Aba Pacotes](img/pacotes.png)
+
+Clicar no pacote abre a **página do pacote**: título, descrição, quantidade de apps e os apps em
+grade, cada um com fabricante e ID do winget. **Instalar** marca todos e vai direto para a tela de
+instalação; **Adicionar à seleção** só marca. Dá para desmarcar um app pelo botão redondo do card.
+
+![Página do pacote](img/pacote.png)
 
 **Busca.** Procura por nome, fabricante, descrição ou categoria. Ex.: "vpn", "pdf", "remoto".
 
@@ -50,7 +55,8 @@ Desenvolvimento, Comunicação, Mídia & Jogos, **Pacotes** e Todos.
 
 - Clique no **botão redondo** do card, ou no próprio card. Marcado, ele fica preenchido com ✓ e o
   card ganha borda azul.
-- O botão **Instalar**, no cabeçalho, mostra quantos apps estão marcados.
+- Com algum app marcado, aparece uma **barra fixa no rodapé da tela** com a quantidade, **Limpar
+  seleção** e **Gerar script**, que abre a tela de instalação.
 - A seleção fica salva no navegador: dá para fechar a aba e continuar depois.
 - Na tela de instalação, a lista "Apps selecionados" permite remover itens pelo ✕, desmarcar tudo
   em **Limpar tudo** e voltar para escolher mais em **Adicionar mais**.
