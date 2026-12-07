@@ -3,6 +3,19 @@
 Todas as mudanças relevantes do WinGet Toolkit, por versão. O código de cada versão está no git; a
 documentação de cada versão também fica arquivada no servidor de arquivos interno.
 
+## Próxima versão (em desenvolvimento)
+
+PR [#9](https://github.com/Caio-Martin/Automate_winget_deploy/pull/9).
+
+- **Catálogo (75 apps)**: entram **ChatGPT** (`OpenAI.ChatGPT`) e **Codex** (`OpenAI.Codex`), também
+  no pacote Essencial de IA; saem **LibreOffice**, **Sumatra PDF** e **GOG Galaxy**. Os códigos dos
+  removidos ficam aposentados e o `.exe` continua instalando-os quando o instalador foi baixado antes.
+- **Spotify** passa a vir da Microsoft Store: o pacote `Spotify.Spotify` recusa rodar como administrador.
+- **Winget Import (`.json`)**: fonte da Store com o identificador certo (`StoreEdgeFD`); antes o
+  `winget import` abortava com "Source required for import is not installed: msstore".
+- Ícone novo do **Windows App**; "Mais usados" com Office no lugar de PowerToys, Git, Notepad++,
+  Everything, ShareX e Discord; tela inicial sem "Categorias principais".
+
 ## v1.2.0 (06/12/2026)
 
 PR [#7](https://github.com/Caio-Martin/Automate_winget_deploy/pull/7).

@@ -5,7 +5,7 @@
 Lista completa dos softwares disponíveis no **WinGet Toolkit**, com o ícone exibido
 na interface e o *Package Identifier* usado na instalação.
 
-**76 aplicativos** em **6 categorias**.
+**75 aplicativos** em **6 categorias**.
 
 ## Índice
 
@@ -52,8 +52,6 @@ na interface e o *Package Identifier* usado na instalação.
 | <img src="src/assets/apps/Google-GoogleDrive.png" width="28" alt="" /> | **Google Drive** | `Google.GoogleDrive` | Armazenamento em nuvem | winget |
 | <img src="src/assets/apps/Dropbox-Dropbox.png" width="28" alt="" /> | **Dropbox** | `Dropbox.Dropbox` | Armazenamento em nuvem | winget |
 | <img src="src/assets/apps/Adobe-Acrobat-Reader-64-bit.png" width="28" alt="" /> | **Adobe Acrobat Reader** | `Adobe.Acrobat.Reader.64-bit` | Leitor de PDF | winget |
-| <img src="src/assets/apps/TheDocumentFoundation-LibreOffice.png" width="28" alt="" /> | **LibreOffice** | `TheDocumentFoundation.LibreOffice` | Suíte de escritório | winget |
-| <img src="src/assets/apps/SumatraPDF-SumatraPDF.png" width="28" alt="" /> | **Sumatra PDF** | `SumatraPDF.SumatraPDF` | Leitor de PDF leve | winget |
 | <img src="src/assets/apps/Foxit-FoxitReader.png" width="28" alt="" /> | **Foxit PDF Reader** | `Foxit.FoxitReader` | Leitor de PDF | winget |
 | <img src="src/assets/apps/Malwarebytes-Malwarebytes.png" width="28" alt="" /> | **Malwarebytes** | `Malwarebytes.Malwarebytes` | Anti-malware | winget |
 | <img src="src/assets/apps/Bitwarden-Bitwarden.png" width="28" alt="" /> | **Bitwarden** | `Bitwarden.Bitwarden` | Gerenciador de senhas | winget |
@@ -92,6 +90,8 @@ na interface e o *Package Identifier* usado na instalação.
 | <img src="src/assets/apps/Microsoft-WindowsApp.png" width="28" alt="" /> | **Windows App** | `Microsoft.WindowsApp` | Área de trabalho remota da Microsoft | winget |
 | <img src="src/assets/apps/Anthropic-Claude.png" width="28" alt="" /> | **Claude** | `Anthropic.Claude` | Assistente de IA da Anthropic | winget |
 | <img src="src/assets/apps/Google-Antigravity.png" width="28" alt="" /> | **Antigravity** | `Google.Antigravity` | IDE com agentes de IA do Google | winget |
+| <img src="src/assets/apps/OpenAI-ChatGPT.png" width="28" alt="" /> | **ChatGPT** | `OpenAI.ChatGPT` | Assistente de IA da OpenAI | winget |
+| <img src="src/assets/apps/OpenAI-Codex.png" width="28" alt="" /> | **Codex** | `OpenAI.Codex` | Agente de programação da OpenAI no terminal | winget |
 
 ## Comunicação
 
@@ -120,7 +120,6 @@ na interface e o *Package Identifier* usado na instalação.
 | <img src="src/assets/apps/ShareX-ShareX.png" width="28" alt="" /> | **ShareX** | `ShareX.ShareX` | Captura de tela e anotações | winget |
 | <img src="src/assets/apps/Valve-Steam.png" width="28" alt="" /> | **Steam** | `Valve.Steam` | Plataforma de jogos | winget |
 | <img src="src/assets/apps/EpicGames-EpicGamesLauncher.png" width="28" alt="" /> | **Epic Games Launcher** | `EpicGames.EpicGamesLauncher` | Plataforma de jogos | winget |
-| <img src="src/assets/apps/GOG-Galaxy.png" width="28" alt="" /> | **GOG Galaxy** | `GOG.Galaxy` | Plataforma de jogos | winget |
 
 ## Resumo por categoria
 
@@ -128,11 +127,11 @@ na interface e o *Package Identifier* usado na instalação.
 | --- | ---: |
 | Essencial | 5 |
 | Navegadores | 5 |
-| Utilitários | 29 |
-| Desenvolvimento | 18 |
+| Utilitários | 27 |
+| Desenvolvimento | 20 |
 | Comunicação | 5 |
-| Mídia & Jogos | 14 |
-| **Total** | **76** |
+| Mídia & Jogos | 13 |
+| **Total** | **75** |
 
 ## Observações
 

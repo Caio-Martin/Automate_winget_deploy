@@ -370,6 +370,22 @@ test("exe: todo app tem codigo n unico e estavel", () => {
     ns.forEach((n) => assert.ok(!CODIGOS_APOSENTADOS.includes(n), `codigo ${n} aposentado em uso`));
 });
 
+test("exe: app removido sai do site mas o .exe antigo continua instalando", () => {
+    const { CODIGOS_APOSENTADOS, APPS_REMOVIDOS, PACKS, DESTAQUES } = new Function(
+        lerTexto("src/js/apps.js") + ";return { CODIGOS_APOSENTADOS, APPS_REMOVIDOS, PACKS, DESTAQUES };")();
+    assert.ok(CODIGOS_APOSENTADOS.every(Number.isInteger), "CODIGOS_APOSENTADOS precisa ser lista de numeros");
+    const goCat = lerTexto("stub/catalogo.go");
+    for (const r of APPS_REMOVIDOS) {
+        assert.ok(CODIGOS_APOSENTADOS.includes(r.n), `${r.id} removido sem aposentar o codigo ${r.n}`);
+        assert.ok(!APPS.some((a) => a.id === r.id), `${r.id} removido mas ainda no site`);
+        assert.ok(!PACKS.some((p) => p.apps.includes(r.id)), `${r.id} removido mas ainda num pacote`);
+        assert.ok(!DESTAQUES.includes(r.id), `${r.id} removido mas ainda nos destaques`);
+        assert.ok(goCat.includes(`\t${r.n}: {ID: "${r.id}"`), `${r.id} sumiu do catalogo do .exe`);
+    }
+    // codigos publicados de apps removidos continuam apontando para o mesmo pacote
+    assert.ok(goCat.includes('\t76: {ID: "GOG.Galaxy"'));
+});
+
 test("exe: codigos ja publicados nao mudam (instaladores baixados dependem deles)", () => {
     // Amostra fixa: se alguem renumerar o catalogo, instaladores antigos
     // passariam a instalar outros apps. Nunca altere estes valores.
