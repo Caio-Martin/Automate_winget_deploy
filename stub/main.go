@@ -96,6 +96,9 @@ func instalar(winget string, app App, silent bool, log io.Writer) resultado {
 	if silent {
 		args = append(args, "--silent")
 	}
+	if app.Locale != "" {
+		args = append(args, "--locale", app.Locale)
+	}
 	fmt.Fprintf(log, "\n> winget %s\n", strings.Join(args, " "))
 	cmd := exec.Command(winget, args...)
 	cmd.Stdout = io.MultiWriter(os.Stdout, log)

@@ -2,7 +2,11 @@
  * Catalogo de aplicativos disponiveis para instalacao via winget.
  * Cada item: id (winget package id), n (codigo fixo do .exe), name (nome
  * exibido), pub (fabricante, conferido com "winget show" na VM de teste),
- * category (chave), desc (descricao curta) e source (so quando nao e winget).
+ * category (chave), desc (descricao curta), source (so quando nao e winget) e
+ * locale (so quando o fabricante publica instalador por idioma: o winget usa
+ * --locale como filtro, sem cair para outro idioma; conferido na VM, so o
+ * WinRAR tem pt-BR entre os 71 apps do winget). O Firefox em portugues e um
+ * pacote separado (Mozilla.Firefox.pt-BR).
  * slug de categorias e pacotes = endereco da pagina (/categorias/<slug>/,
  * /pacotes/<slug>/). Nunca mude um slug publicado: quebra links e o Google.
  */
@@ -13,6 +17,7 @@ const CATEGORIES = [
     { key: "dev", slug: "desenvolvimento", label: "Desenvolvimento", icon: "code" },
     { key: "comm", slug: "comunicacao", label: "Comunicação", icon: "chat" },
     { key: "media", slug: "midia-e-jogos", label: "Mídia & Jogos", icon: "film" },
+    { key: "gov", slug: "receita-federal", label: "Receita Federal", icon: "doc" },
     { key: "all", slug: "todos", label: "Todos", icon: "grid" },
 ];
 
@@ -36,11 +41,12 @@ const APPS = [
     { id: "Google.Chrome", n: 1, name: "Google Chrome", pub: "Google", category: "essential", desc: "Navegador web do Google" },
     { id: "Microsoft.Office", n: 2, name: "Microsoft 365 (Office)", pub: "Microsoft", category: "essential", desc: "Word, Excel, PowerPoint e Outlook" },
     { id: "9NKSQGP7F2NH", n: 3, name: "WhatsApp", pub: "WhatsApp", category: "essential", desc: "Mensageiro instantâneo", source: "msstore" },
-    { id: "RARLab.WinRAR", n: 4, name: "WinRAR", pub: "win.rar", category: "essential", desc: "Compactador de arquivos" },
-    { id: "Oracle.JavaRuntimeEnvironment", n: 5, name: "Java 8 (JRE)", pub: "Oracle", category: "essential", desc: "Executa aplicativos e applets Java" },
+    { id: "RARLab.WinRAR", n: 4, name: "WinRAR", pub: "win.rar", category: "essential", desc: "Compactador de arquivos, em português", locale: "pt-BR" },
+    { id: "Oracle.JavaRuntimeEnvironment", n: 5, name: "Java 8 (Oracle)", pub: "Oracle", category: "essential", desc: "Grátis só para uso pessoal e desenvolvimento; empresas precisam de licença" },
+    { id: "EclipseAdoptium.Temurin.8.JRE", n: 79, name: "Java 8 (Temurin)", pub: "Eclipse Adoptium", category: "essential", desc: "Java 8 livre, também para uso em empresas" },
 
     // Navegadores
-    { id: "Mozilla.Firefox", n: 6, name: "Mozilla Firefox", pub: "Mozilla", category: "browsers", desc: "Navegador open source" },
+    { id: "Mozilla.Firefox.pt-BR", n: 6, name: "Mozilla Firefox", pub: "Mozilla", category: "browsers", desc: "Navegador open source, em português" },
     { id: "Brave.Brave", n: 7, name: "Brave", pub: "Brave Software", category: "browsers", desc: "Navegador focado em privacidade" },
     { id: "Opera.Opera", n: 8, name: "Opera", pub: "Opera Software", category: "browsers", desc: "Navegador com VPN integrada" },
     { id: "Opera.OperaGX", n: 9, name: "Opera GX", pub: "Opera Software", category: "browsers", desc: "Navegador para gamers" },
@@ -118,6 +124,18 @@ const APPS = [
     { id: "ShareX.ShareX", n: 73, name: "ShareX", pub: "ShareX Team", category: "media", desc: "Captura de tela e anotações" },
     { id: "Valve.Steam", n: 74, name: "Steam", pub: "Valve", category: "media", desc: "Plataforma de jogos" },
     { id: "EpicGames.EpicGamesLauncher", n: 75, name: "Epic Games Launcher", pub: "Epic Games", category: "media", desc: "Plataforma de jogos" },
+
+    // Receita Federal - declaracoes e escrituracoes oficiais (IDs com acento
+    // sao os do repositorio do winget; o .exe e os scripts aceitam Unicode)
+    { id: "ReceitaFederaldoBrasil.IRPF2026", n: 80, name: "IRPF 2026", pub: "Receita Federal", category: "gov", desc: "Declaração do Imposto de Renda Pessoa Física" },
+    // n 81 reservado para o Receitanet BX (ReceitaFederaldoBrasil.ReceitanetBX):
+    // na VM o winget recusou o instalador (hash do manifesto 91D2BA9E..., o
+    // arquivo servido pela Receita em 08/12/2026 e E23EF763...). Volta quando o
+    // manifesto do winget-pkgs for corrigido.
+    { id: "ReceitaFederaldoBrasil.SpedContábil", n: 82, name: "Sped Contábil (ECD)", pub: "Receita Federal", category: "gov", desc: "Escrituração Contábil Digital" },
+    { id: "ReceitaFederaldoBrasil.SpedFiscalICMSIPI", n: 83, name: "Sped Fiscal (ICMS e IPI)", pub: "Receita Federal", category: "gov", desc: "Escrituração Fiscal Digital do ICMS e do IPI" },
+    { id: "ReceitaFederaldoBrasil.EscrituraçãoDigitalEFD", n: 84, name: "EFD-Contribuições", pub: "Receita Federal", category: "gov", desc: "Escrituração do PIS/Pasep e da Cofins" },
+    { id: "ReceitaFederaldoBrasil.EscrituraçãoDigitalECF", n: 85, name: "ECF", pub: "Receita Federal", category: "gov", desc: "Escrituração Contábil Fiscal do IRPJ e da CSLL" },
 ];
 
 /**
@@ -176,6 +194,7 @@ const PACKS = [
             "Rufus.Rufus",
             "RevoUninstaller.RevoUninstaller",
             "Microsoft.WindowsApp",
+            "EclipseAdoptium.Temurin.8.JRE",
         ],
     },
     {
@@ -185,6 +204,20 @@ const PACKS = [
         desc: "Assistentes e IDEs com agentes de inteligência artificial.",
         icon: "chat",
         apps: ["Anthropic.Claude", "OpenAI.ChatGPT", "OpenAI.Codex", "Google.Antigravity", "Microsoft.VisualStudioCode"],
+    },
+    {
+        key: "receita-federal",
+        slug: "receita-federal",
+        label: "Receita Federal",
+        desc: "Imposto de Renda e os programas do SPED para quem faz contabilidade.",
+        icon: "doc",
+        apps: [
+            "ReceitaFederaldoBrasil.IRPF2026",
+            "ReceitaFederaldoBrasil.SpedContábil",
+            "ReceitaFederaldoBrasil.SpedFiscalICMSIPI",
+            "ReceitaFederaldoBrasil.EscrituraçãoDigitalEFD",
+            "ReceitaFederaldoBrasil.EscrituraçãoDigitalECF",
+        ],
     },
     {
         key: "gaming",
@@ -233,7 +266,7 @@ const DESTAQUES = [
     "VideoLAN.VLC",
     "9NCBCSZSJRSB",
     "Adobe.Acrobat.Reader.64-bit",
-    "Oracle.JavaRuntimeEnvironment",
+    "EclipseAdoptium.Temurin.8.JRE",
 ];
 
 /**

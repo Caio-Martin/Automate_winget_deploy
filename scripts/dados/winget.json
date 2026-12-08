@@ -42,15 +42,6 @@
       "licenca": "Proprietary",
       "urlLicenca": "https://www.oracle.com/downloads/licenses/javase-license1.html"
     },
-    "Mozilla.Firefox": {
-      "nomeWinget": "Mozilla Firefox (en-US)",
-      "versao": "161.0.1",
-      "fabricante": "Mozilla",
-      "siteFabricante": "https://www.mozilla.org/",
-      "site": "https://www.mozilla.org/firefox/",
-      "licenca": "MPL-2.0",
-      "urlLicenca": "https://www.mozilla.org/MPL/2.0"
-    },
     "Brave.Brave": {
       "nomeWinget": "Brave",
       "versao": "158.1.100.62",
@@ -646,6 +637,57 @@
       "site": "https://epicgames.com/download",
       "licenca": "Proprietary",
       "urlLicenca": "https://epicgames.com/eula"
+    },
+    "Mozilla.Firefox.pt-BR": {
+      "nomeWinget": "Mozilla Firefox (pt-BR)",
+      "versao": "161.0.1",
+      "fabricante": "Mozilla",
+      "siteFabricante": "https://www.mozilla.org/",
+      "site": "https://www.mozilla.org/firefox/",
+      "licenca": "MPL-2.0",
+      "urlLicenca": "https://www.mozilla.org/MPL/2.0"
+    },
+    "EclipseAdoptium.Temurin.8.JRE": {
+      "nomeWinget": "Eclipse Temurin JRE with Hotspot 8",
+      "versao": "8.0.514.1",
+      "fabricante": "Eclipse Adoptium",
+      "siteFabricante": "https://adoptium.net/",
+      "site": "https://adoptium.net/",
+      "licenca": "GPL-2.0 with Classpath Exception",
+      "urlLicenca": "https://github.com/adoptium/jdk/blob/HEAD/LICENSE"
+    },
+    "ReceitaFederaldoBrasil.IRPF2026": {
+      "nomeWinget": "IRPF 2026",
+      "versao": "1.0",
+      "fabricante": "Receita Federal do Brasil",
+      "licenca": "Copyright (c) Governo Federal do Brasil, Ministério da Fazenda, Receita Federal"
+    },
+    "ReceitaFederaldoBrasil.SpedFiscalICMSIPI": {
+      "nomeWinget": "Sped Fiscal ICMS IPI",
+      "versao": "6.2.0",
+      "fabricante": "Receita Federal do Brasil",
+      "licenca": "Public"
+    },
+    "ReceitaFederaldoBrasil.SpedContábil": {
+      "nomeWinget": "Sped Contábil",
+      "versao": "10.4.1",
+      "fabricante": "Receita Federal do Brasil",
+      "licenca": "Public",
+      "fonte": "manifesto do repositorio do winget (o console da VM corrompe o acento do ID)"
+    },
+    "ReceitaFederaldoBrasil.EscrituraçãoDigitalEFD": {
+      "nomeWinget": "Escrituração Digital EFD-Contribuições",
+      "versao": "6.2.0",
+      "fabricante": "Receita Federal do Brasil",
+      "licenca": "Public",
+      "fonte": "manifesto do repositorio do winget (o console da VM corrompe o acento do ID)"
+    },
+    "ReceitaFederaldoBrasil.EscrituraçãoDigitalECF": {
+      "nomeWinget": "Escrituração Digital ECF",
+      "versao": "12.2.7",
+      "fabricante": "Receita Federal do Brasil",
+      "licenca": "Public",
+      "fonte": "manifesto do repositorio do winget (o console da VM corrompe o acento do ID)"
     }
   }
 }

@@ -61,6 +61,14 @@ Tudo o que o usuário baixa é gerado no navegador.
   mesma linha (`--id` aceita um só); conferido na VM de teste com o winget 1.29, inclusive misturando
   winget e Microsoft Store.
 - **Fabricante**: campo `pub` de cada app, tirado do `winget show` na VM de teste.
+- **Idioma**: campo `locale` só nos apps que publicam instalador por idioma (hoje o WinRAR). O
+  winget trata `--locale` como filtro, sem cair para outro idioma: em app sem instalador pt-BR o
+  comando falha. Por isso o script passa `--locale` app por app, e o comando de uma linha põe esses
+  apps numa linha própria. O Firefox em português é outro pacote (`Mozilla.Firefox.pt-BR`).
+- **Atualizar tudo e agendar** (modo Atualizar): "todos os programas" usa `winget upgrade --all`;
+  "repetir toda semana" grava a rotina em `%LOCALAPPDATA%\WinGetToolkit\atualizar.ps1` e registra a
+  tarefa `WinGetToolkit-Atualizar` (usuário atual, elevada, domingo 12h, `StartWhenAvailable`).
+  Cada execução grava `atualizacao.log` na mesma pasta.
 - **Ícones dos apps**: WebP de 96 px em `src/assets/icones/`, servidos pelo próprio site e gerados
   por `scripts/icones.py` a partir dos PNG originais em `src/assets/apps/`. Se um ícone não carregar,
   o card mostra as iniciais do nome. No deploy as URLs recebem `?v=<commit>`.
@@ -172,6 +180,8 @@ e diz isso abaixo do título. A ordem fica em `DESTAQUES`, em `src/js/apps.js`.
   - gera o `sitemap.xml` com todos esses endereços e a data do commit;
   - troca o marcador `<!-- SEO:CATALOGO -->` por uma lista estática dos apps, com link para a página
     de cada um, dentro de `<noscript>`.
+- Gera também os **guias** (`/guias/` e um por guia), escritos em `scripts/dados/guias.js`. Links
+  `app:<ID>` e `pacote:<slug>` viram o endereço certo; ID ou slug inexistente derruba o build.
 - Os dados das páginas de programa (fabricante, versão, licença, site) ficam em
   `scripts/dados/winget.json`, gerado por `scripts/detalhes-winget.js` a partir da saída do
   `winget show` na VM de teste. A página mostra a data da coleta.
@@ -179,6 +189,8 @@ e diz isso abaixo do título. A ordem fica em `DESTAQUES`, em `src/js/apps.js`.
   - **versiona os arquivos**: `style.css`, `apps.js`, `app.js` e os ícones passam a ser pedidos com
     `?v=<commit>`. Antes disso, a Cloudflare (cache de 4 h) entregou o `index.html` novo com o
     `app.js` antigo e a home abriu vazia;
+  - **publica o SHA-256 do `.exe`** na aba do instalador (e em `winget-toolkit-stub.exe.sha256`);
+    se o passo anterior do deploy enviou o arquivo ao VirusTotal (`VT_API_KEY`), linka a análise;
   - **pré-renderiza** as abas e o `<main>` de cada página do app (home, pacotes, pacote, categoria)
     abrindo-a no jsdom no endereço dela. A primeira pintura já sai com o tamanho final e a página
     não "pula" (CLS 0).

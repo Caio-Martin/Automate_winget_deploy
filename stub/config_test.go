@@ -153,3 +153,28 @@ console.log(nomeExe(escolhidos,false)+"\n"+nomeExe(APPS,true)+"\n"+APPS.length);
 		t.Fatalf("nome com o catalogo inteiro ficou longo demais: %d caracteres", len(nomes[1]))
 	}
 }
+
+// IDs da Receita Federal tem acento no winget (ReceitaFederaldoBrasil.SpedContábil):
+// precisam passar. Espaco, aspas e simbolos de shell continuam barrados.
+func TestIDComAcentoEIdioma(t *testing.T) {
+	cat := map[int]App{
+		1: {ID: "ReceitaFederaldoBrasil.SpedContábil", Name: "Sped", Source: "winget"},
+		2: {ID: "RARLab.WinRAR", Name: "WinRAR", Source: "winget", Locale: "pt-BR"},
+	}
+	cfg, err := configDoNome("win-auto_1s6.exe", cat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cfg.Apps) != 2 || cfg.Apps[1].Locale != "pt-BR" {
+		t.Fatalf("apps lidos errado: %+v", cfg.Apps)
+	}
+	for _, ruim := range []string{"A.B C", "A.B\"", "A.B;rm", "A.B$x"} {
+		if idValido.MatchString(ruim) {
+			t.Errorf("id hostil aceito: %q", ruim)
+		}
+	}
+	hostil := map[int]App{1: {ID: "A.B", Name: "x", Source: "winget", Locale: "pt-BR --override x"}}
+	if _, err := configDoNome("win-auto_1s2.exe", hostil); err == nil {
+		t.Fatal("idioma hostil aceito")
+	}
+}

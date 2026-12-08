@@ -305,7 +305,7 @@ test("integracao: gerar script abre o painel com os 3 botoes de download", SE_TE
         assert.ok(d.getElementById(id), `botao ${id} ausente`);
     });
     // A nota sobre .exe precisa estar visivel no painel, nao escondida.
-    assert.match(d.querySelector(".script-footnote").textContent, /\.exe/);
+    assert.match(d.querySelector('.fmt-pane[data-pane="exe"] .script-footnote').textContent, /\.exe/);
 });
 
 test("integracao: alternar 'silenciosa' regenera o script na hora", SE_TEM_JSDOM, () => {

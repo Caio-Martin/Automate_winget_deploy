@@ -43,16 +43,19 @@ montados no seu navegador.
 
 ## Funcionalidades
 
-- **75 programas em 6 categorias**, com ícone, fabricante real e descrição, todos instalados numa
-  máquina Windows 11 de teste.
+- **81 programas em 7 categorias**, com ícone, fabricante real e descrição, todos instalados numa
+  máquina Windows 11 de teste, inclusive os da **Receita Federal** (IRPF e SPED).
+- **Em português**: Firefox do pacote pt-BR e WinRAR com o instalador pt-BR.
 - **Pacotes prontos** que marcam vários programas de uma vez: Essencial do Windows, Essencial de
-  Dev, Essencial de TI, Essencial de IA, Jogos e Mídia & Criação.
+  Dev, Essencial de TI, Essencial de IA, Receita Federal, Jogos e Mídia & Criação.
 - **Recomendados**: lista curada na tela inicial, e **perguntas frequentes**.
 - **Uma página para cada programa** (`/apps/<nome>/`), com o comando pronto para copiar, versão,
   licença e site oficial; **endereço próprio** para cada pacote e categoria, com o "voltar" do
   navegador funcionando.
 - **Busca** por nome, fabricante, descrição ou categoria.
-- **Instalar ou atualizar**: os scripts e o comando também servem para `winget upgrade`.
+- **Instalar ou atualizar**: os scripts e o comando também servem para `winget upgrade`, só dos
+  selecionados ou de tudo, e podem **repetir toda semana** numa tarefa agendada do Windows.
+- **Guia** do que instalar depois de formatar o PC.
 - **Cinco formatos**: instalador `.exe`, `.bat`, PowerShell (`.ps1`), `winget import` (`.json`) e
   um comando de uma linha para colar no terminal.
 - **Link da seleção**: copie um endereço que abre a mesma lista em outro computador, sem conta.

@@ -28,6 +28,27 @@ const REFS = [
     ['src="/src/js/app.js"', (v) => `src="/src/js/app.js?v=${v}"`],
 ];
 const VERSAO_JS = 'const VERSAO = "dev";';
+const MARCA_HASH = "<!-- HASH:STUB -->";
+const STUB = "src/assets/bin/winget-toolkit-stub.exe";
+
+// SHA-256 do .exe publicado (o mesmo arquivo para todo mundo; so o nome muda).
+// Com vt=true (o deploy conseguiu enviar o arquivo ao VirusTotal), linka a analise.
+function blocoHash(sha, vt) {
+    if (!/^[0-9a-f]{64}$/.test(sha)) throw new Error(`sha256 invalido: ${sha}`);
+    const link = vt
+        ? ` <a href="https://www.virustotal.com/gui/file/${sha}" target="_blank" rel="noopener">Ver a análise no VirusTotal</a>.`
+        : "";
+    return `<p class="script-footnote hash-stub">Para conferir o arquivo baixado, o SHA-256 desta versão é
+                    <code>${sha}</code>.${link}</p>`;
+}
+
+function aplicarHash(dir, html, vt) {
+    const exe = path.join(dir, STUB);
+    if (!fs.existsSync(exe)) return html.replace(MARCA_HASH, "");
+    const sha = require("crypto").createHash("sha256").update(fs.readFileSync(exe)).digest("hex");
+    fs.writeFileSync(`${exe}.sha256`, `${sha}  winget-toolkit-stub.exe\n`);
+    return trocarUmaVez(html, MARCA_HASH, blocoHash(sha, vt), "index.html");
+}
 const TABS_VAZIAS = '<nav class="tabs" id="categoryTabs"></nav>';
 
 function trocarUmaVez(texto, de, para, onde) {
@@ -119,6 +140,7 @@ function publicar(dir, versao) {
     for (const rel of listarPaginas(dir)) {
         const p = path.join(dir, rel);
         let html = rel === "index.html" ? r.html : versionarPagina(fs.readFileSync(p, "utf8"), r.v);
+        if (html.includes(MARCA_HASH)) html = aplicarHash(dir, html, process.env.VT_ENVIADO === "1");
         // So as paginas do app (com o app.js) sao pre-renderizadas.
         if (html.includes(`src="/src/js/app.js?v=${r.v}"`)) {
             const render = renderizarPagina(html, appsJs, r.appJs, caminhoDaPagina(rel));
@@ -139,7 +161,7 @@ function publicar(dir, versao) {
     };
 }
 
-module.exports = { versionar, versionarPagina, renderizarPagina, renderizarHome, preRenderizar, publicar, listarPaginas, caminhoDaPagina, REFS };
+module.exports = { blocoHash, aplicarHash, versionar, versionarPagina, renderizarPagina, renderizarHome, preRenderizar, publicar, listarPaginas, caminhoDaPagina, REFS };
 
 if (require.main === module) {
     const [dir, versao] = process.argv.slice(2);

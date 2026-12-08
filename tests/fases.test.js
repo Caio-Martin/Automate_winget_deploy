@@ -138,7 +138,7 @@ test("compartilhar: o link da selecao volta com os mesmos programas", SE_TEM_JSD
     Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async (t) => { copiado = t; } } });
     w.document.getElementById("shareBtn").click();
     return new Promise((ok) => setTimeout(ok, 0)).then(() => {
-        assert.match(copiado, /^http:\/\/localhost\/\?apps=[0-9a-v]+$/);
+        assert.match(copiado, /^http:\/\/localhost\/\?s=[0-9a-v]+$/);
         const w2 = montarPagina(copiado);
         const sel = JSON.parse(w2.localStorage.getItem("winget-toolkit-selection"));
         assert.deepEqual(sel.sort(), [...escolhidos].sort());
@@ -224,7 +224,8 @@ function montarSite() {
 test("paginas: uma por programa, pacote e categoria, todas no sitemap", () => {
     const { dir, r, lerPagina } = montarSite();
     try {
-        const esperadas = 1 + PACKS.length + CATEGORIES.length + APPS.length;
+        const { GUIAS } = require("../scripts/dados/guias.js");
+        const esperadas = 1 + PACKS.length + CATEGORIES.length + APPS.length + 1 + GUIAS.length;
         assert.equal(r.paginas, esperadas);
         const sitemap = fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8");
         assert.equal((sitemap.match(/<loc>/g) || []).length, esperadas + 1);

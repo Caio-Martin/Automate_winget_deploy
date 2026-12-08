@@ -95,6 +95,14 @@
             },
             {
                 "@type": "Question",
+                "name": "Os programas são instalados em português?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "A maioria dos instaladores segue o idioma do Windows sozinha. Quando o fabricante publica um instalador por idioma, o site pede o português: é o caso do WinRAR, e o Firefox vem do pacote em português. Os programas da Receita Federal já são em português."
+                }
+            },
+            {
+                "@type": "Question",
                 "name": "Funciona em quais versões do Windows?",
                 "acceptedAnswer": {
                     "@type": "Answer",
@@ -106,7 +114,7 @@
                 "name": "Como atualizo os programas depois?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Na tela do instalador, escolha Atualizar: o .bat, o PowerShell e o comando passam a usar winget upgrade. Para atualizar tudo o que o winget conhece, rode winget upgrade --all no terminal."
+                    "text": "Na tela do instalador, escolha Atualizar: o .bat, o PowerShell e o comando passam a usar winget upgrade. Dá para atualizar só os selecionados ou tudo o que o winget conhece, e para repetir toda semana com uma tarefa agendada do Windows."
                 }
             }
         ]
@@ -206,12 +214,16 @@
                     <p>Sim, para a maioria dos programas. O instalador pede permissão uma vez e instala tudo em sequência, sem mais perguntas.</p>
                 </details>
                 <details class="faq-item">
+                    <summary>Os programas são instalados em português?</summary>
+                    <p>A maioria dos instaladores segue o idioma do Windows sozinha. Quando o fabricante publica um instalador por idioma, o site pede o português: é o caso do WinRAR, e o Firefox vem do pacote em português. Os programas da Receita Federal já são em português.</p>
+                </details>
+                <details class="faq-item">
                     <summary>Funciona em quais versões do Windows?</summary>
                     <p>Windows 10 versão 1809 ou mais recente, Windows 11 e Windows Server 2025, com o App Installer atualizado. Para conferir, rode winget --version no PowerShell.</p>
                 </details>
                 <details class="faq-item">
                     <summary>Como atualizo os programas depois?</summary>
-                    <p>Na tela do instalador, escolha Atualizar: o .bat, o PowerShell e o comando passam a usar winget upgrade. Para atualizar tudo o que o winget conhece, rode winget upgrade --all no terminal.</p>
+                    <p>Na tela do instalador, escolha Atualizar: o .bat, o PowerShell e o comando passam a usar winget upgrade. Dá para atualizar só os selecionados ou tudo o que o winget conhece, e para repetir toda semana com uma tarefa agendada do Windows.</p>
                 </details>
             </section>
         </section>
@@ -291,6 +303,22 @@
                 <input type="checkbox" id="silentToggle" checked />
                 Instalação silenciosa (sem janelas dos instaladores)
             </label>
+            <!-- So no modo Atualizar: atualizar tudo e agendar toda semana. -->
+            <div class="opcoes-atualizar" id="opcoesAtualizar" hidden>
+                <label class="script-options">
+                    <input type="checkbox" id="tudoToggle" />
+                    Atualizar todos os programas que o winget conhece, não só os selecionados
+                </label>
+                <label class="script-options">
+                    <input type="checkbox" id="agendarToggle" />
+                    Repetir toda semana (tarefa agendada do Windows, domingo ao meio-dia)
+                </label>
+                <p class="script-footnote">
+                    A tarefa roda no seu usuário, sem janela, e grava o resultado em
+                    <code>%LOCALAPPDATA%\WinGetToolkit\atualizacao.log</code>. Para desligar:
+                    <code>Unregister-ScheduledTask -TaskName "WinGetToolkit-Atualizar"</code>.
+                </p>
+            </div>
 
             <div class="fmt-pane" data-pane="exe">
                 <p class="script-hint">
@@ -307,6 +335,7 @@
                     A lista de apps vai no nome do arquivo (<code>win-auto_...exe</code>), então
                     <strong>não renomeie</strong> o arquivo baixado.
                 </p>
+                <!-- HASH:STUB -->
             </div>
 
             <div class="fmt-pane" data-pane="bat" hidden>
@@ -397,6 +426,12 @@
                 <div class="footer-col">
                     <h2>Requisitos</h2>
                     <p>Windows 10 versão 1809 ou mais recente, Windows 11 ou Windows Server 2025, com o App Installer atualizado.</p>
+                </div>
+                <div class="footer-col">
+                    <h2>Guias</h2>
+                    <ul>
+                        <li><a href="/guias/pos-formatacao/">O que instalar depois de formatar</a></li>
+                    </ul>
                 </div>
                 <div class="footer-col">
                     <h2>Projeto</h2>

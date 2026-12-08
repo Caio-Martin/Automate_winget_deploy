@@ -46,12 +46,14 @@ const LICENCAS = {
     Privativo: "Proprietária",
     Commercial: "Comercial",
     Freeware: "Gratuita (freeware)",
+    Public: "Gratuita (Receita Federal)",
     "Proprietary (Freeware)": "Gratuita (freeware)",
     NA: "",
 };
 
 function licencaLegivel(l) {
     if (!l) return "";
+    if (/^Copyright \(c\) Governo Federal/i.test(l)) return "Gratuita (Governo Federal)";
     return l in LICENCAS ? LICENCAS[l] : l;
 }
 
@@ -251,6 +253,7 @@ function paginaApp(app, cat, detalhes, coletadoEm, m) {
         ["Fonte", fonte === "msstore" ? "Microsoft Store (pelo winget)" : "Repositório do winget"],
         ["Fabricante", esc(d.fabricante || app.pub || "")],
         ["Versão no winget", d.versao ? `${esc(d.versao)} <span class="app-dado-nota">(conferida em ${dataBr(coletadoEm)})</span>` : "A loja instala sempre a mais recente"],
+        ...(d.fonte ? [["Origem dos dados", "Manifesto do repositório do winget"]] : []),
         ["Licença", licenca ? (d.urlLicenca ? `<a href="${esc(d.urlLicenca)}" target="_blank" rel="noopener nofollow">${esc(licenca)}</a>` : esc(licenca)) : ""],
         ["Site oficial", site ? `<a href="${esc(site)}" target="_blank" rel="noopener nofollow">${esc(new URL(site).hostname.replace(/^www\./, ""))}</a>` : ""],
     ].filter(([, v]) => v);
@@ -331,6 +334,79 @@ ${pacotes.length ? `
     return { url, html: documento({ titulo, descricao, url, ld, corpo, m }) };
 }
 
+// --- Guias -------------------------------------------------------------------
+// Conteudo em scripts/dados/guias.js. "app:<ID>" e "pacote:<slug>" viram o
+// endereco da pagina; ID ou slug inexistente derruba o build.
+function resolverLinks(html, cat, onde) {
+    return html.replace(/href="(app|pacote):([^"]+)"/g, (_, tipo, chave) => {
+        const item = tipo === "app" ? cat.APPS.find((a) => a.id === chave) : cat.PACKS.find((p) => p.slug === chave);
+        if (!item) throw new Error(`${onde}: ${tipo} inexistente no guia: ${chave}`);
+        return `href="${cat.enderecoDe(tipo, item)}"`;
+    });
+}
+
+function paginaGuia(g, cat, m, publicado) {
+    const url = `/guias/${g.slug}/`;
+    const titulo = `${g.tituloPagina} | WinGet Toolkit`;
+    const secoes = g.secoes.map((s) => {
+        const partes = [`<h2>${esc(s.h2)}</h2>`];
+        if (s.lista) partes.push(`<ul>${s.lista.map((l) => `<li>${l}</li>`).join("")}</ul>`);
+        (s.html || []).forEach((h) => partes.push(`<p>${h}</p>`));
+        return `<section class="guia-secao">${partes.join("\n")}</section>`;
+    }).join("\n        ");
+    const ld = [
+        migalhas([["Início", "/"], ["Guias", "/guias/"], [g.titulo, url]]),
+        {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: g.titulo,
+            description: g.descricao,
+            inLanguage: "pt-BR",
+            datePublished: publicado,
+            dateModified: publicado,
+            mainEntityOfPage: SITE + url,
+            author: { "@type": "Person", name: "Caio Martin do Nascimento", url: "https://caiomartin.dev" },
+        },
+    ];
+    const corpo = `${cabecalhoSimples(m, cat, null)}
+
+    <main class="app-page guia">
+        <nav class="migalhas" aria-label="Você está em">
+            <a href="/">Início</a> <span aria-hidden="true">›</span>
+            <a href="/guias/">Guias</a> <span aria-hidden="true">›</span>
+            <span aria-current="page">${esc(g.titulo)}</span>
+        </nav>
+        <h1>${esc(g.titulo)}</h1>
+        <p class="guia-resumo">${esc(g.resumo)}</p>
+        ${resolverLinks(secoes, cat, url)}
+        <p class="guia-acao"><a class="btn btn-primary" href="/">Escolher os programas</a></p>
+    </main>`;
+    return { url, html: documento({ titulo, descricao: g.descricao, url, ld, corpo, m }) };
+}
+
+function indiceGuias(guias, cat, m) {
+    const url = "/guias/";
+    const corpo = `${cabecalhoSimples(m, cat, null)}
+
+    <main class="app-page guia">
+        <nav class="migalhas" aria-label="Você está em">
+            <a href="/">Início</a> <span aria-hidden="true">›</span> <span aria-current="page">Guias</span>
+        </nav>
+        <h1>Guias</h1>
+        <ul class="guia-lista">
+            ${guias.map((g) => `<li><a href="/guias/${g.slug}/">${esc(g.titulo)}</a><p>${esc(g.resumo)}</p></li>`).join("\n            ")}
+        </ul>
+    </main>`;
+    return {
+        url,
+        html: documento({
+            titulo: "Guias: formatar o PC e instalar programas no Windows | WinGet Toolkit",
+            descricao: "Guias em português para preparar um PC com Windows: o que instalar depois de formatar e como manter tudo atualizado.",
+            url, ld: [migalhas([["Início", "/"], ["Guias", url]])], corpo, m,
+        }),
+    };
+}
+
 function pagina404(cat, m) {
     const corpo = `${cabecalhoSimples(m, cat, null)}
 
@@ -362,6 +438,8 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
         ...cat.CATEGORIES.map((c) => paginaSpa(indexHtml, cat, "categoria", c)),
         ...cat.APPS.map((a) => paginaApp(a, cat, detalhes, coletadoEm, m)),
     ];
+    const { GUIAS, PUBLICADO } = require(path.join(raizRepo, "scripts/dados/guias.js"));
+    paginas.push(indiceGuias(GUIAS, cat, m), ...GUIAS.map((g) => paginaGuia(g, cat, m, PUBLICADO)));
     const vistos = new Set();
     for (const p of paginas) {
         if (vistos.has(p.url)) throw new Error(`endereco repetido: ${p.url}`);

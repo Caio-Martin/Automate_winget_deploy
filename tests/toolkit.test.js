@@ -61,11 +61,11 @@ function extrairFuncao(nome) {
 }
 
 // Ambiente minimo para rodar buildScript/buildWingetImport fora do navegador.
-function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar" } = {}) {
+function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", tudo = false, agendar = false } = {}) {
     const ctx = {
         APPS,
         state: { selected: new Set(idsSelecionados), modo },
-        el: { silentToggle: { checked: silent } },
+        el: { silentToggle: { checked: silent }, tudoToggle: { checked: tudo }, agendarToggle: { checked: agendar } },
         console,
         Date,
         JSON,
@@ -78,8 +78,10 @@ function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar" } = 
     vm.createContext(ctx);
     vm.runInContext(
         ["escapePs", "buildScript", "buildWingetImport", "toBase64Utf16LE", "flagsWinget",
-         "atualizando", "buildComando", "appsSelecionados", "codificarApps", "decodificarApps", "nomeExe"]
-            .map(extrairFuncao).join("\n") + '\nconst ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";',
+         "atualizando", "buildComando", "appsSelecionados", "codificarApps", "decodificarApps", "nomeExe",
+         "atualizarTudo", "agendar", "rotinaAgendada"]
+            .map(extrairFuncao).join("\n") + '\nconst ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";' +
+            '\nconst TAREFA_AGENDADA = "WinGetToolkit-Atualizar";',
         ctx);
     return ctx;
 }
@@ -132,7 +134,8 @@ test("catalogo: ids unicos", () => {
 });
 
 test("catalogo: ids no formato de Package Identifier do winget", () => {
-    const VALIDO = /^[A-Za-z0-9][A-Za-z0-9.+_-]*$/;
+    // Letras acentuadas valem: os IDs da Receita Federal no winget tem acento.
+    const VALIDO = /^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$/u;
     const ruins = APPS.filter((a) => !VALIDO.test(a.id)).map((a) => a.id);
     assert.deepEqual(ruins, []);
 });

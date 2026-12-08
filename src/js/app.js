@@ -25,6 +25,7 @@
         chat: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>',
         film: '<rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line>',
         pack: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line>',
+        doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line>',
         grid: '<rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>',
     };
 
@@ -91,6 +92,9 @@
         selAppsTitle: document.getElementById("selAppsTitle"),
         addMoreBtn: document.getElementById("addMoreBtn"),
         modoToggle: document.getElementById("modoToggle"),
+        opcoesAtualizar: document.getElementById("opcoesAtualizar"),
+        tudoToggle: document.getElementById("tudoToggle"),
+        agendarToggle: document.getElementById("agendarToggle"),
         cmdOutput: document.getElementById("cmdOutput"),
         copyCmdBtn: document.getElementById("copyCmdBtn"),
         shareBtn: document.getElementById("shareBtn"),
@@ -644,9 +648,56 @@
     // Um comando so para colar no terminal: o winget (1.8+) aceita varios
     // pacotes na mesma linha, como argumentos soltos (conferido na VM de teste
     // com o winget 1.29). --id aceita um so, por isso os IDs vao sem ele.
+    // --locale vale para a linha inteira e e filtro (sem o idioma, o winget
+    // nao instala), entao os apps com instalador em portugues vao numa linha
+    // propria. "Atualizar tudo" vira "winget upgrade --all".
     function buildComando() {
-        const ids = appsSelecionados().map((a) => a.id);
-        return `winget ${atualizando() ? "upgrade" : "install"} ${flagsWinget().join(" ")} ${ids.join(" ")}`;
+        const verbo = atualizando() ? "upgrade" : "install";
+        if (atualizando() && atualizarTudo()) {
+            return `winget upgrade --all ${flagsWinget().filter((f) => f !== "-e").join(" ")}`;
+        }
+        const apps = appsSelecionados();
+        const linhas = [];
+        const semIdioma = apps.filter((a) => !a.locale).map((a) => a.id);
+        if (semIdioma.length) linhas.push(`winget ${verbo} ${flagsWinget().join(" ")} ${semIdioma.join(" ")}`);
+        [...new Set(apps.filter((a) => a.locale).map((a) => a.locale))].forEach((loc) => {
+            const ids = apps.filter((a) => a.locale === loc).map((a) => a.id);
+            linhas.push(`winget ${verbo} ${flagsWinget().join(" ")} --locale ${loc} ${ids.join(" ")}`);
+        });
+        return linhas.join("\n");
+    }
+
+    const TAREFA_AGENDADA = "WinGetToolkit-Atualizar";
+
+    function atualizarTudo() {
+        return Boolean(el.tudoToggle && el.tudoToggle.checked);
+    }
+
+    function agendar() {
+        return atualizando() && Boolean(el.agendarToggle && el.agendarToggle.checked);
+    }
+
+    // Rotina da tarefa agendada (modo Atualizar + "Repetir toda semana"):
+    // roda sem janela, sem perguntas, e grava um log por execucao.
+    function rotinaAgendada(chosen) {
+        const flags = flagsWinget().filter((f) => f !== "-e").join(" ");
+        const r = [];
+        r.push("$log = Join-Path $env:LOCALAPPDATA 'WinGetToolkit\\atualizacao.log'");
+        // Tudo em UTF-8: no PowerShell 5.1, ">>" grava UTF-16 e Add-Content
+        // grava ANSI, e o log misturaria as duas codificacoes.
+        r.push("function Anotar($t) { $t | Out-File -FilePath $log -Append -Encoding utf8 }");
+        r.push("Anotar (\"`n==== \" + (Get-Date -Format 'yyyy-MM-dd HH:mm') + \" ====\")");
+        if (atualizarTudo()) {
+            r.push(`Anotar (winget upgrade --all ${flags} 2>&1 | Out-String)`);
+            r.push("Anotar \"todos: codigo $LASTEXITCODE\"");
+        } else {
+            chosen.forEach((app) => {
+                const loc = app.locale ? ` --locale ${app.locale}` : "";
+                r.push(`Anotar (winget upgrade --id "${escapePs(app.id)}" --source ${app.source || "winget"} -e ${flags}${loc} 2>&1 | Out-String)`);
+                r.push(`Anotar "${escapePs(app.name)}: codigo $LASTEXITCODE"`);
+            });
+        }
+        return r;
     }
 
     function buildScript() {
@@ -661,7 +712,10 @@
         lines.push("<#");
         lines.push("  Script gerado automaticamente pelo WinGet Toolkit");
         lines.push(`  Gerado em: ${stamp}`);
-        lines.push(`  ${atualizando() ? "Atualizacao" : "Instalacao"} de ${chosen.length} programa(s)`);
+        lines.push(atualizando() && atualizarTudo()
+            ? "  Atualizacao de todos os programas que o winget conhece"
+            : `  ${atualizando() ? "Atualizacao" : "Instalacao"} de ${chosen.length} programa(s)`);
+        if (agendar()) lines.push("  Tambem agenda a mesma atualizacao toda semana (domingo, 12h).");
         lines.push("  Este script pede elevacao de Administrador sozinho, se precisar.");
         lines.push("  Para rodar o arquivo .ps1: botao direito > Executar com o PowerShell");
         lines.push("  (ou: powershell -ExecutionPolicy Bypass -File .\\win-auto.ps1).");
@@ -673,7 +727,9 @@
         lines.push("    $apps = @(");
         chosen.forEach((app) => {
             const source = app.source || "winget";
-            lines.push(`        [PSCustomObject]@{ Nome = "${escapePs(app.name)}"; Id = "${escapePs(app.id)}"; Source = "${escapePs(source)}" }`);
+            // Locale: so para quem publica instalador por idioma (ex. WinRAR).
+            const loc = app.locale ? `; Locale = "${escapePs(app.locale)}"` : "";
+            lines.push(`        [PSCustomObject]@{ Nome = "${escapePs(app.name)}"; Id = "${escapePs(app.id)}"; Source = "${escapePs(source)}"${loc} }`);
         });
         lines.push("    )");
         lines.push("");
@@ -696,15 +752,52 @@
         lines.push("");
         lines.push(`    Write-Host "Iniciando ${atualizando() ? "atualizacao" : "instalacao"} de $($apps.Count) programa(s)..." -ForegroundColor Cyan`);
         lines.push("    $resultado = @()");
+        if (atualizando() && atualizarTudo()) {
+            // "Atualizar tudo": um so winget upgrade --all.
+            lines.push(`    winget upgrade --all ${flagsWinget().filter((f) => f !== "-e").join(" ")}`);
+            lines.push("    $rc = $LASTEXITCODE");
+            lines.push('    $resultado += [PSCustomObject]@{ Nome = "Todos os programas"; Ok = ($contaComoOk -contains $rc); Msg = $(if ($rc -eq 0) { "atualizados" } elseif ($motivos.ContainsKey($rc)) { $motivos[$rc] } else { "falhou (codigo $rc)" }) }');
+            lines.push("    $apps = @()");
+        }
         lines.push("    foreach ($app in $apps) {");
         lines.push(`        Write-Host "\`n>> ${atualizando() ? "Atualizando" : "Instalando"} $($app.Nome) ($($app.Id))..." -ForegroundColor Yellow`);
-        lines.push(`        winget ${verbo} --id $($app.Id) --source $($app.Source) ${flagsStr}`);
+        lines.push("        $idioma = @(); if ($app.Locale) { $idioma = @(\"--locale\", $app.Locale) }");
+        lines.push(`        winget ${verbo} --id $($app.Id) --source $($app.Source) ${flagsStr} @idioma`);
         lines.push("        $rc = $LASTEXITCODE");
         lines.push(`        if ($rc -eq 0) { $msg = "${atualizando() ? "atualizado" : "instalado"}" }`);
         lines.push("        elseif ($motivos.ContainsKey($rc)) { $msg = $motivos[$rc] }");
         lines.push('        else { $msg = "falhou (codigo $rc)" }');
         lines.push("        $resultado += [PSCustomObject]@{ Nome = $app.Nome; Ok = ($contaComoOk -contains $rc); Msg = $msg }");
         lines.push("    }");
+        lines.push("");
+        if (agendar()) {
+            // Tarefa agendada do proprio usuario, elevada, toda semana. A rotina
+            // vai num arquivo .ps1 (UTF-8 com BOM) em %LOCALAPPDATA%\WinGetToolkit,
+            // e cada execucao grava em atualizacao.log na mesma pasta.
+            lines.push("");
+            lines.push("    # Agendamento semanal (Atualizar + Repetir toda semana)");
+            lines.push('    $pasta = Join-Path $env:LOCALAPPDATA "WinGetToolkit"');
+            lines.push("    New-Item -ItemType Directory -Force $pasta | Out-Null");
+            lines.push('    $rotina = Join-Path $pasta "atualizar.ps1"');
+            lines.push("    $conteudo = @'");
+            rotinaAgendada(chosen).forEach((l) => lines.push(l));
+            lines.push("'@");
+            lines.push("    Set-Content -Path $rotina -Value $conteudo -Encoding UTF8");
+            lines.push("    try {");
+            lines.push('        $acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument ("-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"" + $rotina + "`"")');
+            // Comeca no PROXIMO domingo: com o inicio em "hoje 12h" ja passado, o
+            // StartWhenAvailable tratava como execucao perdida e a tarefa rodava
+            // na hora (na VM rodou 3 vezes logo apos o agendamento).
+            lines.push('        $domingo = (Get-Date).Date.AddDays(1); while ($domingo.DayOfWeek -ne "Sunday") { $domingo = $domingo.AddDays(1) }');
+            lines.push("        $quando = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At $domingo.AddHours(12)");
+            lines.push("        $opcoes = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 4)");
+            lines.push("        $quem = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Highest");
+            lines.push(`        Register-ScheduledTask -TaskName "${TAREFA_AGENDADA}" -Action $acao -Trigger $quando -Settings $opcoes -Principal $quem -Force | Out-Null`);
+            lines.push('        $resultado += [PSCustomObject]@{ Nome = "Agendamento semanal"; Ok = $true; Msg = "domingo 12h; log em $pasta" }');
+            lines.push("    } catch {");
+            lines.push('        $resultado += [PSCustomObject]@{ Nome = "Agendamento semanal"; Ok = $false; Msg = "nao foi possivel agendar: $($_.Exception.Message)" }');
+            lines.push("    }");
+        }
         lines.push("");
         lines.push('    Write-Host "`n==================== Resumo ====================" -ForegroundColor Cyan');
         lines.push("    foreach ($r in $resultado) {");
@@ -822,6 +915,7 @@
         if (ativa && ativa.hidden) trocarFormato("bat");
         el.panelTitle.textContent = atualizando() ? "Seu atualizador está pronto" : "Seu instalador está pronto";
         el.downloadBtn.textContent = atualizando() ? "Baixar .bat de atualização" : "Baixar .bat";
+        el.opcoesAtualizar.hidden = !atualizando();
         if (!el.panel.hidden) preencherPainel();
     }
 
@@ -856,7 +950,7 @@
     }
 
     function linkDaSelecao() {
-        return `${location.origin}/?apps=${codificarApps(appsSelecionados())}`;
+        return `${location.origin}/?s=${codificarApps(appsSelecionados())}`;
     }
 
     async function copiarLink() {
@@ -1083,6 +1177,9 @@
             el.scriptOutput.value = buildScript();
             el.cmdOutput.value = buildComando();
         });
+        [el.tudoToggle, el.agendarToggle].forEach((t) => t.addEventListener("change", () => {
+            if (!el.panel.hidden) preencherPainel();
+        }));
         el.copyCmdBtn.addEventListener("click", () =>
             copiar(el.cmdOutput.value, el.copyCmdBtn, el.cmdOutput));
         el.shareBtn.addEventListener("click", copiarLink);
@@ -1096,17 +1193,19 @@
 
 
     // Parametros aceitos no endereco:
-    //   ?apps=<codigos>  link de selecao compartilhada: troca a selecao e abre a
+    //   ?s=<codigos>     link de selecao compartilhada (?apps= tambem): troca a selecao e abre a
     //                    tela de instalacao
     //   ?q=<termo>       busca (formulario das paginas de programa e da 404)
     //   ?instalar=1      abre a tela de instalacao (link "Gerar instalador"
     //                    das paginas de programa)
     function lerParametros() {
         const p = new URLSearchParams(location.search);
-        const compartilhados = p.has("apps") ? decodificarApps(p.get("apps")) : [];
+        // ?s= e o formato atual; ?apps= ficou dos primeiros links compartilhados.
+        const codigos = p.get("s") || p.get("apps");
+        const compartilhados = codigos ? decodificarApps(codigos) : [];
         const busca = (p.get("q") || "").slice(0, 80);
         const instalar = p.has("instalar");
-        if (p.has("apps") || p.has("q") || instalar) {
+        if (p.has("s") || p.has("apps") || p.has("q") || instalar) {
             try { history.replaceState(null, "", location.pathname); } catch { /* file:// */ }
         }
         return { compartilhados, busca, instalar };

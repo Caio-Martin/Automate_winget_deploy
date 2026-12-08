@@ -35,6 +35,21 @@ da auditoria.
 - **SEO (fase 4)**: 89 páginas geradas no build, uma por programa (comando, versão, licença, site,
   pacotes e relacionados), pacote e categoria, com JSON-LD e no sitemap; **perguntas frequentes**
   com `FAQPage`; **404 própria** com busca; imagem de compartilhamento de 263 KB para 57 KB.
+- **Revisão externa**:
+  - **Português primeiro**: o Firefox passa a vir do pacote `Mozilla.Firefox.pt-BR` e o WinRAR
+    pede o instalador pt-BR (`--locale pt-BR`). Na VM, só o WinRAR publica instalador por idioma
+    entre os 71 apps do winget; os demais seguem o idioma do Windows sozinhos.
+  - **Receita Federal**: categoria e pacote com IRPF 2026, Sped Contábil, Sped
+    Fiscal, EFD-Contribuições e ECF. O `.exe` passa a aceitar IDs com acento. O Receitanet BX fica
+    de fora até o winget corrigir o pacote (hash do instalador desatualizado).
+  - **Java**: Temurin 8 (livre também para empresas) nos Recomendados e no pacote de TI; o Java 8
+    da Oracle continua no catálogo, com o aviso de que é grátis só para uso pessoal.
+  - **Atualizar tudo** (`winget upgrade --all`) e **Repetir toda semana** (tarefa agendada do
+    Windows, com log em `%LOCALAPPDATA%\WinGetToolkit`).
+  - Link da seleção em `?s=` (o `?apps=` continua funcionando).
+  - **Guia** "O que instalar depois de formatar o Windows".
+  - **SHA-256 do `.exe`** publicado na tela de download; com o segredo `VT_API_KEY`, o deploy
+    envia o arquivo ao VirusTotal e o site linka a análise.
 
 ## v1.2.0 (06/12/2026)
 

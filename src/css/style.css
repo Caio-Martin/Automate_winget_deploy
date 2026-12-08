@@ -630,6 +630,8 @@ a.card-name:hover { color: var(--accent); text-decoration: underline; }
 }
 
 .cmd-output { min-height: 96px; }
+.opcoes-atualizar { display: grid; gap: 2px; margin: -6px 0 12px; }
+.hash-stub code { overflow-wrap: anywhere; font-size: 12px; }
 
 .fmt-tab.active {
     background: var(--accent);
@@ -1048,7 +1050,7 @@ footer.site-footer {
 .footer-brand strong { display: block; color: var(--text); font-size: 16px; font-weight: 900; margin-bottom: 4px; }
 .footer-brand p { margin: 0; line-height: 1.5; }
 
-.footer-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 
 .footer-col h2 {
     margin: 0 0 8px;
@@ -1403,3 +1405,20 @@ form.search-box { margin: 0; }
     .cmd-rotulo { min-width: 0; }
     .cmd-box code { flex-basis: 100%; order: 3; }
 }
+
+/* Guias (/guias/...) */
+.guia h1 { font-size: 30px; font-weight: 900; margin: 0 0 6px; line-height: 1.2; }
+.guia-resumo { font-size: 16px; color: var(--text-muted); margin: 0 0 24px; }
+.guia-secao { max-width: 760px; margin-bottom: 22px; font-size: 15.5px; line-height: 1.65; }
+.guia-secao h2 { font-size: 20px; font-weight: 800; margin: 0 0 8px; }
+.guia-secao p { margin: 0 0 10px; }
+.guia-secao ul { margin: 0 0 10px; padding-left: 22px; }
+.guia-secao li { margin-bottom: 6px; }
+.guia-secao a, .guia-lista a { color: var(--accent); font-weight: 800; text-decoration: none; }
+.guia-secao a:hover, .guia-lista a:hover { text-decoration: underline; }
+.guia-acao { margin-top: 28px; }
+.guia-acao .btn { text-decoration: none; }
+.guia-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; max-width: 760px; }
+.guia-lista li { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.guia-lista p { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; }
+@media (max-width: 600px) { .guia h1 { font-size: 24px; } }
