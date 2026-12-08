@@ -59,8 +59,12 @@ test("seo: pagina indexavel (sem noindex/nofollow) e com lang pt-BR", () => {
     assert.match(HTML, /<html lang="pt-BR">/);
 });
 
-test("seo: um unico h1", () => {
-    assert.equal((HTML.match(/<h1[\s>]/g) || []).length, 1);
+test("seo: o h1 da home e a frase de valor (a marca nao e h1)", () => {
+    // Cada tela (home, pacotes, pacote, grade) tem o seu h1; as telas ocultas
+    // ficam com hidden. tests/fases.test.js confere um h1 visivel por tela.
+    const primeiro = HTML.match(/<h1[^>]*>([^<]*)<\/h1>/);
+    assert.equal(primeiro[1], "Instale todos os programas do PC novo de uma vez");
+    assert.doesNotMatch(HTML, /<h1[^>]*>[^<]*WinGet Toolkit/);
 });
 
 test("seo: Open Graph e Twitter completos e coerentes com a canonical", () => {
@@ -73,25 +77,50 @@ test("seo: Open Graph e Twitter completos e coerentes com a canonical", () => {
     assert.equal(meta("name", "twitter:image"), meta("property", "og:image"));
 });
 
-test("seo: og:image e PNG 1200x630 que existe no repositorio", () => {
+// Largura e altura de um JPEG: primeiro marcador SOF (C0..C3).
+function dimensoesJpeg(arquivo) {
+    const b = fs.readFileSync(path.join(RAIZ, arquivo));
+    assert.deepEqual([b[0], b[1]], [0xff, 0xd8], `${arquivo} nao e JPEG`);
+    for (let i = 2; i < b.length;) {
+        const marcador = b[i + 1];
+        if (marcador >= 0xc0 && marcador <= 0xc3) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+        i += 2 + b.readUInt16BE(i + 2);
+    }
+    throw new Error(`${arquivo}: sem SOF`);
+}
+
+test("seo: og:image e JPEG 1200x630 leve que existe no repositorio", () => {
     const url = meta("property", "og:image");
     assert.ok(url.startsWith(CANONICA), "og:image deve ser URL absoluta do dominio");
-    assert.match(url, /\.png$/, "redes sociais nao exibem SVG");
-    const { w, h } = dimensoesPng(url.slice(CANONICA.length));
+    assert.match(url, /\.jpg$/, "redes sociais nao exibem SVG");
+    const arq = url.slice(CANONICA.length);
+    const { w, h } = dimensoesJpeg(arq);
     assert.deepEqual([w, h], [1200, 630]);
+    assert.ok(fs.statSync(path.join(RAIZ, arq)).size < 100 * 1024, "og:image acima de 100 KB");
     assert.equal(meta("property", "og:image:width"), "1200");
     assert.equal(meta("property", "og:image:height"), "630");
 });
 
+const BLOCOS_LD = [...HTML.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map((m) => JSON.parse(m[1]));
+
 test("seo: JSON-LD valido, WebApplication gratuita, url = canonical", () => {
-    const blocos = [...HTML.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-    assert.equal(blocos.length, 1);
-    const ld = JSON.parse(blocos[0][1]);
+    assert.deepEqual(BLOCOS_LD.map((b) => b["@type"]), ["WebApplication", "FAQPage"]);
+    const ld = BLOCOS_LD[0];
     assert.equal(ld["@context"], "https://schema.org");
     assert.equal(ld["@type"], "WebApplication");
     assert.equal(ld.url, CANONICA);
     assert.equal(ld.offers.price, "0");
     assert.match(ld.operatingSystem, /Windows/);
+});
+
+test("seo: FAQ visivel e FAQPage do JSON-LD com as mesmas perguntas e respostas", () => {
+    const faq = BLOCOS_LD.find((b) => b["@type"] === "FAQPage");
+    const visiveis = [...HTML.matchAll(/<summary>([^<]+)<\/summary>\s*<p>([^<]+)<\/p>/g)].map((m) => [m[1], m[2]]);
+    assert.ok(visiveis.length >= 5, "FAQ com poucas perguntas");
+    assert.deepEqual(faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), visiveis);
+    // fato que ja esteve errado no site
+    assert.match(faq.mainEntity.map((q) => q.acceptedAnswer.text).join(" "), /1809/);
 });
 
 test("seo: manifest valido, linkado e liberado na CSP", () => {
@@ -100,7 +129,7 @@ test("seo: manifest valido, linkado e liberado na CSP", () => {
     assert.equal(man.start_url, "/");
     assert.ok(man.icons.some((i) => i.purpose === "maskable" && i.sizes === "512x512"), "falta icone maskable");
     for (const i of man.icons) assert.ok(fs.existsSync(path.join(RAIZ, i.src.replace(/^\//, ""))), `icone ausente: ${i.src}`);
-    assert.match(HTML, /<link rel="manifest" href="site\.webmanifest" \/>/);
+    assert.match(HTML, /<link rel="manifest" href="\/site\.webmanifest" \/>/);
     assert.match(HTML, /manifest-src 'self'/);
 });
 
@@ -108,7 +137,7 @@ test("seo: o unico <script> com codigo e o do proprio site (CSP intacta)", () =>
     const scripts = [...HTML.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]);
     for (const attrs of scripts) {
         const ehDados = /type="application\/ld\+json"/.test(attrs);
-        const ehLocal = /src="src\/js\//.test(attrs);
+        const ehLocal = /src="\/src\/js\//.test(attrs);
         assert.ok(ehDados || ehLocal, `script inesperado: <script${attrs}>`);
     }
 });
@@ -125,7 +154,7 @@ test("seo: favicon.ico e icones PNG existem", () => {
         assert.deepEqual(dimensoesPng(p), { w: lado, h: lado }, p);
         assert.equal(fs.readFileSync(path.join(RAIZ, p))[25], 2, `${p} deveria ser opaco (RGB)`);
     }
-    assert.match(HTML, /<link rel="apple-touch-icon" sizes="180x180" href="src\/assets\/brand\/apple-touch-icon\.png" \/>/);
+    assert.match(HTML, /<link rel="apple-touch-icon" sizes="180x180" href="\/src\/assets\/brand\/apple-touch-icon\.png" \/>/);
     for (const m of HTML.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)) {
         assert.ok(fs.existsSync(path.join(RAIZ, m[1])), `icone ausente: ${m[1]}`);
     }
@@ -198,6 +227,7 @@ test("seo.js: catalogo estatico escapa HTML vindo do catalogo", () => {
     const out = seo.gerarCatalogoHtml({
         CATEGORIES: [{ key: "x", label: "A & B" }],
         APPS: [{ id: "a.b", name: "<img src=x onerror=alert(1)>", desc: '"aspas"', category: "x" }],
+        slugDoApp: () => "x",
     });
     assert.doesNotMatch(out, /<img/);
     assert.match(out, /&lt;img/);

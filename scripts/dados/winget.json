@@ -1,0 +1,651 @@
+{
+  "coletadoEm": "2026-12-08",
+  "pacotes": {
+    "Google.Chrome": {
+      "nomeWinget": "Google Chrome",
+      "versao": "158.0.8127.108",
+      "fabricante": "Google LLC",
+      "siteFabricante": "https://www.google.com/",
+      "site": "https://www.google.com/chrome/",
+      "licenca": "Freeware",
+      "urlLicenca": "https://www.google.com/chrome/terms/"
+    },
+    "Microsoft.Office": {
+      "nomeWinget": "Microsoft 365 Apps for enterprise",
+      "versao": "16.0.20527.20150",
+      "fabricante": "Microsoft Corporation",
+      "siteFabricante": "https://www.microsoft.com/",
+      "site": "https://www.office.com/",
+      "licenca": "Commercial",
+      "urlLicenca": "https://docs.microsoft.com/legal/termsofuse"
+    },
+    "9NKSQGP7F2NH": {
+      "nomeWinget": "WhatsApp",
+      "fabricante": "WhatsApp Inc.",
+      "siteFabricante": "http://whatsapp.com/",
+      "licenca": "Termos do fabricante"
+    },
+    "RARLab.WinRAR": {
+      "nomeWinget": "WinRAR",
+      "versao": "7.23.0",
+      "fabricante": "win.rar GmbH",
+      "siteFabricante": "https://www.rarlab.com/",
+      "site": "https://www.win-rar.com/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://www.win-rar.com/winrarlicense.html"
+    },
+    "Oracle.JavaRuntimeEnvironment": {
+      "nomeWinget": "Java 8",
+      "versao": "8.0.5130.4",
+      "fabricante": "Oracle Corporation",
+      "siteFabricante": "https://www.oracle.com/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://www.oracle.com/downloads/licenses/javase-license1.html"
+    },
+    "Mozilla.Firefox": {
+      "nomeWinget": "Mozilla Firefox (en-US)",
+      "versao": "161.0.1",
+      "fabricante": "Mozilla",
+      "siteFabricante": "https://www.mozilla.org/",
+      "site": "https://www.mozilla.org/firefox/",
+      "licenca": "MPL-2.0",
+      "urlLicenca": "https://www.mozilla.org/MPL/2.0"
+    },
+    "Brave.Brave": {
+      "nomeWinget": "Brave",
+      "versao": "158.1.100.62",
+      "fabricante": "Brave Software Inc",
+      "siteFabricante": "https://brave.com",
+      "site": "https://brave.com/download",
+      "licenca": "MPL-2.0",
+      "urlLicenca": "https://github.com/brave/brave-browser/blob/master/LICENSE"
+    },
+    "Opera.Opera": {
+      "nomeWinget": "Opera Stable",
+      "versao": "142.0.6098.9",
+      "fabricante": "Opera Software",
+      "siteFabricante": "https://www.opera.com/",
+      "site": "https://www.opera.com/browsers/opera",
+      "licenca": "Freeware",
+      "urlLicenca": "https://legal.opera.com/eula/computers/"
+    },
+    "Opera.OperaGX": {
+      "nomeWinget": "Opera GX Stable",
+      "versao": "141.0.6089.56",
+      "fabricante": "Opera Software",
+      "siteFabricante": "https://www.opera.com/",
+      "site": "https://www.opera.com/gx",
+      "licenca": "Freeware",
+      "urlLicenca": "https://legal.opera.com/eula/computers/"
+    },
+    "Vivaldi.Vivaldi": {
+      "nomeWinget": "Vivaldi",
+      "versao": "8.3.4191.52",
+      "fabricante": "Vivaldi Technologies AS.",
+      "siteFabricante": "https://vivaldi.com/",
+      "site": "https://vivaldi.com/desktop/",
+      "licenca": "Freeware",
+      "urlLicenca": "https://vivaldi.com/privacy/vivaldi-end-user-license-agreement/"
+    },
+    "7zip.7zip": {
+      "nomeWinget": "7-Zip",
+      "versao": "26.06",
+      "fabricante": "Igor Pavlov",
+      "siteFabricante": "https://7-zip.org/",
+      "site": "https://7-zip.org/download.html",
+      "licenca": "LGPL-2.1",
+      "urlLicenca": "https://7-zip.org/license.txt"
+    },
+    "voidtools.Everything": {
+      "nomeWinget": "Everything",
+      "versao": "1.4.1.1032",
+      "fabricante": "voidtools",
+      "siteFabricante": "https://www.voidtools.com/",
+      "site": "https://www.voidtools.com/",
+      "licenca": "MIT",
+      "urlLicenca": "https://www.voidtools.com/License.txt"
+    },
+    "Microsoft.PowerToys": {
+      "nomeWinget": "PowerToys",
+      "versao": "0.102.3101",
+      "fabricante": "Microsoft Corporation",
+      "siteFabricante": "https://github.com/microsoft/PowerToys",
+      "site": "https://github.com/microsoft/PowerToys",
+      "licenca": "MIT",
+      "urlLicenca": "https://github.com/microsoft/PowerToys/blob/HEAD/LICENSE"
+    },
+    "Notepad++.Notepad++": {
+      "nomeWinget": "Notepad++",
+      "versao": "8.9.9.1",
+      "fabricante": "Notepad++ Team",
+      "siteFabricante": "https://notepad-plus-plus.org/",
+      "site": "https://notepad-plus-plus.org/",
+      "licenca": "GPL-3.0-or-later",
+      "urlLicenca": "https://github.com/notepad-plus-plus/notepad-plus-plus/blob/HEAD/LICENSE"
+    },
+    "Rufus.Rufus": {
+      "nomeWinget": "Rufus",
+      "versao": "4.16",
+      "fabricante": "pbatard",
+      "siteFabricante": "https://github.com/pbatard",
+      "site": "https://rufus.ie/",
+      "licenca": "GPL-3.0-or-later",
+      "urlLicenca": "https://github.com/pbatard/rufus/blob/HEAD/LICENSE.txt"
+    },
+    "RevoUninstaller.RevoUninstaller": {
+      "nomeWinget": "Revo Uninstaller",
+      "versao": "2.7.5",
+      "fabricante": "VS Revo Group, Ltd.",
+      "siteFabricante": "https://www.revouninstaller.com/",
+      "site": "https://www.revouninstaller.com/products/revo-uninstaller-free/",
+      "licenca": "Freeware"
+    },
+    "JAMSoftware.TreeSize.Free": {
+      "nomeWinget": "TreeSize Free",
+      "versao": "4.8.1.610",
+      "fabricante": "JAM Software",
+      "siteFabricante": "https://www.jam-software.com/",
+      "site": "https://www.jam-software.com/treesize_free",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://www.jam-software.com/company/license_agreement.shtml"
+    },
+    "WinDirStat.WinDirStat": {
+      "nomeWinget": "WinDirStat",
+      "versao": "2.9.3",
+      "fabricante": "The WinDirStat Team",
+      "siteFabricante": "https://windirstat.net/",
+      "site": "https://github.com/windirstat/windirstat/releases/",
+      "licenca": "GPL-3.0",
+      "urlLicenca": "https://github.com/windirstat/windirstat/blob/HEAD/LICENSE.md"
+    },
+    "Microsoft.WindowsTerminal": {
+      "nomeWinget": "Windows Terminal",
+      "versao": "1.25.3131.0",
+      "fabricante": "Microsoft",
+      "siteFabricante": "https://www.microsoft.com",
+      "site": "https://docs.microsoft.com/windows/terminal",
+      "licenca": "MIT",
+      "urlLicenca": "https://github.com/microsoft/terminal/blob/main/LICENSE"
+    },
+    "Google.GoogleDrive": {
+      "nomeWinget": "Google Drive",
+      "versao": "134.0.1.0",
+      "fabricante": "Google LLC",
+      "siteFabricante": "https://www.google.com/",
+      "site": "https://workspace.google.com/products/drive/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://www.google.com/drive/terms-of-service/"
+    },
+    "Dropbox.Dropbox": {
+      "nomeWinget": "Dropbox",
+      "versao": "281.4.5455",
+      "fabricante": "Dropbox, Inc.",
+      "siteFabricante": "https://www.dropbox.com/",
+      "site": "https://www.dropbox.com/",
+      "licenca": "Combined GPLv2 and proprietary software",
+      "urlLicenca": "https://www.dropbox.com/terms"
+    },
+    "Adobe.Acrobat.Reader.64-bit": {
+      "nomeWinget": "Adobe Acrobat Reader (64-bit)",
+      "versao": "26.003.22182",
+      "fabricante": "Adobe",
+      "licenca": "Proprietary"
+    },
+    "Foxit.FoxitReader": {
+      "nomeWinget": "Foxit PDF Reader",
+      "versao": "2026.2.2.39862",
+      "fabricante": "Foxit Software Inc.",
+      "siteFabricante": "https://www.foxit.com/",
+      "site": "https://www.foxitsoftware.com/pdf-reader/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://www.foxit.com/pdf-editor/eula.html"
+    },
+    "Malwarebytes.Malwarebytes": {
+      "nomeWinget": "Malwarebytes",
+      "versao": "5.8.2.430",
+      "fabricante": "Malwarebytes",
+      "siteFabricante": "https://www.malwarebytes.com/",
+      "site": "https://www.malwarebytes.com/mwb-download",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://www.malwarebytes.com/eula"
+    },
+    "Bitwarden.Bitwarden": {
+      "nomeWinget": "Bitwarden",
+      "versao": "2026.11.0",
+      "fabricante": "Bitwarden Inc.",
+      "siteFabricante": "https://bitwarden.com/",
+      "site": "https://bitwarden.com/",
+      "licenca": "GPL-3.0 ou Bitwarden-1.0",
+      "urlLicenca": "https://github.com/bitwarden/clients/blob/HEAD/LICENSE.txt"
+    },
+    "KeePassXCTeam.KeePassXC": {
+      "nomeWinget": "KeePassXC",
+      "versao": "2.8.0",
+      "fabricante": "KeePassXC Team",
+      "siteFabricante": "https://keepassxc.org/",
+      "site": "https://keepassxc.org/",
+      "licenca": "GPL-2.0-or-later",
+      "urlLicenca": "https://github.com/keepassxreboot/keepassxc/blob/HEAD/COPYING"
+    },
+    "Obsidian.Obsidian": {
+      "nomeWinget": "Obsidian",
+      "versao": "1.15.1",
+      "fabricante": "Obsidian",
+      "siteFabricante": "https://obsidian.md/",
+      "site": "https://obsidian.md/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://obsidian.md/terms"
+    },
+    "Microsoft.PowerBI": {
+      "nomeWinget": "Microsoft PowerBI Desktop",
+      "versao": "2.160.1151.0",
+      "fabricante": "Microsoft Corporation",
+      "siteFabricante": "https://www.microsoft.com/",
+      "site": "https://www.microsoft.com/power-platform/products/power-bi/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://powerbi.microsoft.com/desktop-eula/"
+    },
+    "CrystalDewWorld.CrystalDiskInfo": {
+      "nomeWinget": "CrystalDiskInfo",
+      "versao": "9.9.5",
+      "fabricante": "Crystal Dew World",
+      "siteFabricante": "https://crystalmark.info/en/",
+      "site": "https://crystalmark.info/en/software/crystaldiskinfo/",
+      "licenca": "MIT",
+      "urlLicenca": "https://crystalmark.info/en/software/crystaldiskinfo/crystaldiskinfo-license/"
+    },
+    "Ubiquiti.WiFimanDesktop": {
+      "nomeWinget": "WiFiman Desktop",
+      "versao": "1.3.0",
+      "fabricante": "Ubiquiti Inc.",
+      "licenca": "Proprietary"
+    },
+    "Cloudflare.Warp": {
+      "nomeWinget": "Cloudflare One Client",
+      "versao": "26.9.4083.0",
+      "fabricante": "Cloudflare, Inc.",
+      "siteFabricante": "https://www.cloudflare.com/",
+      "site": "https://one.one.one.one/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://www.cloudflare.com/terms/"
+    },
+    "OpenVPNTechnologies.OpenVPNConnect": {
+      "nomeWinget": "OpenVPN Connect",
+      "versao": "3.9.0",
+      "fabricante": "OpenVPN Inc.",
+      "siteFabricante": "https://openvpn.net/",
+      "site": "https://openvpn.net/client/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://openvpn.net/legal/"
+    },
+    "OpenVPNTechnologies.OpenVPN": {
+      "nomeWinget": "OpenVPN",
+      "versao": "2.7.1001",
+      "fabricante": "OpenVPN, Inc.",
+      "siteFabricante": "https://openvpn.net/",
+      "site": "https://openvpn.net/community/",
+      "licenca": "GPL-2.0",
+      "urlLicenca": "https://github.com/OpenVPN/openvpn/blob/HEAD/COPYING"
+    },
+    "AnyDesk.AnyDesk": {
+      "nomeWinget": "AnyDesk",
+      "versao": "9.8.5",
+      "fabricante": "AnyDesk Software GmbH",
+      "licenca": "Proprietary"
+    },
+    "TeamViewer.TeamViewer": {
+      "nomeWinget": "TeamViewer",
+      "versao": "15.84.7",
+      "fabricante": "TeamViewer",
+      "siteFabricante": "https://www.teamviewer.com/",
+      "site": "https://www.teamviewer.com/en/download/windows/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://www.teamviewer.com/en/legal/eula/"
+    },
+    "XPDCCXDN26VNBT": {
+      "nomeWinget": "Dell SupportAssist",
+      "fabricante": "Dell Inc",
+      "siteFabricante": "https://www.dell.com/support/contents/en-in/category/product-support/self-support-knowledgebase/software-and-downloads/support-assist",
+      "licenca": "NA"
+    },
+    "9WZDNCRFJ4MV": {
+      "nomeWinget": "Lenovo Vantage",
+      "fabricante": "LENOVO INC.",
+      "siteFabricante": "https://www.lenovo.com",
+      "licenca": "Termos do fabricante"
+    },
+    "Microsoft.VisualStudioCode": {
+      "nomeWinget": "Microsoft Visual Studio Code",
+      "versao": "1.149.0",
+      "fabricante": "Microsoft Corporation",
+      "siteFabricante": "https://www.microsoft.com/",
+      "site": "https://code.visualstudio.com/",
+      "licenca": "Microsoft Software License",
+      "urlLicenca": "https://code.visualstudio.com/license"
+    },
+    "Git.Git": {
+      "nomeWinget": "Git",
+      "versao": "2.56.1.2",
+      "fabricante": "The Git Development Community",
+      "siteFabricante": "https://gitforwindows.org/",
+      "site": "https://gitforwindows.org/",
+      "licenca": "GPL-2.0",
+      "urlLicenca": "https://github.com/git-for-windows/build-extra/blob/HEAD/LICENSE.txt"
+    },
+    "OpenJS.NodeJS.LTS": {
+      "nomeWinget": "Node.js (LTS)",
+      "versao": "26.14.0",
+      "fabricante": "Node.js Foundation",
+      "siteFabricante": "https://openjsf.org/",
+      "site": "https://nodejs.org/",
+      "licenca": "MIT",
+      "urlLicenca": "https://github.com/nodejs/node/blob/v26.14.0/LICENSE"
+    },
+    "Python.Python.3.12": {
+      "nomeWinget": "Python 3.12",
+      "versao": "3.12.10",
+      "fabricante": "Python Software Foundation",
+      "siteFabricante": "https://www.python.org/",
+      "site": "https://www.python.org/",
+      "licenca": "PSF-2.0",
+      "urlLicenca": "https://docs.python.org/3/license.html"
+    },
+    "Docker.DockerDesktop": {
+      "nomeWinget": "Docker Desktop",
+      "versao": "4.102.0",
+      "fabricante": "Docker Inc.",
+      "siteFabricante": "https://www.docker.com/",
+      "site": "https://www.docker.com/products/docker-desktop",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://www.docker.com/legal/docker-subscription-service-agreement"
+    },
+    "Postman.Postman": {
+      "nomeWinget": "Postman",
+      "versao": "12.40.0",
+      "fabricante": "Postman",
+      "siteFabricante": "https://www.postman.com/",
+      "site": "https://www.postman.com/downloads/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://www.postman.com/legal/terms/"
+    },
+    "GitHub.GitHubDesktop": {
+      "nomeWinget": "GitHub Desktop",
+      "versao": "3.7.2",
+      "fabricante": "GitHub, Inc.",
+      "siteFabricante": "https://github.com/",
+      "site": "https://github.com/apps/desktop",
+      "licenca": "MIT",
+      "urlLicenca": "https://github.com/desktop/desktop/blob/HEAD/LICENSE"
+    },
+    "PuTTY.PuTTY": {
+      "nomeWinget": "PuTTY",
+      "versao": "0.85.0.0",
+      "fabricante": "Simon Tatham",
+      "siteFabricante": "https://www.chiark.greenend.org.uk/",
+      "site": "https://www.chiark.greenend.org.uk/~sgtatham/putty/",
+      "licenca": "MIT",
+      "urlLicenca": "https://www.chiark.greenend.org.uk/~sgtatham/putty/licence.html"
+    },
+    "DBeaver.DBeaver.Community": {
+      "nomeWinget": "DBeaver",
+      "versao": "26.3.0",
+      "fabricante": "DBeaver Corp",
+      "siteFabricante": "https://dbeaver.io/",
+      "site": "https://dbeaver.io/download/",
+      "licenca": "Apache-2.0",
+      "urlLicenca": "https://github.com/dbeaver/dbeaver/blob/HEAD/LICENSE.md"
+    },
+    "Microsoft.VisualStudio.2022.Community": {
+      "nomeWinget": "Visual Studio Community 2022",
+      "versao": "17.14.45",
+      "fabricante": "Microsoft Corporation",
+      "site": "https://visualstudio.microsoft.com/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://visualstudio.microsoft.com/license-terms/"
+    },
+    "Microsoft.PowerShell": {
+      "nomeWinget": "PowerShell",
+      "versao": "7.7.0.0",
+      "fabricante": "Microsoft Corporation",
+      "siteFabricante": "https://github.com/PowerShell/PowerShell/",
+      "site": "https://microsoft.com/PowerShell",
+      "licenca": "MIT",
+      "urlLicenca": "https://github.com/PowerShell/PowerShell/blob/master/LICENSE.txt"
+    },
+    "Microsoft.PowerShell.Preview": {
+      "nomeWinget": "PowerShell Preview",
+      "versao": "7.7.5.0",
+      "fabricante": "Microsoft Corporation",
+      "siteFabricante": "https://github.com/PowerShell/PowerShell/",
+      "site": "https://microsoft.com/PowerShell",
+      "licenca": "MIT",
+      "urlLicenca": "https://github.com/PowerShell/PowerShell/blob/master/LICENSE.txt"
+    },
+    "Microsoft.WSL": {
+      "nomeWinget": "Subsistema do Windows para Linux",
+      "versao": "3.0.5",
+      "fabricante": "Microsoft Corp.",
+      "siteFabricante": "https://www.microsoft.com/",
+      "site": "https://learn.microsoft.com/windows/wsl/",
+      "licenca": "MIT",
+      "urlLicenca": "https://github.com/microsoft/WSL/blob/master/LICENSE"
+    },
+    "Insomnia.Insomnia": {
+      "nomeWinget": "Insomnia",
+      "versao": "13.5.0",
+      "fabricante": "Kong",
+      "siteFabricante": "https://github.com/Kong/insomnia",
+      "site": "https://insomnia.rest/",
+      "licenca": "Apache-2.0",
+      "urlLicenca": "https://github.com/Kong/insomnia/blob/HEAD/LICENSE"
+    },
+    "mRemoteNG.mRemoteNG": {
+      "nomeWinget": "mRemoteNG",
+      "versao": "1.76.20.24615",
+      "fabricante": "Next Generation Software",
+      "siteFabricante": "https://mremoteng.org/",
+      "site": "https://mremoteng.org/download",
+      "licenca": "GPL-2.0",
+      "urlLicenca": "https://github.com/mRemoteNG/mRemoteNG/blob/HEAD/COPYING.txt"
+    },
+    "Microsoft.WindowsApp": {
+      "nomeWinget": "Windows App",
+      "versao": "2.0.1747.0",
+      "fabricante": "Microsoft Corp.",
+      "siteFabricante": "https://www.microsoft.com/",
+      "site": "https://learn.microsoft.com/windows-app/overview",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://learn.microsoft.com/legal/windows-app/windows-app-license-terms"
+    },
+    "Anthropic.Claude": {
+      "nomeWinget": "Claude",
+      "versao": "18.19841.1",
+      "fabricante": "Anthropic, PBC",
+      "licenca": "Proprietary"
+    },
+    "Google.Antigravity": {
+      "nomeWinget": "Antigravity",
+      "versao": "2.38.0",
+      "fabricante": "Google",
+      "siteFabricante": "https://www.google.com/",
+      "site": "https://antigravity.google/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://antigravity.google/terms"
+    },
+    "OpenAI.ChatGPT": {
+      "nomeWinget": "ChatGPT",
+      "versao": "26.1201.5006.0",
+      "fabricante": "OpenAI",
+      "licenca": "Proprietary"
+    },
+    "OpenAI.Codex": {
+      "nomeWinget": "Codex CLI",
+      "versao": "0.174.0",
+      "fabricante": "OpenAI, Inc.",
+      "siteFabricante": "https://github.com/openai",
+      "site": "https://github.com/openai/codex",
+      "licenca": "Apache-2.0",
+      "urlLicenca": "https://github.com/openai/codex/blob/HEAD/LICENSE"
+    },
+    "Discord.Discord": {
+      "nomeWinget": "Discord",
+      "versao": "1.0.9271",
+      "fabricante": "Discord Inc.",
+      "siteFabricante": "https://discord.com/",
+      "site": "https://discord.com/download",
+      "licenca": "Privativo",
+      "urlLicenca": "https://discord.com/terms"
+    },
+    "Zoom.Zoom": {
+      "nomeWinget": "Zoom Workplace",
+      "versao": "7.2.51704",
+      "fabricante": "Zoom",
+      "siteFabricante": "https://zoom.us/",
+      "site": "https://zoom.us/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://explore.zoom.us/en/terms/"
+    },
+    "SlackTechnologies.Slack": {
+      "nomeWinget": "Slack",
+      "versao": "4.53.292",
+      "fabricante": "Slack Technologies Inc.",
+      "siteFabricante": "https://slack.com/",
+      "site": "https://slack.com/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://slack.com/terms-of-service/user"
+    },
+    "Microsoft.Teams": {
+      "nomeWinget": "Microsoft Teams",
+      "versao": "26304.1207.5384.858",
+      "fabricante": "Microsoft Corporation",
+      "siteFabricante": "https://www.microsoft.com/",
+      "site": "https://www.microsoft.com/microsoft-teams/group-chat-software",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://www.microsoft.com/legal/terms-of-use"
+    },
+    "Telegram.TelegramDesktop": {
+      "nomeWinget": "Telegram Desktop",
+      "versao": "7.5.1",
+      "fabricante": "Telegram FZ-LLC",
+      "siteFabricante": "https://telegram.org/",
+      "site": "https://desktop.telegram.org/",
+      "licenca": "GPL-3.0-only",
+      "urlLicenca": "https://raw.githubusercontent.com/telegramdesktop/tdesktop/master/LICENSE"
+    },
+    "VideoLAN.VLC": {
+      "nomeWinget": "VLC media player",
+      "versao": "3.0.24",
+      "fabricante": "VideoLAN",
+      "siteFabricante": "https://www.videolan.org/",
+      "site": "https://www.videolan.org/vlc/",
+      "licenca": "GPL-2.0",
+      "urlLicenca": "https://code.videolan.org/videolan/vlc/-/blob/HEAD/COPYING"
+    },
+    "9NCBCSZSJRSB": {
+      "nomeWinget": "Spotify - Music and Podcasts",
+      "fabricante": "Spotify AB",
+      "siteFabricante": "https://www.spotify.com",
+      "licenca": "Termos do fabricante",
+      "urlLicenca": "https://www.spotify.com/legal/end-user-agreement/"
+    },
+    "OBSProject.OBSStudio": {
+      "nomeWinget": "OBS Studio",
+      "versao": "33.0.3",
+      "fabricante": "OBS Project",
+      "siteFabricante": "https://obsproject.com/",
+      "site": "https://obsproject.com/",
+      "licenca": "GPL-2.0",
+      "urlLicenca": "https://github.com/obsproject/obs-studio/blob/HEAD/COPYING"
+    },
+    "HandBrake.HandBrake": {
+      "nomeWinget": "HandBrake",
+      "versao": "1.11.2",
+      "fabricante": "The HandBrake Team",
+      "siteFabricante": "https://handbrake.fr/",
+      "site": "https://handbrake.fr/",
+      "licenca": "GPL-2.0",
+      "urlLicenca": "https://github.com/HandBrake/HandBrake/blob/HEAD/LICENSE"
+    },
+    "Audacity.Audacity": {
+      "nomeWinget": "Audacity",
+      "versao": "4.0.2.263060742",
+      "fabricante": "Audacity",
+      "siteFabricante": "https://www.audacityteam.org/",
+      "site": "https://www.audacityteam.org/",
+      "licenca": "GPL-3.0-or-later",
+      "urlLicenca": "https://github.com/audacity/audacity/blob/HEAD/LICENSE.txt"
+    },
+    "CodecGuide.K-LiteCodecPack.Standard": {
+      "nomeWinget": "K-Lite Codec Pack Standard",
+      "versao": "20.2.0",
+      "fabricante": "KLCP",
+      "siteFabricante": "https://codecguide.com/",
+      "site": "https://codecguide.com/download_k-lite_codec_pack_standard.htm",
+      "licenca": "Freeware",
+      "urlLicenca": "https://codecguide.com/license_standard.rtf"
+    },
+    "GIMP.GIMP": {
+      "nomeWinget": "GIMP",
+      "versao": "3.2.6",
+      "fabricante": "The GIMP Team",
+      "siteFabricante": "https://www.gimp.org/",
+      "site": "https://www.gimp.org/downloads/",
+      "licenca": "GPLv3",
+      "urlLicenca": "https://www.gimp.org/about/COPYING"
+    },
+    "dotPDN.PaintDotNet": {
+      "nomeWinget": "paint.net",
+      "versao": "5.2",
+      "fabricante": "dotPDN LLC",
+      "siteFabricante": "https://dotpdn.com/",
+      "site": "https://getpaint.net/",
+      "licenca": "Proprietary (Freeware)",
+      "urlLicenca": "https://getpaint.net/license.html"
+    },
+    "Inkscape.Inkscape": {
+      "nomeWinget": "Inkscape",
+      "versao": "1.4.4",
+      "fabricante": "Inkscape",
+      "siteFabricante": "https://inkscape.org/",
+      "site": "https://inkscape.org/release/",
+      "licenca": "GPL-2.0",
+      "urlLicenca": "https://inkscape.org/about/license/"
+    },
+    "IrfanSkiljan.IrfanView": {
+      "nomeWinget": "IrfanView",
+      "versao": "4.76",
+      "fabricante": "Irfan Skiljan",
+      "siteFabricante": "https://www.irfanview.com/",
+      "site": "https://www.irfanview.com/",
+      "licenca": "Proprietary, free for private and non-commercial use",
+      "urlLicenca": "https://www.irfanview.com/eula.htm"
+    },
+    "ShareX.ShareX": {
+      "nomeWinget": "ShareX",
+      "versao": "22.5.0",
+      "fabricante": "ShareX Team",
+      "siteFabricante": "https://getsharex.com/",
+      "site": "https://getsharex.com/",
+      "licenca": "GPL-3.0",
+      "urlLicenca": "https://github.com/ShareX/ShareX/blob/HEAD/LICENSE.txt"
+    },
+    "Valve.Steam": {
+      "nomeWinget": "Steam",
+      "versao": "2.10.91.91",
+      "fabricante": "Valve Corporation",
+      "siteFabricante": "https://www.valvesoftware.com/",
+      "site": "https://store.steampowered.com/about/",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://store.steampowered.com/subscriber_agreement/"
+    },
+    "EpicGames.EpicGamesLauncher": {
+      "nomeWinget": "Epic Games Launcher",
+      "versao": "1.3.210.0",
+      "fabricante": "Epic Games, Inc.",
+      "siteFabricante": "https://epicgames.com/site/about",
+      "site": "https://epicgames.com/download",
+      "licenca": "Proprietary",
+      "urlLicenca": "https://epicgames.com/eula"
+    }
+  }
+}

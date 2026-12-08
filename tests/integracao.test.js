@@ -86,7 +86,7 @@ test("integracao: a home monta packs, destaques e categorias", SE_TEM_JSDOM, () 
         "poucos destaques renderizados");
     // Ordem da home: destaques -> pacotes; sem a secao de categorias (as abas ja fazem isso).
     const secoes = [...d.querySelectorAll("#homeView .home-section h2")].map((h) => h.textContent);
-    assert.deepEqual(secoes, ["Recomendados", "Pacotes prontos"]);
+    assert.deepEqual(secoes, ["Recomendados", "Pacotes prontos", "Perguntas frequentes"]);
     assert.equal(d.getElementById("categoryChips"), null, "secao de categorias voltou para a home");
 
     // Pacote lista no maximo 5 apps e indica o resto com "+N mais".
@@ -380,8 +380,9 @@ test("integracao: nenhum erro de console durante o carregamento", SE_TEM_JSDOM, 
     assert.deepEqual(erros, []);
 });
 
-test("integracao: clicar no pacote abre a pagina do pacote", SE_TEM_JSDOM, () => {
-    const d = montarPagina().document;
+test("integracao: clicar no pacote abre a pagina do pacote", SE_TEM_JSDOM, async () => {
+    const w = montarPagina();
+    const d = w.document;
     const card = d.querySelector("#packGrid .pack-card");
     card.querySelector("h3").click();
     const pag = d.getElementById("packDetail");
@@ -392,7 +393,7 @@ test("integracao: clicar no pacote abre a pagina do pacote", SE_TEM_JSDOM, () =>
     const total = Number(card.querySelector(".pack-count").textContent.match(/\d+/)[0]);
     assert.equal(cards.length, total, "pagina nao lista todos os apps do pacote");
     assert.ok(cards[0].querySelector(".card-icon img") && cards[0].querySelector(".pack-app-meta code"));
-    assert.match(d.getElementById("packDetailBadges").textContent, new RegExp(`${total} apps`));
+    assert.match(d.getElementById("packDetailBadges").textContent, new RegExp(`${total} programas`));
     // nada marcado ao abrir
     assert.equal(d.getElementById("selectedCount").textContent, "0");
 
@@ -410,10 +411,14 @@ test("integracao: clicar no pacote abre a pagina do pacote", SE_TEM_JSDOM, () =>
     assert.equal(pag.hidden, true, "pagina do pacote ficou visivel junto com a tela de instalacao");
     assert.equal(d.getElementById("selectedCount").textContent, String(total));
 
-    // Voltar sai da pagina; o botao do card continua so marcando, sem abrir
+    // Voltar sai da pagina (volta no historico: o pacote foi aberto de dentro
+    // do site); o botao do card continua so marcando, sem abrir
     d.getElementById("addMoreBtn").click();
+    const voltou = new Promise((ok) => w.addEventListener("popstate", ok, { once: true }));
     d.getElementById("packVoltar").click();
+    await voltou;
     assert.equal(pag.hidden, true);
+    assert.equal(w.location.pathname, "/");
     d.querySelector('#categoryTabs .tab[data-cat="packs"]').click();
     d.querySelector("#packsViewGrid .pack-card button").click();
     assert.equal(pag.hidden, true, "botao do card nao deveria abrir a pagina");

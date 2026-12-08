@@ -167,6 +167,13 @@ jobs:
                 || { echo "app.js?v=$V no ar nao e desta versao"; exit 1; }
               curl -fsS -o /dev/null "$URL/src/assets/icones/Google-Chrome.webp?v=$V" \
                 || { echo "icone WebP nao encontrado no ar"; exit 1; }
+              # paginas geradas no build: programa, pacote, categoria e a 404 propria
+              for p in apps/google-chrome/ pacotes/ pacotes/essencial-de-dev/ categorias/navegadores/; do
+                curl -fsS "$URL/$p" | grep -q "<link rel=\"canonical\" href=\"$URL/$p\"" \
+                  || { echo "pagina $p ausente ou com canonical errada"; exit 1; }
+              done
+              curl -sS "$URL/nao-existe-$V/" | grep -q "Página não encontrada" \
+                || { echo "404 propria nao esta no ar"; exit 1; }
               echo "Site no ar com a versao $V (tentativa $i)"
               exit 0
             fi

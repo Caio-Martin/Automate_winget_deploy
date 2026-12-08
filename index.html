@@ -25,8 +25,8 @@
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:title" content="WinGet Toolkit: instale vários programas de uma vez no Windows" />
     <meta property="og:description" content="Marque os programas e baixe um instalador .exe, .bat, PowerShell ou winget import. Instala tudo de uma vez via winget." />
-    <!-- PNG 1200x630: WhatsApp, LinkedIn, X e Telegram nao exibem SVG. -->
-    <meta property="og:image" content="https://winget.caiomartin.dev/src/assets/brand/og-image.png" />
+    <!-- JPEG 1200x630 (<100 KB): WhatsApp, LinkedIn, X e Telegram nao exibem SVG. -->
+    <meta property="og:image" content="https://winget.caiomartin.dev/src/assets/brand/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="WinGet Toolkit: escolha os programas e instale tudo de uma vez no Windows" />
@@ -34,7 +34,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="WinGet Toolkit: instale vários programas de uma vez no Windows" />
     <meta name="twitter:description" content="Marque os programas e baixe um instalador .exe, .bat, PowerShell ou winget import." />
-    <meta name="twitter:image" content="https://winget.caiomartin.dev/src/assets/brand/og-image.png" />
+    <meta name="twitter:image" content="https://winget.caiomartin.dev/src/assets/brand/og-image.jpg" />
 
     <!-- Dados estruturados (schema.org). type=application/ld+json e bloco de
          dados, nao script executavel: a CSP (script-src 'self') nao bloqueia. -->
@@ -50,9 +50,66 @@
         "inLanguage": "pt-BR",
         "isAccessibleForFree": true,
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" },
-        "image": "https://winget.caiomartin.dev/src/assets/brand/og-image.png",
+        "image": "https://winget.caiomartin.dev/src/assets/brand/og-image.jpg",
         "author": { "@type": "Person", "name": "Caio Martin", "url": "https://github.com/Caio-Martin" },
         "sameAs": ["https://github.com/Caio-Martin/Automate_winget_deploy"]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "O que é o winget?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "É o gerenciador de pacotes oficial da Microsoft para o Windows, que vem no App Installer. Ele baixa cada programa do fabricante ou da Microsoft Store e confere o arquivo antes de instalar."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "É seguro?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Os programas vêm do repositório oficial do winget ou da Microsoft Store, nunca deste site. O winget confere o hash de cada instalador antes de rodar, e todos os programas da lista foram instalados numa máquina Windows 11 de teste."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Por que o Windows mostra um aviso ao abrir o instalador?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "O .exe ainda não tem assinatura digital, então o SmartScreen avisa na primeira vez. Clique em Mais informações e depois em Executar assim mesmo. O .bat mostra um aviso mais simples."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Preciso ser administrador?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Sim, para a maioria dos programas. O instalador pede permissão uma vez e instala tudo em sequência, sem mais perguntas."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Funciona em quais versões do Windows?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Windows 10 versão 1809 ou mais recente, Windows 11 e Windows Server 2025, com o App Installer atualizado. Para conferir, rode winget --version no PowerShell."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Como atualizo os programas depois?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Na tela do instalador, escolha Atualizar: o .bat, o PowerShell e o comando passam a usar winget upgrade. Para atualizar tudo o que o winget conhece, rode winget upgrade --all no terminal."
+                }
+            }
+        ]
     }
     </script>
 
@@ -60,22 +117,22 @@
          Fixar o site (barra lateral, atalho, celular): icones com fundo solido,
          senao o navegador poe margem em volta e o logo fica pequeno perto dos
          outros. Gerados por scripts/icones-app.py. -->
-    <link rel="icon" type="image/svg+xml" href="src/assets/brand/logo.svg" />
-    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico" />
-    <link rel="icon" type="image/png" sizes="192x192" href="src/assets/brand/icon-app-192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="src/assets/brand/apple-touch-icon.png" />
-    <link rel="manifest" href="site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/src/assets/brand/logo.svg" />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/src/assets/brand/icon-app-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/src/assets/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <!-- Fonte pedida junto com o CSS: sem isso ela chegava depois da primeira
          pintura e o texto mudava de largura (deslocamento de layout). -->
-    <link rel="preload" href="src/assets/fonts/nunito-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="src/css/style.css" />
+    <link rel="preload" href="/src/assets/fonts/nunito-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/css/style.css" />
 </head>
 <body>
     <header class="topbar">
         <div class="topbar-dark">
             <div class="topbar-inner">
                 <div class="brand">
-                    <img class="brand-logo" src="src/assets/brand/logo.svg" width="77" height="72" alt="" />
+                    <img class="brand-logo" src="/src/assets/brand/logo.svg" width="77" height="72" alt="" />
                     <div>
                         <!-- A marca nao e o h1: o h1 e a frase de valor do hero (SEO). -->
                         <p class="brand-name"><span class="brand-prompt" aria-hidden="true">PS&gt;</span> WinGet Toolkit</p>
@@ -125,13 +182,46 @@
                 </div>
                 <div class="pack-grid" id="packGrid"></div>
             </section>
+
+            <!-- Perguntas frequentes: o mesmo texto vai no JSON-LD FAQPage do
+                 <head> (o teste confere que os dois batem). -->
+            <section class="home-section faq" aria-labelledby="faqTitulo">
+                <div class="home-section-head">
+                    <h2 id="faqTitulo">Perguntas frequentes</h2>
+                </div>
+                <details class="faq-item">
+                    <summary>O que é o winget?</summary>
+                    <p>É o gerenciador de pacotes oficial da Microsoft para o Windows, que vem no App Installer. Ele baixa cada programa do fabricante ou da Microsoft Store e confere o arquivo antes de instalar.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>É seguro?</summary>
+                    <p>Os programas vêm do repositório oficial do winget ou da Microsoft Store, nunca deste site. O winget confere o hash de cada instalador antes de rodar, e todos os programas da lista foram instalados numa máquina Windows 11 de teste.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Por que o Windows mostra um aviso ao abrir o instalador?</summary>
+                    <p>O .exe ainda não tem assinatura digital, então o SmartScreen avisa na primeira vez. Clique em Mais informações e depois em Executar assim mesmo. O .bat mostra um aviso mais simples.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Preciso ser administrador?</summary>
+                    <p>Sim, para a maioria dos programas. O instalador pede permissão uma vez e instala tudo em sequência, sem mais perguntas.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Funciona em quais versões do Windows?</summary>
+                    <p>Windows 10 versão 1809 ou mais recente, Windows 11 e Windows Server 2025, com o App Installer atualizado. Para conferir, rode winget --version no PowerShell.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Como atualizo os programas depois?</summary>
+                    <p>Na tela do instalador, escolha Atualizar: o .bat, o PowerShell e o comando passam a usar winget upgrade. Para atualizar tudo o que o winget conhece, rode winget upgrade --all no terminal.</p>
+                </details>
+            </section>
         </section>
 
         <!-- Aba "Pacotes": os mesmos pacotes da tela inicial, com os apps agrupados. -->
         <section class="packs-view" id="packsView" hidden>
+            <!-- Cada tela tem um h1 visivel; os das telas ocultas nao contam. -->
             <div class="home-section-head">
-                <h2>Pacotes</h2>
-                <p>Coleções prontas. Abra um pacote para ver os apps e instalar.</p>
+                <h1>Pacotes prontos</h1>
+                <p>Coleções prontas. Abra um pacote para ver os programas e instalar.</p>
             </div>
             <div class="pack-grid" id="packsViewGrid"></div>
         </section>
@@ -145,7 +235,7 @@
             </button>
             <div class="pack-detail-head">
                 <div class="pack-detail-info">
-                    <h2 id="packDetailTitle"></h2>
+                    <h1 id="packDetailTitle"></h1>
                     <p id="packDetailDesc"></p>
                     <div class="pack-badges" id="packDetailBadges"></div>
                 </div>
@@ -160,6 +250,10 @@
             <div class="pack-detail-grid" id="packDetailGrid"></div>
         </section>
 
+        <div class="home-section-head grid-head" id="gridHead" hidden>
+            <h1 id="gridTitle"></h1>
+            <p id="gridSub"></p>
+        </div>
         <div class="grid" id="appGrid" hidden></div>
         <div class="empty-state" id="emptyState" hidden>
             <p id="emptyMsg">Nada encontrado.</p>
@@ -172,11 +266,17 @@
         <section class="script-panel" id="scriptPanel" hidden>
             <div class="script-panel-header">
                 <div>
-                    <h2>Seu instalador está pronto</h2>
+                    <h2 id="panelTitle">Seu instalador está pronto</h2>
                     <p class="script-sub">Precisa do winget (App Installer). Para conferir, abra o PowerShell e rode
                         <code>winget --version</code>. Não tem? <a href="https://apps.microsoft.com/detail/9nblggh4nns1" target="_blank" rel="noopener">Instale pela Microsoft Store</a>.</p>
                 </div>
                 <button class="icon-btn" id="panelClose" type="button" aria-label="Fechar">✕</button>
+            </div>
+
+            <!-- Instalar ou atualizar (winget upgrade) o que esta selecionado. -->
+            <div class="modo-toggle" id="modoToggle" role="radiogroup" aria-label="O que fazer com os programas">
+                <button type="button" role="radio" data-modo="instalar" aria-checked="true">Instalar</button>
+                <button type="button" role="radio" data-modo="atualizar" aria-checked="false">Atualizar</button>
             </div>
 
             <div class="fmt-tabs" role="tablist" id="fmtTabs">
@@ -184,6 +284,7 @@
                 <button class="fmt-tab" type="button" role="tab" data-fmt="bat" aria-selected="false">Batch (.bat)</button>
                 <button class="fmt-tab" type="button" role="tab" data-fmt="ps1" aria-selected="false">PowerShell</button>
                 <button class="fmt-tab" type="button" role="tab" data-fmt="json" aria-selected="false">Winget Import</button>
+                <button class="fmt-tab" type="button" role="tab" data-fmt="cmd" aria-selected="false">Comando</button>
             </div>
 
             <label class="script-options">
@@ -210,8 +311,8 @@
 
             <div class="fmt-pane" data-pane="bat" hidden>
                 <p class="script-hint">
-                    Baixe e dê duplo clique. O próprio arquivo pede permissão de administrador, instala
-                    tudo em sequência e mostra um resumo no fim, sem colar nada no PowerShell.
+                    Baixe e dê duplo clique. O próprio arquivo pede permissão de administrador, cuida de
+                    um programa por vez e mostra um resumo no fim, sem colar nada no PowerShell.
                 </p>
                 <p class="script-footnote">
                     Por ter vindo da internet, o Windows pergunta antes: "O fornecedor não pôde ser
@@ -252,9 +353,21 @@
                 </div>
             </div>
 
+            <div class="fmt-pane" data-pane="cmd" hidden>
+                <p class="script-hint">
+                    Para quem já usa o terminal: cole no PowerShell ou no Prompt de Comando e pressione Enter.
+                    Sem abrir como administrador, o Windows pede permissão para cada programa que precisar.
+                </p>
+                <textarea id="cmdOutput" class="cmd-output" readonly spellcheck="false" rows="4"></textarea>
+                <div class="script-panel-footer">
+                    <button class="btn btn-primary" id="copyCmdBtn" type="button">Copiar</button>
+                </div>
+            </div>
+
             <div class="sel-apps-head">
                 <h3 id="selAppsTitle">Programas selecionados</h3>
                 <span class="sel-apps-acoes">
+                    <button class="link-btn" id="shareBtn" type="button">Copiar link da seleção</button>
                     <button class="link-btn" id="addMoreBtn" type="button">Adicionar mais</button>
                     <button class="link-btn link-perigo" id="clearBtn" type="button">Limpar tudo</button>
                 </span>
@@ -270,7 +383,7 @@
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <img src="src/assets/brand/logo.svg" width="44" height="41" alt="" />
+                <img src="/src/assets/brand/logo.svg" width="44" height="41" alt="" />
                 <div>
                     <strong>WinGet Toolkit</strong>
                     <p>Escolha os programas e instale tudo de uma vez no Windows, com o winget.</p>
@@ -278,15 +391,15 @@
             </div>
             <div class="footer-cols">
                 <div class="footer-col">
-                    <h4>Privacidade</h4>
+                    <h2>Privacidade</h2>
                     <p>Nada é enviado para nenhum servidor. O instalador é montado no seu navegador.</p>
                 </div>
                 <div class="footer-col">
-                    <h4>Requisitos</h4>
+                    <h2>Requisitos</h2>
                     <p>Windows 10 versão 1809 ou mais recente, Windows 11 ou Windows Server 2025, com o App Installer atualizado.</p>
                 </div>
                 <div class="footer-col">
-                    <h4>Projeto</h4>
+                    <h2>Projeto</h2>
                     <ul>
                         <li><a href="https://caiomartin.dev" target="_blank" rel="noopener">caiomartin.dev</a></li>
                     </ul>
@@ -314,7 +427,7 @@
         </div>
     </div>
 
-    <script src="src/js/apps.js"></script>
-    <script src="src/js/app.js"></script>
+    <script src="/src/js/apps.js"></script>
+    <script src="/src/js/app.js"></script>
 </body>
 </html>

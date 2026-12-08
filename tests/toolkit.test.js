@@ -61,10 +61,10 @@ function extrairFuncao(nome) {
 }
 
 // Ambiente minimo para rodar buildScript/buildWingetImport fora do navegador.
-function montarAmbiente(idsSelecionados, { silent = true } = {}) {
+function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar" } = {}) {
     const ctx = {
         APPS,
-        state: { selected: new Set(idsSelecionados) },
+        state: { selected: new Set(idsSelecionados), modo },
         el: { silentToggle: { checked: silent } },
         console,
         Date,
@@ -77,8 +77,9 @@ function montarAmbiente(idsSelecionados, { silent = true } = {}) {
     };
     vm.createContext(ctx);
     vm.runInContext(
-        [extrairFuncao("escapePs"), extrairFuncao("buildScript"),
-         extrairFuncao("buildWingetImport"), extrairFuncao("toBase64Utf16LE")].join("\n"),
+        ["escapePs", "buildScript", "buildWingetImport", "toBase64Utf16LE", "flagsWinget",
+         "atualizando", "buildComando", "appsSelecionados", "codificarApps", "decodificarApps", "nomeExe"]
+            .map(extrairFuncao).join("\n") + '\nconst ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";',
         ctx);
     return ctx;
 }
@@ -118,7 +119,7 @@ test("icones: todo app tem WebP de 96 px e leve (o site so carrega estes)", () =
 });
 
 test("icones: o site usa os WebP locais, nunca CDN externo", () => {
-    assert.match(APP_JS, /const ICON_BASE = "src\/assets\/icones\/";/);
+    assert.match(APP_JS, /const ICON_BASE = "\/src\/assets\/icones\/";/);
     assert.doesNotMatch(APP_JS, /jsdelivr|\.png"/i);
     const csp = HTML.match(/Content-Security-Policy" content="([^"]+)"/)[1];
     assert.equal((csp.match(/img-src ([^;]+)/) || [, ""])[1].trim(), "'self' data:");
@@ -212,7 +213,7 @@ test("script: inclui exatamente os apps selecionados", () => {
     const s = ctx.buildScript();
     assert.match(s, /Id = "Google\.Chrome"/);
     assert.match(s, /Id = "7zip\.7zip"/);
-    assert.match(s, /Total de aplicativos: 2/);
+    assert.match(s, /Instalacao de 2 programa\(s\)/);
     assert.doesNotMatch(s, /Mozilla\.Firefox/);
 });
 
@@ -379,7 +380,8 @@ test("bat: payload codificado nao contem espaco nem aspa (o bug que quebrava o .
 function nomeExeDoSite() {
     const ctx = {};
     vm.createContext(ctx);
-    vm.runInContext(extrairFuncao("nomeExe"), ctx);
+    vm.runInContext(extrairFuncao("codificarApps") + extrairFuncao("nomeExe") +
+        'const ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";', ctx);
     return ctx.nomeExe;
 }
 
@@ -545,7 +547,7 @@ test("rodape: requisito do winget conforme a Microsoft (Windows 10 1809+)", () =
 });
 
 test("html: fonte pre-carregada (sem troca de fonte depois da primeira pintura)", () => {
-    assert.match(HTML, /<link rel="preload" href="src\/assets\/fonts\/nunito-latin-wght\.woff2" as="font" type="font\/woff2" crossorigin \/>/);
+    assert.match(HTML, /<link rel="preload" href="\/src\/assets\/fonts\/nunito-latin-wght\.woff2" as="font" type="font\/woff2" crossorigin \/>/);
 });
 
 test("css: lupa da busca e SVG flat, nao emoji", () => {

@@ -5,7 +5,8 @@ documentação de cada versão também fica arquivada no servidor de arquivos in
 
 ## Próxima versão (em desenvolvimento)
 
-PRs [#9](https://github.com/Caio-Martin/Automate_winget_deploy/pull/9) e da fase 1 da auditoria.
+PRs [#9](https://github.com/Caio-Martin/Automate_winget_deploy/pull/9), da fase 1 e das fases 2 a 4
+da auditoria.
 
 - **Catálogo (75 apps)**: entram **ChatGPT** (`OpenAI.ChatGPT`) e **Codex** (`OpenAI.Codex`), também
   no pacote Essencial de IA; saem **LibreOffice**, **Sumatra PDF** e **GOG Galaxy**. Os códigos dos
@@ -24,6 +25,16 @@ PRs [#9](https://github.com/Caio-Martin/Automate_winget_deploy/pull/9) e da fase
 - Rodapé: requisito corrigido para Windows 10 **1809** (era 1709), sem "Todos os direitos
   reservados", sem os links do código e do catálogo; nome no copyright leva a caiomartin.dev.
   `CATALOGO.md` removido. Java 8 entra em "Mais usados".
+- **Textos (fase 2)**: título principal com a frase de valor; "programas" e "instalador" em todo o
+  site; "Mais usados" vira "Recomendados" e "Gaming" vira "Jogos"; a tela de instalação explica como
+  conferir o winget; busca sem resultado mostra o termo e "Limpar busca"; foco de teclado visível.
+  Fabricante real em todos os 75 apps, conferido com `winget show` na VM de teste.
+- **Recursos (fase 3)**: aba **Comando** (uma linha com todos os IDs) e modo **Atualizar**
+  (`winget upgrade`), os dois conferidos na VM; **link da seleção** para abrir a mesma lista em
+  outro computador; endereço próprio para cada categoria e pacote, com o "voltar" do navegador.
+- **SEO (fase 4)**: 89 páginas geradas no build, uma por programa (comando, versão, licença, site,
+  pacotes e relacionados), pacote e categoria, com JSON-LD e no sitemap; **perguntas frequentes**
+  com `FAQPage`; **404 própria** com busca; imagem de compartilhamento de 263 KB para 57 KB.
 
 ## v1.2.0 (06/12/2026)
 

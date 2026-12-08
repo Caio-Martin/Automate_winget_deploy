@@ -37,8 +37,8 @@ Tudo o que o usuário baixa é gerado no navegador.
 
 ## Interface
 
-- **Estado**: `state.selected` (IDs marcados, salvos no `localStorage`), `state.category` e
-  `state.query`. Toda mudança de seleção passa por `aposMudarSelecao()`, que atualiza cards, packs,
+- **Estado**: `state.selected` (IDs marcados, salvos no `localStorage`), `state.category`,
+  `state.query`, `state.pack` e `state.modo` (`instalar` ou `atualizar`). Toda mudança de seleção passa por `aposMudarSelecao()`, que atualiza cards, packs,
   destaques, a aba Pacotes, a página do pacote, a barra do rodapé e a tela de instalação de uma vez.
 - **Abas**: Início, as categorias, **Pacotes** (antes de Todos) e Todos. A aba Pacotes reusa
   `renderPacks()` num container próprio (`#packsViewGrid`). Em telas menores a linha rola e a borda
@@ -46,7 +46,21 @@ Tudo o que o usuário baixa é gerado no navegador.
 - **Página do pacote** (`#packDetail`): abre ao clicar num pacote (`state.pack`); cabeçalho com
   selos e ações, apps em grade de 4 colunas (2 até 1100 px, 1 até 560 px).
 - **Barra do rodapé** (`#actionBar`): fixa embaixo, só com algum app marcado e fora da tela de
-  instalação; tem a quantidade, Limpar seleção e Gerar script (acesso à tela de download).
+  instalação; tem a quantidade, Limpar seleção e Gerar instalador (acesso à tela de download).
+- **Endereços**: cada categoria (`/categorias/<slug>/`) e pacote (`/pacotes/<slug>/`, lista em
+  `/pacotes/`) tem endereço próprio. Dentro do site as abas e os pacotes trocam o endereço com
+  `history.pushState`, e o `popstate` restaura a tela: o "voltar" do navegador funciona. Ao abrir um
+  endereço direto, `rotaDoEndereco()` escolhe a tela. Endereços e títulos saem de `enderecoDe()` e
+  `tituloDe()`, em `apps.js`, os mesmos que o build usa. **Nunca mude um slug publicado.**
+- **Parâmetros**: `?apps=<códigos>` (link da seleção, os mesmos códigos do nome do `.exe`) troca a
+  seleção e abre a tela de instalação; `?q=<termo>` busca; `?instalar=1` abre a tela de instalação.
+- **Instalar × Atualizar**: no modo Atualizar o `.bat`, o `.ps1` e o comando usam `winget upgrade`,
+  e "não está instalado" (-1978335212) conta como "nada a atualizar", não como falha. O `.exe` e o
+  `.json` só instalam e somem nesse modo.
+- **Comando**: `winget install -e <flags> <ID> <ID> ...`. O winget aceita vários pacotes soltos na
+  mesma linha (`--id` aceita um só); conferido na VM de teste com o winget 1.29, inclusive misturando
+  winget e Microsoft Store.
+- **Fabricante**: campo `pub` de cada app, tirado do `winget show` na VM de teste.
 - **Ícones dos apps**: WebP de 96 px em `src/assets/icones/`, servidos pelo próprio site e gerados
   por `scripts/icones.py` a partir dos PNG originais em `src/assets/apps/`. Se um ícone não carregar,
   o card mostra as iniciais do nome. No deploy as URLs recebem `?v=<commit>`.
@@ -125,7 +139,7 @@ o `.bat` continua disponível como alternativa. Para tirar o aviso: Azure Truste
 US$ 10/mês, conferir se aceita pessoa física no Brasil) ou certificado tradicional (US$ 200 a
 400/ano). Como o binário é único, a assinatura entra como uma etapa do CI, uma vez por versão.
 
-### "Mais usados" é lista curada
+### "Recomendados" é lista curada
 
 O site não tem telemetria: nenhum contador de download, nenhum analytics. Logo não existe dado de
 "mais baixado" para ordenar. Em vez de inventar um ranking ou rastrear usuários, a seção é editorial
@@ -134,7 +148,8 @@ e diz isso abaixo do título. A ordem fica em `DESTAQUES`, em `src/js/apps.js`.
 ## Segurança
 
 - **CSP** na meta tag (o GitHub Pages não permite cabeçalhos próprios):
-  `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'`.
+  `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'`.
+  As páginas de programa e a 404 usam `form-action 'self'`: a busca delas é um formulário GET para a home.
   `connect-src 'self'` existe só para buscar o stub do `.exe`, e um teste garante que continua assim.
 - Nenhum script ou estilo inline. A fonte Nunito é servida pelo próprio site.
 - O JSON-LD (`application/ld+json`) é bloco de dados, não código, e a CSP não o bloqueia.
@@ -143,18 +158,30 @@ e diz isso abaixo do título. A ordem fica em `DESTAQUES`, em `src/js/apps.js`.
 ## SEO e indexação
 
 - `title`, `description`, `canonical` (`https://winget.caiomartin.dev/`), Open Graph e Twitter com
-  imagem PNG 1200x630 (`src/assets/brand/og-image.png`).
-- JSON-LD `WebApplication` gratuita.
+  imagem JPEG 1200x630 de 57 KB (`src/assets/brand/og-image.jpg`).
+- JSON-LD: `WebApplication` gratuita, `FAQPage` (o mesmo texto das perguntas frequentes visíveis) e
+  `ItemList` dos recomendados na home; `BreadcrumbList` e `ItemList` nas páginas de pacote e
+  categoria; `BreadcrumbList` e `SoftwareApplication` nas páginas de programa.
+- Um `h1` visível por tela (as telas ocultas não contam), sem pular nível de título.
 - `robots.txt` libera tudo, exceto o binário do `.exe`, e aponta o sitemap.
-- No deploy, `scripts/seo.js` gera o `sitemap.xml` com a data do commit e substitui o marcador
-  `<!-- SEO:CATALOGO -->` por uma lista estática dos apps dentro de `<noscript>`, para o buscador
-  ler os nomes sem depender do JavaScript.
+- No deploy, `scripts/seo.js`:
+  - gera as páginas estáticas com `scripts/paginas.js`: `/pacotes/`, uma por pacote e por categoria
+    (cópias do `index.html` com title, description, canonical e JSON-LD próprios), uma por programa
+    (`/apps/<slug>/`: comando de instalar e atualizar, dados do winget, pacotes e programas
+    relacionados) e a `404.html` com busca;
+  - gera o `sitemap.xml` com todos esses endereços e a data do commit;
+  - troca o marcador `<!-- SEO:CATALOGO -->` por uma lista estática dos apps, com link para a página
+    de cada um, dentro de `<noscript>`.
+- Os dados das páginas de programa (fabricante, versão, licença, site) ficam em
+  `scripts/dados/winget.json`, gerado por `scripts/detalhes-winget.js` a partir da saída do
+  `winget show` na VM de teste. A página mostra a data da coleta.
 - Em seguida, `scripts/publicar.js`:
   - **versiona os arquivos**: `style.css`, `apps.js`, `app.js` e os ícones passam a ser pedidos com
     `?v=<commit>`. Antes disso, a Cloudflare (cache de 4 h) entregou o `index.html` novo com o
     `app.js` antigo e a home abriu vazia;
-  - **pré-renderiza** as abas, "Mais usados" e "Pacotes prontos" dentro do `index.html`. A primeira
-    pintura já sai com o tamanho final e a página não "pula" (CLS caiu de 0,78 para menos de 0,05).
+  - **pré-renderiza** as abas e o `<main>` de cada página do app (home, pacotes, pacote, categoria)
+    abrindo-a no jsdom no endereço dela. A primeira pintura já sai com o tamanho final e a página
+    não "pula" (CLS 0).
 
 ## Publicação
 
