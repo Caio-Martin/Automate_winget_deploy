@@ -686,6 +686,9 @@
         // Tudo em UTF-8: no PowerShell 5.1, ">>" grava UTF-16 e Add-Content
         // grava ANSI, e o log misturaria as duas codificacoes.
         r.push("function Anotar($t) { $t | Out-File -FilePath $log -Append -Encoding utf8 }");
+        // O winget escreve em UTF-8; sem console (tarefa agendada) o PowerShell
+        // 5.1 le em ANSI e o log saia com "VersÃ£o" (conferido na VM 103).
+        r.push("[Console]::OutputEncoding = [System.Text.Encoding]::UTF8");
         r.push("Anotar (\"`n==== \" + (Get-Date -Format 'yyyy-MM-dd HH:mm') + \" ====\")");
         if (atualizarTudo()) {
             r.push(`Anotar (winget upgrade --all ${flags} 2>&1 | Out-String)`);

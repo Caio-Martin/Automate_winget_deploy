@@ -149,6 +149,8 @@ test("agendar: tarefa semanal com a rotina em arquivo UTF-8 e log", SE_TEM_JSDOM
     assert.match(ps, /winget upgrade --id "RARLab\.WinRAR" .*--locale pt-BR 2>&1 \| Out-String\)/);
     assert.match(ps, /winget upgrade --id "ReceitaFederaldoBrasil\.SpedContábil"/);
     assert.match(ps, /Anotar "WinRAR: codigo \$LASTEXITCODE"/);
+    // saida do winget lida como UTF-8 na tarefa (sem isso o log saia "VersÃ£o")
+    assert.match(ps, /\[Console\]::OutputEncoding = \[System\.Text\.Encoding\]::UTF8\n/);
     // o terminador do here-string precisa estar na coluna 0
     assert.match(ps, /\n'@\n/);
     // instalar nunca agenda
