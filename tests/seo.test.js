@@ -94,6 +94,16 @@ test("seo: JSON-LD valido, WebApplication gratuita, url = canonical", () => {
     assert.match(ld.operatingSystem, /Windows/);
 });
 
+test("seo: manifest valido, linkado e liberado na CSP", () => {
+    const man = JSON.parse(fs.readFileSync(path.join(RAIZ, "site.webmanifest"), "utf8"));
+    assert.equal(man.name, "WinGet Toolkit");
+    assert.equal(man.start_url, "/");
+    assert.ok(man.icons.some((i) => i.purpose === "maskable" && i.sizes === "512x512"), "falta icone maskable");
+    for (const i of man.icons) assert.ok(fs.existsSync(path.join(RAIZ, i.src.replace(/^\//, ""))), `icone ausente: ${i.src}`);
+    assert.match(HTML, /<link rel="manifest" href="site\.webmanifest" \/>/);
+    assert.match(HTML, /manifest-src 'self'/);
+});
+
 test("seo: o unico <script> com codigo e o do proprio site (CSP intacta)", () => {
     const scripts = [...HTML.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]);
     for (const attrs of scripts) {
@@ -107,7 +117,15 @@ test("seo: favicon.ico e icones PNG existem", () => {
     const ico = fs.readFileSync(path.join(RAIZ, "favicon.ico"));
     assert.deepEqual([...ico.subarray(0, 4)], [0, 0, 1, 0], "favicon.ico invalido");
     assert.ok(ico.readUInt16LE(4) >= 2, "favicon.ico deve ter mais de um tamanho");
-    assert.deepEqual(dimensoesPng("src/assets/brand/icon-192.png"), { w: 192, h: 192 });
+    // icones de "fixar o site": fundo solido (PNG sem alfa, tipo de cor 2),
+    // senao barras laterais e celular poem margem e o logo fica pequeno
+    for (const [arq, lado] of [["apple-touch-icon.png", 180], ["icon-app-192.png", 192],
+                               ["icon-app-512.png", 512], ["icon-maskable-512.png", 512]]) {
+        const p = `src/assets/brand/${arq}`;
+        assert.deepEqual(dimensoesPng(p), { w: lado, h: lado }, p);
+        assert.equal(fs.readFileSync(path.join(RAIZ, p))[25], 2, `${p} deveria ser opaco (RGB)`);
+    }
+    assert.match(HTML, /<link rel="apple-touch-icon" sizes="180x180" href="src\/assets\/brand\/apple-touch-icon\.png" \/>/);
     for (const m of HTML.matchAll(/<link rel="(?:icon|apple-touch-icon)"[^>]*href="([^"]+)"/g)) {
         assert.ok(fs.existsSync(path.join(RAIZ, m[1])), `icone ausente: ${m[1]}`);
     }
@@ -190,7 +208,7 @@ test("seo.js: catalogo estatico escapa HTML vindo do catalogo", () => {
 
 test("deploy: publica robots.txt e favicon.ico e roda o seo.js", () => {
     const wf = ler(".github/workflows/deploy-pages.yml");
-    assert.match(wf, /cp index\.html robots\.txt favicon\.ico _site\//);
+    assert.match(wf, /cp index\.html robots\.txt favicon\.ico site\.webmanifest _site\//);
     assert.match(wf, /node scripts\/seo\.js _site/);
     assert.ok(
         wf.indexOf("node scripts/seo.js") > wf.indexOf("cp -r src _site/"),

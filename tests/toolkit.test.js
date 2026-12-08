@@ -91,6 +91,39 @@ test("catalogo: todo app tem icone no disco", () => {
     assert.deepEqual(faltando.map((a) => a.id), [], "apps sem .png correspondente");
 });
 
+// Largura e altura de um WebP (VP8, VP8L ou VP8X) lidas do cabecalho.
+function dimensoesWebp(buf) {
+    assert.equal(buf.toString("ascii", 0, 4), "RIFF");
+    assert.equal(buf.toString("ascii", 8, 12), "WEBP");
+    const tipo = buf.toString("ascii", 12, 16);
+    if (tipo === "VP8X") return { w: 1 + buf.readUIntLE(24, 3), h: 1 + buf.readUIntLE(27, 3) };
+    if (tipo === "VP8L") {
+        const b = buf.readUInt32LE(21);
+        return { w: (b & 0x3fff) + 1, h: ((b >> 14) & 0x3fff) + 1 };
+    }
+    return { w: buf.readUInt16LE(26) & 0x3fff, h: buf.readUInt16LE(28) & 0x3fff };
+}
+
+test("icones: todo app tem WebP de 96 px e leve (o site so carrega estes)", () => {
+    const problemas = [];
+    for (const a of APPS) {
+        const p = path.join(RAIZ, "src/assets/icones", idParaArquivo(a.id) + ".webp");
+        if (!fs.existsSync(p)) { problemas.push(`${a.id}: sem WebP (rode scripts/icones.py)`); continue; }
+        const buf = fs.readFileSync(p);
+        const { w, h } = dimensoesWebp(buf);
+        if (w !== 96 || h !== 96) problemas.push(`${a.id}: ${w}x${h}`);
+        if (buf.length > 12 * 1024) problemas.push(`${a.id}: ${Math.round(buf.length / 1024)} KB`);
+    }
+    assert.deepEqual(problemas, []);
+});
+
+test("icones: o site usa os WebP locais, nunca CDN externo", () => {
+    assert.match(APP_JS, /const ICON_BASE = "src\/assets\/icones\/";/);
+    assert.doesNotMatch(APP_JS, /jsdelivr|\.png"/i);
+    const csp = HTML.match(/Content-Security-Policy" content="([^"]+)"/)[1];
+    assert.equal((csp.match(/img-src ([^;]+)/) || [, ""])[1].trim(), "'self' data:");
+});
+
 test("catalogo: ids unicos", () => {
     const ids = APPS.map((a) => a.id);
     const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
@@ -495,11 +528,24 @@ test("footer: copyright destacado e centralizado na faixa final, sem linha de au
     assert.doesNotMatch(CSS, /\.footer-credit/);
     assert.match(faixa[0], /©/);
     assert.match(faixa[0], /licença MIT/);
+    // "Todos os direitos reservados" contradizia a licenca MIT
+    assert.doesNotMatch(faixa[0], /direitos reservados/);
     // nome no copyright leva ao site do autor; rodape sem link de codigo nem de catalogo
     assert.match(faixa[0], /<a href="https:\/\/caiomartin\.dev"[^>]*>Caio Martin do Nascimento<\/a>/);
     assert.doesNotMatch(HTML, /CATALOGO\.md|Código no GitHub|Catálogo completo/);
     assert.match(CSS, /\.footer-bottom\s*\{[^}]*background/);
     assert.match(CSS, /\.footer-bottom-inner\s*\{[^}]*text-align: center/);
+});
+
+test("rodape: requisito do winget conforme a Microsoft (Windows 10 1809+)", () => {
+    // learn.microsoft.com/windows/package-manager/winget: "only supported on
+    // Windows 10 version 1809 (build 17763) or later"
+    assert.match(HTML, /Windows 10 versão 1809 ou mais recente/);
+    assert.doesNotMatch(HTML, /1709/);
+});
+
+test("html: fonte pre-carregada (sem troca de fonte depois da primeira pintura)", () => {
+    assert.match(HTML, /<link rel="preload" href="src\/assets\/fonts\/nunito-latin-wght\.woff2" as="font" type="font\/woff2" crossorigin \/>/);
 });
 
 test("css: lupa da busca e SVG flat, nao emoji", () => {

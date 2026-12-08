@@ -6,11 +6,11 @@
     <title>WinGet Toolkit: instale vários programas de uma vez no Windows</title>
 
     <!-- O GitHub Pages nao permite cabecalhos proprios, entao a politica vai
-         pela meta tag. A pagina nao tem dependencias: o unico recurso externo
-         sao os icones no jsDelivr. frame-ancestors nao funciona via meta - se
+         pela meta tag. A pagina nao tem dependencias nem recurso externo: os
+         icones sao servidos do proprio site. frame-ancestors nao funciona via meta - se
          o site passar por um proxy (Cloudflare), vale repetir isso em
          cabecalho de resposta e acrescentar X-Frame-Options. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.jsdelivr.net data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <meta name="description" content="Escolha os programas e instale tudo de uma vez no Windows via winget: baixe um instalador .exe, .bat, PowerShell ou winget import. Grátis e sem cadastro." />
@@ -56,9 +56,18 @@
     }
     </script>
 
+    <!-- Aba do navegador: logo transparente (SVG e .ico com 16/32/48 px).
+         Fixar o site (barra lateral, atalho, celular): icones com fundo solido,
+         senao o navegador poe margem em volta e o logo fica pequeno perto dos
+         outros. Gerados por scripts/icones-app.py. -->
     <link rel="icon" type="image/svg+xml" href="src/assets/brand/logo.svg" />
-    <link rel="icon" type="image/png" sizes="192x192" href="src/assets/brand/icon-192.png" />
-    <link rel="apple-touch-icon" href="src/assets/brand/icon-192.png" />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico" />
+    <link rel="icon" type="image/png" sizes="192x192" href="src/assets/brand/icon-app-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="src/assets/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <!-- Fonte pedida junto com o CSS: sem isso ela chegava depois da primeira
+         pintura e o texto mudava de largura (deslocamento de layout). -->
+    <link rel="preload" href="src/assets/fonts/nunito-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="src/css/style.css" />
 </head>
 <body>
@@ -271,7 +280,7 @@
                 </div>
                 <div class="footer-col">
                     <h4>Requisitos</h4>
-                    <p>Windows 10 versão 1709 ou mais recente, ou Windows 11, com o App Installer atualizado.</p>
+                    <p>Windows 10 versão 1809 ou mais recente, Windows 11 ou Windows Server 2025, com o App Installer atualizado.</p>
                 </div>
                 <div class="footer-col">
                     <h4>Projeto</h4>
@@ -285,7 +294,7 @@
         <div class="footer-bottom">
             <div class="footer-bottom-inner">
                 <p class="footer-copy">
-                    © <span id="anoAtual">2026</span> <a href="https://caiomartin.dev" target="_blank" rel="noopener">Caio Martin do Nascimento</a>. Todos os direitos reservados.
+                    © <span id="anoAtual">2026</span> <a href="https://caiomartin.dev" target="_blank" rel="noopener">Caio Martin do Nascimento</a>.
                     Código aberto sob a <a href="https://github.com/Caio-Martin/Automate_winget_deploy/blob/main/LICENSE" target="_blank" rel="noopener">licença MIT</a>.
                 </p>
             </div>

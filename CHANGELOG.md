@@ -5,7 +5,7 @@ documentação de cada versão também fica arquivada no servidor de arquivos in
 
 ## Próxima versão (em desenvolvimento)
 
-PR [#9](https://github.com/Caio-Martin/Automate_winget_deploy/pull/9).
+PRs [#9](https://github.com/Caio-Martin/Automate_winget_deploy/pull/9) e da fase 1 da auditoria.
 
 - **Catálogo (75 apps)**: entram **ChatGPT** (`OpenAI.ChatGPT`) e **Codex** (`OpenAI.Codex`), também
   no pacote Essencial de IA; saem **LibreOffice**, **Sumatra PDF** e **GOG Galaxy**. Os códigos dos
@@ -15,6 +15,15 @@ PR [#9](https://github.com/Caio-Martin/Automate_winget_deploy/pull/9).
   `winget import` abortava com "Source required for import is not installed: msstore".
 - Ícone novo do **Windows App**; "Mais usados" com Office no lugar de PowerToys, Git, Notepad++,
   Everything, ShareX e Discord; tela inicial sem "Categorias principais".
+- **Desempenho (fase 1 da auditoria)**: ícones em WebP de 96 px servidos pelo próprio site (de 2,4 MB
+  para 220 KB, sem o jsDelivr); abas e tela inicial pré-renderizadas no build e fonte pré-carregada
+  (CLS de 0,78 para 0); arquivos versionados com o commit (`?v=`), o que impede a Cloudflare de
+  misturar versões depois do deploy. Novo job confere o site no ar após publicar.
+- **Ícones para fixar o site** (barra lateral, atalho, celular) com fundo sólido e `site.webmanifest`;
+  o logo deixa de aparecer pequeno perto dos outros.
+- Rodapé: requisito corrigido para Windows 10 **1809** (era 1709), sem "Todos os direitos
+  reservados", sem os links do código e do catálogo; nome no copyright leva a caiomartin.dev.
+  `CATALOGO.md` removido. Java 8 entra em "Mais usados".
 
 ## v1.2.0 (06/12/2026)
 
