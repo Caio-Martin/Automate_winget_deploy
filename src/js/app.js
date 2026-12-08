@@ -537,15 +537,16 @@
             .join("");
     }
 
-    function matchesFilter(app) {
+    // Busca: varre o catalogo (cada app uma vez, mesmo os que tambem estao na
+    // aba Essencial). Sem busca: os apps da aba, na ordem dela.
+    function appsVisiveis() {
         const q = state.query.trim().toLowerCase();
         if (q) {
-            // Com busca ativa, ignora a categoria selecionada e varre o catalogo inteiro.
-            return app.name.toLowerCase().includes(q) ||
+            return APPS.filter((app) => app.name.toLowerCase().includes(q) ||
                 app.desc.toLowerCase().includes(q) ||
-                app.id.toLowerCase().includes(q);
+                app.id.toLowerCase().includes(q));
         }
-        return state.category === "all" || app.category === state.category;
+        return appsDaCategoria(state.category);
     }
 
     // Icone que nao carregar vira as iniciais do app, sem quebrar o card.
@@ -583,7 +584,7 @@
     }
 
     function renderGrid() {
-        const filtered = APPS.filter(matchesFilter);
+        const filtered = appsVisiveis();
         el.grid.innerHTML = "";
         el.emptyState.hidden = filtered.length !== 0;
         const termo = state.query.trim();

@@ -34,7 +34,7 @@ function jsonLd(obj) {
 
 function carregarCatalogo(arquivo) {
     const fonte = fs.readFileSync(arquivo, "utf8");
-    return new Function(`${fonte}\n;return { APPS, CATEGORIES, PACKS, DESTAQUES, slugDoApp, enderecoDe, tituloDe };`)();
+    return new Function(`${fonte}\n;return { APPS, CATEGORIES, PACKS, DESTAQUES, ESSENCIAIS, appsDaCategoria, slugDoApp, enderecoDe, tituloDe };`)();
 }
 
 function nomeArquivoIcone(app) {
@@ -140,7 +140,7 @@ function paginaSpa(indexHtml, cat, tipo, item) {
         descricao = `Pacotes prontos de programas para o Windows: ${cat.PACKS.map((p) => p.label).join(", ")}. Instale cada pacote de uma vez, grátis e sem cadastro.`;
         trilha = [["Início", "/"], ["Pacotes", url]];
     } else {
-        apps = item.key === "all" ? cat.APPS : cat.APPS.filter((a) => a.category === item.key);
+        apps = cat.appsDaCategoria(item.key);
         descricao = item.key === "all"
             ? `Os ${apps.length} programas do WinGet Toolkit, testados no Windows 11. Marque os que quiser e instale tudo de uma vez pelo winget.`
             : `${apps.length} programas de ${item.label.toLowerCase()} para instalar no Windows de uma vez: ${nomesResumidos(apps)}. Grátis e sem cadastro.`;
