@@ -86,7 +86,7 @@ test("integracao: a home monta packs, destaques e categorias", SE_TEM_JSDOM, () 
         "poucos destaques renderizados");
     // Ordem da home: destaques -> pacotes; sem a secao de categorias (as abas ja fazem isso).
     const secoes = [...d.querySelectorAll("#homeView .home-section h2")].map((h) => h.textContent);
-    assert.deepEqual(secoes, ["Mais usados", "Pacotes prontos"]);
+    assert.deepEqual(secoes, ["Recomendados", "Pacotes prontos"]);
     assert.equal(d.getElementById("categoryChips"), null, "secao de categorias voltou para a home");
 
     // Pacote lista no maximo 5 apps e indica o resto com "+N mais".
@@ -218,7 +218,7 @@ test("integracao: tela de instalacao troca de formato pelas abas", SE_TEM_JSDOM,
     assert.equal(pane("json").hidden, false);
     assert.equal(pane("bat").hidden, true);
     assert.ok(JSON.parse(d.getElementById("jsonOutput").value).Sources.length > 0, "JSON vazio na aba");
-    assert.match(d.getElementById("selAppsTitle").textContent, /Apps selecionados \(\d+\)/);
+    assert.match(d.getElementById("selAppsTitle").textContent, /Programas selecionados \(\d+\)/);
 });
 
 test("integracao: remover o ultimo app na tela de instalacao volta para a home", SE_TEM_JSDOM, () => {

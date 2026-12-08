@@ -181,7 +181,7 @@ const PACKS = [
     },
     {
         key: "gaming",
-        label: "Gaming",
+        label: "Jogos",
         desc: "Lojas de jogos, captura de tela e comunicação por voz.",
         icon: "film",
         apps: [

@@ -66,6 +66,8 @@
         iconSun: document.querySelector(".icon-sun"),
         iconMoon: document.querySelector(".icon-moon"),
         emptyState: document.getElementById("emptyState"),
+        emptyMsg: document.getElementById("emptyMsg"),
+        emptyLimpar: document.getElementById("emptyLimpar"),
         packsView: document.getElementById("packsView"),
         packsViewGrid: document.getElementById("packsViewGrid"),
         packDetail: document.getElementById("packDetail"),
@@ -249,7 +251,7 @@
                 ${resto > 0 ? `<span class="pack-more">+${resto} mais</span>` : ""}
                 <div class="pack-foot">
                     <span class="pack-count">${apps.length} apps</span>
-                    <button class="btn btn-sm" type="button">${todosMarcados ? "Remover" : "Adicionar"}</button>
+                    <button class="btn btn-sm" type="button">${todosMarcados ? "Remover da seleção" : "Adicionar à seleção"}</button>
                 </div>
             `;
 
@@ -495,6 +497,8 @@
         const filtered = APPS.filter(matchesFilter);
         el.grid.innerHTML = "";
         el.emptyState.hidden = filtered.length !== 0;
+        const termo = state.query.trim();
+        el.emptyMsg.textContent = termo ? `Nada encontrado para “${termo}”.` : "Nada encontrado.";
         filtered.forEach((app) => el.grid.appendChild(criarCardApp(app)));
     }
 
@@ -671,7 +675,7 @@
         el.scriptOutput.value = buildScript();
         el.jsonOutput.value = buildWingetImport();
         const escolhidos = appsSelecionados();
-        el.selAppsTitle.textContent = `Apps selecionados (${escolhidos.length})`;
+        el.selAppsTitle.textContent = `Programas selecionados (${escolhidos.length})`;
         el.selApps.innerHTML = "";
         escolhidos.forEach((app) => {
             const card = document.createElement("div");
@@ -868,6 +872,14 @@
         });
         el.clearBtn.addEventListener("click", clearSelection);
         el.clearSelBtn.addEventListener("click", clearSelection);
+        // Busca sem resultado: limpa o termo e volta para a categoria atual.
+        el.emptyLimpar.addEventListener("click", () => {
+            state.query = "";
+            el.search.value = "";
+            renderTabs();
+            renderVista();
+            el.search.focus();
+        });
         el.tabs.addEventListener("scroll", marcarAbasCortadas, { passive: true });
         window.addEventListener("resize", marcarAbasCortadas);
 

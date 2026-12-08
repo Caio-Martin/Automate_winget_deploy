@@ -152,7 +152,7 @@ header.topbar {
     50% { opacity: 0; }
 }
 
-.brand h1 {
+.brand .brand-name {
     font-size: 17px;
     font-weight: 800;
     letter-spacing: -0.2px;
@@ -160,7 +160,7 @@ header.topbar {
     color: var(--header-text);
 }
 
-.brand p {
+.brand p:not(.brand-name) {
     margin: 2px 0 0;
     font-size: 12px;
     color: var(--header-muted);
@@ -483,6 +483,18 @@ main {
     font-weight: 600;
 }
 
+.empty-state p { margin: 0 0 6px; }
+.empty-state #emptyMsg { color: var(--text); font-size: 16px; }
+.empty-state .btn { margin-top: 12px; }
+
+/* Foco de teclado visivel em tudo que e clicavel (o contorno padrao de 1 px
+   sumia no tema escuro). So aparece com teclado, nao com clique. */
+:where(button, a, [role="tab"], [tabindex]):focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
 /* Botao ✕ de remover app (lista da tela de instalacao). */
 .sel-tray-x {
     flex: 0 0 auto;
@@ -742,7 +754,7 @@ main {
     margin-bottom: 22px;
 }
 
-.hero h2 {
+.hero h1 {
     margin: 0 0 4px;
     font-size: 22px;
     font-weight: 800;
@@ -1020,6 +1032,9 @@ footer.site-footer {
 
 .footer-col a:hover, .footer-copy a:hover { color: var(--accent); }
 
+/* Alvo de toque de pelo menos 24 px (WCAG 2.5.8) nos links soltos do rodape. */
+.footer-col li a { display: inline-flex; align-items: center; min-height: 28px; }
+
 /* Faixa de direitos: destaque proprio no fim da pagina, texto centralizado. */
 .footer-bottom {
     background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, black), color-mix(in srgb, var(--accent) 70%, black));
@@ -1056,8 +1071,7 @@ footer.site-footer {
 
 /* Telas bem estreitas: compacta o cabecalho. */
 @media (max-width: 430px) {
-    .brand p { display: none; }
-    .brand h1 { font-size: 17px; }
+    .brand .brand-name { font-size: 17px; }
     /* Sem o subtitulo o bloco de texto encolhe; o logo e o brilho acompanham. */
     .brand-logo {
         height: 48px;
