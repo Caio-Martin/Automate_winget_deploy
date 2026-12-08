@@ -2,7 +2,7 @@
 # Compila o instalador .exe (stub/) para Windows com icone e dados de versao.
 #
 # 1. Confere se stub/catalogo.go esta em dia com src/js/apps.js.
-# 2. go-winres grava no .syso: icone do logo, versao do package.json, nome do
+# 2. go-winres grava no .syso: manifesto de interface, icone do logo, versao do package.json, nome do
 #    produto, descricao e copyright (aparecem em Propriedades > Detalhes).
 #    Executavel sem esses dados parece mais suspeito para antivirus.
 # 3. go build -> src/assets/bin/winget-toolkit-stub.exe
@@ -22,7 +22,7 @@ rm -f rsrc_windows_*.syso
 go run github.com/tc-hib/go-winres@v0.3.3 simply \
   --arch amd64 \
   --icon ../src/assets/brand/icon-256.png \
-  --manifest cli \
+  --manifest gui \
   --product-name "WinGet Toolkit" \
   --file-description "WinGet Toolkit: instalador de aplicativos via winget" \
   --copyright "© $ANO Caio Martin do Nascimento. Licença MIT." \
@@ -30,7 +30,9 @@ go run github.com/tc-hib/go-winres@v0.3.3 simply \
   --product-version "$VERSAO.0" \
   --file-version "$VERSAO.0"
 
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" \
+# -H=windowsgui: app de janela (sem console). O manifesto "gui" liga os
+# controles comuns v6 do Windows, de onde vem a janela de progresso.
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H=windowsgui" \
   -o ../src/assets/bin/winget-toolkit-stub.exe .
 rm -f rsrc_windows_*.syso
 ls -l ../src/assets/bin/winget-toolkit-stub.exe
