@@ -66,6 +66,7 @@ jobs:
           );
 
           const icone = (id) => "src/assets/apps/" + id.replace(/[^a-zA-Z0-9]/g, "-") + ".png";
+          const iconeWeb = (id) => "src/assets/icones/" + id.replace(/[^a-zA-Z0-9]/g, "-") + ".webp";
           const chaves = new Set(CATEGORIES.map((c) => c.key));
           const erros = [];
 
@@ -80,6 +81,7 @@ jobs:
 
           APPS.forEach((a) => {
               if (!fs.existsSync(icone(a.id))) erros.push(`icone faltando: ${icone(a.id)}`);
+              if (!fs.existsSync(iconeWeb(a.id))) erros.push(`icone WebP faltando (rode scripts/icones.py): ${iconeWeb(a.id)}`);
               if (!chaves.has(a.category) || a.category === "all") erros.push(`categoria invalida em ${a.id}: ${a.category}`);
               if (!a.name || !a.desc) erros.push(`nome ou descricao vazios em ${a.id}`);
               if (!ID_VALIDO.test(a.id)) erros.push(`id fora do formato do winget: ${JSON.stringify(a.id)}`);
@@ -113,22 +115,19 @@ jobs:
       - name: Montar o site
         run: |
           mkdir -p _site
-          cp index.html robots.txt favicon.ico _site/
+          cp index.html robots.txt favicon.ico site.webmanifest _site/
           cp -r src _site/
 
       # sitemap.xml (data do commit) + lista estatica dos apps no HTML.
       - name: Gerar SEO (sitemap e catalogo estatico)
         run: node scripts/seo.js _site "$(git log -1 --format=%cs)"
 
-      # Os icones do site publicado vem do CDN apontando para a main. Trocar
-      # "@main" pelo SHA do commit faz cada deploy ter sua propria URL, entao o
-      # cache do jsDelivr nunca devolve a imagem de uma versao anterior.
-      - name: Fixar os icones no commit publicado
-        run: |
-          sed -i "s|@main/src/assets/apps/|@${GITHUB_SHA}/src/assets/apps/|g" _site/src/js/app.js
-          grep -q "@${GITHUB_SHA}/src/assets/apps/" _site/src/js/app.js \
-            || { echo "A URL base dos icones mudou em app.js e o sed nao casa mais. Ajuste este passo."; exit 1; }
-          echo "Icones fixados em ${GITHUB_SHA}"
+      # Versiona CSS, JS e icones com o commit (?v=<sha>) e pre-renderiza as
+      # abas e a home no index.html. A versao impede que a Cloudflare sirva o
+      # index.html novo com o app.js antigo (a home ja abriu vazia por isso);
+      # o pre-render tira o "pulo" da pagina ao carregar.
+      - name: Versionar arquivos e pre-renderizar a home
+        run: node scripts/publicar.js _site "${GITHUB_SHA}"
 
       - uses: actions/configure-pages@v5
         with:
@@ -148,3 +147,30 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Confere o site no ar depois de publicar: o index.html servido pela
+  # Cloudflare precisa apontar para os arquivos deste commit, e esses arquivos
+  # precisam ser os deste commit. O cache de HTML da Cloudflare dura ate 10 min,
+  # entao tenta por ate 20 min antes de acusar falha.
+  conferir:
+    name: Conferir o site no ar
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: index.html e app.js da versao publicada
+        run: |
+          V="${GITHUB_SHA:0:12}"
+          URL="https://winget.caiomartin.dev"
+          for i in $(seq 1 40); do
+            if curl -fsS "$URL/" | grep -q "src/js/app.js?v=$V"; then
+              curl -fsS "$URL/src/js/app.js?v=$V" | grep -q "const VERSAO = \"$V\";" \
+                || { echo "app.js?v=$V no ar nao e desta versao"; exit 1; }
+              curl -fsS -o /dev/null "$URL/src/assets/icones/Google-Chrome.webp?v=$V" \
+                || { echo "icone WebP nao encontrado no ar"; exit 1; }
+              echo "Site no ar com a versao $V (tentativa $i)"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "Depois de 20 min o site ainda nao serve a versao $V"
+          exit 1

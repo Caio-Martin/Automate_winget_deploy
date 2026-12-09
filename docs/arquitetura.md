@@ -47,9 +47,9 @@ Tudo o que o usuário baixa é gerado no navegador.
   selos e ações, apps em grade de 4 colunas (2 até 1100 px, 1 até 560 px).
 - **Barra do rodapé** (`#actionBar`): fixa embaixo, só com algum app marcado e fora da tela de
   instalação; tem a quantidade, Limpar seleção e Gerar script (acesso à tela de download).
-- **Ícones dos apps**: locais (`src/assets/apps/`) ao abrir em `localhost`; no site publicado vêm do
-  jsDelivr fixados no commit do deploy, com o arquivo local como reserva e as iniciais do nome como
-  último recurso.
+- **Ícones dos apps**: WebP de 96 px em `src/assets/icones/`, servidos pelo próprio site e gerados
+  por `scripts/icones.py` a partir dos PNG originais em `src/assets/apps/`. Se um ícone não carregar,
+  o card mostra as iniciais do nome. No deploy as URLs recebem `?v=<commit>`.
 
 ## Geração dos formatos
 
@@ -134,7 +134,7 @@ e diz isso abaixo do título. A ordem fica em `DESTAQUES`, em `src/js/apps.js`.
 ## Segurança
 
 - **CSP** na meta tag (o GitHub Pages não permite cabeçalhos próprios):
-  `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://cdn.jsdelivr.net data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'`.
+  `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'`.
   `connect-src 'self'` existe só para buscar o stub do `.exe`, e um teste garante que continua assim.
 - Nenhum script ou estilo inline. A fonte Nunito é servida pelo próprio site.
 - O JSON-LD (`application/ld+json`) é bloco de dados, não código, e a CSP não o bloqueia.
@@ -149,13 +149,19 @@ e diz isso abaixo do título. A ordem fica em `DESTAQUES`, em `src/js/apps.js`.
 - No deploy, `scripts/seo.js` gera o `sitemap.xml` com a data do commit e substitui o marcador
   `<!-- SEO:CATALOGO -->` por uma lista estática dos apps dentro de `<noscript>`, para o buscador
   ler os nomes sem depender do JavaScript.
+- Em seguida, `scripts/publicar.js`:
+  - **versiona os arquivos**: `style.css`, `apps.js`, `app.js` e os ícones passam a ser pedidos com
+    `?v=<commit>`. Antes disso, a Cloudflare (cache de 4 h) entregou o `index.html` novo com o
+    `app.js` antigo e a home abriu vazia;
+  - **pré-renderiza** as abas, "Mais usados" e "Pacotes prontos" dentro do `index.html`. A primeira
+    pintura já sai com o tamanho final e a página não "pula" (CLS caiu de 0,78 para menos de 0,05).
 
 ## Publicação
 
 | Workflow | Quando | O que faz |
 |---|---|---|
 | `testes.yml` | Todo push e PR | Testes JS, testes Go e compilação do stub |
-| `deploy-pages.yml` | Push na `main` | Testes, validação do catálogo, compilação do stub, `seo.js`, fixa os ícones no commit e publica no Pages |
+| `deploy-pages.yml` | Push na `main` | Testes, validação do catálogo, compilação do stub, `seo.js`, `publicar.js` (versão nos arquivos e home pré-renderizada) e publica no Pages |
 
 O domínio `winget.caiomartin.dev` é um CNAME para `caio-martin.github.io`, com proxy da Cloudflare,
 SSL Full (strict) e HTTPS obrigatório.
