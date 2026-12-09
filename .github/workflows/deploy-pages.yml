@@ -133,6 +133,13 @@ jobs:
           cp index.html robots.txt favicon.ico site.webmanifest _site/
           cp -r src _site/
 
+      # Indice do catalogo completo do winget (busca alem da lista testada),
+      # tirado do mesmo indice que o winget baixa. Sem ele a busca so mostra a
+      # lista testada; nao derruba a publicacao.
+      - name: Gerar o indice do catalogo completo do winget
+        continue-on-error: true
+        run: python3 scripts/indice-winget.py _site/src/dados/winget-indice.json
+
       # sitemap.xml (data do commit) + lista estatica dos apps no HTML.
       - name: Gerar SEO (sitemap e catalogo estatico)
         run: node scripts/seo.js _site "$(git log -1 --format=%cs)"
