@@ -51,6 +51,20 @@ jobs:
           npm run test:stub
           npm run build:stub
           test -s src/assets/bin/winget-toolkit-stub.exe
+          sha256sum src/assets/bin/winget-toolkit-stub.exe
+
+      # Manda o .exe desta versao ao VirusTotal, para o site linkar a analise
+      # ao lado do SHA-256. So roda com o segredo VT_API_KEY configurado; sem
+      # ele o site mostra so o hash. Falha do VirusTotal nao barra o deploy.
+      - name: Enviar o .exe ao VirusTotal
+        continue-on-error: true
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: |
+          if [ -z "$VT_API_KEY" ]; then echo "sem VT_API_KEY: o site publica so o SHA-256"; exit 0; fi
+          curl -fsS -X POST https://www.virustotal.com/api/v3/files \
+            -H "x-apikey: $VT_API_KEY" -F file=@src/assets/bin/winget-toolkit-stub.exe > /dev/null
+          echo "VT_ENVIADO=1" >> "$GITHUB_ENV"
 
       # O site nao tem build, entao um app sem o .png correspondente so
       # apareceria como card quebrado depois de publicado. Este passo derruba
@@ -70,10 +84,11 @@ jobs:
           const chaves = new Set(CATEGORIES.map((c) => c.key));
           const erros = [];
 
-          // Um Package Identifier do winget so tem letras, numeros, . + _ e -.
-          // Qualquer outra coisa (aspas, cifrao, acento grave, sinal de maior)
-          // seria dado hostil tentando sair da string PowerShell ou do HTML.
-          const ID_VALIDO = /^[A-Za-z0-9][A-Za-z0-9.+_-]*$/;
+          // Um Package Identifier do winget so tem letras (inclusive acentuadas:
+          // ReceitaFederaldoBrasil.SpedContábil), numeros, . + _ e -. Qualquer
+          // outra coisa (aspas, cifrao, acento grave, sinal de maior) seria dado
+          // hostil tentando sair da string PowerShell ou do HTML.
+          const ID_VALIDO = /^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$/u;
           const PERIGOSO = /[<>"'`$\\\r\n]/;
 
           const ids = APPS.map((a) => a.id);
@@ -167,6 +182,13 @@ jobs:
                 || { echo "app.js?v=$V no ar nao e desta versao"; exit 1; }
               curl -fsS -o /dev/null "$URL/src/assets/icones/Google-Chrome.webp?v=$V" \
                 || { echo "icone WebP nao encontrado no ar"; exit 1; }
+              # paginas geradas no build: programa, pacote, categoria e a 404 propria
+              for p in apps/google-chrome/ pacotes/ pacotes/essencial-de-dev/ categorias/navegadores/; do
+                curl -fsS "$URL/$p" | grep -q "<link rel=\"canonical\" href=\"$URL/$p\"" \
+                  || { echo "pagina $p ausente ou com canonical errada"; exit 1; }
+              done
+              curl -sS "$URL/nao-existe-$V/" | grep -q "Página não encontrada" \
+                || { echo "404 propria nao esta no ar"; exit 1; }
               echo "Site no ar com a versao $V (tentativa $i)"
               exit 0
             fi

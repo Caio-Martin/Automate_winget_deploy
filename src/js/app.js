@@ -10,7 +10,7 @@
     // publicado (scripts/publicar.js): cada versao tem URL propria e nenhum
     // cache (Cloudflare ou navegador) devolve um arquivo de outra versao.
     const VERSAO = "dev";
-    const ICON_BASE = "src/assets/icones/";
+    const ICON_BASE = "/src/assets/icones/";
 
     function urlIcone(app) {
         return ICON_BASE + cssSafe(app.id) + ".webp" + (VERSAO === "dev" ? "" : "?v=" + VERSAO);
@@ -25,6 +25,7 @@
         chat: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>',
         film: '<rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line>',
         pack: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line>',
+        doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line>',
         grid: '<rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>',
     };
 
@@ -38,6 +39,7 @@
         category: "home",
         query: "",
         pack: null, // chave do pacote aberto (pagina do pacote) ou null
+        modo: "instalar", // ou "atualizar" (winget upgrade)
     };
 
     const el = {
@@ -66,6 +68,11 @@
         iconSun: document.querySelector(".icon-sun"),
         iconMoon: document.querySelector(".icon-moon"),
         emptyState: document.getElementById("emptyState"),
+        gridHead: document.getElementById("gridHead"),
+        gridTitle: document.getElementById("gridTitle"),
+        gridSub: document.getElementById("gridSub"),
+        emptyMsg: document.getElementById("emptyMsg"),
+        emptyLimpar: document.getElementById("emptyLimpar"),
         packsView: document.getElementById("packsView"),
         packsViewGrid: document.getElementById("packsViewGrid"),
         packDetail: document.getElementById("packDetail"),
@@ -84,6 +91,14 @@
         selApps: document.getElementById("selApps"),
         selAppsTitle: document.getElementById("selAppsTitle"),
         addMoreBtn: document.getElementById("addMoreBtn"),
+        modoToggle: document.getElementById("modoToggle"),
+        opcoesAtualizar: document.getElementById("opcoesAtualizar"),
+        tudoToggle: document.getElementById("tudoToggle"),
+        agendarToggle: document.getElementById("agendarToggle"),
+        cmdOutput: document.getElementById("cmdOutput"),
+        copyCmdBtn: document.getElementById("copyCmdBtn"),
+        shareBtn: document.getElementById("shareBtn"),
+        panelTitle: document.getElementById("panelTitle"),
     };
 
     const CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -146,17 +161,72 @@
         const abas = [{ key: "home", label: "Início", icon: "home" }, ...semTodos,
                       { key: "packs", label: "Pacotes", icon: "pack" }, ...todos];
         abas.forEach((cat) => {
-            const btn = document.createElement("button");
-            btn.className = "tab" + (!searching && cat.key === state.category ? " active" : "");
-            btn.type = "button";
+            // Link de verdade (o buscador segue), mas o clique navega sem recarregar.
+            // Com um pacote aberto, a aba ativa e "Pacotes".
+            const tipo = cat.key === "home" ? "home" : cat.key === "packs" ? "pacotes" : "categoria";
+            const ativa = !searching && (state.pack ? cat.key === "packs" : cat.key === state.category);
+            const btn = document.createElement("a");
+            btn.className = "tab" + (ativa ? " active" : "");
+            btn.href = enderecoDe(tipo, cat);
             btn.dataset.cat = cat.key;
             btn.innerHTML = `${tabIconSvg(cat.icon)}<span>${escapeHtml(cat.label)}</span>`;
-            btn.addEventListener("click", () => {
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
                 irPara(cat.key);
             });
             el.tabs.appendChild(btn);
         });
         marcarAbasCortadas();
+    }
+
+    // --- Enderecos ---------------------------------------------------------------
+    // Cada categoria e pacote tem endereco proprio (/categorias/<slug>/,
+    // /pacotes/<slug>/), que o deploy gera como pagina estatica
+    // (scripts/paginas.js). Dentro do site a navegacao so troca o endereco
+    // (history.pushState): o "voltar" do navegador volta para a tela anterior
+    // em vez de sair do site, e o endereco pode ser compartilhado.
+    function rotaDoEndereco(caminho) {
+        const c = caminho.replace(/\/index\.html$/, "/");
+        if (/^\/pacotes\/?$/.test(c)) return { category: "packs", pack: null };
+        const m = c.match(/^\/(categorias|pacotes)\/([a-z0-9-]+)\/?$/);
+        if (m && m[1] === "categorias") {
+            const cat = CATEGORIES.find((x) => x.slug === m[2]);
+            if (cat) return { category: cat.key, pack: null };
+        }
+        if (m && m[1] === "pacotes") {
+            const p = PACKS.find((x) => x.slug === m[2]);
+            if (p) return { category: "packs", pack: p.key };
+        }
+        return { category: "home", pack: null };
+    }
+
+    function paginaDoEstado() {
+        const p = pacoteAberto();
+        if (p) return ["pacote", p];
+        if (state.category === "packs") return ["pacotes", null];
+        const cat = CATEGORIES.find((c) => c.key === state.category);
+        return cat ? ["categoria", cat] : ["home", null];
+    }
+
+    function registrarEndereco() {
+        const [tipo, item] = paginaDoEstado();
+        document.title = tituloDe(tipo, item);
+        const url = enderecoDe(tipo, item);
+        if (location.pathname !== url) {
+            try { history.pushState({ interno: true }, "", url); } catch { /* file:// */ }
+        }
+    }
+
+    function aplicarRota(r) {
+        state.category = r.category;
+        state.pack = r.pack;
+        state.query = "";
+        el.search.value = "";
+        el.panel.hidden = true;
+        document.title = tituloDe(...paginaDoEstado());
+        renderTabs();
+        renderVista();
+        updateCount();
     }
 
     function marcarAbasCortadas() {
@@ -172,6 +242,8 @@
         el.panel.hidden = true;
         renderTabs();
         renderVista();
+        updateCount();
+        registrarEndereco();
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -186,6 +258,7 @@
         el.packsView.hidden = !nosPacotes;
         el.packDetail.hidden = !noPacote;
         el.grid.hidden = naHome || nosPacotes || noPacote;
+        el.gridHead.hidden = el.grid.hidden;
         if (noPacote) {
             el.emptyState.hidden = true;
             renderPacoteAberto();
@@ -234,6 +307,9 @@
             const apps = appsPorId(pack.apps);
             const todosMarcados = apps.length > 0 && apps.every((a) => state.selected.has(a.id));
             const resto = apps.length - PACK_PREVIA;
+            // Na home o card fica sob o h2 "Pacotes prontos" (h3); na aba
+            // Pacotes, logo abaixo do h1 da tela (h2).
+            const hN = alvo === el.packsViewGrid ? "h2" : "h3";
 
             const card = document.createElement("article");
             card.className = "pack-card" + (todosMarcados ? " selected" : "");
@@ -242,14 +318,14 @@
             card.innerHTML = `
                 <div class="pack-head">
                     ${tabIconSvg(pack.icon)}
-                    <h3>${escapeHtml(pack.label)}</h3>
+                    <${hN} class="pack-titulo"><a href="${enderecoDe("pacote", pack)}">${escapeHtml(pack.label)}</a></${hN}>
                 </div>
                 <p class="pack-desc">${escapeHtml(pack.desc)}</p>
                 <ul class="pack-list"></ul>
                 ${resto > 0 ? `<span class="pack-more">+${resto} mais</span>` : ""}
                 <div class="pack-foot">
-                    <span class="pack-count">${apps.length} apps</span>
-                    <button class="btn btn-sm" type="button">${todosMarcados ? "Remover" : "Adicionar"}</button>
+                    <span class="pack-count">${apps.length} programas</span>
+                    <button class="btn btn-sm" type="button">${todosMarcados ? "Remover da seleção" : "Adicionar à seleção"}</button>
                 </div>
             `;
 
@@ -267,8 +343,11 @@
                 e.stopPropagation();
                 marcarPacote(apps, !todosMarcados);
             });
-            // Clicar no resto do card abre a pagina do pacote.
-            card.addEventListener("click", () => abrirPacote(pack.key));
+            // Clicar no resto do card (ou no titulo, que e link) abre o pacote.
+            card.addEventListener("click", (e) => {
+                e.preventDefault();
+                abrirPacote(pack.key);
+            });
 
             alvo.appendChild(card);
         });
@@ -292,14 +371,26 @@
     function abrirPacote(chave) {
         state.pack = chave;
         el.panel.hidden = true;
+        renderTabs();
         renderVista();
         updateCount();
+        registrarEndereco();
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    // "Voltar": se o pacote foi aberto de dentro do site, volta no historico
+    // (o navegador restaura a tela anterior pelo popstate); se a pessoa chegou
+    // direto no endereco do pacote, vai para a lista de pacotes.
     function fecharPacote() {
+        if (history.state && history.state.interno) {
+            history.back();
+            return;
+        }
         state.pack = null;
+        state.category = "packs";
+        renderTabs();
         renderVista();
+        registrarEndereco();
         window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -323,7 +414,7 @@
         if (!pack) return;
         const apps = appsPorId(pack.apps);
         const marcados = apps.filter((a) => state.selected.has(a.id)).length;
-        const selos = [`${apps.length} apps`];
+        const selos = [`${apps.length} programas`];
         if (marcados > 0 && marcados < apps.length) selos.push(`${marcados} na seleção`);
         if (marcados === apps.length) selos.push("Todos na seleção");
         el.packDetailBadges.innerHTML = selos
@@ -340,7 +431,7 @@
         card.innerHTML = `
             <span class="pack-app-top">
                 <span class="card-icon" aria-hidden="true"></span>
-                <span class="card-name">${escapeHtml(app.name)}</span>
+                <a class="card-name" href="${enderecoDe("app", app)}">${escapeHtml(app.name)}</a>
             </span>
             <span class="card-desc">${escapeHtml(app.desc)}</span>
             <span class="pack-app-meta">
@@ -354,11 +445,11 @@
         return card;
     }
 
-    // Fabricante a partir do Package Identifier ("Google.Chrome" -> "Google").
-    // Apps da Microsoft Store tem id opaco (ex. 9NKSQGP7F2NH), sem fabricante.
+    // Fabricante real (campo pub, conferido com "winget show" na VM de teste).
+    // Sem ele, o primeiro pedaco do ID ("Google.Chrome" -> "Google").
     function fabricante(app) {
-        if (app.source === "msstore" || !app.id.includes(".")) return "Microsoft Store";
-        return app.id.split(".")[0];
+        if (app.pub) return app.pub;
+        return app.id.includes(".") ? app.id.split(".")[0] : "";
     }
 
     // Card compacto dos destaques: icone, nome e
@@ -384,8 +475,8 @@
     // --- Selecao --------------------------------------------------------------
     // Botao redondo no canto do card: vazio (so o aro) quando livre, cheio com
     // um check quando marcado; o card ganha borda na cor de destaque. Clicar em
-    // qualquer ponto do card tambem marca, porque nao existe pagina de detalhe
-    // do app para o clique levar.
+    // qualquer ponto do card tambem marca; so o nome do app (link) leva para a
+    // pagina de detalhes dele.
     function botaoSelecao(app) {
         return `<button type="button" class="sel-check" aria-pressed="false"
                     aria-label="Selecionar ${escapeHtml(app.name)}">${CHECK_SVG}</button>`;
@@ -479,7 +570,7 @@
                 <img src="${urlIcone(app)}" alt="" width="96" height="96" loading="lazy" decoding="async" />
             </span>
             <span class="card-body">
-                <span class="card-name">${escapeHtml(app.name)}</span>
+                <a class="card-name" href="${enderecoDe("app", app)}">${escapeHtml(app.name)}</a>
                 <span class="card-pub">${escapeHtml(fabricante(app))}</span>
                 <span class="card-desc" title="${escapeHtml(app.desc)}">${escapeHtml(app.desc)}</span>
             </span>
@@ -495,6 +586,14 @@
         const filtered = APPS.filter(matchesFilter);
         el.grid.innerHTML = "";
         el.emptyState.hidden = filtered.length !== 0;
+        const termo = state.query.trim();
+        el.emptyMsg.textContent = termo ? `Nada encontrado para “${termo}”.` : "Nada encontrado.";
+        // Titulo da grade (o h1 visivel desta tela): busca ou categoria.
+        const cat = CATEGORIES.find((c) => c.key === state.category);
+        el.gridTitle.textContent = termo ? `Resultados para “${termo}”`
+            : (cat && cat.key !== "all" ? cat.label : "Todos os programas");
+        el.gridSub.textContent = filtered.length === 1 ? "1 programa" : `${filtered.length} programas`;
+        el.gridHead.hidden = filtered.length === 0;
         filtered.forEach((app) => el.grid.appendChild(criarCardApp(app)));
     }
 
@@ -532,17 +631,82 @@
         return APPS.filter((a) => state.selected.has(a.id));
     }
 
-    function buildScript() {
-        const chosen = APPS.filter((a) => state.selected.has(a.id));
-        const silent = el.silentToggle.checked;
-        // --accept-package-agreements: sem ele, pacotes com termo proprio (os
-        // da Microsoft Store, por ex.) param num prompt "[Y] Yes [N] No" no
-        // meio da instalacao. Quem escolheu o app no site ja decidiu instala-lo;
-        // o .exe faz o mesmo.
+    // Flags comuns aos scripts e ao comando. --accept-package-agreements: sem
+    // ele, pacotes com termo proprio (os da Microsoft Store, por ex.) param num
+    // prompt "[Y] Yes [N] No". Quem escolheu o app no site ja decidiu instala-lo.
+    function flagsWinget() {
         const flags = ["-e", "--accept-source-agreements", "--accept-package-agreements",
                        "--disable-interactivity"];
-        if (silent) flags.push("--silent");
-        const flagsStr = flags.join(" ");
+        if (el.silentToggle.checked) flags.push("--silent");
+        return flags;
+    }
+
+    function atualizando() {
+        return state.modo === "atualizar";
+    }
+
+    // Um comando so para colar no terminal: o winget (1.8+) aceita varios
+    // pacotes na mesma linha, como argumentos soltos (conferido na VM de teste
+    // com o winget 1.29). --id aceita um so, por isso os IDs vao sem ele.
+    // --locale vale para a linha inteira e e filtro (sem o idioma, o winget
+    // nao instala), entao os apps com instalador em portugues vao numa linha
+    // propria. "Atualizar tudo" vira "winget upgrade --all".
+    function buildComando() {
+        const verbo = atualizando() ? "upgrade" : "install";
+        if (atualizando() && atualizarTudo()) {
+            return `winget upgrade --all ${flagsWinget().filter((f) => f !== "-e").join(" ")}`;
+        }
+        const apps = appsSelecionados();
+        const linhas = [];
+        const semIdioma = apps.filter((a) => !a.locale).map((a) => a.id);
+        if (semIdioma.length) linhas.push(`winget ${verbo} ${flagsWinget().join(" ")} ${semIdioma.join(" ")}`);
+        [...new Set(apps.filter((a) => a.locale).map((a) => a.locale))].forEach((loc) => {
+            const ids = apps.filter((a) => a.locale === loc).map((a) => a.id);
+            linhas.push(`winget ${verbo} ${flagsWinget().join(" ")} --locale ${loc} ${ids.join(" ")}`);
+        });
+        return linhas.join("\n");
+    }
+
+    const TAREFA_AGENDADA = "WinGetToolkit-Atualizar";
+
+    function atualizarTudo() {
+        return Boolean(el.tudoToggle && el.tudoToggle.checked);
+    }
+
+    function agendar() {
+        return atualizando() && Boolean(el.agendarToggle && el.agendarToggle.checked);
+    }
+
+    // Rotina da tarefa agendada (modo Atualizar + "Repetir toda semana"):
+    // roda sem janela, sem perguntas, e grava um log por execucao.
+    function rotinaAgendada(chosen) {
+        const flags = flagsWinget().filter((f) => f !== "-e").join(" ");
+        const r = [];
+        r.push("$log = Join-Path $env:LOCALAPPDATA 'WinGetToolkit\\atualizacao.log'");
+        // Tudo em UTF-8: no PowerShell 5.1, ">>" grava UTF-16 e Add-Content
+        // grava ANSI, e o log misturaria as duas codificacoes.
+        r.push("function Anotar($t) { $t | Out-File -FilePath $log -Append -Encoding utf8 }");
+        // O winget escreve em UTF-8; sem console (tarefa agendada) o PowerShell
+        // 5.1 le em ANSI e o log saia com "VersÃ£o" (conferido na VM 103).
+        r.push("[Console]::OutputEncoding = [System.Text.Encoding]::UTF8");
+        r.push("Anotar (\"`n==== \" + (Get-Date -Format 'yyyy-MM-dd HH:mm') + \" ====\")");
+        if (atualizarTudo()) {
+            r.push(`Anotar (winget upgrade --all ${flags} 2>&1 | Out-String)`);
+            r.push("Anotar \"todos: codigo $LASTEXITCODE\"");
+        } else {
+            chosen.forEach((app) => {
+                const loc = app.locale ? ` --locale ${app.locale}` : "";
+                r.push(`Anotar (winget upgrade --id "${escapePs(app.id)}" --source ${app.source || "winget"} -e ${flags}${loc} 2>&1 | Out-String)`);
+                r.push(`Anotar "${escapePs(app.name)}: codigo $LASTEXITCODE"`);
+            });
+        }
+        return r;
+    }
+
+    function buildScript() {
+        const chosen = APPS.filter((a) => state.selected.has(a.id));
+        const verbo = atualizando() ? "upgrade" : "install";
+        const flagsStr = flagsWinget().join(" ");
 
         const now = new Date();
         const stamp = now.toLocaleString("pt-BR");
@@ -551,7 +715,10 @@
         lines.push("<#");
         lines.push("  Script gerado automaticamente pelo WinGet Toolkit");
         lines.push(`  Gerado em: ${stamp}`);
-        lines.push(`  Total de aplicativos: ${chosen.length}`);
+        lines.push(atualizando() && atualizarTudo()
+            ? "  Atualizacao de todos os programas que o winget conhece"
+            : `  ${atualizando() ? "Atualizacao" : "Instalacao"} de ${chosen.length} programa(s)`);
+        if (agendar()) lines.push("  Tambem agenda a mesma atualizacao toda semana (domingo, 12h).");
         lines.push("  Este script pede elevacao de Administrador sozinho, se precisar.");
         lines.push("  Para rodar o arquivo .ps1: botao direito > Executar com o PowerShell");
         lines.push("  (ou: powershell -ExecutionPolicy Bypass -File .\\win-auto.ps1).");
@@ -563,32 +730,77 @@
         lines.push("    $apps = @(");
         chosen.forEach((app) => {
             const source = app.source || "winget";
-            lines.push(`        [PSCustomObject]@{ Nome = "${escapePs(app.name)}"; Id = "${escapePs(app.id)}"; Source = "${escapePs(source)}" }`);
+            // Locale: so para quem publica instalador por idioma (ex. WinRAR).
+            const loc = app.locale ? `; Locale = "${escapePs(app.locale)}"` : "";
+            lines.push(`        [PSCustomObject]@{ Nome = "${escapePs(app.name)}"; Id = "${escapePs(app.id)}"; Source = "${escapePs(source)}"${loc} }`);
         });
         lines.push("    )");
         lines.push("");
         lines.push("    # Codigos de saida do winget (os mesmos que o .exe traduz).");
         lines.push("    $motivos = @{");
-        lines.push('        -1978335189 = "ja instalado (nenhuma versao mais nova)"');
-        lines.push('        -1978335212 = "pacote nao encontrado no winget"');
+        if (atualizando()) {
+            lines.push('        -1978335189 = "ja esta na versao mais recente"');
+            lines.push('        -1978335212 = "nao esta instalado; nada a atualizar"');
+        } else {
+            lines.push('        -1978335189 = "ja instalado (nenhuma versao mais nova)"');
+            lines.push('        -1978335212 = "pacote nao encontrado no winget"');
+        }
         lines.push('        -1978334967 = "instalado; reinicie o Windows para concluir"');
         lines.push('        -1978334975 = "outro instalador em andamento (ex. Windows Update)"');
         lines.push('        -1978334965 = "aplicativo em uso; feche-o e tente de novo"');
         lines.push('        -1978335215 = "hash do instalador nao confere"');
         lines.push("    }");
-        lines.push("    $contaComoOk = @(0, -1978335189, -1978334967)");
+        // Atualizando, "nao esta instalado" nao e falha: so nao ha o que atualizar.
+        lines.push(`    $contaComoOk = @(0, -1978335189, -1978334967${atualizando() ? ", -1978335212" : ""})`);
         lines.push("");
-        lines.push('    Write-Host "Iniciando instalacao de $($apps.Count) aplicativo(s)..." -ForegroundColor Cyan');
+        lines.push(`    Write-Host "Iniciando ${atualizando() ? "atualizacao" : "instalacao"} de $($apps.Count) programa(s)..." -ForegroundColor Cyan`);
         lines.push("    $resultado = @()");
+        if (atualizando() && atualizarTudo()) {
+            // "Atualizar tudo": um so winget upgrade --all.
+            lines.push(`    winget upgrade --all ${flagsWinget().filter((f) => f !== "-e").join(" ")}`);
+            lines.push("    $rc = $LASTEXITCODE");
+            lines.push('    $resultado += [PSCustomObject]@{ Nome = "Todos os programas"; Ok = ($contaComoOk -contains $rc); Msg = $(if ($rc -eq 0) { "atualizados" } elseif ($motivos.ContainsKey($rc)) { $motivos[$rc] } else { "falhou (codigo $rc)" }) }');
+            lines.push("    $apps = @()");
+        }
         lines.push("    foreach ($app in $apps) {");
-        lines.push('        Write-Host "`n>> Instalando $($app.Nome) ($($app.Id))..." -ForegroundColor Yellow');
-        lines.push(`        winget install --id $($app.Id) --source $($app.Source) ${flagsStr}`);
+        lines.push(`        Write-Host "\`n>> ${atualizando() ? "Atualizando" : "Instalando"} $($app.Nome) ($($app.Id))..." -ForegroundColor Yellow`);
+        lines.push("        $idioma = @(); if ($app.Locale) { $idioma = @(\"--locale\", $app.Locale) }");
+        lines.push(`        winget ${verbo} --id $($app.Id) --source $($app.Source) ${flagsStr} @idioma`);
         lines.push("        $rc = $LASTEXITCODE");
-        lines.push('        if ($rc -eq 0) { $msg = "instalado" }');
+        lines.push(`        if ($rc -eq 0) { $msg = "${atualizando() ? "atualizado" : "instalado"}" }`);
         lines.push("        elseif ($motivos.ContainsKey($rc)) { $msg = $motivos[$rc] }");
         lines.push('        else { $msg = "falhou (codigo $rc)" }');
         lines.push("        $resultado += [PSCustomObject]@{ Nome = $app.Nome; Ok = ($contaComoOk -contains $rc); Msg = $msg }");
         lines.push("    }");
+        lines.push("");
+        if (agendar()) {
+            // Tarefa agendada do proprio usuario, elevada, toda semana. A rotina
+            // vai num arquivo .ps1 (UTF-8 com BOM) em %LOCALAPPDATA%\WinGetToolkit,
+            // e cada execucao grava em atualizacao.log na mesma pasta.
+            lines.push("");
+            lines.push("    # Agendamento semanal (Atualizar + Repetir toda semana)");
+            lines.push('    $pasta = Join-Path $env:LOCALAPPDATA "WinGetToolkit"');
+            lines.push("    New-Item -ItemType Directory -Force $pasta | Out-Null");
+            lines.push('    $rotina = Join-Path $pasta "atualizar.ps1"');
+            lines.push("    $conteudo = @'");
+            rotinaAgendada(chosen).forEach((l) => lines.push(l));
+            lines.push("'@");
+            lines.push("    Set-Content -Path $rotina -Value $conteudo -Encoding UTF8");
+            lines.push("    try {");
+            lines.push('        $acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument ("-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"" + $rotina + "`"")');
+            // Comeca no PROXIMO domingo: com o inicio em "hoje 12h" ja passado, o
+            // StartWhenAvailable tratava como execucao perdida e a tarefa rodava
+            // na hora (na VM rodou 3 vezes logo apos o agendamento).
+            lines.push('        $domingo = (Get-Date).Date.AddDays(1); while ($domingo.DayOfWeek -ne "Sunday") { $domingo = $domingo.AddDays(1) }');
+            lines.push("        $quando = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At $domingo.AddHours(12)");
+            lines.push("        $opcoes = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 4)");
+            lines.push("        $quem = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Highest");
+            lines.push(`        Register-ScheduledTask -TaskName "${TAREFA_AGENDADA}" -Action $acao -Trigger $quando -Settings $opcoes -Principal $quem -Force | Out-Null`);
+            lines.push('        $resultado += [PSCustomObject]@{ Nome = "Agendamento semanal"; Ok = $true; Msg = "domingo 12h; log em $pasta" }');
+            lines.push("    } catch {");
+            lines.push('        $resultado += [PSCustomObject]@{ Nome = "Agendamento semanal"; Ok = $false; Msg = "nao foi possivel agendar: $($_.Exception.Message)" }');
+            lines.push("    }");
+        }
         lines.push("");
         lines.push('    Write-Host "`n==================== Resumo ====================" -ForegroundColor Cyan');
         lines.push("    foreach ($r in $resultado) {");
@@ -670,8 +882,9 @@
         }
         el.scriptOutput.value = buildScript();
         el.jsonOutput.value = buildWingetImport();
+        el.cmdOutput.value = buildComando();
         const escolhidos = appsSelecionados();
-        el.selAppsTitle.textContent = `Apps selecionados (${escolhidos.length})`;
+        el.selAppsTitle.textContent = `Programas selecionados (${escolhidos.length})`;
         el.selApps.innerHTML = "";
         escolhidos.forEach((app) => {
             const card = document.createElement("div");
@@ -690,11 +903,77 @@
         });
     }
 
+    // Instalar x Atualizar. Atualizar usa "winget upgrade" no .bat, no .ps1 e no
+    // comando. O .exe e o .json (winget import) so instalam, entao somem nesse modo.
+    function trocarModo(modo) {
+        state.modo = modo;
+        el.modoToggle.querySelectorAll("[data-modo]").forEach((b) => {
+            b.setAttribute("aria-checked", String(b.dataset.modo === modo));
+        });
+        const soInstalar = ["exe", "json"];
+        el.fmtTabs.querySelectorAll(".fmt-tab").forEach((t) => {
+            t.hidden = atualizando() && soInstalar.includes(t.dataset.fmt);
+        });
+        const ativa = el.fmtTabs.querySelector(".fmt-tab.active");
+        if (ativa && ativa.hidden) trocarFormato("bat");
+        el.panelTitle.textContent = atualizando() ? "Seu atualizador está pronto" : "Seu instalador está pronto";
+        el.downloadBtn.textContent = atualizando() ? "Baixar .bat de atualização" : "Baixar .bat";
+        el.opcoesAtualizar.hidden = !atualizando();
+        if (!el.panel.hidden) preencherPainel();
+    }
+
+    // --- Selecao compartilhavel ---------------------------------------------------
+    // A selecao vai no endereco (?apps=<codigos>), com os mesmos codigos do nome
+    // do .exe: mapa de bits dos "n" em base 32. Sem conta e sem servidor.
+    const ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";
+
+    function codificarApps(apps) {
+        const bits = [];
+        apps.forEach((a) => { bits[a.n] = 1; });
+        let codigos = "";
+        for (let i = 0; i * 5 < bits.length; i++) {
+            let v = 0;
+            for (let b = 0; b < 5; b++) if (bits[i * 5 + b]) v |= 1 << b;
+            codigos += ALFABETO_32[v];
+        }
+        return codigos;
+    }
+
+    function decodificarApps(codigos) {
+        const porN = new Map(APPS.map((a) => [a.n, a]));
+        const apps = [];
+        String(codigos).toLowerCase().split("").forEach((ch, i) => {
+            const v = ALFABETO_32.indexOf(ch);
+            if (v < 0) return;
+            for (let b = 0; b < 5; b++) {
+                if (v & (1 << b) && porN.has(i * 5 + b)) apps.push(porN.get(i * 5 + b));
+            }
+        });
+        return apps;
+    }
+
+    function linkDaSelecao() {
+        return `${location.origin}/?s=${codificarApps(appsSelecionados())}`;
+    }
+
+    async function copiarLink() {
+        const url = linkDaSelecao();
+        const rotulo = "Copiar link da seleção";
+        try {
+            await navigator.clipboard.writeText(url);
+            el.shareBtn.textContent = "Link copiado!";
+        } catch {
+            window.prompt("Copie o link:", url);
+        }
+        setTimeout(() => (el.shareBtn.textContent = rotulo), 1800);
+    }
+
     function closePanel() {
         el.panel.hidden = true;
         updateCount();
         el.copyBtn.textContent = "Copiar";
         el.copyJsonBtn.textContent = "Copiar";
+        el.copyCmdBtn.textContent = "Copiar";
         renderVista();
     }
 
@@ -746,7 +1025,7 @@
         // 1 quando algum app falhou (o pause nao altera, mas o exit /b deixa
         // explicito qual codigo sai).
         const batContent = `@echo off\r\npowershell -NoProfile -EncodedCommand ${encoded}\r\nset "RC=%ERRORLEVEL%"\r\npause\r\nexit /b %RC%\r\n`;
-        baixarArquivo(batContent, "win-auto.bat", "text/plain;charset=utf-8");
+        baixarArquivo(batContent, atualizando() ? "win-atualizar.bat" : "win-auto.bat", "text/plain;charset=utf-8");
     }
 
     // --- Formatos de download ------------------------------------------------
@@ -769,7 +1048,7 @@
     function downloadPs1() {
         // BOM UTF-8: sem ele o PowerShell 5.1 (padrao do Windows) le o arquivo
         // como ANSI e os acentos das mensagens viram lixo no console.
-        baixarArquivo("\ufeff" + el.scriptOutput.value, "win-auto.ps1",
+        baixarArquivo("\ufeff" + el.scriptOutput.value, atualizando() ? "win-atualizar.ps1" : "win-auto.ps1",
                       "text/plain;charset=utf-8");
     }
 
@@ -817,19 +1096,10 @@
     //   win-auto_<versao "1"><modo s|i><mapa de bits base 32 dos codigos "n">.exe
     // Um arquivo unico acumula reputacao no antivirus/SmartScreen e pode ser
     // assinado. Formato espelhado em stub/config.go.
-    const STUB_URL = "src/assets/bin/winget-toolkit-stub.exe";
+    const STUB_URL = "/src/assets/bin/winget-toolkit-stub.exe";
 
     function nomeExe(apps, silent) {
-        const ALFABETO = "0123456789abcdefghijklmnopqrstuv";
-        const bits = [];
-        apps.forEach((a) => { bits[a.n] = 1; });
-        let codigos = "";
-        for (let i = 0; i * 5 < bits.length; i++) {
-            let v = 0;
-            for (let b = 0; b < 5; b++) if (bits[i * 5 + b]) v |= 1 << b;
-            codigos += ALFABETO[v];
-        }
-        return `win-auto_1${silent ? "s" : "i"}${codigos}.exe`;
+        return `win-auto_1${silent ? "s" : "i"}${codificarApps(apps)}.exe`;
     }
 
     async function downloadExe() {
@@ -868,6 +1138,14 @@
         });
         el.clearBtn.addEventListener("click", clearSelection);
         el.clearSelBtn.addEventListener("click", clearSelection);
+        // Busca sem resultado: limpa o termo e volta para a categoria atual.
+        el.emptyLimpar.addEventListener("click", () => {
+            state.query = "";
+            el.search.value = "";
+            renderTabs();
+            renderVista();
+            el.search.focus();
+        });
         el.tabs.addEventListener("scroll", marcarAbasCortadas, { passive: true });
         window.addEventListener("resize", marcarAbasCortadas);
 
@@ -900,18 +1178,63 @@
         el.downloadJsonBtn.addEventListener("click", downloadWingetImport);
         el.silentToggle.addEventListener("change", () => {
             el.scriptOutput.value = buildScript();
+            el.cmdOutput.value = buildComando();
         });
+        [el.tudoToggle, el.agendarToggle].forEach((t) => t.addEventListener("change", () => {
+            if (!el.panel.hidden) preencherPainel();
+        }));
+        el.copyCmdBtn.addEventListener("click", () =>
+            copiar(el.cmdOutput.value, el.copyCmdBtn, el.cmdOutput));
+        el.shareBtn.addEventListener("click", copiarLink);
+        el.modoToggle.addEventListener("click", (e) => {
+            const b = e.target.closest("[data-modo]");
+            if (b) trocarModo(b.dataset.modo);
+        });
+        window.addEventListener("popstate", () => aplicarRota(rotaDoEndereco(location.pathname)));
         el.themeToggle.addEventListener("click", toggleTheme);
     }
 
 
+    // Parametros aceitos no endereco:
+    //   ?s=<codigos>     link de selecao compartilhada (?apps= tambem): troca a selecao e abre a
+    //                    tela de instalacao
+    //   ?q=<termo>       busca (formulario das paginas de programa e da 404)
+    //   ?instalar=1      abre a tela de instalacao (link "Gerar instalador"
+    //                    das paginas de programa)
+    function lerParametros() {
+        const p = new URLSearchParams(location.search);
+        // ?s= e o formato atual; ?apps= ficou dos primeiros links compartilhados.
+        const codigos = p.get("s") || p.get("apps");
+        const compartilhados = codigos ? decodificarApps(codigos) : [];
+        const busca = (p.get("q") || "").slice(0, 80);
+        const instalar = p.has("instalar");
+        if (p.has("s") || p.has("apps") || p.has("q") || instalar) {
+            try { history.replaceState(null, "", location.pathname); } catch { /* file:// */ }
+        }
+        return { compartilhados, busca, instalar };
+    }
+
     function init() {
         initTheme();
         if (el.anoAtual) el.anoAtual.textContent = String(new Date().getFullYear());
+        const r = rotaDoEndereco(location.pathname);
+        state.category = r.category;
+        state.pack = r.pack;
+        document.title = tituloDe(...paginaDoEstado());
+        const { compartilhados, busca, instalar } = lerParametros();
+        if (compartilhados.length) {
+            state.selected = new Set(compartilhados.map((a) => a.id));
+            saveSelection();
+        }
+        if (busca) {
+            state.query = busca;
+            el.search.value = busca;
+        }
         renderTabs();
         renderVista();
         updateCount();
         bindEvents();
+        if (compartilhados.length || (instalar && state.selected.size)) openPanel();
     }
 
     document.addEventListener("DOMContentLoaded", init);

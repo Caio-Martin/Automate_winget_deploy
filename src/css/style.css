@@ -152,7 +152,7 @@ header.topbar {
     50% { opacity: 0; }
 }
 
-.brand h1 {
+.brand .brand-name {
     font-size: 17px;
     font-weight: 800;
     letter-spacing: -0.2px;
@@ -160,7 +160,7 @@ header.topbar {
     color: var(--header-text);
 }
 
-.brand p {
+.brand p:not(.brand-name) {
     margin: 2px 0 0;
     font-size: 12px;
     color: var(--header-muted);
@@ -281,6 +281,7 @@ header.topbar {
 }
 
 .packs-view { padding-top: 28px; }
+.grid-head { padding-top: 22px; }
 .sel-apps-acoes { display: flex; gap: 14px; }
 .link-perigo { color: #e5484d; }
 
@@ -337,6 +338,7 @@ body.com-barra { padding-bottom: 76px; }
     font-size: 13px;
     font-weight: 700;
     white-space: nowrap;
+    text-decoration: none; /* as abas sao links (endereco proprio por categoria) */
     transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
 
@@ -436,6 +438,11 @@ main {
     white-space: nowrap;
 }
 
+/* Nome do app e link para a pagina de detalhes; o resto do card seleciona. */
+a.card-name { color: inherit; text-decoration: none; }
+a.card-name:hover { color: var(--accent); text-decoration: underline; }
+.pack-head .pack-titulo a { color: inherit; text-decoration: none; }
+
 .card-pub {
     font-size: 12px;
     color: var(--text-muted);
@@ -481,6 +488,18 @@ main {
     color: var(--text-muted);
     padding: 60px 20px;
     font-weight: 600;
+}
+
+.empty-state p { margin: 0 0 6px; }
+.empty-state #emptyMsg { color: var(--text); font-size: 16px; }
+.empty-state .btn { margin-top: 12px; }
+
+/* Foco de teclado visivel em tudo que e clicavel (o contorno padrao de 1 px
+   sumia no tema escuro). So aparece com teclado, nao com clique. */
+:where(button, a, [role="tab"], [tabindex]):focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 8px;
 }
 
 /* Botao ✕ de remover app (lista da tela de instalacao). */
@@ -581,6 +600,38 @@ main {
 }
 
 .fmt-tab:hover { border-color: var(--text-muted); }
+.fmt-tab[hidden] { display: none; }
+
+/* Instalar / Atualizar: controle segmentado acima dos formatos. */
+.modo-toggle {
+    display: inline-flex;
+    padding: 3px;
+    margin-bottom: 14px;
+    border-radius: 999px;
+    background: var(--surface-hover);
+    border: 1.5px solid var(--border);
+}
+
+.modo-toggle button {
+    padding: 7px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.modo-toggle button[aria-checked="true"] {
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+.cmd-output { min-height: 96px; }
+.opcoes-atualizar { display: grid; gap: 2px; margin: -6px 0 12px; }
+.hash-stub code { overflow-wrap: anywhere; font-size: 12px; }
 
 .fmt-tab.active {
     background: var(--accent);
@@ -742,7 +793,7 @@ main {
     margin-bottom: 22px;
 }
 
-.hero h2 {
+.hero h1 {
     margin: 0 0 4px;
     font-size: 22px;
     font-weight: 800;
@@ -769,7 +820,8 @@ main {
 .home-section-head { margin-bottom: 12px; }
 
 /* Titulos de secao da home. */
-.home-section-head h2 {
+.home-section-head h2,
+.home-section-head h1 {
     margin: 0 0 2px;
     font-size: 19px;
     font-weight: 800;
@@ -818,7 +870,7 @@ main {
     color: var(--accent);
 }
 
-.pack-head h3 {
+.pack-head .pack-titulo {
     margin: 0;
     font-size: 15px;
     font-weight: 800;
@@ -998,9 +1050,9 @@ footer.site-footer {
 .footer-brand strong { display: block; color: var(--text); font-size: 16px; font-weight: 900; margin-bottom: 4px; }
 .footer-brand p { margin: 0; line-height: 1.5; }
 
-.footer-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.footer-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 
-.footer-col h4 {
+.footer-col h2 {
     margin: 0 0 8px;
     color: var(--text);
     font-size: 12px;
@@ -1019,6 +1071,9 @@ footer.site-footer {
 }
 
 .footer-col a:hover, .footer-copy a:hover { color: var(--accent); }
+
+/* Alvo de toque de pelo menos 24 px (WCAG 2.5.8) nos links soltos do rodape. */
+.footer-col li a { display: inline-flex; align-items: center; min-height: 28px; }
 
 /* Faixa de direitos: destaque proprio no fim da pagina, texto centralizado. */
 .footer-bottom {
@@ -1056,8 +1111,7 @@ footer.site-footer {
 
 /* Telas bem estreitas: compacta o cabecalho. */
 @media (max-width: 430px) {
-    .brand p { display: none; }
-    .brand h1 { font-size: 17px; }
+    .brand .brand-name { font-size: 17px; }
     /* Sem o subtitulo o bloco de texto encolhe; o logo e o brilho acompanham. */
     .brand-logo {
         height: 48px;
@@ -1104,7 +1158,7 @@ footer.site-footer {
 }
 
 .pack-detail-info { min-width: 0; flex: 1 1 420px; }
-.pack-detail-info h2 { margin: 0 0 6px; font-size: 26px; font-weight: 900; color: var(--text); }
+.pack-detail-info h1 { margin: 0 0 6px; font-size: 26px; font-weight: 900; color: var(--text); }
 .pack-detail-info p { margin: 0 0 12px; max-width: 720px; color: var(--text-muted); line-height: 1.5; }
 
 .pack-badges { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1164,5 +1218,207 @@ footer.site-footer {
 
 @media (max-width: 560px) {
     .pack-detail-grid { grid-template-columns: 1fr; }
-    .pack-detail-info h2 { font-size: 22px; }
+    .pack-detail-info h1 { font-size: 22px; }
 }
+
+/* ==========================================================================
+   Perguntas frequentes (tela inicial)
+   ========================================================================== */
+.faq-item {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    padding: 0 16px;
+}
+
+.faq-item summary {
+    cursor: pointer;
+    padding: 14px 0;
+    font-weight: 800;
+    font-size: 14.5px;
+    list-style-position: outside;
+}
+
+.faq-item p {
+    margin: 0 0 14px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+/* ==========================================================================
+   Paginas de programa e 404 (geradas no deploy por scripts/paginas.js)
+   ========================================================================== */
+a.brand { color: inherit; text-decoration: none; }
+form.search-box { margin: 0; }
+
+.app-page {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 18px 24px 48px;
+}
+
+.migalhas {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+}
+
+.migalhas a { color: var(--text-muted); font-weight: 700; text-decoration: none; }
+.migalhas a:hover { color: var(--accent); text-decoration: underline; }
+
+.app-hero {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 22px;
+}
+
+.app-hero-icon { width: 72px; height: 72px; flex: 0 0 72px; }
+.app-hero-info { flex: 1 1 260px; min-width: 0; }
+.app-hero-info h1 { margin: 0 0 2px; font-size: 26px; font-weight: 800; line-height: 1.2; }
+.app-pub { margin: 0 0 6px; color: var(--text-muted); font-weight: 700; font-size: 14px; }
+.app-desc { margin: 0; font-size: 15px; }
+.app-hero-acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+.app-hero-acoes .btn { text-decoration: none; }
+
+.app-secao { margin-bottom: 26px; }
+.app-secao h2 { font-size: 18px; font-weight: 800; margin: 0 0 6px; }
+.app-secao-sub { margin: 0 0 12px; color: var(--text-muted); font-size: 14px; }
+
+.cmd-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--header-bg);
+    color: var(--header-text);
+    border-radius: 12px;
+    padding: 10px 12px 10px 16px;
+    margin-bottom: 8px;
+}
+
+.cmd-rotulo {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--header-muted);
+    min-width: 66px;
+}
+
+.cmd-box code {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 4px 0;
+}
+
+.app-dados {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    margin: 0 0 10px;
+}
+
+.app-dados div {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.app-dados dt { font-size: 12px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; }
+.app-dados dd { margin: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.app-dados a, .app-links a, .link-forte { color: var(--accent); font-weight: 800; text-decoration: none; }
+.app-dados a:hover, .app-links a:hover, .link-forte:hover { text-decoration: underline; }
+.app-dado-nota { color: var(--text-muted); font-size: 12.5px; font-weight: 600; }
+
+.app-links { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.app-links li {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 14px;
+}
+.app-links li span { color: var(--text-muted); font-size: 12.5px; margin-left: 4px; }
+
+.app-vizinhos {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+}
+
+.app-vizinhos a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.app-vizinhos a:hover { border-color: var(--accent); }
+.app-vizinhos .card-icon { width: 36px; height: 36px; flex: 0 0 36px; }
+
+.pagina-404 { text-align: center; padding-top: 48px; }
+.pagina-404 h1 { font-size: 28px; margin: 0 0 8px; }
+.pagina-404 p { color: var(--text-muted); margin: 0 0 20px; }
+.pagina-404 .app-links { justify-content: center; margin-top: 22px; }
+
+.busca-404 { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.busca-404 input {
+    flex: 0 1 340px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+}
+
+@media (max-width: 600px) {
+    .app-page { padding: 14px 16px 40px; }
+    .app-hero-info h1 { font-size: 22px; }
+    .app-hero-acoes { width: 100%; }
+    .app-hero-acoes .btn { flex: 1 1 auto; justify-content: center; }
+    .cmd-box { flex-wrap: wrap; }
+    .cmd-rotulo { min-width: 0; }
+    .cmd-box code { flex-basis: 100%; order: 3; }
+}
+
+/* Guias (/guias/...) */
+.guia h1 { font-size: 30px; font-weight: 900; margin: 0 0 6px; line-height: 1.2; }
+.guia-resumo { font-size: 16px; color: var(--text-muted); margin: 0 0 24px; }
+.guia-secao { max-width: 760px; margin-bottom: 22px; font-size: 15.5px; line-height: 1.65; }
+.guia-secao h2 { font-size: 20px; font-weight: 800; margin: 0 0 8px; }
+.guia-secao p { margin: 0 0 10px; }
+.guia-secao ul { margin: 0 0 10px; padding-left: 22px; }
+.guia-secao li { margin-bottom: 6px; }
+.guia-secao a, .guia-lista a { color: var(--accent); font-weight: 800; text-decoration: none; }
+.guia-secao a:hover, .guia-lista a:hover { text-decoration: underline; }
+.guia-acao { margin-top: 28px; }
+.guia-acao .btn { text-decoration: none; }
+.guia-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; max-width: 760px; }
+.guia-lista li { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.guia-lista p { margin: 4px 0 0; color: var(--text-muted); font-size: 14px; }
+@media (max-width: 600px) { .guia h1 { font-size: 24px; } }

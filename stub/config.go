@@ -36,6 +36,9 @@ type App struct {
 	ID     string
 	Name   string
 	Source string
+	// Locale: so para apps com instalador por idioma (ex. WinRAR, "pt-BR").
+	// O winget usa --locale como filtro, sem cair para outro idioma.
+	Locale string
 }
 
 type Config struct {
@@ -49,8 +52,11 @@ type Config struct {
 var reNome = regexp.MustCompile(`(?i)win-auto_([0-9a-v]{3,220})`)
 
 // Mesmo criterio do CI para Package Identifier: defesa extra, o catalogo vem
-// compilado no proprio .exe.
-var idValido = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9.+_-]*$`)
+// compilado no proprio .exe. Letras Unicode sao validas: os pacotes da Receita
+// Federal tem acento no ID (ReceitaFederaldoBrasil.SpedContábil). Espaco,
+// aspas e simbolos de shell continuam fora.
+var idValido = regexp.MustCompile(`^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$`)
+var localeValido = regexp.MustCompile(`^[a-z]{2}(-[A-Z]{2})?$`)
 
 const erroNome = "não achei a lista de apps no nome deste arquivo. " +
 	"O nome precisa continuar como o site gerou (win-auto_...exe). Baixe de novo pelo site e não renomeie"
@@ -87,6 +93,9 @@ func configDoNome(caminho string, cat map[int]App) (Config, error) {
 		if !ok {
 			cfg.Ignorados = append(cfg.Ignorados, n)
 			continue
+		}
+		if app.Locale != "" && !localeValido.MatchString(app.Locale) {
+			return Config{}, fmt.Errorf("idioma inválido no catálogo para %s", app.ID)
 		}
 		if !idValido.MatchString(app.ID) {
 			return cfg, fmt.Errorf("id de pacote inválido no catálogo: %q", app.ID)
