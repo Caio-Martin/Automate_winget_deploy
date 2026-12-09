@@ -267,6 +267,19 @@
             <p id="gridSub"></p>
         </div>
         <div class="grid" id="appGrid" hidden></div>
+        <!-- Busca no catalogo completo do winget (indice gerado no build por
+             scripts/indice-winget.py, carregado so quando a pessoa busca). -->
+        <section class="winget-completo" id="wingetCompleto" hidden aria-labelledby="wingetTitulo">
+            <div class="home-section-head grid-head">
+                <h2 id="wingetTitulo">No catálogo completo do winget</h2>
+                <p id="wingetSub"></p>
+            </div>
+            <p class="winget-aviso">
+                Estes não passaram pelos nossos testes. Instalam pelo winget normalmente no .bat, no
+                PowerShell, no comando e no .json, mas não entram no .exe nem no link da seleção.
+            </p>
+            <div class="grid" id="wingetGrid"></div>
+        </section>
         <div class="empty-state" id="emptyState" hidden>
             <p id="emptyMsg">Nada encontrado.</p>
             <p>Confira a grafia ou tente outro nome.</p>
@@ -326,6 +339,7 @@
                     janela com a barra de progresso de cada programa, sem tela preta. No fim, um resumo.
                 </p>
                 <button class="btn btn-primary" id="downloadExeBtn" type="button">Baixar instalador (.exe)</button>
+                <p class="winget-aviso" id="exeAvisoExtras" hidden></p>
                 <p class="script-footnote">
                     O <code>.exe</code> não tem assinatura digital, então na primeira vez o Windows mostra
                     "O Windows protegeu o computador": clique em <strong>Mais informações → Executar assim

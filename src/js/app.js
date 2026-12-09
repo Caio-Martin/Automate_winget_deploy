@@ -2,6 +2,10 @@
     "use strict";
 
     const STORAGE_KEY = "winget-toolkit-selection";
+    // Apps do catalogo completo do winget (fora da lista testada) marcados
+    // pela pessoa: guardados com nome e versao, porque o indice so e baixado
+    // quando ela busca.
+    const EXTRAS_KEY = "winget-toolkit-extras";
     const THEME_KEY = "winget-toolkit-theme";
 
     // --- Origem dos icones ---------------------------------------------------
@@ -11,6 +15,15 @@
     // cache (Cloudflare ou navegador) devolve um arquivo de outra versao.
     const VERSAO = "dev";
     const ICON_BASE = "/src/assets/icones/";
+
+    // Indice do catalogo completo do winget, gerado no build
+    // (scripts/indice-winget.py). ~330 KB comprimido: so e pedido na primeira busca.
+    const INDICE_URL = "/src/dados/winget-indice.json";
+    const BUSCA_WINGET_MAX = 30;
+    // Dado externo vira texto de PowerShell e de HTML: so ID no formato do
+    // winget, e nome/versao sem caractere que saia de string.
+    const ID_WINGET = /^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$/u;
+    const TEXTO_PERIGOSO = /[<>"'`$\\\r\n]/g;
 
     function urlIcone(app) {
         return ICON_BASE + cssSafe(app.id) + ".webp" + (VERSAO === "dev" ? "" : "?v=" + VERSAO);
@@ -36,6 +49,7 @@
 
     const state = {
         selected: new Set(loadSelection()),
+        extras: new Map(loadExtras()), // id -> app do catalogo completo
         category: "home",
         query: "",
         pack: null, // chave do pacote aberto (pagina do pacote) ou null
@@ -99,6 +113,10 @@
         copyCmdBtn: document.getElementById("copyCmdBtn"),
         shareBtn: document.getElementById("shareBtn"),
         panelTitle: document.getElementById("panelTitle"),
+        wingetCompleto: document.getElementById("wingetCompleto"),
+        wingetGrid: document.getElementById("wingetGrid"),
+        wingetSub: document.getElementById("wingetSub"),
+        exeAvisoExtras: document.getElementById("exeAvisoExtras"),
     };
 
     const CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -112,9 +130,20 @@
         }
     }
 
+    function loadExtras() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(EXTRAS_KEY) || "[]");
+            return raw.map((p) => appDoIndice(p)).filter(Boolean).map((a) => [a.id, a]);
+        } catch {
+            return [];
+        }
+    }
+
     function saveSelection() {
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.selected]));
+            localStorage.setItem(EXTRAS_KEY, JSON.stringify([...state.extras.values()]
+                .filter((a) => state.selected.has(a.id)).map((a) => [a.id, a.name, a.versao])));
         } catch {
             /* localStorage indisponível, ignora */
         }
@@ -259,6 +288,10 @@
         el.packDetail.hidden = !noPacote;
         el.grid.hidden = naHome || nosPacotes || noPacote;
         el.gridHead.hidden = el.grid.hidden;
+        if (el.grid.hidden || !buscando) {
+            buscaWingetVez++;
+            el.wingetCompleto.hidden = true;
+        }
         if (noPacote) {
             el.emptyState.hidden = true;
             renderPacoteAberto();
@@ -287,7 +320,15 @@
         renderPacks();
     }
 
+    function iconeIniciais(app) {
+        const span = document.createElement("span");
+        span.className = "card-icon-fallback";
+        span.textContent = initials(app.name);
+        return span;
+    }
+
     function criarIcone(app) {
+        if (app.extra) return iconeIniciais(app);
         const img = document.createElement("img");
         img.src = urlIcone(app);
         img.alt = "";
@@ -506,6 +547,8 @@
         const vai = typeof marcar === "boolean" ? marcar : !state.selected.has(id);
         if (vai) state.selected.add(id);
         else state.selected.delete(id);
+        if (vai && vistosNoWinget.has(id)) state.extras.set(id, vistosNoWinget.get(id));
+        if (!vai) state.extras.delete(id);
         aposMudarSelecao();
     }
 
@@ -562,6 +605,7 @@
 
     // Card da grade (categoria/busca): mesmo controle de selecao dos destaques.
     function criarCardApp(app) {
+        if (app.extra) return criarCardExtra(app);
         const card = document.createElement("div");
         card.className = "card";
         card.dataset.appId = app.id;
@@ -583,6 +627,103 @@
         return card;
     }
 
+    // --- Catalogo completo do winget -----------------------------------------
+    // Busca alem da lista testada: o indice tem todo pacote da fonte "winget"
+    // (id, nome, versao e apelido). Card sem pagina propria, com as iniciais no
+    // lugar do icone.
+    const vistosNoWinget = new Map(); // id -> app, de toda busca feita na sessao
+    let indicePromessa = null;
+    let buscaWingetVez = 0;
+
+    function appDoIndice(p) {
+        if (!Array.isArray(p) || typeof p[0] !== "string" || !ID_WINGET.test(p[0])) return null;
+        const nome = String(p[1] || p[0]).replace(TEXTO_PERIGOSO, "").slice(0, 120) || p[0];
+        const versao = String(p[2] || "").replace(TEXTO_PERIGOSO, "").slice(0, 40);
+        return {
+            id: p[0], name: nome, versao, extra: true,
+            desc: versao ? `Versão ${versao} no winget` : "No catálogo do winget",
+            apelido: String(p[3] || "").toLowerCase(),
+        };
+    }
+
+    function carregarIndice() {
+        if (!indicePromessa) {
+            const url = INDICE_URL + (VERSAO === "dev" ? "" : "?v=" + VERSAO);
+            indicePromessa = fetch(url)
+                .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+                .then((j) => {
+                    const curados = new Set(APPS.map((a) => a.id.toLowerCase()));
+                    return (j.pacotes || []).map(appDoIndice)
+                        .filter((a) => a && !curados.has(a.id.toLowerCase()));
+                })
+                .catch((err) => {
+                    indicePromessa = null; // tenta de novo na proxima busca
+                    throw err;
+                });
+        }
+        return indicePromessa;
+    }
+
+    // Nome ou apelido igual ao termo primeiro, depois quem comeca com ele.
+    function buscarNoIndice(indice, termo) {
+        const q = termo.toLowerCase();
+        const achados = [];
+        for (const a of indice) {
+            const nome = a.name.toLowerCase();
+            const id = a.id.toLowerCase();
+            let nota;
+            if (nome === q || a.apelido === q || id === q) nota = 0;
+            else if (nome.startsWith(q) || a.apelido.startsWith(q) || id.split(".").some((p) => p.startsWith(q))) nota = 1;
+            else if (nome.includes(q) || id.includes(q) || a.apelido.includes(q)) nota = 2;
+            else continue;
+            achados.push([nota, a]);
+        }
+        achados.sort((x, y) => x[0] - y[0] || x[1].name.length - y[1].name.length);
+        return { total: achados.length, apps: achados.slice(0, BUSCA_WINGET_MAX).map((x) => x[1]) };
+    }
+
+    function criarCardExtra(app) {
+        const card = document.createElement("div");
+        card.className = "card card-extra";
+        card.dataset.appId = app.id;
+        card.innerHTML = `
+            <span class="card-icon" aria-hidden="true"></span>
+            <span class="card-body">
+                <span class="card-name">${escapeHtml(app.name)}</span>
+                <span class="card-pub" title="${escapeHtml(app.id)}"><code>${escapeHtml(app.id)}</code></span>
+                <span class="card-desc">${escapeHtml(app.desc)}</span>
+            </span>
+            ${botaoSelecao(app)}
+        `;
+        card.querySelector(".card-icon").appendChild(iconeIniciais(app));
+        ligarSelecao(card, app);
+        return card;
+    }
+
+    async function renderBuscaWinget(termo, curadosAchados) {
+        const vez = ++buscaWingetVez;
+        el.wingetGrid.innerHTML = "";
+        el.wingetCompleto.hidden = true;
+        if (termo.length < 2) return;
+        let res;
+        try {
+            res = buscarNoIndice(await carregarIndice(), termo);
+        } catch (err) {
+            console.warn("indice do winget indisponivel:", err);
+            return;
+        }
+        if (vez !== buscaWingetVez || res.total === 0) return;
+        res.apps.forEach((a) => {
+            vistosNoWinget.set(a.id, a);
+            el.wingetGrid.appendChild(criarCardExtra(a));
+        });
+        el.wingetSub.textContent = res.total > res.apps.length
+            ? `${res.total} pacotes; mostrando os ${res.apps.length} mais próximos. Refine a busca para ver outros.`
+            : (res.total === 1 ? "1 pacote" : `${res.total} pacotes`);
+        el.wingetCompleto.hidden = false;
+        if (!curadosAchados) el.emptyState.hidden = true;
+    }
+
     function renderGrid() {
         const filtered = appsVisiveis();
         el.grid.innerHTML = "";
@@ -596,6 +737,7 @@
         el.gridSub.textContent = filtered.length === 1 ? "1 programa" : `${filtered.length} programas`;
         el.gridHead.hidden = filtered.length === 0;
         filtered.forEach((app) => el.grid.appendChild(criarCardApp(app)));
+        renderBuscaWinget(termo, filtered.length > 0);
     }
 
     function cssSafe(str) {
@@ -628,8 +770,16 @@
     }
 
     function appsSelecionados() {
-        // Ordem do catalogo, para a lista nao "pular" a cada clique.
-        return APPS.filter((a) => state.selected.has(a.id));
+        // Ordem do catalogo, para a lista nao "pular" a cada clique; os do
+        // catalogo completo do winget vem depois, na ordem em que foram marcados.
+        return APPS.filter((a) => state.selected.has(a.id))
+            .concat([...state.extras.values()].filter((a) => state.selected.has(a.id)));
+    }
+
+    // O .exe e o link da selecao usam os codigos "n" da lista testada: os do
+    // catalogo completo ficam de fora deles.
+    function appsTestados() {
+        return appsSelecionados().filter((a) => !a.extra);
     }
 
     // Flags comuns aos scripts e ao comando. --accept-package-agreements: sem
@@ -705,7 +855,7 @@
     }
 
     function buildScript() {
-        const chosen = APPS.filter((a) => state.selected.has(a.id));
+        const chosen = appsSelecionados();
         const verbo = atualizando() ? "upgrade" : "install";
         const flagsStr = flagsWinget().join(" ");
 
@@ -870,6 +1020,9 @@
         el.packDetail.hidden = true;
         el.grid.hidden = true;
         el.emptyState.hidden = true;
+        el.gridHead.hidden = true;
+        buscaWingetVez++;
+        el.wingetCompleto.hidden = true;
         el.panel.hidden = false;
         updateCount();
         preencherPainel();
@@ -886,6 +1039,13 @@
         el.cmdOutput.value = buildComando();
         const escolhidos = appsSelecionados();
         el.selAppsTitle.textContent = `Programas selecionados (${escolhidos.length})`;
+        const extras = escolhidos.filter((a) => a.extra);
+        const testados = escolhidos.length - extras.length;
+        el.exeAvisoExtras.hidden = extras.length === 0;
+        el.exeAvisoExtras.textContent = testados === 0
+            ? "O .exe só leva programas da nossa lista testada. Para estes, use o .bat ou o PowerShell."
+            : `${extras.length === 1 ? "1 programa do catálogo completo fica" : `${extras.length} programas do catálogo completo ficam`} de fora do .exe (${extras.map((a) => a.name).join(", ")}). Para incluir, use o .bat ou o PowerShell.`;
+        el.downloadExeBtn.disabled = testados === 0;
         el.selApps.innerHTML = "";
         escolhidos.forEach((app) => {
             const card = document.createElement("div");
@@ -954,7 +1114,7 @@
     }
 
     function linkDaSelecao() {
-        return `${location.origin}/?s=${codificarApps(appsSelecionados())}`;
+        return `${location.origin}/?s=${codificarApps(appsTestados())}`;
     }
 
     async function copiarLink() {
@@ -1056,7 +1216,7 @@
     function buildWingetImport() {
         // Formato aceito por "winget import -i arquivo.json".
         // Fontes diferentes (winget x msstore) exigem blocos Sources separados.
-        const chosen = APPS.filter((a) => state.selected.has(a.id));
+        const chosen = appsSelecionados();
         const porFonte = new Map();
         chosen.forEach((app) => {
             const fonte = app.source || "winget";
@@ -1112,7 +1272,7 @@
             const resp = await fetch(STUB_URL, { cache: "no-cache" });
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const exe = new Uint8Array(await resp.arrayBuffer());
-            baixarArquivo(exe, nomeExe(appsSelecionados(), el.silentToggle.checked),
+            baixarArquivo(exe, nomeExe(appsTestados(), el.silentToggle.checked),
                           "application/vnd.microsoft.portable-executable");
             botao.textContent = rotulo;
         } catch (err) {
@@ -1120,12 +1280,13 @@
             console.warn("instalador .exe indisponivel:", err);
             setTimeout(() => (botao.textContent = rotulo), 3000);
         } finally {
-            botao.disabled = false;
+            botao.disabled = appsTestados().length === 0;
         }
     }
 
     function clearSelection() {
         state.selected.clear();
+        state.extras.clear();
         aposMudarSelecao();
     }
 

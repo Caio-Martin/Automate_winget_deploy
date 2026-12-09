@@ -22,3 +22,6 @@ _catalogo_preview.html
 
 # Recursos do .exe (icone/versao), gerados por scripts/build-stub.sh
 stub/*.syso
+
+# Indice do catalogo completo do winget: gerado no deploy (scripts/indice-winget.py)
+src/dados/winget-indice.json
