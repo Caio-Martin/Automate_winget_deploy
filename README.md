@@ -8,7 +8,6 @@
   <strong>Escolha os programas e instale tudo de uma vez no Windows, com o winget.</strong><br />
   <a href="https://winget.caiomartin.dev/">winget.caiomartin.dev</a> ·
   <a href="docs/guia-de-uso.md">Guia de uso</a> ·
-  <a href="CATALOGO.md">Catálogo</a> ·
   <a href="CHANGELOG.md">Versões</a>
 </p>
 
@@ -16,7 +15,7 @@
   <img alt="versão" src="https://img.shields.io/badge/vers%C3%A3o-1.2.0-1769ff" />
   <img alt="licença" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1769ff" />
   <img alt="testes" src="https://img.shields.io/badge/testes-92%20JS%20%2B%2010%20Go-2ea043" />
-  <img alt="Windows" src="https://img.shields.io/badge/Windows-10%201709%2B%20%7C%2011-0078d4" />
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-10%201809%2B%20%7C%2011-0078d4" />
 </p>
 
 O WinGet Toolkit é um site estático onde você marca os programas que quer num PC novo e baixa um
@@ -44,7 +43,7 @@ montados no seu navegador.
 
 ## Funcionalidades
 
-- **75 aplicativos em 6 categorias**, com ícone, fabricante e descrição ([catálogo](CATALOGO.md)).
+- **75 aplicativos em 6 categorias**, com ícone, fabricante e descrição.
 - **Pacotes prontos** que marcam vários apps de uma vez: Essencial do Windows, Essencial de Dev,
   Essencial de TI, Essencial de IA, Gaming e Mídia & Criação.
 - **Mais usados**: lista curada na tela inicial.
@@ -104,7 +103,7 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
 
 ## Requisitos
 
-- Windows 10 versão 1709 ou mais recente, ou Windows 11.
+- Windows 10 versão 1809 ou mais recente, Windows 11 ou Windows Server 2025.
 - **App Installer** (winget) atualizado. Já vem no Windows 11; no Windows 10, instale pela Microsoft Store.
 - Permissão para aprovar o pedido de administrador (UAC).
 - Internet no PC de destino: o winget baixa cada instalador do fabricante.
@@ -114,7 +113,7 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
 - O site não tem servidor, banco de dados, telemetria nem contador de downloads.
 - A seleção fica só no `localStorage` do seu navegador.
 - Política de segurança (CSP) restrita: nenhum script de terceiros; o site só busca arquivos dele
-  mesmo e os ícones no jsDelivr.
+  mesmo.
 - Nomes e IDs que entram no script são escapados contra injeção, porque o script roda como administrador.
 - O winget confere o **hash** de cada instalador antes de executar.
 
@@ -125,7 +124,6 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
 | [Guia de uso](docs/guia-de-uso.md) | Passo a passo com prints: seleção, formatos, avisos do Windows, resumo e celular |
 | [Arquitetura](docs/arquitetura.md) | Como o site gera cada formato, o `.exe` sem servidor, decisões, CSP, SEO e publicação |
 | [Desenvolvimento](docs/desenvolvimento.md) | Rodar local, testes, adicionar app, publicar e versionar a documentação |
-| [Catálogo](CATALOGO.md) | Os 75 aplicativos, com o ID do winget |
 | [Testes](docs/testes.md) | Bateria automática e relatório da bateria em Windows 11 real |
 | [Versões](CHANGELOG.md) | O que mudou em cada versão |
 

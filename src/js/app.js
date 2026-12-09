@@ -5,23 +5,16 @@
     const THEME_KEY = "winget-toolkit-theme";
 
     // --- Origem dos icones ---------------------------------------------------
-    // Publicado, os icones sao servidos do proprio repositorio na branch main
-    // via jsDelivr. Usamos o CDN e nao o raw.githubusercontent porque este
-    // ultimo e limitado por taxa e nao foi feito para trafego de producao.
-    //
-    // A pipeline de deploy substitui "@main" pelo SHA do commit publicado, de
-    // modo que cada versao do site tenha sua propria URL de icone e o cache do
-    // CDN nunca devolva uma imagem desatualizada.
-    const REMOTE_ICON_BASE =
-        "https://cdn.jsdelivr.net/gh/Caio-Martin/Automate_winget_deploy@main/src/assets/apps/";
-    const LOCAL_ICON_BASE = "src/assets/apps/";
+    // WebP de 96 px servidos do proprio site (gerados por scripts/icones.py a
+    // partir dos PNG em src/assets/apps). O deploy troca VERSAO pelo commit
+    // publicado (scripts/publicar.js): cada versao tem URL propria e nenhum
+    // cache (Cloudflare ou navegador) devolve um arquivo de outra versao.
+    const VERSAO = "dev";
+    const ICON_BASE = "src/assets/icones/";
 
-    // Abrindo o arquivo direto (file://) ou servindo em localhost, usa os PNGs
-    // do disco: da para trabalhar offline e ver a troca de um icone na hora.
-    const isLocal =
-        location.protocol === "file:" ||
-        /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-    const ICON_BASE = isLocal ? LOCAL_ICON_BASE : REMOTE_ICON_BASE;
+    function urlIcone(app) {
+        return ICON_BASE + cssSafe(app.id) + ".webp" + (VERSAO === "dev" ? "" : "?v=" + VERSAO);
+    }
 
     const TAB_ICONS = {
         home: '<path d="M3 9.5 12 3l9 6.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V9.5z"></path>',
@@ -223,9 +216,12 @@
 
     function criarIcone(app) {
         const img = document.createElement("img");
-        img.src = ICON_BASE + cssSafe(app.id) + ".png";
+        img.src = urlIcone(app);
         img.alt = "";
+        img.width = 96;
+        img.height = 96;
         img.loading = "lazy";
+        img.decoding = "async";
         ligarFallbackIcone(img, app);
         return img;
     }
@@ -461,17 +457,9 @@
         return state.category === "all" || app.category === state.category;
     }
 
-    // Se o CDN estiver fora do ar, ainda existe uma copia dos icones publicada
-    // junto com o site: tenta ela antes de desistir. So depois das duas
-    // falharem o card cai para as iniciais do nome.
+    // Icone que nao carregar vira as iniciais do app, sem quebrar o card.
     function ligarFallbackIcone(img, app) {
-        let tentouLocal = ICON_BASE === LOCAL_ICON_BASE;
         img.addEventListener("error", function aoFalhar() {
-            if (!tentouLocal) {
-                tentouLocal = true;
-                img.src = LOCAL_ICON_BASE + cssSafe(app.id) + ".png";
-                return;
-            }
             img.removeEventListener("error", aoFalhar);
             const fallback = document.createElement("span");
             fallback.className = "card-icon-fallback";
@@ -488,7 +476,7 @@
 
         card.innerHTML = `
             <span class="card-icon" aria-hidden="true">
-                <img src="${ICON_BASE}${cssSafe(app.id)}.png" alt="" loading="lazy" />
+                <img src="${urlIcone(app)}" alt="" width="96" height="96" loading="lazy" decoding="async" />
             </span>
             <span class="card-body">
                 <span class="card-name">${escapeHtml(app.name)}</span>
