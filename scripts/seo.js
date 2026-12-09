@@ -44,7 +44,8 @@ function gerarCatalogoHtml({ APPS, CATEGORIES, slugDoApp }) {
     const enderecoDoApp = (a) => `/apps/${slugDoApp(a)}/`;
     const partes = ['<noscript><section class="seo-catalogo" aria-label="Programas disponíveis">',
         `<h2>${APPS.length} programas para instalar via winget</h2>`];
-    for (const cat of CATEGORIES.filter((c) => c.key !== "all")) {
+    // cada app uma vez, na categoria real (a aba Essencial so repete apps)
+    for (const cat of CATEGORIES.filter((c) => c.key !== "all" && c.key !== "essential")) {
         const apps = APPS.filter((a) => a.category === cat.key);
         if (!apps.length) continue;
         partes.push(`<h3>${esc(cat.label)}</h3><ul>`);

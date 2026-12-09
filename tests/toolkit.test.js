@@ -149,9 +149,9 @@ test("catalogo: nome e descricao livres de caractere que escapa string/HTML", ()
     assert.deepEqual(ruins, []);
 });
 
-test("catalogo: categoria existe e nao e a pseudo-categoria 'all'", () => {
+test("catalogo: categoria existe e nao e pseudo-categoria ('all' ou a vitrine 'essential')", () => {
     const chaves = new Set(CATEGORIES.map((c) => c.key));
-    const ruins = APPS.filter((a) => !chaves.has(a.category) || a.category === "all")
+    const ruins = APPS.filter((a) => !chaves.has(a.category) || a.category === "all" || a.category === "essential")
         .map((a) => `${a.id}:${a.category}`);
     assert.deepEqual(ruins, []);
 });
@@ -163,7 +163,7 @@ test("catalogo: source, quando presente, e winget ou msstore", () => {
 });
 
 test("catalogo: toda categoria declarada tem ao menos um app", () => {
-    const vazias = CATEGORIES.filter((c) => c.key !== "all")
+    const vazias = CATEGORIES.filter((c) => c.key !== "all" && c.key !== "essential")
         .filter((c) => !APPS.some((a) => a.category === c.key))
         .map((c) => c.key);
     assert.deepEqual(vazias, []);

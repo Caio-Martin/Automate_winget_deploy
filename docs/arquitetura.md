@@ -40,7 +40,10 @@ Tudo o que o usuário baixa é gerado no navegador.
 - **Estado**: `state.selected` (IDs marcados, salvos no `localStorage`), `state.category`,
   `state.query`, `state.pack` e `state.modo` (`instalar` ou `atualizar`). Toda mudança de seleção passa por `aposMudarSelecao()`, que atualiza cards, packs,
   destaques, a aba Pacotes, a página do pacote, a barra do rodapé e a tela de instalação de uma vez.
-- **Abas**: Início, as categorias, **Pacotes** (antes de Todos) e Todos. A aba Pacotes reusa
+- **Abas**: Início, as categorias, **Pacotes** (antes de Todos) e Todos. Cada app tem uma
+  categoria real; **Essencial** é uma vitrine (`ESSENCIAIS` em `apps.js`) e repete apps que moram em
+  outras abas (o Chrome está em Essencial e em Navegadores). A grade usa `appsDaCategoria()`, a
+  mesma do build; a busca e Todos mostram cada app uma vez. A aba Pacotes reusa
   `renderPacks()` num container próprio (`#packsViewGrid`). Em telas menores a linha rola e a borda
   direita esmaece (classe `tem-mais`).
 - **Página do pacote** (`#packDetail`): abre ao clicar num pacote (`state.pack`); cabeçalho com
@@ -124,14 +127,22 @@ O site é estático, sem servidor para montar um `.exe` por pedido. O `.exe` é
    repetido), confere os apps no catálogo embutido e só então executa. Código que não existe mais
    no catálogo é avisado e pulado. Arquivo renomeado dá erro claro pedindo para baixar de novo.
 6. Ele se reabre como administrador (`ShellExecute` com `runas`), roda o winget app por app com as
-   mesmas opções do script, mostra o resumo e grava o log em `%TEMP%`.
+   mesmas opções do script e grava o log em `%TEMP%`.
+7. **Janela, sem console.** Compilado com `-H=windowsgui` e manifesto `gui` (controles comuns v6).
+   A janela é o TaskDialog do próprio Windows (`janela_windows.go`, via syscall, sem dependência):
+   barra de progresso, programa atual, fase e Cancelar; depois, o resumo com link para o log.
+   O winget roda com `CREATE_NO_WINDOW`. Sem console o winget não imprime a barra dele, então o
+   progresso do download é medido (`download_windows.go`): `HEAD` na URL anunciada em
+   "Downloading <url>" dá o tamanho, e o arquivo que cresce em `%TEMP%\WinGet` dá o quanto
+   chegou. As fases saem da saída do winget, em inglês ou português (`progresso.go`, testado no
+   Linux). Cancelar termina o programa atual e pula o resto (código 5).
 
 **Por que o nome e não o conteúdo:** com um único binário, o antivírus e o SmartScreen acumulam
 reputação num só hash, e o arquivo pode ser assinado. Colar dados no fim de um `.exe` assinado
 invalida a assinatura.
 
 Códigos de saída do `.exe`: 0 sucesso, 1 algum app falhou, 2 lista inválida, 3 administrador
-recusado, 4 winget não encontrado.
+recusado, 4 winget não encontrado, 5 cancelado.
 
 **Sem assinatura digital**, o Windows mostra o SmartScreen na primeira execução. Para tirar o
 aviso é preciso um certificado de assinatura de código; como o binário é único, basta assinar

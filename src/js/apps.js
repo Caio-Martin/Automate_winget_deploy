@@ -37,13 +37,15 @@ const APPS_REMOVIDOS = [
 ];
 
 const APPS = [
-    // Essencial - o basico para qualquer PC
-    { id: "Google.Chrome", n: 1, name: "Google Chrome", pub: "Google", category: "essential", desc: "Navegador web do Google" },
-    { id: "Microsoft.Office", n: 2, name: "Microsoft 365 (Office)", pub: "Microsoft", category: "essential", desc: "Word, Excel, PowerPoint e Outlook" },
-    { id: "9NKSQGP7F2NH", n: 3, name: "WhatsApp", pub: "WhatsApp", category: "essential", desc: "Mensageiro instantâneo", source: "msstore" },
-    { id: "RARLab.WinRAR", n: 4, name: "WinRAR", pub: "win.rar", category: "essential", desc: "Compactador de arquivos, em português", locale: "pt-BR" },
-    { id: "Oracle.JavaRuntimeEnvironment", n: 5, name: "Java 8 (Oracle)", pub: "Oracle", category: "essential", desc: "Grátis só para uso pessoal e desenvolvimento; empresas precisam de licença" },
-    { id: "EclipseAdoptium.Temurin.8.JRE", n: 79, name: "Java 8 (Temurin)", pub: "Eclipse Adoptium", category: "essential", desc: "Java 8 livre, também para uso em empresas" },
+    // Cada app tem UMA categoria real (a aba "Essencial" e uma vitrine: lista
+    // ESSENCIAIS, abaixo). Assim o Chrome aparece em Navegadores e em Essencial,
+    // mas so uma vez na busca e em "Todos".
+    { id: "Google.Chrome", n: 1, name: "Google Chrome", pub: "Google", category: "browsers", desc: "Navegador web do Google" },
+    { id: "Microsoft.Office", n: 2, name: "Microsoft 365 (Office)", pub: "Microsoft", category: "utilities", desc: "Word, Excel, PowerPoint e Outlook" },
+    { id: "9NKSQGP7F2NH", n: 3, name: "WhatsApp", pub: "WhatsApp", category: "comm", desc: "Mensageiro instantâneo", source: "msstore" },
+    { id: "RARLab.WinRAR", n: 4, name: "WinRAR", pub: "win.rar", category: "utilities", desc: "Compactador de arquivos, em português", locale: "pt-BR" },
+    { id: "Oracle.JavaRuntimeEnvironment", n: 5, name: "Java 8 (Oracle)", pub: "Oracle", category: "utilities", desc: "Grátis só para uso pessoal e desenvolvimento; empresas precisam de licença" },
+    { id: "EclipseAdoptium.Temurin.8.JRE", n: 79, name: "Java 8 (Temurin)", pub: "Eclipse Adoptium", category: "utilities", desc: "Java 8 livre, também para uso em empresas" },
 
     // Navegadores
     { id: "Mozilla.Firefox.pt-BR", n: 6, name: "Mozilla Firefox", pub: "Mozilla", category: "browsers", desc: "Navegador open source, em português" },
@@ -151,23 +153,38 @@ const PACKS = [
         key: "windows-essentials",
         slug: "essencial-do-windows",
         label: "Essencial do Windows",
-        desc: "O básico para um PC novo: navegador, compactador, PDF e utilitários.",
+        desc: "O que quase todo PC novo precisa: navegador, WhatsApp, compactador em português, PDF, vídeo e Office.",
         icon: "star",
         apps: [
             "Google.Chrome",
-            "7zip.7zip",
+            "9NKSQGP7F2NH",
+            "RARLab.WinRAR",
             "Adobe.Acrobat.Reader.64-bit",
-            "Microsoft.PowerToys",
-            "voidtools.Everything",
             "VideoLAN.VLC",
-            "Notepad++.Notepad++",
+            "Microsoft.Office",
+        ],
+    },
+    {
+        key: "work",
+        slug: "trabalho-e-escritorio",
+        label: "Trabalho e escritório",
+        desc: "Office, reuniões, arquivos na nuvem, senhas e suporte remoto para quem trabalha no PC.",
+        icon: "doc",
+        apps: [
+            "Microsoft.Office",
+            "Microsoft.Teams",
+            "Zoom.Zoom",
+            "Adobe.Acrobat.Reader.64-bit",
+            "Google.GoogleDrive",
+            "Bitwarden.Bitwarden",
+            "AnyDesk.AnyDesk",
         ],
     },
     {
         key: "dev-essentials",
         slug: "essencial-de-dev",
         label: "Essencial de Dev",
-        desc: "Editor, versionamento, runtimes e cliente de API para começar a programar.",
+        desc: "Editor, Git, Node.js, Python, terminal e Docker para começar a programar.",
         icon: "code",
         apps: [
             "Microsoft.VisualStudioCode",
@@ -175,25 +192,27 @@ const PACKS = [
             "OpenJS.NodeJS.LTS",
             "Python.Python.3.12",
             "Microsoft.WindowsTerminal",
-            "Postman.Postman",
             "Microsoft.PowerShell",
+            "Docker.DockerDesktop",
+            "Postman.Postman",
         ],
     },
     {
         key: "it-admin",
         slug: "essencial-de-ti",
         label: "Essencial de TI",
-        desc: "Ferramentas de diagnóstico, acesso remoto e análise de disco e rede.",
+        desc: "Suporte e manutenção: acesso remoto, SSH, saúde do disco, pendrive de boot e Java livre.",
         icon: "tool",
         apps: [
-            "mRemoteNG.mRemoteNG",
+            "AnyDesk.AnyDesk",
             "PuTTY.PuTTY",
+            "mRemoteNG.mRemoteNG",
+            "Microsoft.PowerShell",
             "CrystalDewWorld.CrystalDiskInfo",
             "JAMSoftware.TreeSize.Free",
-            "Ubiquiti.WiFimanDesktop",
             "Rufus.Rufus",
-            "RevoUninstaller.RevoUninstaller",
-            "Microsoft.WindowsApp",
+            "voidtools.Everything",
+            "Notepad++.Notepad++",
             "EclipseAdoptium.Temurin.8.JRE",
         ],
     },
@@ -201,7 +220,7 @@ const PACKS = [
         key: "ia-essentials",
         slug: "essencial-de-ia",
         label: "Essencial de IA",
-        desc: "Assistentes e IDEs com agentes de inteligência artificial.",
+        desc: "Assistentes de IA e editores com agentes para programar.",
         icon: "chat",
         apps: ["Anthropic.Claude", "OpenAI.ChatGPT", "OpenAI.Codex", "Google.Antigravity", "Microsoft.VisualStudioCode"],
     },
@@ -223,32 +242,55 @@ const PACKS = [
         key: "gaming",
         slug: "jogos",
         label: "Jogos",
-        desc: "Lojas de jogos, captura de tela e comunicação por voz.",
+        desc: "Lojas de jogos, Discord para conversar e OBS para gravar ou transmitir.",
         icon: "film",
         apps: [
             "Valve.Steam",
             "EpicGames.EpicGamesLauncher",
             "Discord.Discord",
-            "ShareX.ShareX",
             "OBSProject.OBSStudio",
+            "9NCBCSZSJRSB",
         ],
     },
     {
         key: "media-creator",
         slug: "midia-e-criacao",
         label: "Mídia & Criação",
-        desc: "Edição de imagem, vídeo, áudio e vetores.",
+        desc: "Edição de imagem, vetores, áudio e vídeo, e gravação de tela.",
         icon: "film",
         apps: [
             "GIMP.GIMP",
             "Inkscape.Inkscape",
             "Audacity.Audacity",
             "HandBrake.HandBrake",
-            "dotPDN.PaintDotNet",
             "OBSProject.OBSStudio",
+            "ShareX.ShareX",
         ],
     },
 ];
+
+/**
+ * Aba "Essencial": vitrine do basico para qualquer PC. Os apps continuam na
+ * categoria real deles (o Chrome tambem aparece em Navegadores); a busca e
+ * "Todos" mostram cada app uma vez so.
+ */
+const ESSENCIAIS = [
+    "Google.Chrome",
+    "Microsoft.Office",
+    "9NKSQGP7F2NH",
+    "RARLab.WinRAR",
+    "7zip.7zip",
+    "Adobe.Acrobat.Reader.64-bit",
+    "VideoLAN.VLC",
+    "EclipseAdoptium.Temurin.8.JRE",
+];
+
+// Apps de uma aba de categoria, na ordem em que aparecem.
+function appsDaCategoria(chave) {
+    if (chave === "all") return APPS.slice();
+    if (chave === "essential") return ESSENCIAIS.map((id) => APPS.find((a) => a.id === id)).filter(Boolean);
+    return APPS.filter((a) => a.category === chave);
+}
 
 /**
  * Apps em destaque na home ("Mais usados").

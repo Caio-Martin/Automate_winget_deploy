@@ -35,6 +35,16 @@ da auditoria.
 - **SEO (fase 4)**: 89 páginas geradas no build, uma por programa (comando, versão, licença, site,
   pacotes e relacionados), pacote e categoria, com JSON-LD e no sitemap; **perguntas frequentes**
   com `FAQPage`; **404 própria** com busca; imagem de compartilhamento de 263 KB para 57 KB.
+- **Essencial como vitrine**: cada app tem uma categoria real, e a aba Essencial repete os
+  principais (o Chrome aparece em Essencial e em Navegadores, o WhatsApp em Comunicação). Na busca
+  e em Todos cada app aparece uma vez.
+- **Pacotes revisados** pelo uso real: o Essencial do Windows ficou com o que qualquer pessoa usa
+  (Chrome, WhatsApp, WinRAR em português, Acrobat Reader, VLC e Office); novo pacote **Trabalho e
+  escritório**; o de TI perdeu WiFiman, Revo e Windows App e ganhou AnyDesk, Everything e
+  Notepad++; Dev ganhou Docker; Jogos e Mídia ficaram mais enxutos. Agora são 8 pacotes.
+- **Instalador `.exe` sem tela preta**: janela do próprio Windows com barra de progresso, o
+  programa atual, o andamento do download em MB, botão Cancelar e resumo no fim com link para o
+  log. Testado na VM: duplo clique, UAC, progresso, resumo e cancelamento.
 - **Revisão externa**:
   - **Português primeiro**: o Firefox passa a vir do pacote `Mozilla.Firefox.pt-BR` e o WinRAR
     pede o instalador pt-BR (`--locale pt-BR`). Na VM, só o WinRAR publica instalador por idioma
