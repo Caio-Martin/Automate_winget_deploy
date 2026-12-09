@@ -94,8 +94,12 @@ desmarcada, a maioria dos pacotes instala sem perguntar nada, porque esse é o p
 
    ![UAC do .exe](img/windows-uac-exe.png)
 
-5. O instalador mostra cada app, `[1/3]`, `[2/3]`..., e no fim o resumo. A janela espera Enter
-   para fechar, e o log completo fica em `%TEMP%\winget-toolkit-<data>.log`.
+5. Abre a janela do WinGet Toolkit, sem console: **Instalando 2 de 3**, o programa atual, o que
+   ele está fazendo (*Baixando: 12,3 MB de 40,0 MB*, *Instalando...*) e a barra de progresso.
+   **Cancelar** termina o programa atual e pula os seguintes (interromper um instalador no meio
+   pode deixar o programa quebrado).
+6. No fim, o resumo diz quantos programas instalaram e o resultado de cada um. O link **abrir o
+   log da instalação** mostra o log completo (`%TEMP%\winget-toolkit-<data>.log`).
 
    ![Resumo do .exe](img/windows-exe-resumo.png)
 
@@ -158,7 +162,7 @@ O `.exe`, o `.bat` e o `.ps1` terminam com um resumo app por app:
 
 Para quem automatiza: os três saem com código **0** quando tudo deu certo e **1** quando algum app
 falhou. O `.exe` usa também 2 (lista inválida ou arquivo renomeado), 3 (administrador recusado) e 4
-(winget não encontrado).
+(winget não encontrado) e 5 (instalação cancelada).
 
 ## 10. No celular
 

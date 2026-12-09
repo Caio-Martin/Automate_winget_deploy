@@ -44,7 +44,7 @@ internet (SmartScreen e UAC) e listas de 10 a 40 apps. Resultado e bugs corrigid
 2. Acrescente em `APPS`, em `src/js/apps.js`:
 
    ```js
-   { id: "Fabricante.Pacote", n: 77, name: "Nome exibido", category: "utilities", desc: "Descrição curta" },
+   { id: "Fabricante.Pacote", n: 79, name: "Nome exibido", pub: "Fabricante", category: "utilities", desc: "Descrição curta" },
    ```
 
    `n` é o código do app no nome do instalador `.exe`: use o maior `n` existente + 1. **Nunca mude
@@ -54,7 +54,12 @@ internet (SmartScreen e UAC) e listas de 10 a 40 apps. Resultado e bugs corrigid
    Para app da Microsoft Store, use o ID da Store e `source: "msstore"`.
 3. Salve o ícone em `src/assets/apps/<id com pontos trocados por hífen>.png`, de preferência 512 px
    (ex.: `Google.Chrome` usa `Google-Chrome.png`).
-4. Rode `npm run catalogo:stub` (atualiza `stub/catalogo.go`) e rode `npm test`. O deploy falha se faltar ícone,
+4. Gere o WebP do ícone: `python3 scripts/icones.py`.
+5. Na VM de teste, rode `winget show --id <ID> -e --source <fonte>` de **todos** os apps (um bloco
+   por app, precedido de `===== show --id <ID>`) e atualize os dados das páginas de programa:
+   `node scripts/detalhes-winget.js <saida.txt> AAAA-MM-DD`. O campo `pub` vem do `Publisher` dessa
+   saída. O teste falha se algum app ficar sem dados.
+6. Rode `npm run catalogo:stub` (atualiza `stub/catalogo.go`) e rode `npm test`. O deploy falha se faltar ícone,
    nome, descrição ou se a categoria não existir.
 
 Os ícones vêm do site oficial de cada fabricante (favicon em alta resolução ou logo público). São

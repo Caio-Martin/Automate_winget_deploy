@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/assets/brand/og-image.png" alt="WinGet Toolkit: escolha os programas e instale tudo de uma vez no Windows" width="100%" />
+  <img src="src/assets/brand/og-image.jpg" alt="WinGet Toolkit: escolha os programas e instale tudo de uma vez no Windows" width="100%" />
 </p>
 
 <h1 align="center">WinGet Toolkit</h1>
@@ -43,13 +43,22 @@ montados no seu navegador.
 
 ## Funcionalidades
 
-- **75 aplicativos em 6 categorias**, com ícone, fabricante e descrição.
-- **Pacotes prontos** que marcam vários apps de uma vez: Essencial do Windows, Essencial de Dev,
-  Essencial de TI, Essencial de IA, Gaming e Mídia & Criação.
-- **Mais usados**: lista curada na tela inicial.
-- **Aba Pacotes**, antes de Todos, e uma **página para cada pacote** com os apps em grade.
+- **81 programas em 7 categorias**, com ícone, fabricante real e descrição, todos instalados numa
+  máquina Windows 11 de teste, inclusive os da **Receita Federal** (IRPF e SPED).
+- **Em português**: Firefox do pacote pt-BR e WinRAR com o instalador pt-BR.
+- **Pacotes prontos** que marcam vários programas de uma vez: Essencial do Windows, Essencial de
+  Dev, Essencial de TI, Essencial de IA, Receita Federal, Jogos e Mídia & Criação.
+- **Recomendados**: lista curada na tela inicial, e **perguntas frequentes**.
+- **Uma página para cada programa** (`/apps/<nome>/`), com o comando pronto para copiar, versão,
+  licença e site oficial; **endereço próprio** para cada pacote e categoria, com o "voltar" do
+  navegador funcionando.
 - **Busca** por nome, fabricante, descrição ou categoria.
-- **Quatro formatos**: instalador `.exe`, `.bat`, PowerShell (`.ps1`) e `winget import` (`.json`).
+- **Instalar ou atualizar**: os scripts e o comando também servem para `winget upgrade`, só dos
+  selecionados ou de tudo, e podem **repetir toda semana** numa tarefa agendada do Windows.
+- **Guia** do que instalar depois de formatar o PC.
+- **Cinco formatos**: instalador `.exe`, `.bat`, PowerShell (`.ps1`), `winget import` (`.json`) e
+  um comando de uma linha para colar no terminal.
+- **Link da seleção**: copie um endereço que abre a mesma lista em outro computador, sem conta.
 - **Resumo no fim** de cada instalação, app por app, com o motivo de cada falha.
 - **Tema claro e escuro**, layout para celular e seleção salva no navegador.
 - **Pronto para buscadores**: `sitemap.xml`, `robots.txt`, dados estruturados e imagem de compartilhamento.
@@ -63,7 +72,8 @@ montados no seu navegador.
 1. Abra **[winget.caiomartin.dev](https://winget.caiomartin.dev/)**.
 2. Escolha um **pacote pronto** (aba Pacotes), navegue pelas abas de categoria ou use a **busca**.
 3. Marque os apps no botão redondo de cada card, ou abra um pacote e clique em **Instalar**.
-4. Na barra que aparece no rodapé da tela, clique em **Gerar script**, escolha o formato e baixe.
+4. Na barra que aparece no rodapé da tela, clique em **Gerar instalador**, escolha o formato e baixe.
+   Para atualizar programas que já estão instalados, escolha **Atualizar** no topo da tela.
 5. Rode o arquivo no PC de destino e aceite o pedido de administrador. No fim aparece o resumo.
 
 ![Tela de instalação](docs/img/tela-instalar.png)
@@ -79,6 +89,7 @@ O passo a passo completo, com os avisos do Windows em cada formato, está no
 | **Batch `.bat`** | Dois cliques | Quem prefere um aviso do Windows mais simples que o do `.exe` |
 | **PowerShell `.ps1`** | Colar no PowerShell, ou botão direito no arquivo > **Executar com o PowerShell** | Quem quer ler ou editar antes |
 | **Winget Import `.json`** | `winget import -i winget-packages.json --ignore-unavailable --accept-package-agreements --accept-source-agreements` | Quem já usa o winget |
+| **Comando** | Colar no PowerShell ou no Prompt de Comando (`winget install -e ... <IDs>`) | Quem só quer o terminal, sem baixar nada |
 
 Todos os formatos pedem administrador sozinhos, aceitam os termos do winget e dos pacotes (você já
 escolheu instalar ao marcar o app) e seguem para o próximo app quando um falha.

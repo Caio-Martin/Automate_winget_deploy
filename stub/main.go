@@ -3,10 +3,11 @@
 // Instalador .exe do WinGet Toolkit.
 //
 // Executavel fixo que le a lista de apps do proprio nome
-// (win-auto_<codigos>.exe, ver config.go), pede elevacao sozinho, instala app
-// por app via winget e explica os erros comuns em portugues. E o mesmo arquivo
-// para todo mundo, entao pode ser assinado. Sem certificado, o SmartScreen
-// avisa na primeira execucao.
+// (win-auto_<codigos>.exe, ver config.go), pede elevacao sozinho e instala app
+// por app via winget. Nao abre console: mostra uma janela de progresso do
+// proprio Windows e, no fim, um resumo com o resultado de cada programa. E o
+// mesmo arquivo para todo mundo, entao pode ser assinado. Sem certificado, o
+// SmartScreen avisa na primeira execucao.
 package main
 
 import (
@@ -17,13 +18,22 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
+	"sync"
+	"syscall"
 	"time"
 
 	"golang.org/x/sys/windows"
 )
 
-const flagElevado = "--elevado"
+const (
+	flagElevado  = "--elevado"
+	tituloJanela = "WinGet Toolkit"
+	// O winget e um programa de console: sem esta flag cada chamada abriria uma
+	// janela preta.
+	CREATE_NO_WINDOW = 0x08000000
+)
 
 // Codigos de saida do winget que merecem explicacao (APPINSTALLER_CLI_ERROR_*).
 var errosConhecidos = map[uint32]string{
@@ -42,12 +52,16 @@ var errosConhecidos = map[uint32]string{
 // Codigos que nao sao falha do ponto de vista de quem quer o app instalado.
 var contaComoOK = map[uint32]bool{0x8A15002B: true, 0x8A150109: true}
 
-func lerConfig() (Config, error) {
+func executavel() string {
 	exe, err := os.Executable()
 	if err != nil {
-		return Config{}, err
+		return os.Args[0]
 	}
-	return configDoNome(exe, catalogo)
+	return exe
+}
+
+func lerConfig() (Config, error) {
+	return configDoNome(executavel(), catalogo)
 }
 
 func elevado() bool {
@@ -57,10 +71,7 @@ func elevado() bool {
 // Reabre o proprio executavel como administrador (aviso do UAC). O processo
 // original termina em seguida.
 func reabrirComoAdmin() error {
-	exe, err := os.Executable()
-	if err != nil {
-		return err
-	}
+	exe := executavel()
 	verbo, _ := windows.UTF16PtrFromString("runas")
 	arq, _ := windows.UTF16PtrFromString(exe)
 	args, _ := windows.UTF16PtrFromString(flagElevado)
@@ -76,7 +87,7 @@ func acharWinget() (string, error) {
 	if _, err := os.Stat(alias); err == nil {
 		return alias, nil
 	}
-	return "", errors.New("winget não encontrado. Atualize o \"Instalador de Aplicativo\" pela Microsoft Store e rode de novo")
+	return "", errors.New("Atualize o \"Instalador de Aplicativo\" pela Microsoft Store e rode de novo.")
 }
 
 type resultado struct {
@@ -86,7 +97,9 @@ type resultado struct {
 	msg    string
 }
 
-func instalar(winget string, app App, silent bool, log io.Writer) resultado {
+// instalar roda o winget sem janela, le a saida linha a linha (para a barra de
+// progresso) e grava tudo no log.
+func instalar(winget string, app App, silent bool, log io.Writer, fase func(Fase)) resultado {
 	fonte := app.Source
 	if fonte == "" {
 		fonte = "winget"
@@ -96,13 +109,49 @@ func instalar(winget string, app App, silent bool, log io.Writer) resultado {
 	if silent {
 		args = append(args, "--silent")
 	}
+	if app.Locale != "" {
+		args = append(args, "--locale", app.Locale)
+	}
 	fmt.Fprintf(log, "\n> winget %s\n", strings.Join(args, " "))
 	cmd := exec.Command(winget, args...)
-	cmd.Stdout = io.MultiWriter(os.Stdout, log)
-	cmd.Stderr = io.MultiWriter(os.Stderr, log)
-	err := cmd.Run()
-
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: CREATE_NO_WINDOW}
 	r := resultado{app: app}
+	saida, err := cmd.StdoutPipe()
+	if err == nil {
+		cmd.Stderr = cmd.Stdout
+		err = cmd.Start()
+	}
+	if err != nil {
+		r.msg = "não foi possível executar o winget: " + err.Error()
+		fmt.Fprintf(log, "< %s\n", r.msg)
+		return r
+	}
+	leitor := bufio.NewScanner(saida)
+	leitor.Buffer(make([]byte, 64*1024), 1024*1024)
+	leitor.Split(DividirLinhas)
+	parar := func() {}
+	for leitor.Scan() {
+		linha := leitor.Text()
+		if strings.TrimSpace(linha) == "" {
+			continue
+		}
+		fmt.Fprintln(log, linha)
+		f, ok := InterpretarLinha(linha)
+		if !ok {
+			continue
+		}
+		parar() // fase nova: o download anterior (se havia) acabou
+		parar = func() {}
+		fase(f)
+		if f.Frac == fracBaixando {
+			if url := URLDoDownload(linha); url != "" {
+				parar = mostrarTamanho(url, fase)
+			}
+		}
+	}
+	parar()
+	err = cmd.Wait()
+
 	var exitErr *exec.ExitError
 	switch {
 	case err == nil:
@@ -116,103 +165,125 @@ func instalar(winget string, app App, silent bool, log io.Writer) resultado {
 			r.msg = fmt.Sprintf("falhou (código 0x%08X)", r.codigo)
 		}
 	default:
-		r.msg = "não foi possível executar o winget: " + err.Error()
+		r.msg = "o winget parou: " + err.Error()
 	}
 	fmt.Fprintf(log, "< resultado: ok=%v codigo=0x%08X %s\n", r.ok, r.codigo, r.msg)
 	return r
 }
 
-func esperarEnter(semPausa bool) {
-	if semPausa {
-		return
-	}
-	fmt.Print("\nPressione Enter para fechar...")
-	bufio.NewReader(os.Stdin).ReadString('\n')
-}
-
 func main() {
-	// Acentos no console: sem isso o cmd mostra "instala\xe7\xe3o".
-	windows.SetConsoleOutputCP(65001)
-	semPausa := os.Getenv("WGTK_SEM_PAUSA") == "1" // usado so pelos testes automatizados
-
-	fmt.Println("WinGet Toolkit: instalador")
-	fmt.Println(strings.Repeat("─", 44))
+	// O TaskDialog e o callback dele precisam ficar na mesma thread do Windows.
+	runtime.LockOSThread()
+	auto := os.Getenv("WGTK_SEM_PAUSA") == "1" // usado so pelos testes automatizados
+	hicon := iconeDoExe()
 
 	cfg, err := lerConfig()
 	if err != nil {
-		fmt.Println("Erro:", err)
-		esperarEnter(semPausa)
+		avisoErro("Não consegui ler a lista de programas", err.Error()+"\n\nBaixe o instalador de novo no site.", auto)
 		os.Exit(2)
 	}
 
 	if !elevado() {
 		jaTentou := len(os.Args) > 1 && os.Args[1] == flagElevado
 		if !jaTentou {
-			fmt.Println("Pedindo permissão de administrador...")
 			if err := reabrirComoAdmin(); err == nil {
 				return
 			}
 		}
-		fmt.Println("A permissão de administrador foi recusada. Nada foi instalado.")
-		fmt.Println("Rode de novo e aceite o aviso do Windows.")
-		esperarEnter(semPausa)
+		avisoErro("Nada foi instalado", "A permissão de administrador foi recusada.\nRode de novo e clique em Sim no aviso do Windows.", auto)
 		os.Exit(3)
 	}
 
 	winget, err := acharWinget()
 	if err != nil {
-		fmt.Println("Erro:", err)
-		esperarEnter(semPausa)
+		avisoErro("O winget não foi encontrado neste Windows", err.Error(), auto)
 		os.Exit(4)
 	}
 
 	logPath := filepath.Join(os.TempDir(), fmt.Sprintf("winget-toolkit-%s.log", time.Now().Format("20060102-150405")))
-	logF, err := os.Create(logPath)
-	if err != nil {
-		logF = nil
-	}
 	var log io.Writer = io.Discard
-	if logF != nil {
+	if logF, err := os.Create(logPath); err == nil {
 		defer logF.Close()
 		log = logF
+	} else {
+		logPath = ""
 	}
+	fmt.Fprintf(log, "WinGet Toolkit: %d programa(s); %d código(s) ignorado(s)\n", len(cfg.Apps), len(cfg.Ignorados))
 
-	fmt.Printf("%d aplicativo(s) para instalar.\n", len(cfg.Apps))
-	if len(cfg.Ignorados) > 0 {
-		fmt.Printf("Aviso: %d app(s) do seu pedido não existem mais no catálogo e serão pulados.\n", len(cfg.Ignorados))
-	}
+	n := len(cfg.Apps)
+	estado := &Estado{}
 	var res []resultado
-	for i, app := range cfg.Apps {
-		fmt.Printf("\n[%d/%d] %s (%s)\n", i+1, len(cfg.Apps), app.Name, app.ID)
-		r := instalar(winget, app, cfg.Silent, log)
-		marca := "✓"
-		if !r.ok {
-			marca = "✗"
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		defer estado.Terminar()
+		for i, app := range cfg.Apps {
+			if estado.Cancelado() {
+				res = append(res, resultado{app: app, msg: "cancelado antes de começar"})
+				continue
+			}
+			instrucao := fmt.Sprintf("Instalando %d de %d", i+1, n)
+			estado.Mostrar(instrucao, app.Name+"\nPreparando...", PercentualGeral(i, n, 0))
+			r := instalar(winget, app, cfg.Silent, log, func(f Fase) {
+				estado.Mostrar(instrucao, app.Name+"\n"+f.Texto, PercentualGeral(i, n, f.Frac))
+			})
+			res = append(res, r)
 		}
-		fmt.Printf("    %s %s\n", marca, r.msg)
-		res = append(res, r)
-	}
+		estado.Mostrar("Concluído", "\n ", 100)
+	}()
 
-	ok, falhas := 0, 0
-	fmt.Println("\n" + strings.Repeat("─", 44))
-	fmt.Println("Resumo:")
+	// Sem TaskDialog (Windows muito antigo) a janela nao abre: instala do mesmo
+	// jeito e mostra o resumo numa caixa simples no fim.
+	janelaProgresso(estado, hicon)
+	wg.Wait()
+
+	ok, falhas, cancelados := 0, 0, 0
+	var linhas []string
 	for _, r := range res {
 		marca := "✓"
-		if r.ok {
+		switch {
+		case r.ok:
 			ok++
-		} else {
-			marca = "✗"
+		case strings.HasPrefix(r.msg, "cancelado"):
+			cancelados++
+			marca = "–"
+		default:
 			falhas++
+			marca = "✗"
 		}
-		fmt.Printf("  %s %-28s %s\n", marca, r.app.Name, r.msg)
+		linhas = append(linhas, fmt.Sprintf("%s  %s: %s", marca, r.app.Name, r.msg))
 	}
-	fmt.Printf("\n%d de %d concluído(s).", ok, len(res))
-	if logF != nil {
-		fmt.Printf(" Log completo: %s", logPath)
+	instrucao := fmt.Sprintf("Pronto: %d de %d programas instalados", ok, n)
+	if n == 1 {
+		instrucao = "Pronto: o programa foi instalado"
+		if ok == 0 {
+			instrucao = "O programa não foi instalado"
+		}
 	}
-	fmt.Println()
-	esperarEnter(semPausa)
+	var partes []string
 	if falhas > 0 {
+		partes = append(partes, Plural(falhas, "programa não instalou", "programas não instalaram")+". O motivo está na lista abaixo.")
+	}
+	if cancelados > 0 {
+		partes = append(partes, Plural(cancelados, "programa ficou de fora", "programas ficaram de fora")+" porque a instalação foi cancelada.")
+	}
+	if len(cfg.Ignorados) > 0 {
+		partes = append(partes, Plural(len(cfg.Ignorados), "programa do seu pedido saiu do catálogo e foi pulado", "programas do seu pedido saíram do catálogo e foram pulados")+".")
+	}
+	if len(partes) == 0 {
+		partes = append(partes, "Os programas já aparecem no menu Iniciar.")
+		if n == 1 {
+			partes[0] = "O programa já aparece no menu Iniciar."
+		}
+	}
+	fmt.Fprintf(log, "\nResumo: %s\n%s\n", instrucao, strings.Join(linhas, "\n"))
+	janelaResumo(instrucao, strings.Join(partes, "\n"), strings.Join(linhas, "\n"), logPath, falhas+cancelados > 0, auto, hicon)
+
+	switch {
+	case cancelados > 0:
+		os.Exit(5)
+	case falhas > 0:
 		os.Exit(1)
 	}
 }

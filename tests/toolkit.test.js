@@ -61,11 +61,13 @@ function extrairFuncao(nome) {
 }
 
 // Ambiente minimo para rodar buildScript/buildWingetImport fora do navegador.
-function montarAmbiente(idsSelecionados, { silent = true } = {}) {
+function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", tudo = false, agendar = false, extras = [] } = {}) {
     const ctx = {
         APPS,
-        state: { selected: new Set(idsSelecionados) },
-        el: { silentToggle: { checked: silent } },
+        // extras: apps do catalogo completo do winget (fora da lista testada)
+        state: { selected: new Set([...idsSelecionados, ...extras.map((a) => a.id)]), modo,
+                 extras: new Map(extras.map((a) => [a.id, { extra: true, desc: "", ...a }])) },
+        el: { silentToggle: { checked: silent }, tudoToggle: { checked: tudo }, agendarToggle: { checked: agendar } },
         console,
         Date,
         JSON,
@@ -77,8 +79,11 @@ function montarAmbiente(idsSelecionados, { silent = true } = {}) {
     };
     vm.createContext(ctx);
     vm.runInContext(
-        [extrairFuncao("escapePs"), extrairFuncao("buildScript"),
-         extrairFuncao("buildWingetImport"), extrairFuncao("toBase64Utf16LE")].join("\n"),
+        ["escapePs", "buildScript", "buildWingetImport", "toBase64Utf16LE", "flagsWinget",
+         "atualizando", "buildComando", "appsSelecionados", "appsTestados", "codificarApps", "decodificarApps", "nomeExe",
+         "atualizarTudo", "agendar", "rotinaAgendada"]
+            .map(extrairFuncao).join("\n") + '\nconst ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";' +
+            '\nconst TAREFA_AGENDADA = "WinGetToolkit-Atualizar";',
         ctx);
     return ctx;
 }
@@ -118,7 +123,7 @@ test("icones: todo app tem WebP de 96 px e leve (o site so carrega estes)", () =
 });
 
 test("icones: o site usa os WebP locais, nunca CDN externo", () => {
-    assert.match(APP_JS, /const ICON_BASE = "src\/assets\/icones\/";/);
+    assert.match(APP_JS, /const ICON_BASE = "\/src\/assets\/icones\/";/);
     assert.doesNotMatch(APP_JS, /jsdelivr|\.png"/i);
     const csp = HTML.match(/Content-Security-Policy" content="([^"]+)"/)[1];
     assert.equal((csp.match(/img-src ([^;]+)/) || [, ""])[1].trim(), "'self' data:");
@@ -131,7 +136,8 @@ test("catalogo: ids unicos", () => {
 });
 
 test("catalogo: ids no formato de Package Identifier do winget", () => {
-    const VALIDO = /^[A-Za-z0-9][A-Za-z0-9.+_-]*$/;
+    // Letras acentuadas valem: os IDs da Receita Federal no winget tem acento.
+    const VALIDO = /^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$/u;
     const ruins = APPS.filter((a) => !VALIDO.test(a.id)).map((a) => a.id);
     assert.deepEqual(ruins, []);
 });
@@ -145,9 +151,9 @@ test("catalogo: nome e descricao livres de caractere que escapa string/HTML", ()
     assert.deepEqual(ruins, []);
 });
 
-test("catalogo: categoria existe e nao e a pseudo-categoria 'all'", () => {
+test("catalogo: categoria existe e nao e pseudo-categoria ('all' ou a vitrine 'essential')", () => {
     const chaves = new Set(CATEGORIES.map((c) => c.key));
-    const ruins = APPS.filter((a) => !chaves.has(a.category) || a.category === "all")
+    const ruins = APPS.filter((a) => !chaves.has(a.category) || a.category === "all" || a.category === "essential")
         .map((a) => `${a.id}:${a.category}`);
     assert.deepEqual(ruins, []);
 });
@@ -159,7 +165,7 @@ test("catalogo: source, quando presente, e winget ou msstore", () => {
 });
 
 test("catalogo: toda categoria declarada tem ao menos um app", () => {
-    const vazias = CATEGORIES.filter((c) => c.key !== "all")
+    const vazias = CATEGORIES.filter((c) => c.key !== "all" && c.key !== "essential")
         .filter((c) => !APPS.some((a) => a.category === c.key))
         .map((c) => c.key);
     assert.deepEqual(vazias, []);
@@ -212,7 +218,7 @@ test("script: inclui exatamente os apps selecionados", () => {
     const s = ctx.buildScript();
     assert.match(s, /Id = "Google\.Chrome"/);
     assert.match(s, /Id = "7zip\.7zip"/);
-    assert.match(s, /Total de aplicativos: 2/);
+    assert.match(s, /Instalacao de 2 programa\(s\)/);
     assert.doesNotMatch(s, /Mozilla\.Firefox/);
 });
 
@@ -379,7 +385,8 @@ test("bat: payload codificado nao contem espaco nem aspa (o bug que quebrava o .
 function nomeExeDoSite() {
     const ctx = {};
     vm.createContext(ctx);
-    vm.runInContext(extrairFuncao("nomeExe"), ctx);
+    vm.runInContext(extrairFuncao("codificarApps") + extrairFuncao("nomeExe") +
+        'const ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";', ctx);
     return ctx.nomeExe;
 }
 
@@ -545,7 +552,7 @@ test("rodape: requisito do winget conforme a Microsoft (Windows 10 1809+)", () =
 });
 
 test("html: fonte pre-carregada (sem troca de fonte depois da primeira pintura)", () => {
-    assert.match(HTML, /<link rel="preload" href="src\/assets\/fonts\/nunito-latin-wght\.woff2" as="font" type="font\/woff2" crossorigin \/>/);
+    assert.match(HTML, /<link rel="preload" href="\/src\/assets\/fonts\/nunito-latin-wght\.woff2" as="font" type="font\/woff2" crossorigin \/>/);
 });
 
 test("css: lupa da busca e SVG flat, nao emoji", () => {
