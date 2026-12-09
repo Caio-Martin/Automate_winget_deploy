@@ -115,9 +115,12 @@ func TestNomeBateComOSite(t *testing.T) {
 	script := `
 const fs=require("fs");const src=fs.readFileSync(process.argv[1],"utf8");
 const {APPS}=new Function(fs.readFileSync(process.argv[2],"utf8")+";return {APPS};")();
-const i=src.indexOf("function nomeExe(");let n=0,j=src.indexOf("{",i);
+function extrair(nome){const i=src.indexOf("function "+nome+"(");let n=0,j=src.indexOf("{",i);
 for(;j<src.length;j++){if(src[j]==="{")n++;else if(src[j]==="}"&&--n===0)break;}
-const nomeExe=eval("("+src.slice(i,j+1)+")");
+return src.slice(i,j+1);}
+const ALFABETO_32="0123456789abcdefghijklmnopqrstuv";
+eval(extrair("codificarApps"));
+const nomeExe=eval("("+extrair("nomeExe")+")");
 const escolhidos=APPS.filter(a=>["Google.Chrome","Notepad++.Notepad++","9NKSQGP7F2NH","Microsoft.Office"].includes(a.id));
 console.log(nomeExe(escolhidos,false)+"\n"+nomeExe(APPS,true)+"\n"+APPS.length);`
 	out, err := exec.Command(node, "-e", script, "../src/js/app.js", "../src/js/apps.js").CombinedOutput()

@@ -30,10 +30,10 @@ function montarSiteTemp() {
 test("publicar: versiona CSS, JS e icones com o commit", () => {
     const r = pub.versionar(lerTexto("index.html"), lerTexto("src/js/app.js"), SHA);
     const v = SHA.slice(0, 12);
-    assert.match(r.html, new RegExp(`href="src/css/style\\.css\\?v=${v}"`));
-    assert.match(r.html, new RegExp(`src="src/js/apps\\.js\\?v=${v}"`));
-    assert.match(r.html, new RegExp(`src="src/js/app\\.js\\?v=${v}"`));
-    assert.doesNotMatch(r.html, /src="src\/js\/app\.js"/, "sobrou referencia sem versao");
+    assert.match(r.html, new RegExp(`href="/src/css/style\\.css\\?v=${v}"`));
+    assert.match(r.html, new RegExp(`src="/src/js/apps\\.js\\?v=${v}"`));
+    assert.match(r.html, new RegExp(`src="/src/js/app\\.js\\?v=${v}"`));
+    assert.doesNotMatch(r.html, /src="\/src\/js\/app\.js"/, "sobrou referencia sem versao");
     assert.match(r.appJs, new RegExp(`const VERSAO = "${v}";`));
 });
 
