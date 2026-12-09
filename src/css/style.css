@@ -23,6 +23,9 @@
     --header-border: #1f212b;
     --header-accent: #5b9dff;
     --grid-dot: rgba(10, 10, 10, 0.05);
+    /* Faixa de direitos do rodape: cinza neutro, um tom abaixo do rodape */
+    --footer-bar: #e9e9ed;
+    --footer-bar-text: #5c5c64;
 }
 
 :root[data-theme="dark"] {
@@ -41,6 +44,8 @@
     --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
     --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.55);
     --grid-dot: rgba(255, 255, 255, 0.05);
+    --footer-bar: #121214;
+    --footer-bar-text: #9a9aa2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -60,6 +65,8 @@
         --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
         --shadow-lg: 0 14px 32px rgba(0, 0, 0, 0.55);
         --grid-dot: rgba(255, 255, 255, 0.05);
+        --footer-bar: #121214;
+        --footer-bar-text: #9a9aa2;
     }
 }
 
@@ -1077,9 +1084,9 @@ footer.site-footer {
 
 /* Faixa de direitos: discreta, em variação neutra de cinza, separada da cor de destaque. */
 .footer-bottom {
-    background: var(--bg-card);
+    background: var(--footer-bar);
     border-top: 1px solid var(--border);
-    color: var(--text-muted);
+    color: var(--footer-bar-text);
 }
 
 .footer-bottom-inner {
