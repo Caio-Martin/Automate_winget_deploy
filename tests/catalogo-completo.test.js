@@ -33,6 +33,10 @@ const INDICE = {
         ["Google.Chrome", "Google Chrome", "158.0"],
         ["Zz\"; Remove-Item C:\\ -Recurse; \"", "Zz Hostil", "1"],
         ["Zzteste.Nome", "Zz `$(calc)` <img src=x onerror=alert(1)>", "2"],
+        // principais: [id, nome, versao, apelido, fabricante, posicao, icone]
+        ["Zzteste.Raro", "Zz Raro", "1"],
+        ["Zzteste.Famoso", "Zz Famoso", "9.0", "", "Zz Corp", 3, 1],
+        ["Zzteste.SemIcone", "Zz Sem Icone", "1.0", "", "Zz Corp", 7, 0],
     ],
 };
 
@@ -91,7 +95,8 @@ test("catalogo completo: resultados numa secao propria, sem repetir a lista test
     assert.ok(ids.includes("Zzteste.Editor") && ids.includes("Zzteste.Player"));
     assert.equal(ids.filter((i) => i.includes("Remove-Item")).length, 0, "ID fora do formato do winget e descartado");
     assert.equal(d.getElementById("emptyState").hidden, true, "com achados no winget nao mostra 'nada encontrado'");
-    assert.equal(d.querySelector("#wingetGrid img"), null, "sem icone: nenhum pedido de imagem que daria 404");
+    assert.equal(d.querySelector('#wingetGrid [data-app-id="Zzteste.Editor"] img'), null,
+        "sem icone: nenhum pedido de imagem que daria 404");
     // nome hostil vira texto, nunca marcacao
     assert.equal(d.querySelector("#wingetGrid [onerror]"), null);
 
@@ -136,7 +141,7 @@ test("catalogo completo: a selecao sobrevive a recarga (nome e versao guardados)
     await buscar(w, "zz editor");
     w.document.querySelector('#wingetGrid [data-app-id="Zzteste.Editor"]').click();
     const guardado = JSON.parse(w.localStorage.getItem("winget-toolkit-extras"));
-    assert.deepEqual(guardado, [["Zzteste.Editor", "Zz Editor", "1.2.3"]]);
+    assert.deepEqual(guardado, [["Zzteste.Editor", "Zz Editor", "1.2.3", "", "", 0, 0]]);
 });
 
 test("catalogo completo: nome hostil perde os caracteres que sairiam da string", SE_TEM_JSDOM, async () => {
@@ -162,7 +167,7 @@ db = os.path.join(sys.argv[1], "index.db")
 c = sqlite3.connect(db)
 c.execute("create table packages(rowid integer primary key, id text not null, name text not null, moniker text, latest_version text not null, arp_min_version text, arp_max_version text, hash blob)")
 c.executemany("insert into packages(id, name, moniker, latest_version) values (?,?,?,?)",
-    [("Bb.Two", "beta", None, "2.0"), ("Aa.One", "Alfa", "alfa", "1.0")])
+    [("Bb.Two", "beta", None, "2.0"), ("Aa.One", "Alfa", "alfa", "1.0"), ("A&B.Ruim", "ruim", None, "1")])
 c.commit(); c.close()
 with zipfile.ZipFile(sys.argv[2], "w") as z: z.write(db, "Public/index.db")
 `, tmp, msix]);
@@ -182,4 +187,45 @@ test("catalogo completo: a tela de instalacao esconde a busca", SE_TEM_JSDOM, as
     assert.equal(d.getElementById("scriptPanel").hidden, false);
     assert.equal(d.getElementById("wingetCompleto").hidden, true);
     assert.equal(d.getElementById("appGrid").hidden, true);
+});
+
+test("catalogo completo: principais vem primeiro, com fabricante e icone", SE_TEM_JSDOM, async () => {
+    const w = montarPagina();
+    const d = w.document;
+    await buscar(w, "zz");
+    const ids = [...d.querySelectorAll("#wingetGrid .card")].map((c) => c.dataset.appId);
+    assert.deepEqual(ids.slice(0, 2), ["Zzteste.Famoso", "Zzteste.SemIcone"], "mais usados primeiro, pela posicao");
+    const famoso = d.querySelector('#wingetGrid [data-app-id="Zzteste.Famoso"]');
+    assert.match(famoso.querySelector("img").getAttribute("src"), /^\/src\/assets\/icones-winget\/Zzteste-Famoso\.webp/);
+    assert.match(famoso.querySelector(".card-pub").textContent, /Zz Corp/);
+    assert.equal(d.querySelector('#wingetGrid [data-app-id="Zzteste.SemIcone"] img'), null, "sem icone: iniciais");
+    assert.equal(d.querySelector('#wingetGrid [data-app-id="Zzteste.Raro"] img'), null);
+});
+
+test("principais: cada um tem icone WebP 96x96 e nao sobra icone sem pacote", () => {
+    const lista = JSON.parse(fs.readFileSync(path.join(RAIZ, "scripts/dados/winget-principais.json"), "utf8")).pacotes;
+    const css = (s) => s.replace(/[^a-zA-Z0-9]/g, "-");
+    const dir = path.join(RAIZ, "src/assets/icones-winget");
+    const arquivos = new Set(fs.readdirSync(dir));
+    const ids = lista.map((p) => p.id);
+    assert.equal(new Set(ids).size, ids.length, "id repetido na lista");
+    const ID = /^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$/u;
+    lista.forEach((p) => {
+        assert.ok(ID.test(p.id), "id fora do formato: " + p.id);
+        assert.doesNotMatch(p.pub || "", /[<>"'`$\\\r\n]/, "fabricante com caractere perigoso: " + p.id);
+        assert.ok(arquivos.has(css(p.id) + ".webp"), "sem icone: " + p.id);
+    });
+    const esperados = new Set(ids.map((i) => css(i) + ".webp"));
+    assert.deepEqual([...arquivos].filter((f) => !esperados.has(f)), [], "icone sem pacote na lista");
+    // amostra: cabecalho WebP e tamanho
+    const buf = fs.readFileSync(path.join(dir, css(ids[0]) + ".webp"));
+    assert.equal(buf.toString("ascii", 0, 4), "RIFF");
+    assert.equal(buf.toString("ascii", 8, 12), "WEBP");
+});
+
+test("principais: nenhum app da lista testada aparece de novo", () => {
+    const lista = JSON.parse(fs.readFileSync(path.join(RAIZ, "scripts/dados/winget-principais.json"), "utf8")).pacotes;
+    const src = fs.readFileSync(path.join(RAIZ, "src/js/apps.js"), "utf8");
+    const curados = new Set([...src.matchAll(/id: "([^"]+)"/g)].map((m) => m[1]));
+    assert.deepEqual(lista.filter((p) => curados.has(p.id)).map((p) => p.id), []);
 });

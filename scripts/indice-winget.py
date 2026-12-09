@@ -6,12 +6,18 @@ da Microsoft), tira id, nome, versao mais recente e apelido de cada pacote e
 grava um JSON compacto. So biblioteca padrao (zipfile + sqlite3): roda no CI
 sem instalar nada.
 
+Os pacotes de scripts/dados/winget-principais.json (os mais usados, em ordem)
+ganham fabricante, posicao e, se existir src/assets/icones-winget/<id>.webp,
+a marca de icone. Linha: [id, nome, versao, apelido, fabricante, posicao, icone]
+(os tres ultimos so nos principais; posicao comeca em 1).
+
 uso: scripts/indice-winget.py <arquivo-saida.json> [<source2.msix local>]
 """
 import datetime
 import io
 import json
 import os
+import re
 import sqlite3
 import sys
 import tempfile
@@ -19,6 +25,23 @@ import urllib.request
 import zipfile
 
 URL = "https://cdn.winget.microsoft.com/cache/source2.msix"
+# Mesmo formato aceito pelo site (app.js): letras, numeros, . + _ e -.
+ID_VALIDO = re.compile(r"^[^\W_][\w.+-]*$")
+RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+PRINCIPAIS = os.path.join(RAIZ, "scripts", "dados", "winget-principais.json")
+ICONES = os.path.join(RAIZ, "src", "assets", "icones-winget")
+
+
+def css_safe(s):
+    return "".join(c if c.isascii() and c.isalnum() else "-" for c in s)
+
+
+def ler_principais():
+    if not os.path.exists(PRINCIPAIS):
+        return {}
+    lista = json.load(open(PRINCIPAIS, encoding="utf-8"))["pacotes"]
+    return {p["id"]: (n, p.get("pub", ""), os.path.exists(os.path.join(ICONES, css_safe(p["id"]) + ".webp")))
+            for n, p in enumerate(lista, 1)}
 
 
 def baixar():
@@ -41,7 +64,16 @@ def main():
             "select id, name, latest_version, coalesce(moniker, '') from packages order by lower(name)"
         ).fetchall()
         con.close()
-    pacotes = [[i, n, v, m] if m else [i, n, v] for i, n, v, m in linhas]
+    principais = ler_principais()
+    pacotes = []
+    for i, n, v, m in linhas:
+        if not ID_VALIDO.match(i):
+            continue  # & , ! no ID quebrariam o comando no cmd/PowerShell
+        if i in principais:
+            pos, pub, icone = principais[i]
+            pacotes.append([i, n, v, m, pub, pos, 1 if icone else 0])
+        else:
+            pacotes.append([i, n, v, m] if m else [i, n, v])
     os.makedirs(os.path.dirname(os.path.abspath(saida)), exist_ok=True)
     with open(saida, "w", encoding="utf-8") as f:
         json.dump({
@@ -49,7 +81,9 @@ def main():
             "total": len(pacotes),
             "pacotes": pacotes,
         }, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"{saida}: {len(pacotes)} pacotes, {os.path.getsize(saida) // 1024} KB")
+    com_icone = sum(1 for p in pacotes if len(p) > 6 and p[6])
+    print(f"{saida}: {len(pacotes)} pacotes ({len(principais)} principais, {com_icone} com icone), "
+          f"{os.path.getsize(saida) // 1024} KB")
 
 
 if __name__ == "__main__":

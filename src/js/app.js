@@ -19,6 +19,8 @@
     // Indice do catalogo completo do winget, gerado no build
     // (scripts/indice-winget.py). ~330 KB comprimido: so e pedido na primeira busca.
     const INDICE_URL = "/src/dados/winget-indice.json";
+    // Icones dos pacotes mais usados do catalogo completo (scripts/dados/winget-principais.json).
+    const ICON_WINGET_BASE = "/src/assets/icones-winget/";
     const BUSCA_WINGET_MAX = 30;
     // Dado externo vira texto de PowerShell e de HTML: so ID no formato do
     // winget, e nome/versao sem caractere que saia de string.
@@ -143,7 +145,8 @@
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.selected]));
             localStorage.setItem(EXTRAS_KEY, JSON.stringify([...state.extras.values()]
-                .filter((a) => state.selected.has(a.id)).map((a) => [a.id, a.name, a.versao])));
+                .filter((a) => state.selected.has(a.id))
+                .map((a) => [a.id, a.name, a.versao, "", a.pub, a.posicao, a.icone ? 1 : 0])));
         } catch {
             /* localStorage indisponível, ignora */
         }
@@ -327,10 +330,14 @@
         return span;
     }
 
+    function urlIconeWinget(app) {
+        return ICON_WINGET_BASE + cssSafe(app.id) + ".webp" + (VERSAO === "dev" ? "" : "?v=" + VERSAO);
+    }
+
     function criarIcone(app) {
-        if (app.extra) return iconeIniciais(app);
+        if (app.extra && !app.icone) return iconeIniciais(app);
         const img = document.createElement("img");
-        img.src = urlIcone(app);
+        img.src = app.extra ? urlIconeWinget(app) : urlIcone(app);
         img.alt = "";
         img.width = 96;
         img.height = 96;
@@ -639,10 +646,13 @@
         if (!Array.isArray(p) || typeof p[0] !== "string" || !ID_WINGET.test(p[0])) return null;
         const nome = String(p[1] || p[0]).replace(TEXTO_PERIGOSO, "").slice(0, 120) || p[0];
         const versao = String(p[2] || "").replace(TEXTO_PERIGOSO, "").slice(0, 40);
+        const pub = String(p[4] || "").replace(TEXTO_PERIGOSO, "").slice(0, 60);
         return {
-            id: p[0], name: nome, versao, extra: true,
+            id: p[0], name: nome, versao, extra: true, pub,
             desc: versao ? `Versão ${versao} no winget` : "No catálogo do winget",
             apelido: String(p[3] || "").toLowerCase(),
+            posicao: Number(p[5]) > 0 ? Number(p[5]) : 0, // 1 = mais usado
+            icone: p[6] === 1,
         };
     }
 
@@ -674,11 +684,17 @@
             let nota;
             if (nome === q || a.apelido === q || id === q) nota = 0;
             else if (nome.startsWith(q) || a.apelido.startsWith(q) || id.split(".").some((p) => p.startsWith(q))) nota = 1;
-            else if (nome.includes(q) || id.includes(q) || a.apelido.includes(q)) nota = 2;
+            // no ID so vale comeco de trecho ("steam" nao acha "WeasisTeam")
+            else if (nome.includes(q) || a.apelido.includes(q)) nota = 2;
             else continue;
             achados.push([nota, a]);
         }
-        achados.sort((x, y) => x[0] - y[0] || x[1].name.length - y[1].name.length);
+        // Os mais usados (principais) sobem na nota: igual ou comeco passa na
+        // frente de qualquer outro; so "contem" sobe meio degrau. No empate, a
+        // posicao deles e depois o nome mais curto.
+        const pos = (a) => a.posicao || Infinity;
+        const nota = (x) => x[0] - (x[1].posicao ? (x[0] <= 1 ? 1.5 : 0.5) : 0);
+        achados.sort((x, y) => nota(x) - nota(y) || pos(x[1]) - pos(y[1]) || x[1].name.length - y[1].name.length);
         return { total: achados.length, apps: achados.slice(0, BUSCA_WINGET_MAX).map((x) => x[1]) };
     }
 
@@ -690,12 +706,12 @@
             <span class="card-icon" aria-hidden="true"></span>
             <span class="card-body">
                 <span class="card-name">${escapeHtml(app.name)}</span>
-                <span class="card-pub" title="${escapeHtml(app.id)}"><code>${escapeHtml(app.id)}</code></span>
+                <span class="card-pub" title="${escapeHtml(app.id)}">${app.pub ? escapeHtml(app.pub) + " · " : ""}<code>${escapeHtml(app.id)}</code></span>
                 <span class="card-desc">${escapeHtml(app.desc)}</span>
             </span>
             ${botaoSelecao(app)}
         `;
-        card.querySelector(".card-icon").appendChild(iconeIniciais(app));
+        card.querySelector(".card-icon").appendChild(criarIcone(app));
         ligarSelecao(card, app);
         return card;
     }
