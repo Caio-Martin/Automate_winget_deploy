@@ -1075,10 +1075,11 @@ footer.site-footer {
 /* Alvo de toque de pelo menos 24 px (WCAG 2.5.8) nos links soltos do rodape. */
 .footer-col li a { display: inline-flex; align-items: center; min-height: 28px; }
 
-/* Faixa de direitos: destaque proprio no fim da pagina, texto centralizado. */
+/* Faixa de direitos: discreta, em variação neutra de cinza, separada da cor de destaque. */
 .footer-bottom {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, black), color-mix(in srgb, var(--accent) 70%, black));
-    color: rgba(255, 255, 255, 0.86);
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
 }
 
 .footer-bottom-inner {
@@ -1091,7 +1092,7 @@ footer.site-footer {
 .footer-bottom p { margin: 0; }
 
 .footer-copy { font-size: 12.5px; }
-.footer-bottom .footer-copy a { color: var(--accent-contrast); text-decoration: underline; text-underline-offset: 2px; }
+.footer-bottom .footer-copy a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
 
 @media (max-width: 820px) {
     .footer-inner { grid-template-columns: 1fr; gap: 24px; }
