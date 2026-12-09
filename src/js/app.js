@@ -3,7 +3,7 @@
 
     const STORAGE_KEY = "winget-toolkit-selection";
     // Apps do catalogo completo do winget (fora da lista testada) marcados
-    // pela pessoa: guardados com nome e versao, porque o indice so e baixado
+    // pela pessoa: guardados com nome e fabricante, porque o indice so e baixado
     // quando ela busca.
     const EXTRAS_KEY = "winget-toolkit-extras";
     const THEME_KEY = "winget-toolkit-theme";
@@ -23,7 +23,7 @@
     const ICON_WINGET_BASE = "/src/assets/icones-winget/";
     const BUSCA_WINGET_MAX = 30;
     // Dado externo vira texto de PowerShell e de HTML: so ID no formato do
-    // winget, e nome/versao sem caractere que saia de string.
+    // winget, e nome/fabricante sem caractere que saia de string.
     const ID_WINGET = /^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$/u;
     const TEXTO_PERIGOSO = /[<>"'`$\\\r\n]/g;
 
@@ -146,7 +146,7 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.selected]));
             localStorage.setItem(EXTRAS_KEY, JSON.stringify([...state.extras.values()]
                 .filter((a) => state.selected.has(a.id))
-                .map((a) => [a.id, a.name, a.versao, "", a.pub, a.posicao, a.icone ? 1 : 0])));
+                .map((a) => [a.id, a.name, "", a.pub, a.posicao, a.icone ? 1 : 0])));
         } catch {
             /* localStorage indisponível, ignora */
         }
@@ -636,7 +636,7 @@
 
     // --- Catalogo completo do winget -----------------------------------------
     // Busca alem da lista testada: o indice tem todo pacote da fonte "winget"
-    // (id, nome, versao e apelido). Card sem pagina propria, com as iniciais no
+    // (id, nome e apelido; sem versao: o winget instala a mais recente). Card sem pagina propria, com as iniciais no
     // lugar do icone.
     const vistosNoWinget = new Map(); // id -> app, de toda busca feita na sessao
     let indicePromessa = null;
@@ -645,14 +645,14 @@
     function appDoIndice(p) {
         if (!Array.isArray(p) || typeof p[0] !== "string" || !ID_WINGET.test(p[0])) return null;
         const nome = String(p[1] || p[0]).replace(TEXTO_PERIGOSO, "").slice(0, 120) || p[0];
-        const versao = String(p[2] || "").replace(TEXTO_PERIGOSO, "").slice(0, 40);
-        const pub = String(p[4] || "").replace(TEXTO_PERIGOSO, "").slice(0, 60);
+        // [id, nome, apelido, fabricante, posicao, icone]
+        const pub = String(p[3] || "").replace(TEXTO_PERIGOSO, "").slice(0, 60);
         return {
-            id: p[0], name: nome, versao, extra: true, pub,
-            desc: versao ? `Versão ${versao} no winget` : "No catálogo do winget",
-            apelido: String(p[3] || "").toLowerCase(),
-            posicao: Number(p[5]) > 0 ? Number(p[5]) : 0, // 1 = mais usado
-            icone: p[6] === 1,
+            id: p[0], name: nome, extra: true, pub,
+            desc: "No catálogo do winget",
+            apelido: String(p[2] || "").toLowerCase(),
+            posicao: Number(p[4]) > 0 ? Number(p[4]) : 0, // 1 = mais usado
+            icone: p[5] === 1,
         };
     }
 

@@ -28,15 +28,15 @@ const INDICE = {
     gerado: "2026-12-08",
     total: 5,
     pacotes: [
-        ["Zzteste.Editor", "Zz Editor", "1.2.3", "zzedit"],
-        ["Zzteste.Player", "Zz Player", "4.5"],
-        ["Google.Chrome", "Google Chrome", "158.0"],
-        ["Zz\"; Remove-Item C:\\ -Recurse; \"", "Zz Hostil", "1"],
-        ["Zzteste.Nome", "Zz `$(calc)` <img src=x onerror=alert(1)>", "2"],
-        // principais: [id, nome, versao, apelido, fabricante, posicao, icone]
-        ["Zzteste.Raro", "Zz Raro", "1"],
-        ["Zzteste.Famoso", "Zz Famoso", "9.0", "", "Zz Corp", 3, 1],
-        ["Zzteste.SemIcone", "Zz Sem Icone", "1.0", "", "Zz Corp", 7, 0],
+        ["Zzteste.Editor", "Zz Editor", "zzedit"],
+        ["Zzteste.Player", "Zz Player"],
+        ["Google.Chrome", "Google Chrome"],
+        ["Zz\"; Remove-Item C:\\ -Recurse; \"", "Zz Hostil"],
+        ["Zzteste.Nome", "Zz `$(calc)` <img src=x onerror=alert(1)>"],
+        // principais: [id, nome, apelido, fabricante, posicao, icone]
+        ["Zzteste.Raro", "Zz Raro"],
+        ["Zzteste.Famoso", "Zz Famoso", "", "Zz Corp", 3, 1],
+        ["Zzteste.SemIcone", "Zz Sem Icone", "", "Zz Corp", 7, 0],
     ],
 };
 
@@ -91,6 +91,7 @@ test("catalogo completo: resultados numa secao propria, sem repetir a lista test
     await buscar(w, "zz");
     const secao = d.getElementById("wingetCompleto");
     assert.equal(secao.hidden, false);
+    assert.doesNotMatch(d.getElementById("wingetGrid").textContent, /Versão/, "card sem versao");
     const ids = [...d.querySelectorAll("#wingetGrid .card")].map((c) => c.dataset.appId);
     assert.ok(ids.includes("Zzteste.Editor") && ids.includes("Zzteste.Player"));
     assert.equal(ids.filter((i) => i.includes("Remove-Item")).length, 0, "ID fora do formato do winget e descartado");
@@ -136,12 +137,12 @@ test("catalogo completo: so apps de fora da lista desabilitam o .exe", SE_TEM_JS
     assert.match(d.getElementById("exeAvisoExtras").textContent, /use o \.bat ou o PowerShell/);
 });
 
-test("catalogo completo: a selecao sobrevive a recarga (nome e versao guardados)", SE_TEM_JSDOM, async () => {
+test("catalogo completo: a selecao sobrevive a recarga (nome e fabricante guardados)", SE_TEM_JSDOM, async () => {
     const w = montarPagina();
     await buscar(w, "zz editor");
     w.document.querySelector('#wingetGrid [data-app-id="Zzteste.Editor"]').click();
     const guardado = JSON.parse(w.localStorage.getItem("winget-toolkit-extras"));
-    assert.deepEqual(guardado, [["Zzteste.Editor", "Zz Editor", "1.2.3", "", "", 0, 0]]);
+    assert.deepEqual(guardado, [["Zzteste.Editor", "Zz Editor", "", "", 0, 0]]);
 });
 
 test("catalogo completo: nome hostil perde os caracteres que sairiam da string", SE_TEM_JSDOM, async () => {
@@ -156,7 +157,7 @@ test("catalogo completo: nome hostil perde os caracteres que sairiam da string",
     assert.doesNotMatch(linha, /\$\(|`|<img/);
 });
 
-test("indice-winget.py: le o source2.msix e grava id, nome, versao e apelido", () => {
+test("indice-winget.py: le o source2.msix e grava id, nome e apelido, sem versao", () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "indice-"));
     const msix = path.join(tmp, "source2.msix");
     const saida = path.join(tmp, "out", "indice.json");
@@ -174,7 +175,7 @@ with zipfile.ZipFile(sys.argv[2], "w") as z: z.write(db, "Public/index.db")
     execFileSync("python3", [path.join(RAIZ, "scripts/indice-winget.py"), saida, msix]);
     const j = JSON.parse(fs.readFileSync(saida, "utf8"));
     assert.equal(j.total, 2);
-    assert.deepEqual(j.pacotes, [["Aa.One", "Alfa", "1.0", "alfa"], ["Bb.Two", "beta", "2.0"]]);
+    assert.deepEqual(j.pacotes, [["Aa.One", "Alfa", "alfa"], ["Bb.Two", "beta"]]);
 });
 
 test("catalogo completo: a tela de instalacao esconde a busca", SE_TEM_JSDOM, async () => {

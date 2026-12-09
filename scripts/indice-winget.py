@@ -2,13 +2,14 @@
 """Indice do catalogo completo do winget para a busca do site.
 
 Le o mesmo indice que o proprio winget baixa (source2.msix, a fonte "winget"
-da Microsoft), tira id, nome, versao mais recente e apelido de cada pacote e
-grava um JSON compacto. So biblioteca padrao (zipfile + sqlite3): roda no CI
+da Microsoft), tira id, nome e apelido de cada pacote e
+grava um JSON compacto. Sem versao: o winget instala sempre a mais recente, e
+o site nao precisa ser atualizado a cada lancamento. So biblioteca padrao (zipfile + sqlite3): roda no CI
 sem instalar nada.
 
 Os pacotes de scripts/dados/winget-principais.json (os mais usados, em ordem)
 ganham fabricante, posicao e, se existir src/assets/icones-winget/<id>.webp,
-a marca de icone. Linha: [id, nome, versao, apelido, fabricante, posicao, icone]
+a marca de icone. Linha: [id, nome, apelido, fabricante, posicao, icone]
 (os tres ultimos so nos principais; posicao comeca em 1).
 
 uso: scripts/indice-winget.py <arquivo-saida.json> [<source2.msix local>]
@@ -61,19 +62,19 @@ def main():
             f.write(z.read("Public/index.db"))
         con = sqlite3.connect(db)
         linhas = con.execute(
-            "select id, name, latest_version, coalesce(moniker, '') from packages order by lower(name)"
+            "select id, name, coalesce(moniker, '') from packages order by lower(name)"
         ).fetchall()
         con.close()
     principais = ler_principais()
     pacotes = []
-    for i, n, v, m in linhas:
+    for i, n, m in linhas:
         if not ID_VALIDO.match(i):
             continue  # & , ! no ID quebrariam o comando no cmd/PowerShell
         if i in principais:
             pos, pub, icone = principais[i]
-            pacotes.append([i, n, v, m, pub, pos, 1 if icone else 0])
+            pacotes.append([i, n, m, pub, pos, 1 if icone else 0])
         else:
-            pacotes.append([i, n, v, m] if m else [i, n, v])
+            pacotes.append([i, n, m] if m else [i, n])
     os.makedirs(os.path.dirname(os.path.abspath(saida)), exist_ok=True)
     with open(saida, "w", encoding="utf-8") as f:
         json.dump({
@@ -81,7 +82,7 @@ def main():
             "total": len(pacotes),
             "pacotes": pacotes,
         }, f, ensure_ascii=False, separators=(",", ":"))
-    com_icone = sum(1 for p in pacotes if len(p) > 6 and p[6])
+    com_icone = sum(1 for p in pacotes if len(p) > 5 and p[5])
     print(f"{saida}: {len(pacotes)} pacotes ({len(principais)} principais, {com_icone} com icone), "
           f"{os.path.getsize(saida) // 1024} KB")
 
