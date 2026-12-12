@@ -59,7 +59,7 @@ const GUIAS = [
                     "Clique em <strong>Gerar instalador</strong> e baixe o <code>.exe</code> (ou o <code>.bat</code>).",
                     "Dê dois cliques e aceite o pedido de administrador. O instalador cuida de um programa por vez e mostra um resumo no fim.",
                 ],
-                html: ["Quem prefere o terminal pode copiar o comando pronto na aba <strong>Comando</strong>."],
+                html: ["Quem prefere o terminal pode copiar o script da aba <strong>PowerShell</strong> e colar no terminal."],
             },
             {
                 h2: "Depois: manter tudo atualizado",

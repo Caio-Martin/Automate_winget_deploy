@@ -105,7 +105,7 @@ test("catalogo completo: resultados numa secao propria, sem repetir a lista test
     assert.equal(secao.hidden, true, "sem busca a secao some");
 });
 
-test("catalogo completo: marcado entra no script, comando e json, mas nao no .exe nem no link", SE_TEM_JSDOM, async () => {
+test("catalogo completo: marcado entra no script e no json, mas nao no .exe nem no link", SE_TEM_JSDOM, async () => {
     const w = montarPagina();
     const d = w.document;
     await buscar(w, "chrome");
@@ -118,7 +118,6 @@ test("catalogo completo: marcado entra no script, comando e json, mas nao no .ex
     const script = d.getElementById("scriptOutput").value;
     assert.match(script, /Id = "Zzteste\.Editor"/);
     assert.match(script, /Id = "Google\.Chrome"/);
-    assert.match(d.getElementById("cmdOutput").value, /Google\.Chrome Zzteste\.Editor/);
     assert.match(d.getElementById("jsonOutput").value, /"PackageIdentifier": "Zzteste\.Editor"/);
 
     const aviso = d.getElementById("exeAvisoExtras");

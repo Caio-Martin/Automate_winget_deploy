@@ -53,18 +53,17 @@ jobs:
           test -s src/assets/bin/winget-toolkit-stub.exe
           sha256sum src/assets/bin/winget-toolkit-stub.exe
 
-      # Manda o .exe desta versao ao VirusTotal, para o site linkar a analise
-      # ao lado do SHA-256. So roda com o segredo VT_API_KEY configurado; sem
-      # ele o site mostra so o hash. Falha do VirusTotal nao barra o deploy.
+      # Manda o .exe desta versao ao VirusTotal para ele ser analisado (a analise
+      # fica no VirusTotal, pelo hash; o site nao mostra mais o SHA-256). So roda
+      # com o segredo VT_API_KEY; falha do VirusTotal nao barra o deploy.
       - name: Enviar o .exe ao VirusTotal
         continue-on-error: true
         env:
           VT_API_KEY: ${{ secrets.VT_API_KEY }}
         run: |
-          if [ -z "$VT_API_KEY" ]; then echo "sem VT_API_KEY: o site publica so o SHA-256"; exit 0; fi
+          if [ -z "$VT_API_KEY" ]; then echo "sem VT_API_KEY: pulando o VirusTotal"; exit 0; fi
           curl -fsS -X POST https://www.virustotal.com/api/v3/files \
             -H "x-apikey: $VT_API_KEY" -F file=@src/assets/bin/winget-toolkit-stub.exe > /dev/null
-          echo "VT_ENVIADO=1" >> "$GITHUB_ENV"
 
       # O site nao tem build, entao um app sem o .png correspondente so
       # apareceria como card quebrado depois de publicado. Este passo derruba

@@ -174,21 +174,23 @@ test("busca vazia: mostra o termo e o botao limpa a busca", SE_TEM_JSDOM, () => 
     assert.equal(d.getElementById("emptyState").hidden, true);
 });
 
-// ===== Comando e modo Atualizar ============================================
+// ===== Painel e modo Atualizar ==============================================
 
-test("comando: uma linha com todos os IDs, sem --id (o winget aceita varios soltos)", SE_TEM_JSDOM, () => {
+test("painel: sem a aba Comando e sem o link da Microsoft Store no aviso do winget", SE_TEM_JSDOM, () => {
     const w = montarPagina("http://localhost/", { selecao: ["Google.Chrome", "9NKSQGP7F2NH"] });
     const d = w.document;
     d.getElementById("generateBtn").click();
-    d.querySelector('.fmt-tab[data-fmt="cmd"]').click();
-    assert.equal(d.querySelector('.fmt-pane[data-pane="cmd"]').hidden, false);
-    const cmd = d.getElementById("cmdOutput").value;
-    // Conferido na VM (winget 1.29): "install -e A B" instala os dois, mesmo
-    // misturando winget e Microsoft Store.
-    assert.equal(cmd, "winget install -e --accept-source-agreements --accept-package-agreements --disable-interactivity --silent Google.Chrome 9NKSQGP7F2NH");
+    // removidos a pedido do Caio: a aba Comando (e o painel dela) e o "Nao tem? Instale pela Microsoft Store"
+    assert.deepEqual([...d.querySelectorAll(".fmt-tab")].map((t) => t.dataset.fmt), ["exe", "bat", "ps1", "json"]);
+    assert.equal(d.querySelector('.fmt-pane[data-pane="cmd"]'), null);
+    assert.equal(d.getElementById("cmdOutput"), null);
+    const aviso = d.querySelector("#scriptPanel .script-sub");
+    assert.match(aviso.textContent, /winget --version/);
+    assert.doesNotMatch(aviso.innerHTML, /Microsoft Store|apps\.microsoft\.com|Não tem/);
+    // a instalacao silenciosa continua mudando o script
     d.getElementById("silentToggle").checked = false;
     d.getElementById("silentToggle").dispatchEvent(new w.Event("change"));
-    assert.doesNotMatch(d.getElementById("cmdOutput").value, /--silent/);
+    assert.doesNotMatch(d.getElementById("scriptOutput").value, /"--silent"/);
 });
 
 test("atualizar: troca install por upgrade e esconde .exe e .json", SE_TEM_JSDOM, () => {
@@ -196,7 +198,6 @@ test("atualizar: troca install por upgrade e esconde .exe e .json", SE_TEM_JSDOM
     const d = w.document;
     d.getElementById("generateBtn").click();
     d.querySelector('#modoToggle [data-modo="atualizar"]').click();
-    assert.match(d.getElementById("cmdOutput").value, /^winget upgrade /);
     const ps = d.getElementById("scriptOutput").value;
     assert.match(ps, /winget upgrade --id/);
     assert.doesNotMatch(ps, /winget install/);
@@ -262,14 +263,14 @@ test("paginas: cada uma tem title, description e canonical proprios, sem repetir
     }
 });
 
-test("paginas: programa com comando, dados do winget e JSON-LD SoftwareApplication", () => {
+test("paginas: programa com comando, sem a secao Detalhes e com JSON-LD SoftwareApplication", () => {
     const { dir, lerPagina } = montarSite();
     try {
         const chrome = lerPagina("/apps/google-chrome/");
         assert.match(chrome, /<code id="cmdInstalar">winget install -e --id Google\.Chrome<\/code>/);
         assert.match(chrome, /<code id="cmdAtualizar">winget upgrade -e --id Google\.Chrome<\/code>/);
-        assert.ok(chrome.includes(WINGET.pacotes["Google.Chrome"].versao), "versao do winget fora da pagina");
-        assert.match(chrome, /Gratuita \(freeware\)/);
+        // a secao Detalhes (ID, fonte, fabricante, versao, licenca, site) saiu das paginas a pedido do Caio
+        assert.doesNotMatch(chrome, /<h2>Detalhes<\/h2>|class="app-dados"|ID no winget|Site oficial/);
         const ld = [...chrome.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
         assert.deepEqual(ld.map((b) => b["@type"]), ["BreadcrumbList", "SoftwareApplication"]);
         assert.equal(ld[1].softwareVersion, WINGET.pacotes["Google.Chrome"].versao);
