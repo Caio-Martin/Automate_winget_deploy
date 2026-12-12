@@ -111,8 +111,6 @@
         opcoesAtualizar: document.getElementById("opcoesAtualizar"),
         tudoToggle: document.getElementById("tudoToggle"),
         agendarToggle: document.getElementById("agendarToggle"),
-        cmdOutput: document.getElementById("cmdOutput"),
-        copyCmdBtn: document.getElementById("copyCmdBtn"),
         shareBtn: document.getElementById("shareBtn"),
         panelTitle: document.getElementById("panelTitle"),
         wingetCompleto: document.getElementById("wingetCompleto"),
@@ -812,28 +810,6 @@
         return state.modo === "atualizar";
     }
 
-    // Um comando so para colar no terminal: o winget (1.8+) aceita varios
-    // pacotes na mesma linha, como argumentos soltos (conferido na VM de teste
-    // com o winget 1.29). --id aceita um so, por isso os IDs vao sem ele.
-    // --locale vale para a linha inteira e e filtro (sem o idioma, o winget
-    // nao instala), entao os apps com instalador em portugues vao numa linha
-    // propria. "Atualizar tudo" vira "winget upgrade --all".
-    function buildComando() {
-        const verbo = atualizando() ? "upgrade" : "install";
-        if (atualizando() && atualizarTudo()) {
-            return `winget upgrade --all ${flagsWinget().filter((f) => f !== "-e").join(" ")}`;
-        }
-        const apps = appsSelecionados();
-        const linhas = [];
-        const semIdioma = apps.filter((a) => !a.locale).map((a) => a.id);
-        if (semIdioma.length) linhas.push(`winget ${verbo} ${flagsWinget().join(" ")} ${semIdioma.join(" ")}`);
-        [...new Set(apps.filter((a) => a.locale).map((a) => a.locale))].forEach((loc) => {
-            const ids = apps.filter((a) => a.locale === loc).map((a) => a.id);
-            linhas.push(`winget ${verbo} ${flagsWinget().join(" ")} --locale ${loc} ${ids.join(" ")}`);
-        });
-        return linhas.join("\n");
-    }
-
     const TAREFA_AGENDADA = "WinGetToolkit-Atualizar";
 
     function atualizarTudo() {
@@ -1052,7 +1028,6 @@
         }
         el.scriptOutput.value = buildScript();
         el.jsonOutput.value = buildWingetImport();
-        el.cmdOutput.value = buildComando();
         const escolhidos = appsSelecionados();
         el.selAppsTitle.textContent = `Programas selecionados (${escolhidos.length})`;
         const extras = escolhidos.filter((a) => a.extra);
@@ -1150,7 +1125,6 @@
         updateCount();
         el.copyBtn.textContent = "Copiar";
         el.copyJsonBtn.textContent = "Copiar";
-        el.copyCmdBtn.textContent = "Copiar";
         renderVista();
     }
 
@@ -1356,13 +1330,10 @@
         el.downloadJsonBtn.addEventListener("click", downloadWingetImport);
         el.silentToggle.addEventListener("change", () => {
             el.scriptOutput.value = buildScript();
-            el.cmdOutput.value = buildComando();
         });
         [el.tudoToggle, el.agendarToggle].forEach((t) => t.addEventListener("change", () => {
             if (!el.panel.hidden) preencherPainel();
         }));
-        el.copyCmdBtn.addEventListener("click", () =>
-            copiar(el.cmdOutput.value, el.copyCmdBtn, el.cmdOutput));
         el.shareBtn.addEventListener("click", copiarLink);
         el.modoToggle.addEventListener("click", (e) => {
             const b = e.target.closest("[data-modo]");

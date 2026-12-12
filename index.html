@@ -293,7 +293,7 @@
                 <div>
                     <h2 id="panelTitle">Seu instalador está pronto</h2>
                     <p class="script-sub">Precisa do winget (App Installer). Para conferir, abra o PowerShell e rode
-                        <code>winget --version</code>. Não tem? <a href="https://apps.microsoft.com/detail/9nblggh4nns1" target="_blank" rel="noopener">Instale pela Microsoft Store</a>.</p>
+                        <code>winget --version</code>.</p>
                 </div>
                 <button class="icon-btn" id="panelClose" type="button" aria-label="Fechar">✕</button>
             </div>
@@ -309,7 +309,6 @@
                 <button class="fmt-tab" type="button" role="tab" data-fmt="bat" aria-selected="false">Batch (.bat)</button>
                 <button class="fmt-tab" type="button" role="tab" data-fmt="ps1" aria-selected="false">PowerShell</button>
                 <button class="fmt-tab" type="button" role="tab" data-fmt="json" aria-selected="false">Winget Import</button>
-                <button class="fmt-tab" type="button" role="tab" data-fmt="cmd" aria-selected="false">Comando</button>
             </div>
 
             <label class="script-options">
@@ -349,7 +348,6 @@
                     A lista de apps vai no nome do arquivo (<code>win-auto_...exe</code>), então
                     <strong>não renomeie</strong> o arquivo baixado.
                 </p>
-                <!-- HASH:STUB -->
             </div>
 
             <div class="fmt-pane" data-pane="bat" hidden>
@@ -393,17 +391,6 @@
                 <div class="script-panel-footer">
                     <button class="btn btn-ghost" id="copyJsonBtn" type="button">Copiar</button>
                     <button class="btn btn-primary" id="downloadJsonBtn" type="button">Baixar .json</button>
-                </div>
-            </div>
-
-            <div class="fmt-pane" data-pane="cmd" hidden>
-                <p class="script-hint">
-                    Para quem já usa o terminal: cole no PowerShell ou no Prompt de Comando e pressione Enter.
-                    Sem abrir como administrador, o Windows pede permissão para cada programa que precisar.
-                </p>
-                <textarea id="cmdOutput" class="cmd-output" readonly spellcheck="false" rows="4"></textarea>
-                <div class="script-panel-footer">
-                    <button class="btn btn-primary" id="copyCmdBtn" type="button">Copiar</button>
                 </div>
             </div>
 

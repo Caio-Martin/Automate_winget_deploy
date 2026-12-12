@@ -5,7 +5,7 @@
  *   - Java: Temurin nos Recomendados e no pacote de TI; Oracle com aviso de licenca
  *   - pacote e categoria Receita Federal (IDs com acento)
  *   - link ?s=, "Atualizar tudo" e agendamento semanal
- *   - guias gerados no build e SHA-256 do .exe na pagina
+ *   - guias gerados no build (e o SHA-256 do .exe, que saiu da pagina)
  */
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -81,16 +81,7 @@ test("stub Go: catalogo gerado leva o Locale e o ID com acento", () => {
     assert.match(ler("stub/main.go"), /args = append\(args, "--locale", app\.Locale\)/);
 });
 
-// ===== Comando, link e modo Atualizar =======================================
-
-test("comando: apps com idioma vao numa linha propria com --locale", SE_TEM_JSDOM, () => {
-    const w = abrirPainel(["RARLab.WinRAR", "7zip.7zip", "ReceitaFederaldoBrasil.SpedContábil"]);
-    const linhas = w.document.getElementById("cmdOutput").value.split("\n");
-    assert.equal(linhas.length, 2);
-    assert.match(linhas[0], / 7zip\.7zip ReceitaFederaldoBrasil\.SpedContábil$/);
-    assert.doesNotMatch(linhas[0], /--locale/);
-    assert.match(linhas[1], /--locale pt-BR RARLab\.WinRAR$/);
-});
+// ===== Link e modo Atualizar ================================================
 
 test("script: --locale vai so no app que pede idioma", SE_TEM_JSDOM, () => {
     const ps = abrirPainel(["RARLab.WinRAR", "7zip.7zip"]).document.getElementById("scriptOutput").value;
@@ -118,14 +109,12 @@ test("atualizar: opcoes so aparecem no modo Atualizar", SE_TEM_JSDOM, () => {
     assert.equal(d.getElementById("opcoesAtualizar").hidden, true);
 });
 
-test("atualizar tudo: winget upgrade --all no comando e no script", SE_TEM_JSDOM, () => {
+test("atualizar tudo: winget upgrade --all no script", SE_TEM_JSDOM, () => {
     const w = abrirPainel(["Google.Chrome"]);
     const d = w.document;
     d.querySelector('#modoToggle [data-modo="atualizar"]').click();
     d.getElementById("tudoToggle").checked = true;
     d.getElementById("tudoToggle").dispatchEvent(new w.Event("change"));
-    assert.equal(d.getElementById("cmdOutput").value,
-        "winget upgrade --all --accept-source-agreements --accept-package-agreements --disable-interactivity --silent");
     const ps = d.getElementById("scriptOutput").value;
     assert.match(ps, /winget upgrade --all --accept-source-agreements/);
     assert.match(ps, /Nome = "Todos os programas"/);
@@ -202,30 +191,14 @@ test("rodape: links dos guias em todas as paginas (o rodape e o mesmo)", () => {
     assert.deepEqual(noRodape, GUIAS.map((g) => g.slug));
 });
 
-test("hash: o deploy publica o SHA-256 do .exe e so linka o VirusTotal se enviou", () => {
+test("hash: o site nao mostra mais o SHA-256 do .exe; o deploy so envia ao VirusTotal", () => {
+    // removido a pedido do Caio: a linha "Para conferir o arquivo baixado, o SHA-256 desta versao e ..."
     const pub = require("../scripts/publicar.js");
-    const sha = "a".repeat(64);
-    assert.match(pub.blocoHash(sha, false), new RegExp(`<code>${sha}</code>`));
-    assert.doesNotMatch(pub.blocoHash(sha, false), /virustotal/);
-    assert.match(pub.blocoHash(sha, true), new RegExp(`https://www\\.virustotal\\.com/gui/file/${sha}`));
-    assert.throws(() => pub.blocoHash("x", false), /sha256 invalido/);
-
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wgt-hash-"));
-    try {
-        fs.mkdirSync(path.join(dir, "src/assets/bin"), { recursive: true });
-        fs.writeFileSync(path.join(dir, "src/assets/bin/winget-toolkit-stub.exe"), "MZ teste");
-        const esperado = require("crypto").createHash("sha256").update("MZ teste").digest("hex");
-        const html = pub.aplicarHash(dir, "<p>a</p><!-- HASH:STUB -->", false);
-        assert.ok(html.includes(esperado));
-        assert.equal(fs.readFileSync(path.join(dir, "src/assets/bin/winget-toolkit-stub.exe.sha256"), "utf8"),
-            `${esperado}  winget-toolkit-stub.exe\n`);
-        // sem .exe (rodando local), o marcador some sem quebrar nada
-        fs.rmSync(path.join(dir, "src/assets/bin/winget-toolkit-stub.exe"));
-        assert.equal(pub.aplicarHash(dir, "<p>a</p><!-- HASH:STUB -->", false), "<p>a</p>");
-    } finally {
-        fs.rmSync(dir, { recursive: true, force: true });
-    }
+    assert.equal(pub.blocoHash, undefined);
+    assert.equal(pub.aplicarHash, undefined);
+    assert.doesNotMatch(ler("index.html"), /HASH:STUB|SHA-256/);
     const wf = ler(".github/workflows/deploy-pages.yml");
     assert.match(wf, /VT_API_KEY: \$\{\{ secrets\.VT_API_KEY \}\}/);
     assert.match(wf, /continue-on-error: true/);
+    assert.doesNotMatch(wf, /VT_ENVIADO/);
 });
