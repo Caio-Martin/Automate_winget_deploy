@@ -637,7 +637,6 @@ a.card-name:hover { color: var(--accent); text-decoration: underline; }
 }
 
 .opcoes-atualizar { display: grid; gap: 2px; margin: -6px 0 12px; }
-.hash-stub code { overflow-wrap: anywhere; font-size: 12px; }
 
 .fmt-tab.active {
     background: var(--accent);

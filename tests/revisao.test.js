@@ -5,7 +5,7 @@
  *   - Java: Temurin nos Recomendados e no pacote de TI; Oracle com aviso de licenca
  *   - pacote e categoria Receita Federal (IDs com acento)
  *   - link ?s=, "Atualizar tudo" e agendamento semanal
- *   - guias gerados no build e SHA-256 do .exe na pagina
+ *   - guias gerados no build (e o SHA-256 do .exe, que saiu da pagina)
  */
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -191,30 +191,14 @@ test("rodape: links dos guias em todas as paginas (o rodape e o mesmo)", () => {
     assert.deepEqual(noRodape, GUIAS.map((g) => g.slug));
 });
 
-test("hash: o deploy publica o SHA-256 do .exe e so linka o VirusTotal se enviou", () => {
+test("hash: o site nao mostra mais o SHA-256 do .exe; o deploy so envia ao VirusTotal", () => {
+    // removido a pedido do Caio: a linha "Para conferir o arquivo baixado, o SHA-256 desta versao e ..."
     const pub = require("../scripts/publicar.js");
-    const sha = "a".repeat(64);
-    assert.match(pub.blocoHash(sha, false), new RegExp(`<code>${sha}</code>`));
-    assert.doesNotMatch(pub.blocoHash(sha, false), /virustotal/);
-    assert.match(pub.blocoHash(sha, true), new RegExp(`https://www\\.virustotal\\.com/gui/file/${sha}`));
-    assert.throws(() => pub.blocoHash("x", false), /sha256 invalido/);
-
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wgt-hash-"));
-    try {
-        fs.mkdirSync(path.join(dir, "src/assets/bin"), { recursive: true });
-        fs.writeFileSync(path.join(dir, "src/assets/bin/winget-toolkit-stub.exe"), "MZ teste");
-        const esperado = require("crypto").createHash("sha256").update("MZ teste").digest("hex");
-        const html = pub.aplicarHash(dir, "<p>a</p><!-- HASH:STUB -->", false);
-        assert.ok(html.includes(esperado));
-        assert.equal(fs.readFileSync(path.join(dir, "src/assets/bin/winget-toolkit-stub.exe.sha256"), "utf8"),
-            `${esperado}  winget-toolkit-stub.exe\n`);
-        // sem .exe (rodando local), o marcador some sem quebrar nada
-        fs.rmSync(path.join(dir, "src/assets/bin/winget-toolkit-stub.exe"));
-        assert.equal(pub.aplicarHash(dir, "<p>a</p><!-- HASH:STUB -->", false), "<p>a</p>");
-    } finally {
-        fs.rmSync(dir, { recursive: true, force: true });
-    }
+    assert.equal(pub.blocoHash, undefined);
+    assert.equal(pub.aplicarHash, undefined);
+    assert.doesNotMatch(ler("index.html"), /HASH:STUB|SHA-256/);
     const wf = ler(".github/workflows/deploy-pages.yml");
     assert.match(wf, /VT_API_KEY: \$\{\{ secrets\.VT_API_KEY \}\}/);
     assert.match(wf, /continue-on-error: true/);
+    assert.doesNotMatch(wf, /VT_ENVIADO/);
 });
