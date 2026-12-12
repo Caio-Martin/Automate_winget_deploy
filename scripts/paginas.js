@@ -41,27 +41,6 @@ function nomeArquivoIcone(app) {
     return app.id.replace(/[^a-zA-Z0-9]/g, "-");
 }
 
-const LICENCAS = {
-    Proprietary: "Proprietária",
-    Privativo: "Proprietária",
-    Commercial: "Comercial",
-    Freeware: "Gratuita (freeware)",
-    Public: "Gratuita (Receita Federal)",
-    "Proprietary (Freeware)": "Gratuita (freeware)",
-    NA: "",
-};
-
-function licencaLegivel(l) {
-    if (!l) return "";
-    if (/^Copyright \(c\) Governo Federal/i.test(l)) return "Gratuita (Governo Federal)";
-    return l in LICENCAS ? LICENCAS[l] : l;
-}
-
-function dataBr(iso) {
-    const [a, m, d] = iso.split("-");
-    return `${d}/${m}/${a}`;
-}
-
 function trocarUmaVez(texto, de, para, onde) {
     const n = texto.split(de).length - 1;
     if (n !== 1) throw new Error(`${onde}: esperava 1 ocorrencia de ${de.slice(0, 60)}, achei ${n}`);
@@ -245,18 +224,8 @@ function paginaApp(app, cat, detalhes, coletadoEm, m) {
     const vizinhos = cat.APPS.filter((a) => a.category === app.category && a.id !== app.id).slice(0, 8);
     const titulo = cat.tituloDe("app", app);
     const descricao = `Instale o ${app.name}${app.pub ? ` (${app.pub})` : ""} no Windows pelo winget: comando pronto ou instalador junto com outros programas. ${app.desc}. Grátis e sem cadastro.`;
-    const licenca = licencaLegivel(d.licenca);
     const site = d.site || d.siteFabricante;
     const icone = (a) => `<img src="/src/assets/icones/${nomeArquivoIcone(a)}.webp" alt="" width="96" height="96" loading="lazy" decoding="async" />`;
-    const linhas = [
-        ["ID no winget", `<code>${esc(app.id)}</code>`],
-        ["Fonte", fonte === "msstore" ? "Microsoft Store (pelo winget)" : "Repositório do winget"],
-        ["Fabricante", esc(d.fabricante || app.pub || "")],
-        ["Versão no winget", d.versao ? `${esc(d.versao)} <span class="app-dado-nota">(conferida em ${dataBr(coletadoEm)})</span>` : "A loja instala sempre a mais recente"],
-        ...(d.fonte ? [["Origem dos dados", "Manifesto do repositório do winget"]] : []),
-        ["Licença", licenca ? (d.urlLicenca ? `<a href="${esc(d.urlLicenca)}" target="_blank" rel="noopener nofollow">${esc(licenca)}</a>` : esc(licenca)) : ""],
-        ["Site oficial", site ? `<a href="${esc(site)}" target="_blank" rel="noopener nofollow">${esc(new URL(site).hostname.replace(/^www\./, ""))}</a>` : ""],
-    ].filter(([, v]) => v);
     const ld = [
         migalhas([["Início", "/"], [categoria.label, cat.enderecoDe("categoria", categoria)], [app.name, url]]),
         {
@@ -306,14 +275,6 @@ function paginaApp(app, cat, detalhes, coletadoEm, m) {
             <p class="app-secao-sub">Cole no PowerShell ou no Prompt de Comando. Para instalar vários programas de uma vez, marque-os no site e baixe um instalador só.</p>
             ${caixaComando("cmdInstalar", "Instalar", cmdInstalar)}
             ${caixaComando("cmdAtualizar", "Atualizar", cmdAtualizar)}
-        </section>
-
-        <section class="app-secao">
-            <h2>Detalhes</h2>
-            <dl class="app-dados">
-                ${linhas.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("\n                ")}
-            </dl>
-            <p class="app-dado-nota">Dados do <code>winget show</code>, conferidos numa máquina Windows 11 de teste em ${dataBr(coletadoEm)}.</p>
         </section>
 ${pacotes.length ? `
         <section class="app-secao">
@@ -452,4 +413,4 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
     return paginas.map((p) => p.url);
 }
 
-module.exports = { gerarPaginas, carregarCatalogo, licencaLegivel, trocarCabecalho, SITE, CSP_PAGINA };
+module.exports = { gerarPaginas, carregarCatalogo, trocarCabecalho, SITE, CSP_PAGINA };

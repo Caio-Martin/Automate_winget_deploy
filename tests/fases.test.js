@@ -262,14 +262,14 @@ test("paginas: cada uma tem title, description e canonical proprios, sem repetir
     }
 });
 
-test("paginas: programa com comando, dados do winget e JSON-LD SoftwareApplication", () => {
+test("paginas: programa com comando, sem a secao Detalhes e com JSON-LD SoftwareApplication", () => {
     const { dir, lerPagina } = montarSite();
     try {
         const chrome = lerPagina("/apps/google-chrome/");
         assert.match(chrome, /<code id="cmdInstalar">winget install -e --id Google\.Chrome<\/code>/);
         assert.match(chrome, /<code id="cmdAtualizar">winget upgrade -e --id Google\.Chrome<\/code>/);
-        assert.ok(chrome.includes(WINGET.pacotes["Google.Chrome"].versao), "versao do winget fora da pagina");
-        assert.match(chrome, /Gratuita \(freeware\)/);
+        // a secao Detalhes (ID, fonte, fabricante, versao, licenca, site) saiu das paginas a pedido do Caio
+        assert.doesNotMatch(chrome, /<h2>Detalhes<\/h2>|class="app-dados"|ID no winget|Site oficial/);
         const ld = [...chrome.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
         assert.deepEqual(ld.map((b) => b["@type"]), ["BreadcrumbList", "SoftwareApplication"]);
         assert.equal(ld[1].softwareVersion, WINGET.pacotes["Google.Chrome"].versao);

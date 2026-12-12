@@ -1331,25 +1331,8 @@ form.search-box { margin: 0; }
     padding: 4px 0;
 }
 
-.app-dados {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 10px;
-    margin: 0 0 10px;
-}
-
-.app-dados div {
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 14px;
-}
-
-.app-dados dt { font-size: 12px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; }
-.app-dados dd { margin: 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
-.app-dados a, .app-links a, .link-forte { color: var(--accent); font-weight: 800; text-decoration: none; }
-.app-dados a:hover, .app-links a:hover, .link-forte:hover { text-decoration: underline; }
-.app-dado-nota { color: var(--text-muted); font-size: 12.5px; font-weight: 600; }
+.app-links a, .link-forte { color: var(--accent); font-weight: 800; text-decoration: none; }
+.app-links a:hover, .link-forte:hover { text-decoration: underline; }
 
 .app-links { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .app-links li {
