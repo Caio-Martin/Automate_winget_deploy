@@ -5,7 +5,7 @@
 //   /pacotes/                 lista de pacotes          (mesma pagina do site,
 //   /pacotes/<slug>/          um pacote                  com titulo, descricao,
 //   /categorias/<slug>/       uma categoria              canonical e JSON-LD proprios)
-//   /apps/<slug>/             um programa: comando pronto, detalhes do winget,
+//   /apps/<slug>/             um programa: comando pronto,
 //                             pacotes e programas relacionados
 //   /404.html                 pagina de erro com busca
 //

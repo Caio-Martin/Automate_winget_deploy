@@ -81,16 +81,7 @@ test("stub Go: catalogo gerado leva o Locale e o ID com acento", () => {
     assert.match(ler("stub/main.go"), /args = append\(args, "--locale", app\.Locale\)/);
 });
 
-// ===== Comando, link e modo Atualizar =======================================
-
-test("comando: apps com idioma vao numa linha propria com --locale", SE_TEM_JSDOM, () => {
-    const w = abrirPainel(["RARLab.WinRAR", "7zip.7zip", "ReceitaFederaldoBrasil.SpedContábil"]);
-    const linhas = w.document.getElementById("cmdOutput").value.split("\n");
-    assert.equal(linhas.length, 2);
-    assert.match(linhas[0], / 7zip\.7zip ReceitaFederaldoBrasil\.SpedContábil$/);
-    assert.doesNotMatch(linhas[0], /--locale/);
-    assert.match(linhas[1], /--locale pt-BR RARLab\.WinRAR$/);
-});
+// ===== Link e modo Atualizar ================================================
 
 test("script: --locale vai so no app que pede idioma", SE_TEM_JSDOM, () => {
     const ps = abrirPainel(["RARLab.WinRAR", "7zip.7zip"]).document.getElementById("scriptOutput").value;
@@ -118,14 +109,12 @@ test("atualizar: opcoes so aparecem no modo Atualizar", SE_TEM_JSDOM, () => {
     assert.equal(d.getElementById("opcoesAtualizar").hidden, true);
 });
 
-test("atualizar tudo: winget upgrade --all no comando e no script", SE_TEM_JSDOM, () => {
+test("atualizar tudo: winget upgrade --all no script", SE_TEM_JSDOM, () => {
     const w = abrirPainel(["Google.Chrome"]);
     const d = w.document;
     d.querySelector('#modoToggle [data-modo="atualizar"]').click();
     d.getElementById("tudoToggle").checked = true;
     d.getElementById("tudoToggle").dispatchEvent(new w.Event("change"));
-    assert.equal(d.getElementById("cmdOutput").value,
-        "winget upgrade --all --accept-source-agreements --accept-package-agreements --disable-interactivity --silent");
     const ps = d.getElementById("scriptOutput").value;
     assert.match(ps, /winget upgrade --all --accept-source-agreements/);
     assert.match(ps, /Nome = "Todos os programas"/);

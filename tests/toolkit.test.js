@@ -80,7 +80,7 @@ function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", tud
     vm.createContext(ctx);
     vm.runInContext(
         ["escapePs", "buildScript", "buildWingetImport", "toBase64Utf16LE", "flagsWinget",
-         "atualizando", "buildComando", "appsSelecionados", "appsTestados", "codificarApps", "decodificarApps", "nomeExe",
+         "atualizando", "appsSelecionados", "appsTestados", "codificarApps", "decodificarApps", "nomeExe",
          "atualizarTudo", "agendar", "rotinaAgendada"]
             .map(extrairFuncao).join("\n") + '\nconst ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";' +
             '\nconst TAREFA_AGENDADA = "WinGetToolkit-Atualizar";',
