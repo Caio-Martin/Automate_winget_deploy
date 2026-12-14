@@ -236,12 +236,13 @@ func TestExtraHostilEBarrado(t *testing.T) {
 	}
 }
 
-func TestExtrasAcimaDoLimiteFalham(t *testing.T) {
+func TestMuitosExtrasNaoTemTetoFixo(t *testing.T) {
 	nome := "win-auto_1s0"
-	for i := 0; i <= maxExtras; i++ {
+	for i := 0; i < 20; i++ {
 		nome += "_" + b32id("Zz.App"+strconv.Itoa(i))
 	}
-	if _, err := configDoNome(nome+".exe", catTeste); err == nil {
-		t.Fatal("passou do limite de extras e nao falhou")
+	cfg, err := configDoNome(nome+".exe", catTeste)
+	if err != nil || len(cfg.Apps) < 20 {
+		t.Fatalf("20 extras deveriam passar: %v (%d apps)", err, len(cfg.Apps))
 	}
 }

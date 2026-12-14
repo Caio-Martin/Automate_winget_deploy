@@ -474,8 +474,9 @@ test("exe: a regex do stub le o mesmo formato de nome que o site gera (extras em
     const go = lerTexto("stub/config.go");
     assert.match(go, /win-auto_\(\[0-9a-v\]\{3,220\}\)\(\(\?:_\[a-z2-7\]\{2,200\}\)\*\)/);
     assert.match(APP_JS, /win-auto_1\$\{silent \? "s" : "i"\}\$\{codigos\}\$\{blocos\}\.exe/);
-    assert.match(go, /maxExtras\s*=\s*8/);
-    assert.match(APP_JS, /MAX_EXTRAS_EXE = 8/, "limite do site igual ao do stub");
+    assert.doesNotMatch(go, /maxExtras/, "sem teto fixo de extras: o limite e o tamanho do nome");
+    assert.doesNotMatch(APP_JS, /MAX_EXTRAS_EXE/);
+    assert.match(APP_JS, /MAX_NOME_EXE = 200/);
 });
 
 test("exe: o site baixa o mesmo binario para todo mundo (nada colado no arquivo)", () => {

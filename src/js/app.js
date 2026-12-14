@@ -1046,7 +1046,7 @@
         el.exeAvisoExtras.hidden = extras.length === 0;
         el.exeAvisoExtras.textContent = cabe
             ? `${extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`} no .exe pelo nome do arquivo. Eles não passaram pelos nossos testes: o resumo no fim mostra se cada um instalou.`
-            : `O nome do .exe não comporta tantos programas do catálogo completo (até ${MAX_EXTRAS_EXE}). Use o .bat ou o PowerShell, ou baixe em duas levas.`;
+            : `O nome do .exe não comporta tantos programas do catálogo completo (o Windows limita o nome do arquivo). Use o .bat ou o PowerShell, ou baixe em duas levas.`;
         el.downloadExeBtn.disabled = !cabe;
         el.selApps.innerHTML = "";
         escolhidos.forEach((app) => {
@@ -1264,7 +1264,6 @@
     // por bloco "_<id em base 32>" (formato espelhado em stub/config.go). O
     // binario e o mesmo para todo mundo; so o nome muda.
     const ALFABETO_B32 = "abcdefghijklmnopqrstuvwxyz234567";
-    const MAX_EXTRAS_EXE = 8;
     const MAX_NOME_EXE = 200; // folga no caminho de 260 do Windows, com a pasta Downloads
 
     function idParaBase32(id) {
@@ -1297,8 +1296,7 @@
     function exePossivel() {
         if (state.selected.size === 0) return false;
         const extras = extrasEscolhidos();
-        return extras.length <= MAX_EXTRAS_EXE
-            && nomeExe(appsTestados(), el.silentToggle.checked, extras).length <= MAX_NOME_EXE;
+        return nomeExe(appsTestados(), el.silentToggle.checked, extras).length <= MAX_NOME_EXE;
     }
 
     async function downloadExe() {

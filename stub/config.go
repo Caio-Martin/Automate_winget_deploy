@@ -61,10 +61,10 @@ type Config struct {
 
 var reNome = regexp.MustCompile(`(?i)win-auto_([0-9a-v]{3,220})((?:_[a-z2-7]{2,200})*)`)
 
-// Limites dos programas do catalogo completo: o nome do arquivo tem de caber no
-// caminho do Windows (260) com a pasta Downloads, e cada id tem formato conhecido.
+// Limite dos programas do catalogo completo: nao ha numero fixo. O que limita e o
+// nome do arquivo, que tem de caber no caminho do Windows (260) com a pasta
+// Downloads (o site cuida disso). Cada id tem formato conhecido.
 const (
-	maxExtras  = 8
 	maxIDExtra = 100
 )
 
@@ -148,9 +148,6 @@ func extrasDoNome(blocos string, ja []App) ([]App, error) {
 	for _, b := range strings.Split(blocos, "_") {
 		if b == "" {
 			continue
-		}
-		if len(extras) >= maxExtras {
-			return nil, fmt.Errorf("mais de %d programas do catálogo completo no nome do arquivo. Baixe de novo pelo site", maxExtras)
 		}
 		bruto, err := b32.DecodeString(strings.ToUpper(b))
 		if err != nil {

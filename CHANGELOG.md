@@ -10,7 +10,7 @@ da auditoria.
 
 - **Catálogo completo no `.exe`**: programas de fora da lista testada (como o WinBox da MikroTik) passam
   a poder ir no `.exe`. O mesmo binário serve para todos: o nome do arquivo leva, depois dos códigos
-  testados, um bloco `_<id em base 32>` por programa (até 8). O stub confere o formato de cada id antes de
+  testados, um bloco `_<id em base 32>` por programa, sem número fixo: o limite é o tamanho do nome (caminho de 260 do Windows). O stub confere o formato de cada id antes de
   chamar o winget. Passou do limite, o botão do `.exe` desliga e o aviso manda usar o `.bat` ou o PowerShell.
 - **Programa portátil ganha atalho**: pacotes `portable` (zip ou `.exe` solto) só recebem um apelido no
   PATH do winget, sem atalho, e quem procurava o programa concluía que "não instalou". O `.bat`, o `.ps1`
