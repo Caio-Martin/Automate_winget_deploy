@@ -178,3 +178,70 @@ func TestIDComAcentoEIdioma(t *testing.T) {
 		t.Fatal("idioma hostil aceito")
 	}
 }
+
+// b32id codifica um id do jeito que o site faz (base 32 minuscula, sem preenchimento).
+func b32id(id string) string {
+	return strings.ToLower(b32.EncodeToString([]byte(id)))
+}
+
+func TestLeProgramasDoCatalogoCompleto(t *testing.T) {
+	nome := `C:\Users\x\Downloads\win-auto_1s41_` + b32id("Mikrotik.Winbox") + "_" + b32id("Litenova.Fuse") + ".exe"
+	cfg, err := configDoNome(nome, catTeste)
+	if err != nil {
+		t.Fatal(err)
+	}
+	quer := []string{"7zip.7zip", "9NKSQGP7F2NH", "Mikrotik.Winbox", "Litenova.Fuse"}
+	if !reflect.DeepEqual(ids(cfg), quer) {
+		t.Fatalf("ids = %v, quer %v", ids(cfg), quer)
+	}
+	ult := cfg.Apps[3]
+	if ult.Source != "winget" || ult.Name != "Litenova.Fuse" {
+		t.Fatalf("extra deveria ir pelo winget e mostrar o proprio id: %+v", ult)
+	}
+}
+
+func TestSoCatalogoCompletoSemAppTestado(t *testing.T) {
+	cfg, err := configDoNome("win-auto_1s0_"+b32id("Mikrotik.Winbox")+".exe", catTeste)
+	if err != nil || !reflect.DeepEqual(ids(cfg), []string{"Mikrotik.Winbox"}) {
+		t.Fatalf("so extra: %v %+v", err, cfg)
+	}
+}
+
+func TestExtraComAcentoEMaiusculaPreservaOId(t *testing.T) {
+	id := "ReceitaFederaldoBrasil.SpedContábil"
+	cfg, err := configDoNome("WIN-AUTO_1S0_"+strings.ToUpper(b32id(id))+" (1).EXE", catTeste)
+	if err != nil || ids(cfg)[0] != id {
+		t.Fatalf("id mudou: %v %v", err, ids(cfg))
+	}
+}
+
+func TestExtraRepetidoOuJaTestadoNaoDuplica(t *testing.T) {
+	nome := "win-auto_1s41_" + b32id("7ZIP.7zip") + "_" + b32id("X.Y") + "_" + b32id("x.y") + ".exe"
+	cfg, err := configDoNome(nome, catTeste)
+	if err != nil || !reflect.DeepEqual(ids(cfg), []string{"7zip.7zip", "9NKSQGP7F2NH", "X.Y"}) {
+		t.Fatalf("duplicados: %v %v", err, ids(cfg))
+	}
+}
+
+func TestExtraHostilEBarrado(t *testing.T) {
+	for _, id := range []string{"A.B; calc", `A.B" --source x`, "A B", "-rf", "a|b", strings.Repeat("A", maxIDExtra+1)} {
+		_, err := configDoNome("win-auto_1s0_"+b32id(id)+".exe", catTeste)
+		if err == nil || !strings.Contains(err.Error(), "inválido") {
+			t.Errorf("id %q passou: %v", id, err)
+		}
+	}
+	// base 32 quebrada
+	if _, err := configDoNome("win-auto_1s0_a1.exe", catTeste); err == nil {
+		t.Error("base 32 invalida deveria falhar")
+	}
+}
+
+func TestExtrasAcimaDoLimiteFalham(t *testing.T) {
+	nome := "win-auto_1s0"
+	for i := 0; i <= maxExtras; i++ {
+		nome += "_" + b32id("Zz.App"+strconv.Itoa(i))
+	}
+	if _, err := configDoNome(nome+".exe", catTeste); err == nil {
+		t.Fatal("passou do limite de extras e nao falhou")
+	}
+}

@@ -27,6 +27,35 @@ const CATEGORIES = [
 // "n" + 1; app removido tem o "n" anotado em CODIGOS_APOSENTADOS.
 const CODIGOS_APOSENTADOS = [23, 24, 76];
 
+// Pacote portatil (zip ou .exe solto, como o WinBox da MikroTik): o winget so
+// extrai a pasta e poe um apelido no PATH. Nao cria atalho no menu Iniciar, e
+// quem procura o programa conclui que "nao instalou". Esta funcao (PowerShell,
+// sem acento: roda colada em console e dentro do .exe) cria o atalho quando o
+// pacote tem programa com janela (nome do atalho: o nome do app; sem nome amigavel,
+// o ProductName do executavel) e, quando e so linha de comando, devolve o
+// aviso de como usar. Devolve "" se o pacote nao for portatil/nao achar nada.
+// O mesmo texto vai para o .bat, o .ps1 e o stub (stub/atalho_gen.go).
+const PS_ATALHO_PORTATIL = String.raw`function Criar-AtalhoPortatil($id, $nome) {
+    $raizes = @("$env:LOCALAPPDATA\Microsoft\WinGet\Packages", "$env:ProgramFiles\WinGet\Packages")
+    $pasta = $raizes | ForEach-Object { Get-ChildItem $_ -Directory -ErrorAction SilentlyContinue } | Where-Object { $_.Name -like ($id + '_*') } | Select-Object -First 1
+    if (-not $pasta) { return '' }
+    $exes = @(Get-ChildItem $pasta.FullName -Filter *.exe -Recurse -Depth 2 -ErrorAction SilentlyContinue)
+    if ($exes.Count -eq 0) { return '' }
+    $janela = @($exes | Where-Object { try { $f = [IO.File]::OpenRead($_.FullName); $r = New-Object IO.BinaryReader($f); $f.Position = 60; $pe = $r.ReadInt32(); $f.Position = $pe + 92; $sub = $r.ReadUInt16(); $r.Close(); $f.Close(); $sub -eq 2 } catch { $false } })
+    if ($janela.Count -eq 0) { return ('programa de linha de comando: abra um terminal novo e digite ' + [IO.Path]::GetFileNameWithoutExtension($exes[0].Name)) }
+    $alvo = $janela | Sort-Object { $_.FullName.Split('\').Count }, { -$_.Length } | Select-Object -First 1
+    $menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'
+    $limpo = ''
+    if ($nome -and $nome -ne $id) { $limpo = ($nome -replace '[\\/:*?"<>|]', '').Trim() }
+    if (-not $limpo) { $limpo = ($alvo.VersionInfo.ProductName -replace '[\\/:*?"<>|]', '').Trim() }
+    if (-not $limpo) { $limpo = [IO.Path]::GetFileNameWithoutExtension($alvo.Name) }
+    $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $menu ($limpo + '.lnk')))
+    $atalho.TargetPath = $alvo.FullName
+    $atalho.WorkingDirectory = $alvo.DirectoryName
+    $atalho.Save()
+    return 'programa portatil: atalho criado no menu Iniciar'
+}`;
+
 // Apps que sairam do site. Nao aparecem em lugar nenhum da pagina, mas o .exe
 // continua sabendo instala-los: um instalador baixado antes da remocao ainda
 // traz o codigo deles no nome. Todo "n" daqui precisa estar em CODIGOS_APOSENTADOS.

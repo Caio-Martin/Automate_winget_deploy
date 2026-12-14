@@ -20,8 +20,18 @@ package main
 // Ex.: win-auto_1s41.exe = silencioso, apps 2 ("4" = bit 2) e 5 ("1" = bit 0
 // do segundo caractere, 5*1+0). O navegador pode acrescentar " (1)" ao nome; isso
 // e ignorado.
+//
+// Programas do catalogo completo do winget (fora da lista testada) nao tem
+// codigo "n". Eles vao depois dos codigos, um por bloco iniciado em "_", com o
+// Package Identifier em base 32 (a-z, 2-7, sem preenchimento):
+//
+//	win-auto_1s41_<id1>_<id2>.exe
+//
+// Sem nenhum app testado, os codigos viram "0" (nenhum bit ligado):
+// win-auto_1s0_<id1>.exe. O mesmo .exe serve para todos: so o nome muda.
 
 import (
+	"encoding/base32"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -49,7 +59,16 @@ type Config struct {
 	Ignorados []int
 }
 
-var reNome = regexp.MustCompile(`(?i)win-auto_([0-9a-v]{3,220})`)
+var reNome = regexp.MustCompile(`(?i)win-auto_([0-9a-v]{3,220})((?:_[a-z2-7]{2,200})*)`)
+
+// Limites dos programas do catalogo completo: o nome do arquivo tem de caber no
+// caminho do Windows (260) com a pasta Downloads, e cada id tem formato conhecido.
+const (
+	maxExtras  = 8
+	maxIDExtra = 100
+)
+
+var b32 = base32.StdEncoding.WithPadding(base32.NoPadding)
 
 // Mesmo criterio do CI para Package Identifier: defesa extra, o catalogo vem
 // compilado no proprio .exe. Letras Unicode sao validas: os pacotes da Receita
@@ -105,8 +124,48 @@ func configDoNome(caminho string, cat map[int]App) (Config, error) {
 		}
 		cfg.Apps = append(cfg.Apps, app)
 	}
+	extras, err := extrasDoNome(m[2], cfg.Apps)
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.Apps = append(cfg.Apps, extras...)
 	if len(cfg.Apps) == 0 {
 		return cfg, errors.New("a lista de apps está vazia. Escolha os apps no site e baixe de novo")
 	}
 	return cfg, nil
+}
+
+// extrasDoNome le os blocos "_<id em base 32>" do nome. Cada id passa pelo mesmo
+// filtro de formato do catalogo compilado (idValido): o nome do arquivo e dado
+// de fora e nunca vira argumento sem ser conferido. Repetidos e ids que ja estao
+// na lista testada sao ignorados.
+func extrasDoNome(blocos string, ja []App) ([]App, error) {
+	var extras []App
+	visto := map[string]bool{}
+	for _, a := range ja {
+		visto[strings.ToLower(a.ID)] = true
+	}
+	for _, b := range strings.Split(blocos, "_") {
+		if b == "" {
+			continue
+		}
+		if len(extras) >= maxExtras {
+			return nil, fmt.Errorf("mais de %d programas do catálogo completo no nome do arquivo. Baixe de novo pelo site", maxExtras)
+		}
+		bruto, err := b32.DecodeString(strings.ToUpper(b))
+		if err != nil {
+			return nil, errors.New("um programa do catálogo completo no nome do arquivo está ilegível. Baixe de novo pelo site e não renomeie")
+		}
+		id := string(bruto)
+		if len(id) > maxIDExtra || !idValido.MatchString(id) {
+			return nil, fmt.Errorf("id de pacote inválido no nome do arquivo: %q. Baixe de novo pelo site", id)
+		}
+		if visto[strings.ToLower(id)] {
+			continue
+		}
+		visto[strings.ToLower(id)] = true
+		// Sem nome amigavel no nome do arquivo: a janela mostra o proprio id.
+		extras = append(extras, App{ID: id, Name: id, Source: "winget"})
+	}
+	return extras, nil
 }

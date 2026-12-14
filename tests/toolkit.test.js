@@ -32,10 +32,10 @@ const lerTexto = (p) => fs.readFileSync(path.join(RAIZ, p), "utf8");
 // avalia no realm do teste e devolve objetos comparaveis.
 function carregarCatalogo() {
     const src = lerTexto("src/js/apps.js");
-    return new Function(src + "\n;return { APPS, CATEGORIES, PACKS, DESTAQUES };")();
+    return new Function(src + "\n;return { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL };")();
 }
 
-const { APPS, CATEGORIES, PACKS, DESTAQUES } = carregarCatalogo();
+const { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL } = carregarCatalogo();
 const APP_JS = lerTexto("src/js/app.js");
 const HTML = lerTexto("index.html");
 const CSS = lerTexto("src/css/style.css");
@@ -64,6 +64,7 @@ function extrairFuncao(nome) {
 function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", tudo = false, agendar = false, extras = [] } = {}) {
     const ctx = {
         APPS,
+        PS_ATALHO_PORTATIL,
         // extras: apps do catalogo completo do winget (fora da lista testada)
         state: { selected: new Set([...idsSelecionados, ...extras.map((a) => a.id)]), modo,
                  extras: new Map(extras.map((a) => [a.id, { extra: true, desc: "", ...a }])) },
@@ -81,8 +82,9 @@ function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", tud
     vm.runInContext(
         ["escapePs", "buildScript", "buildWingetImport", "toBase64Utf16LE", "flagsWinget",
          "atualizando", "appsSelecionados", "appsTestados", "codificarApps", "decodificarApps", "nomeExe",
-         "atualizarTudo", "agendar", "rotinaAgendada"]
+         "atualizarTudo", "agendar", "rotinaAgendada", "idParaBase32"]
             .map(extrairFuncao).join("\n") + '\nconst ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";' +
+            '\nconst ALFABETO_B32 = "abcdefghijklmnopqrstuvwxyz234567";' +
             '\nconst TAREFA_AGENDADA = "WinGetToolkit-Atualizar";',
         ctx);
     return ctx;
@@ -453,6 +455,27 @@ test("exe: catalogo inteiro cabe num nome curto", () => {
 test("exe: stub/catalogo.go esta em dia com apps.js", () => {
     const { gerar } = require("../scripts/catalogo-stub.js");
     assert.equal(lerTexto("stub/catalogo.go"), gerar(), "rode: node scripts/catalogo-stub.js");
+});
+
+test("exe: o atalho de programa portatil nao abre PowerShell (antivirus desconfia de instalador sem assinatura que faz isso)", () => {
+    // so o codigo: o comentario do arquivo explica o porque e cita as palavras
+    const win = lerTexto("stub/atalho_windows.go").split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
+    assert.doesNotMatch(win, /powershell|EncodedCommand|ExecutionPolicy|exec\.Command/i);
+    assert.match(lerTexto("stub/main.go"), /atalhoPortatil\(app\)/, "o .exe tem de chamar o helper depois de instalar");
+    // as mensagens do .exe e as do script do site dizem o mesmo
+    const goTxt = lerTexto("stub/atalho.go");
+    for (const frase of ["programa portatil: atalho criado no menu Iniciar", "programa de linha de comando: abra um terminal novo e digite"]) {
+        assert.ok(goTxt.includes(frase), `stub sem a frase: ${frase}`);
+        assert.ok(PS_ATALHO_PORTATIL.includes(frase), `script do site sem a frase: ${frase}`);
+    }
+});
+
+test("exe: a regex do stub le o mesmo formato de nome que o site gera (extras em base 32)", () => {
+    const go = lerTexto("stub/config.go");
+    assert.match(go, /win-auto_\(\[0-9a-v\]\{3,220\}\)\(\(\?:_\[a-z2-7\]\{2,200\}\)\*\)/);
+    assert.match(APP_JS, /win-auto_1\$\{silent \? "s" : "i"\}\$\{codigos\}\$\{blocos\}\.exe/);
+    assert.match(go, /maxExtras\s*=\s*8/);
+    assert.match(APP_JS, /MAX_EXTRAS_EXE = 8/, "limite do site igual ao do stub");
 });
 
 test("exe: o site baixa o mesmo binario para todo mundo (nada colado no arquivo)", () => {

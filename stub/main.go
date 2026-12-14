@@ -228,6 +228,13 @@ func main() {
 			r := instalar(winget, app, cfg.Silent, log, func(f Fase) {
 				estado.Mostrar(instrucao, app.Name+"\n"+f.Texto, PercentualGeral(i, n, f.Frac))
 			})
+			if r.ok {
+				// Programa portatil: o winget nao cria atalho; sem isso parece que nao instalou.
+				if aviso := atalhoPortatil(app); aviso != "" {
+					r.msg += " (" + aviso + ")"
+					fmt.Fprintf(log, "< atalho: %s\n", aviso)
+				}
+			}
 			res = append(res, r)
 		}
 		estado.Mostrar("Concluído", "\n ", 100)
@@ -270,6 +277,12 @@ func main() {
 	}
 	if len(cfg.Ignorados) > 0 {
 		partes = append(partes, Plural(len(cfg.Ignorados), "programa do seu pedido saiu do catálogo e foi pulado", "programas do seu pedido saíram do catálogo e foram pulados")+".")
+	}
+	for _, r := range res {
+		if strings.Contains(r.msg, "linha de comando") {
+			partes = append(partes, "Programa de linha de comando não ganha atalho: abra um terminal novo para usá-lo.")
+			break
+		}
 	}
 	if len(partes) == 0 {
 		partes = append(partes, "Os programas já aparecem no menu Iniciar.")

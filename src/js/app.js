@@ -896,6 +896,10 @@
         // Atualizando, "nao esta instalado" nao e falha: so nao ha o que atualizar.
         lines.push(`    $contaComoOk = @(0, -1978335189, -1978334967${atualizando() ? ", -1978335212" : ""})`);
         lines.push("");
+        if (!atualizando()) {
+            // Programa portatil nao ganha atalho do winget (ver PS_ATALHO_PORTATIL em apps.js).
+            PS_ATALHO_PORTATIL.split("\n").forEach((l) => lines.push(`    ${l}`));
+        }
         lines.push(`    Write-Host "Iniciando ${atualizando() ? "atualizacao" : "instalacao"} de $($apps.Count) programa(s)..." -ForegroundColor Cyan`);
         lines.push("    $resultado = @()");
         if (atualizando() && atualizarTudo()) {
@@ -913,6 +917,9 @@
         lines.push(`        if ($rc -eq 0) { $msg = "${atualizando() ? "atualizado" : "instalado"}" }`);
         lines.push("        elseif ($motivos.ContainsKey($rc)) { $msg = $motivos[$rc] }");
         lines.push('        else { $msg = "falhou (codigo $rc)" }');
+        if (!atualizando()) {
+            lines.push("        if ($contaComoOk -contains $rc) { $aviso = Criar-AtalhoPortatil $app.Id $app.Nome; if ($aviso) { $msg = \"$msg ($aviso)\" } }");
+        }
         lines.push("        $resultado += [PSCustomObject]@{ Nome = $app.Nome; Ok = ($contaComoOk -contains $rc); Msg = $msg }");
         lines.push("    }");
         lines.push("");
@@ -990,7 +997,11 @@
         lines.push("    }");
         lines.push("}");
 
-        return lines.join("\n");
+        // Colado num console, o PowerShell le o texto linha a linha: uma linha em
+        // branco dentro de um bloco { } e a ultima chave sem quebra de linha ficam
+        // esperando Enter (prompt ">>") e nada roda. Sem linhas vazias e com
+        // quebra no fim, colar ja executa.
+        return lines.filter((l) => l.trim() !== "").join("\n") + "\n";
     }
 
     // Dentro de uma string "..." o PowerShell interpreta tres coisas: a propria
@@ -1031,12 +1042,12 @@
         const escolhidos = appsSelecionados();
         el.selAppsTitle.textContent = `Programas selecionados (${escolhidos.length})`;
         const extras = escolhidos.filter((a) => a.extra);
-        const testados = escolhidos.length - extras.length;
+        const cabe = exePossivel();
         el.exeAvisoExtras.hidden = extras.length === 0;
-        el.exeAvisoExtras.textContent = testados === 0
-            ? "O .exe só leva programas da nossa lista testada. Para estes, use o .bat ou o PowerShell."
-            : `${extras.length === 1 ? "1 programa do catálogo completo fica" : `${extras.length} programas do catálogo completo ficam`} de fora do .exe (${extras.map((a) => a.name).join(", ")}). Para incluir, use o .bat ou o PowerShell.`;
-        el.downloadExeBtn.disabled = testados === 0;
+        el.exeAvisoExtras.textContent = cabe
+            ? `${extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`} no .exe pelo nome do arquivo. Eles não passaram pelos nossos testes: o resumo no fim mostra se cada um instalou.`
+            : `O nome do .exe não comporta tantos programas do catálogo completo (até ${MAX_EXTRAS_EXE}). Use o .bat ou o PowerShell, ou baixe em duas levas.`;
+        el.downloadExeBtn.disabled = !cabe;
         el.selApps.innerHTML = "";
         escolhidos.forEach((app) => {
             const card = document.createElement("div");
@@ -1249,8 +1260,45 @@
     // assinado. Formato espelhado em stub/config.go.
     const STUB_URL = "/src/assets/bin/winget-toolkit-stub.exe";
 
-    function nomeExe(apps, silent) {
-        return `win-auto_1${silent ? "s" : "i"}${codificarApps(apps)}.exe`;
+    // Programas do catalogo completo nao tem codigo "n": vao no fim do nome, um
+    // por bloco "_<id em base 32>" (formato espelhado em stub/config.go). O
+    // binario e o mesmo para todo mundo; so o nome muda.
+    const ALFABETO_B32 = "abcdefghijklmnopqrstuvwxyz234567";
+    const MAX_EXTRAS_EXE = 8;
+    const MAX_NOME_EXE = 200; // folga no caminho de 260 do Windows, com a pasta Downloads
+
+    function idParaBase32(id) {
+        const bytes = unescape(encodeURIComponent(String(id))); // UTF-8 (ids da Receita tem acento)
+        let acc = 0, bits = 0, saida = "";
+        for (let i = 0; i < bytes.length; i++) {
+            acc = (acc << 8) | bytes.charCodeAt(i);
+            bits += 8;
+            while (bits >= 5) {
+                saida += ALFABETO_B32[(acc >>> (bits - 5)) & 31];
+                bits -= 5;
+            }
+            acc &= (1 << bits) - 1;
+        }
+        if (bits > 0) saida += ALFABETO_B32[(acc << (5 - bits)) & 31];
+        return saida;
+    }
+
+    function nomeExe(apps, silent, extras = []) {
+        const codigos = codificarApps(apps) || "0"; // sem app testado: nenhum bit ligado
+        const blocos = extras.map((a) => `_${idParaBase32(a.id)}`).join("");
+        return `win-auto_1${silent ? "s" : "i"}${codigos}${blocos}.exe`;
+    }
+
+    function extrasEscolhidos() {
+        return appsSelecionados().filter((a) => a.extra);
+    }
+
+    // O .exe cabe se o nome do arquivo comporta todos os programas escolhidos.
+    function exePossivel() {
+        if (state.selected.size === 0) return false;
+        const extras = extrasEscolhidos();
+        return extras.length <= MAX_EXTRAS_EXE
+            && nomeExe(appsTestados(), el.silentToggle.checked, extras).length <= MAX_NOME_EXE;
     }
 
     async function downloadExe() {
@@ -1262,7 +1310,7 @@
             const resp = await fetch(STUB_URL, { cache: "no-cache" });
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const exe = new Uint8Array(await resp.arrayBuffer());
-            baixarArquivo(exe, nomeExe(appsTestados(), el.silentToggle.checked),
+            baixarArquivo(exe, nomeExe(appsTestados(), el.silentToggle.checked, extrasEscolhidos()),
                           "application/vnd.microsoft.portable-executable");
             botao.textContent = rotulo;
         } catch (err) {
@@ -1270,7 +1318,7 @@
             console.warn("instalador .exe indisponivel:", err);
             setTimeout(() => (botao.textContent = rotulo), 3000);
         } finally {
-            botao.disabled = appsTestados().length === 0;
+            botao.disabled = !exePossivel();
         }
     }
 

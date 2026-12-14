@@ -3,8 +3,9 @@
  *
  * - scripts/indice-winget.py le o indice do winget (source2.msix) e grava o JSON.
  * - A busca do site mostra esses pacotes numa secao propria; marcados, entram
- *   no .bat, no PowerShell, no comando e no .json, mas nao no .exe nem no link
- *   da selecao (que usam os codigos "n" da lista testada).
+ *   no .bat, no PowerShell, no comando e no .json. No .exe entram pelo nome do
+ *   arquivo (um bloco "_<id em base 32>" por programa); o link da selecao usa so
+ *   os codigos "n" da lista testada.
  */
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -105,7 +106,7 @@ test("catalogo completo: resultados numa secao propria, sem repetir a lista test
     assert.equal(secao.hidden, true, "sem busca a secao some");
 });
 
-test("catalogo completo: marcado entra no script e no json, mas nao no .exe nem no link", SE_TEM_JSDOM, async () => {
+test("catalogo completo: marcado entra no script, no json e no .exe, mas nao no link", SE_TEM_JSDOM, async () => {
     const w = montarPagina();
     const d = w.document;
     await buscar(w, "chrome");
@@ -122,18 +123,118 @@ test("catalogo completo: marcado entra no script e no json, mas nao no .exe nem 
 
     const aviso = d.getElementById("exeAvisoExtras");
     assert.equal(aviso.hidden, false);
-    assert.match(aviso.textContent, /1 programa do catálogo completo fica de fora do \.exe \(Zz Editor\)/);
-    assert.equal(d.getElementById("downloadExeBtn").disabled, false, "com o Chrome ainda da para baixar o .exe");
+    assert.match(aviso.textContent, /1 programa do catálogo completo entra no \.exe pelo nome do arquivo/);
+    assert.equal(d.getElementById("downloadExeBtn").disabled, false);
+    // O link da selecao carrega so os codigos "n" da lista testada (o Chrome, n = 1).
+    let copiado = "";
+    Object.defineProperty(w.navigator, "clipboard", { value: { writeText: async (t) => { copiado = t; } }, configurable: true });
+    d.getElementById("shareBtn").click();
+    await esperar();
+    assert.match(copiado, /\?s=2$/, "link da selecao: so o Chrome");
+    assert.doesNotMatch(copiado, /Zzteste|zzteste/i);
 });
 
-test("catalogo completo: so apps de fora da lista desabilitam o .exe", SE_TEM_JSDOM, async () => {
+test("catalogo completo: so programas de fora da lista tambem geram o .exe", SE_TEM_JSDOM, async () => {
     const w = montarPagina();
     const d = w.document;
     await buscar(w, "zz player");
     d.querySelector('#wingetGrid [data-app-id="Zzteste.Player"]').click();
     d.getElementById("generateBtn").click();
+    assert.equal(d.getElementById("downloadExeBtn").disabled, false);
+    assert.match(d.getElementById("exeAvisoExtras").textContent, /entra no \.exe pelo nome do arquivo/);
+});
+
+// Baixa o .exe de mentira e devolve o nome que o navegador receberia.
+async function nomeDoExe(w) {
+    const d = w.document;
+    w.fetch = async () => ({ ok: true, status: 200, arrayBuffer: async () => new Uint8Array([77, 90]).buffer });
+    w.URL.createObjectURL = () => "blob:x";
+    w.URL.revokeObjectURL = () => {};
+    let nome = "";
+    const criar = d.createElement.bind(d);
+    d.createElement = (t) => { const e = criar(t); if (t === "a") e.click = () => { nome = e.download; }; return e; };
+    d.getElementById("downloadExeBtn").click();
+    await esperar(); await esperar(); await esperar();
+    return nome;
+}
+
+// Mesmo algoritmo do stub/config.go (base 32 minuscula, sem preenchimento).
+const b32 = (id) => {
+    const A = "abcdefghijklmnopqrstuvwxyz234567";
+    let bits = "", saida = "";
+    for (const byte of Buffer.from(id, "utf8")) bits += byte.toString(2).padStart(8, "0");
+    for (let i = 0; i < bits.length; i += 5) saida += A[parseInt(bits.slice(i, i + 5).padEnd(5, "0"), 2)];
+    return saida;
+};
+
+test("catalogo completo: o nome do .exe leva os codigos testados e cada extra em base 32", SE_TEM_JSDOM, async () => {
+    const w = montarPagina();
+    const d = w.document;
+    await buscar(w, "chrome");
+    d.querySelector('#appGrid [data-app-id="Google.Chrome"]').click(); // n = 1 => bit 1 => "2"
+    await buscar(w, "zz editor");
+    d.querySelector('#wingetGrid [data-app-id="Zzteste.Editor"]').click();
+    await buscar(w, "zz player");
+    d.querySelector('#wingetGrid [data-app-id="Zzteste.Player"]').click();
+    d.getElementById("generateBtn").click();
+    const nome = await nomeDoExe(w);
+    assert.equal(nome, `win-auto_1s2_${b32("Zzteste.Editor")}_${b32("Zzteste.Player")}.exe`);
+    assert.match(nome, /^win-auto_1[si][0-9a-v]{1,}(_[a-z2-7]+)*\.exe$/, "formato lido por stub/config.go");
+});
+
+test("catalogo completo: sem programa testado, os codigos viram 0 (regex do stub pede 3 caracteres)", SE_TEM_JSDOM, async () => {
+    const w = montarPagina();
+    const d = w.document;
+    await buscar(w, "zz player");
+    d.querySelector('#wingetGrid [data-app-id="Zzteste.Player"]').click();
+    d.getElementById("generateBtn").click();
+    assert.equal(await nomeDoExe(w), `win-auto_1s0_${b32("Zzteste.Player")}.exe`);
+});
+
+test("catalogo completo: id com acento sobrevive ao UTF-8 do nome", SE_TEM_JSDOM, async () => {
+    const w = montarPagina();
+    const d = w.document;
+    w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ gerado: "x", total: 1,
+        pacotes: [["Zzteste.Contábil", "Zz Contábil"]] }) });
+    await buscar(w, "zz cont");
+    d.querySelector('#wingetGrid [data-app-id="Zzteste.Contábil"]').click();
+    d.getElementById("generateBtn").click();
+    assert.equal(await nomeDoExe(w), `win-auto_1s0_${b32("Zzteste.Contábil")}.exe`);
+});
+
+test("catalogo completo: passou de 8 programas, o .exe desliga e manda para o .bat ou PowerShell", SE_TEM_JSDOM, async () => {
+    const w = montarPagina();
+    const d = w.document;
+    const pacotes = Array.from({ length: 9 }, (_, i) => [`Zzteste.App${i}`, `Zz App ${i}`]);
+    w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ gerado: "x", total: 9, pacotes }) });
+    await buscar(w, "zz app");
+    for (let i = 0; i < 9; i++) d.querySelector(`#wingetGrid [data-app-id="Zzteste.App${i}"]`).click();
+    d.getElementById("generateBtn").click();
     assert.equal(d.getElementById("downloadExeBtn").disabled, true);
-    assert.match(d.getElementById("exeAvisoExtras").textContent, /use o \.bat ou o PowerShell/);
+    assert.match(d.getElementById("exeAvisoExtras").textContent, /não comporta tantos programas.*\.bat ou o PowerShell/);
+});
+
+test("catalogo completo: o script colado num console nao fica esperando Enter", SE_TEM_JSDOM, async () => {
+    const w = montarPagina();
+    const d = w.document;
+    await buscar(w, "zz editor");
+    d.querySelector('#wingetGrid [data-app-id="Zzteste.Editor"]').click();
+    d.getElementById("generateBtn").click();
+    const script = d.getElementById("scriptOutput").value;
+    assert.ok(script.endsWith("\n"), "sem quebra de linha no fim, a ultima } fica no prompt >> e nada roda");
+    assert.ok(!script.slice(0, -1).split("\n").some((l) => l.trim() === ""), "linha em branco dentro de bloco encerra a entrada de um console");
+});
+
+test("catalogo completo: programa portatil ganha atalho no menu Iniciar (so ao instalar)", SE_TEM_JSDOM, async () => {
+    const w = montarPagina();
+    const d = w.document;
+    await buscar(w, "zz editor");
+    d.querySelector('#wingetGrid [data-app-id="Zzteste.Editor"]').click();
+    d.getElementById("generateBtn").click();
+    const script = d.getElementById("scriptOutput").value;
+    assert.match(script, /function Criar-AtalhoPortatil/);
+    assert.match(script, /Criar-AtalhoPortatil \$app\.Id \$app\.Nome/);
+    assert.match(script, /Start Menu\\Programs/);
 });
 
 test("catalogo completo: a selecao sobrevive a recarga (nome e fabricante guardados)", SE_TEM_JSDOM, async () => {

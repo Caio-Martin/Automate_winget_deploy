@@ -8,6 +8,16 @@ documentação de cada versão também fica arquivada no servidor de arquivos in
 PRs [#9](https://github.com/Caio-Martin/Automate_winget_deploy/pull/9), da fase 1 e das fases 2 a 4
 da auditoria.
 
+- **Catálogo completo no `.exe`**: programas de fora da lista testada (como o WinBox da MikroTik) passam
+  a poder ir no `.exe`. O mesmo binário serve para todos: o nome do arquivo leva, depois dos códigos
+  testados, um bloco `_<id em base 32>` por programa (até 8). O stub confere o formato de cada id antes de
+  chamar o winget. Passou do limite, o botão do `.exe` desliga e o aviso manda usar o `.bat` ou o PowerShell.
+- **Programa portátil ganha atalho**: pacotes `portable` (zip ou `.exe` solto) só recebem um apelido no
+  PATH do winget, sem atalho, e quem procurava o programa concluía que "não instalou". O `.bat`, o `.ps1`
+  e o `.exe` criam o atalho no menu Iniciar quando o programa tem janela e, quando é só linha de comando,
+  dizem como usar. O resumo do `.exe` deixa de afirmar que tudo já aparece no menu Iniciar.
+- **PowerShell colado**: a aba PowerShell termina com quebra de linha e sem linhas em branco. Antes, a
+  última `}` ficava esperando Enter (prompt `>>`) e nada rodava.
 - **Catálogo (75 apps)**: entram **ChatGPT** (`OpenAI.ChatGPT`) e **Codex** (`OpenAI.Codex`), também
   no pacote Essencial de IA; saem **LibreOffice**, **Sumatra PDF** e **GOG Galaxy**. Os códigos dos
   removidos ficam aposentados e o `.exe` continua instalando-os quando o instalador foi baixado antes.
