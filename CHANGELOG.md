@@ -8,6 +8,10 @@ documentação de cada versão também fica arquivada no servidor de arquivos in
 PRs [#9](https://github.com/Caio-Martin/Automate_winget_deploy/pull/9), da fase 1 e das fases 2 a 4
 da auditoria.
 
+- **Busca no catálogo completo não some mais em silêncio**: quando o índice dos pacotes não carregava (erro
+  na CDN logo após publicar, rede ruim, resposta cortada), a busca dizia "Nada encontrado, confira a grafia".
+  Agora o índice tem até 3 tentativas (a segunda sem o `?v=` da versão), é baixado com a página ociosa, a
+  tela mostra "Carregando o catálogo completo..." e, se falhar de vez, avisa e oferece "Tentar de novo".
 - **Catálogo completo no `.exe`**: programas de fora da lista testada (como o WinBox da MikroTik) passam
   a poder ir no `.exe`. O mesmo binário serve para todos: o nome do arquivo leva, depois dos códigos
   testados, um bloco `_<id em base 32>` por programa. Sem número fixo: o que não cabe no nome (caminho de 260 do Windows) vai colado no fim do `.exe`; o caso comum continua sendo o mesmo binário. O stub confere o formato de cada id antes de

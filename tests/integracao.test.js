@@ -262,12 +262,14 @@ test("integracao: buscar troca a home pela grade filtrada", SE_TEM_JSDOM, () => 
     assert.ok(nomes.length < 10, "busca nao filtrou (trouxe o catalogo todo)");
 });
 
-test("integracao: busca sem resultado mostra estado vazio", SE_TEM_JSDOM, () => {
+test("integracao: busca sem resultado mostra estado vazio", SE_TEM_JSDOM, async () => {
     const w = montarPagina();
     const d = w.document;
+    w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ gerado: "x", total: 1, pacotes: [["Outro.Programa", "Outro Programa"]] }) });
     const busca = d.getElementById("searchInput");
     busca.value = "zzzzzznaoexiste";
     busca.dispatchEvent(new w.Event("input"));
+    await new Promise((r) => setTimeout(r, 100)); // indice carregado e sem resultado
     assert.equal(d.getElementById("emptyState").hidden, false);
     assert.equal(d.querySelectorAll("#appGrid .card").length, 0);
 });

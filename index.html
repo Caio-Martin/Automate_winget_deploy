@@ -274,7 +274,11 @@
                 <h2 id="wingetTitulo">No catálogo completo do winget</h2>
                 <p id="wingetSub"></p>
             </div>
-            <p class="winget-aviso">
+            <p class="winget-status" id="wingetStatus" role="status" hidden>
+                <span id="wingetStatusTexto"></span>
+                <button class="btn btn-ghost" id="wingetRetry" type="button" hidden>Tentar de novo</button>
+            </p>
+            <p class="winget-aviso" id="wingetAviso">
                 Estes não passaram pelos nossos testes. Instalam pelo winget normalmente no .bat, no
                 PowerShell, no comando e no .json, mas não entram no .exe nem no link da seleção.
             </p>
