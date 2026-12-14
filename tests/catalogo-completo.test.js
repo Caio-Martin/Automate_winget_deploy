@@ -202,16 +202,62 @@ test("catalogo completo: id com acento sobrevive ao UTF-8 do nome", SE_TEM_JSDOM
     assert.equal(await nomeDoExe(w), `win-auto_1s0_${b32("Zzteste.Contábil")}.exe`);
 });
 
-test("catalogo completo: passou de 8 programas, o .exe desliga e manda para o .bat ou PowerShell", SE_TEM_JSDOM, async () => {
+// Le o ultimo arquivo baixado pelo botao do .exe: devolve { nome, bytes }.
+async function baixarExe(w, binario) {
+    const d = w.document;
+    const indiceFetch = w.fetch;
+    w.fetch = async (url, ...r) => String(url).includes("winget-toolkit-stub.exe")
+        ? { ok: true, status: 200, arrayBuffer: async () => binario.buffer.slice(binario.byteOffset, binario.byteOffset + binario.byteLength) }
+        : indiceFetch(url, ...r);
+    let blob, nome;
+    w.URL.createObjectURL = (b) => { blob = b; return "blob:x"; };
+    w.URL.revokeObjectURL = () => {};
+    const criar = d.createElement.bind(d);
+    d.createElement = (t) => { const e = criar(t); if (t === "a") e.click = () => { nome = e.download; }; return e; };
+    d.getElementById("downloadExeBtn").click();
+    for (let i = 0; i < 50 && !nome; i++) await new Promise((r) => setTimeout(r, 20));
+    const bytes = await new Promise((res) => { const fr = new w.FileReader(); fr.onload = () => res(new Uint8Array(fr.result)); fr.readAsArrayBuffer(blob); });
+    return { nome, bytes };
+}
+
+function lerAnexoDe(bytes) {
+    const magico = new TextDecoder().decode(bytes.slice(-8));
+    if (magico !== "WGTKEXT1") return null;
+    const n = new DataView(bytes.buffer, bytes.byteOffset + bytes.length - 12, 4).getUint32(0, true);
+    return new TextDecoder().decode(bytes.slice(bytes.length - 12 - n, bytes.length - 12)).split("\n");
+}
+
+test("catalogo completo: lista curta vai so no nome e o binario sai intacto", SE_TEM_JSDOM, async () => {
     const w = montarPagina();
     const d = w.document;
-    const pacotes = Array.from({ length: 9 }, (_, i) => [`Zzteste.App${i}`, `Zz App ${i}`]);
-    w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ gerado: "x", total: 9, pacotes }) });
-    await buscar(w, "zz app");
-    for (let i = 0; i < 9; i++) d.querySelector(`#wingetGrid [data-app-id="Zzteste.App${i}"]`).click();
+    await buscar(w, "zz editor");
+    d.querySelector('#wingetGrid [data-app-id="Zzteste.Editor"]').click();
     d.getElementById("generateBtn").click();
-    assert.equal(d.getElementById("downloadExeBtn").disabled, true);
-    assert.match(d.getElementById("exeAvisoExtras").textContent, /não comporta tantos programas.*\.bat ou o PowerShell/);
+    const bin = new Uint8Array([77, 90, 1, 2, 3, 4]);
+    const { nome, bytes } = await baixarExe(w, bin);
+    assert.match(nome, /^win-auto_1[si][0-9a-v]+_[a-z2-7]+\.exe$/);
+    assert.deepEqual([...bytes], [...bin], "sem anexo quando cabe no nome");
+});
+
+test("catalogo completo: lista longa vai colada no fim do .exe e o nome fica curto", SE_TEM_JSDOM, async () => {
+    const w = montarPagina();
+    const d = w.document;
+    const N = 12;
+    const pacotes = Array.from({ length: N }, (_, i) => [`Zzteste.ProgramaLongo${i}`, `Zz App ${i}`]);
+    w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ gerado: "x", total: N, pacotes }) });
+    await buscar(w, "zz app");
+    for (let i = 0; i < N; i++) d.querySelector(`#wingetGrid [data-app-id="Zzteste.ProgramaLongo${i}"]`).click();
+    d.getElementById("generateBtn").click();
+    assert.equal(d.getElementById("downloadExeBtn").disabled, false, "nao ha mais teto de programas no .exe");
+    assert.match(d.getElementById("exeAvisoExtras").textContent, /vai dentro do arquivo/);
+    const bin = new Uint8Array([77, 90, 9, 9, 9]);
+    const { nome, bytes } = await baixarExe(w, bin);
+    assert.match(nome, /^win-auto_1[si][0-9a-v]+\.exe$/, "o nome leva so os testados");
+    assert.deepEqual([...bytes.slice(0, 5)], [...bin], "o binario original vem primeiro");
+    const ids = lerAnexoDe(bytes);
+    assert.equal(ids.length, N);
+    assert.equal(ids[0], "Zzteste.ProgramaLongo0");
+    assert.equal(ids[N - 1], `Zzteste.ProgramaLongo${N - 1}`);
 });
 
 test("catalogo completo: o script colado num console nao fica esperando Enter", SE_TEM_JSDOM, async () => {

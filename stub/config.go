@@ -7,7 +7,9 @@ package main
 // Por que o nome e nao o conteudo: assim o .exe e o MESMO arquivo para todo
 // mundo. Isso deixa o antivirus e o SmartScreen acumularem reputacao num unico
 // hash e permite assinar o executavel (dado colado no fim de um .exe assinado
-// invalida a assinatura).
+// invalida a assinatura). Excecao: quando a lista de programas do catalogo
+// completo nao cabe no nome (caminho de 260 do Windows), o site cola os ids no
+// fim do arquivo (anexo.go). O caso comum continua sendo o binario intacto.
 //
 // Formato, espelhado em nomeExe() de src/js/app.js:
 //
@@ -81,6 +83,12 @@ const erroNome = "não achei a lista de apps no nome deste arquivo. " +
 	"O nome precisa continuar como o site gerou (win-auto_...exe). Baixe de novo pelo site e não renomeie"
 
 func configDoNome(caminho string, cat map[int]App) (Config, error) {
+	return configDe(caminho, cat, nil)
+}
+
+// configDe le o nome do arquivo e junta os programas do anexo (ids que nao
+// couberam no nome; veja anexo.go).
+func configDe(caminho string, cat map[int]App, doAnexo []string) (Config, error) {
 	var cfg Config
 	m := reNome.FindStringSubmatch(filepath.Base(caminho))
 	if m == nil {
@@ -129,6 +137,11 @@ func configDoNome(caminho string, cat map[int]App) (Config, error) {
 		return Config{}, err
 	}
 	cfg.Apps = append(cfg.Apps, extras...)
+	maisExtras, err := validarExtras(doAnexo, cfg.Apps)
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.Apps = append(cfg.Apps, maisExtras...)
 	if len(cfg.Apps) == 0 {
 		return cfg, errors.New("a lista de apps está vazia. Escolha os apps no site e baixe de novo")
 	}
@@ -140,11 +153,7 @@ func configDoNome(caminho string, cat map[int]App) (Config, error) {
 // de fora e nunca vira argumento sem ser conferido. Repetidos e ids que ja estao
 // na lista testada sao ignorados.
 func extrasDoNome(blocos string, ja []App) ([]App, error) {
-	var extras []App
-	visto := map[string]bool{}
-	for _, a := range ja {
-		visto[strings.ToLower(a.ID)] = true
-	}
+	var ids []string
 	for _, b := range strings.Split(blocos, "_") {
 		if b == "" {
 			continue
@@ -153,15 +162,29 @@ func extrasDoNome(blocos string, ja []App) ([]App, error) {
 		if err != nil {
 			return nil, errors.New("um programa do catálogo completo no nome do arquivo está ilegível. Baixe de novo pelo site e não renomeie")
 		}
-		id := string(bruto)
+		ids = append(ids, string(bruto))
+	}
+	return validarExtras(ids, ja)
+}
+
+// validarExtras confere o formato de cada id (venha do nome ou do anexo: os dois
+// sao dado de fora e nunca viram argumento sem ser conferidos) e descarta
+// repetidos e ids que ja estao na lista.
+func validarExtras(ids []string, ja []App) ([]App, error) {
+	var extras []App
+	visto := map[string]bool{}
+	for _, a := range ja {
+		visto[strings.ToLower(a.ID)] = true
+	}
+	for _, id := range ids {
 		if len(id) > maxIDExtra || !idValido.MatchString(id) {
-			return nil, fmt.Errorf("id de pacote inválido no nome do arquivo: %q. Baixe de novo pelo site", id)
+			return nil, fmt.Errorf("id de pacote inválido no arquivo: %q. Baixe de novo pelo site", id)
 		}
 		if visto[strings.ToLower(id)] {
 			continue
 		}
 		visto[strings.ToLower(id)] = true
-		// Sem nome amigavel no nome do arquivo: a janela mostra o proprio id.
+		// Sem nome amigavel: a janela mostra o proprio id.
 		extras = append(extras, App{ID: id, Name: id, Source: "winget"})
 	}
 	return extras, nil

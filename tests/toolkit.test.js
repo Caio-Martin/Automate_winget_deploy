@@ -474,14 +474,20 @@ test("exe: a regex do stub le o mesmo formato de nome que o site gera (extras em
     const go = lerTexto("stub/config.go");
     assert.match(go, /win-auto_\(\[0-9a-v\]\{3,220\}\)\(\(\?:_\[a-z2-7\]\{2,200\}\)\*\)/);
     assert.match(APP_JS, /win-auto_1\$\{silent \? "s" : "i"\}\$\{codigos\}\$\{blocos\}\.exe/);
-    assert.doesNotMatch(go, /maxExtras/, "sem teto fixo de extras: o limite e o tamanho do nome");
+    assert.doesNotMatch(go, /maxExtras/, "sem teto fixo de extras no nome");
     assert.doesNotMatch(APP_JS, /MAX_EXTRAS_EXE/);
     assert.match(APP_JS, /MAX_NOME_EXE = 200/);
+    // anexo: mesmo formato nos dois lados
+    assert.match(lerTexto("stub/anexo.go"), /magicoAnexo\s*=\s*"WGTKEXT1"/);
+    assert.match(APP_JS, /MAGICO_ANEXO = "WGTKEXT1"/);
+    assert.match(lerTexto("stub/anexo.go"), /maxAnexoIDs\s*=\s*2000/);
+    assert.match(APP_JS, /MAX_EXTRAS_ANEXO = 2000/);
 });
 
-test("exe: o site baixa o mesmo binario para todo mundo (nada colado no arquivo)", () => {
+test("exe: o binario so recebe anexo quando a lista nao cabe no nome", () => {
     const corpo = APP_JS.slice(APP_JS.indexOf("async function downloadExe("));
-    assert.match(corpo, /baixarArquivo\(exe, nomeExe\(/);
+    assert.match(corpo, /if \(cabeNoNome\(extras\)\)/);
+    assert.match(corpo, /conteudo = exe/, "caso comum: o binario sai intacto");
     assert.doesNotMatch(APP_JS, /montarExe|WGTKCFG1/);
 });
 

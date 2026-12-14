@@ -1045,8 +1045,8 @@
         const cabe = exePossivel();
         el.exeAvisoExtras.hidden = extras.length === 0;
         el.exeAvisoExtras.textContent = cabe
-            ? `${extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`} no .exe pelo nome do arquivo. Eles não passaram pelos nossos testes: o resumo no fim mostra se cada um instalou.`
-            : `O nome do .exe não comporta tantos programas do catálogo completo (o Windows limita o nome do arquivo). Use o .bat ou o PowerShell, ou baixe em duas levas.`;
+            ? `${extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`} no .exe${cabeNoNome(extras) ? " pelo nome do arquivo" : " (lista longa: vai dentro do arquivo)"}. Eles não passaram pelos nossos testes: o resumo no fim mostra se cada um instalou.`
+            : `Programas demais do catálogo completo para um .exe (até ${MAX_EXTRAS_ANEXO}). Use o .bat ou o PowerShell.`;
         el.downloadExeBtn.disabled = !cabe;
         el.selApps.innerHTML = "";
         escolhidos.forEach((app) => {
@@ -1288,6 +1288,25 @@
         return `win-auto_1${silent ? "s" : "i"}${codigos}${blocos}.exe`;
     }
 
+    // Lista que nao cabe no nome vai colada no fim do .exe (formato espelhado em
+    // stub/anexo.go): ids em UTF-8 separados por \n + tamanho (uint32 LE) + "WGTKEXT1".
+    // So nesse caso o arquivo deixa de ser identico para todo mundo.
+    const MAGICO_ANEXO = "WGTKEXT1";
+    const MAX_EXTRAS_ANEXO = 2000;
+
+    function montarAnexo(extras) {
+        const corpo = new TextEncoder().encode(extras.map((a) => a.id).join("\n"));
+        const saida = new Uint8Array(corpo.length + 4 + MAGICO_ANEXO.length);
+        saida.set(corpo, 0);
+        new DataView(saida.buffer).setUint32(corpo.length, corpo.length, true);
+        saida.set(new TextEncoder().encode(MAGICO_ANEXO), corpo.length + 4);
+        return saida;
+    }
+
+    function cabeNoNome(extras) {
+        return nomeExe(appsTestados(), el.silentToggle.checked, extras).length <= MAX_NOME_EXE;
+    }
+
     function extrasEscolhidos() {
         return appsSelecionados().filter((a) => a.extra);
     }
@@ -1296,7 +1315,7 @@
     function exePossivel() {
         if (state.selected.size === 0) return false;
         const extras = extrasEscolhidos();
-        return nomeExe(appsTestados(), el.silentToggle.checked, extras).length <= MAX_NOME_EXE;
+        return extras.length <= MAX_EXTRAS_ANEXO;
     }
 
     async function downloadExe() {
@@ -1308,8 +1327,19 @@
             const resp = await fetch(STUB_URL, { cache: "no-cache" });
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const exe = new Uint8Array(await resp.arrayBuffer());
-            baixarArquivo(exe, nomeExe(appsTestados(), el.silentToggle.checked, extrasEscolhidos()),
-                          "application/vnd.microsoft.portable-executable");
+            const extras = extrasEscolhidos();
+            let conteudo = exe, nome;
+            if (cabeNoNome(extras)) {
+                nome = nomeExe(appsTestados(), el.silentToggle.checked, extras);
+            } else {
+                // Nao cabe no nome: o nome leva so os testados e a lista vai no fim do arquivo.
+                nome = nomeExe(appsTestados(), el.silentToggle.checked, []);
+                const anexo = montarAnexo(extras);
+                conteudo = new Uint8Array(exe.length + anexo.length);
+                conteudo.set(exe, 0);
+                conteudo.set(anexo, exe.length);
+            }
+            baixarArquivo(conteudo, nome, "application/vnd.microsoft.portable-executable");
             botao.textContent = rotulo;
         } catch (err) {
             botao.textContent = "Falhou. Use o .bat";

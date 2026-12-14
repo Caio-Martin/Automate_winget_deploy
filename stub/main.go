@@ -61,7 +61,17 @@ func executavel() string {
 }
 
 func lerConfig() (Config, error) {
-	return configDoNome(executavel(), catalogo)
+	caminho := executavel()
+	var doAnexo []string
+	if f, err := os.Open(caminho); err == nil {
+		defer f.Close()
+		if info, err := f.Stat(); err == nil {
+			if doAnexo, err = lerAnexo(f, info.Size()); err != nil {
+				return Config{}, err
+			}
+		}
+	}
+	return configDe(caminho, catalogo, doAnexo)
 }
 
 func elevado() bool {
