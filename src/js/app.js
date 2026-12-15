@@ -116,6 +116,10 @@
         wingetCompleto: document.getElementById("wingetCompleto"),
         wingetGrid: document.getElementById("wingetGrid"),
         wingetSub: document.getElementById("wingetSub"),
+        wingetStatus: document.getElementById("wingetStatus"),
+        wingetStatusTexto: document.getElementById("wingetStatusTexto"),
+        wingetRetry: document.getElementById("wingetRetry"),
+        wingetAviso: document.getElementById("wingetAviso"),
         exeAvisoExtras: document.getElementById("exeAvisoExtras"),
     };
 
@@ -638,6 +642,7 @@
     // lugar do icone.
     const vistosNoWinget = new Map(); // id -> app, de toda busca feita na sessao
     let indicePromessa = null;
+    let indiceCarregado = false;
     let buscaWingetVez = 0;
 
     function appDoIndice(p) {
@@ -654,12 +659,46 @@
         };
     }
 
+    // O indice (~1 MB) e gerado no build e servido pela CDN. Logo depois de uma
+    // publicacao, ou numa rede ruim, a primeira tentativa pode falhar (HTTP 5xx, HTML
+    // no lugar do JSON, resposta cortada, timeout). Por isso: ate 3 tentativas, a
+    // segunda sem o ?v= (que pode ainda nao existir na borda) e a resposta so vale
+    // se tiver a lista de pacotes. Falhou de vez: a tela avisa e oferece tentar de novo.
+    const INDICE_TENTATIVAS = 3;
+    const INDICE_TIMEOUT_MS = 20000;
+    const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function baixarIndice(url) {
+        const ctl = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = ctl ? setTimeout(() => ctl.abort(), INDICE_TIMEOUT_MS) : null;
+        try {
+            const r = await fetch(url, ctl ? { signal: ctl.signal } : undefined);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            const j = await r.json();
+            if (!j || !Array.isArray(j.pacotes) || j.pacotes.length === 0) throw new Error("indice vazio ou fora do formato");
+            return j;
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
+
     function carregarIndice() {
         if (!indicePromessa) {
-            const url = INDICE_URL + (VERSAO === "dev" ? "" : "?v=" + VERSAO);
-            indicePromessa = fetch(url)
-                .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
+            const comVersao = INDICE_URL + (VERSAO === "dev" ? "" : "?v=" + VERSAO);
+            indicePromessa = (async () => {
+                let ultimo;
+                for (let i = 0; i < INDICE_TENTATIVAS; i++) {
+                    try {
+                        return await baixarIndice(i === 1 ? INDICE_URL : comVersao);
+                    } catch (err) {
+                        ultimo = err;
+                        if (i < INDICE_TENTATIVAS - 1) await esperar(700 * (i + 1));
+                    }
+                }
+                throw ultimo;
+            })()
                 .then((j) => {
+                    indiceCarregado = true;
                     const curados = new Set(APPS.map((a) => a.id.toLowerCase()));
                     return (j.pacotes || []).map(appDoIndice)
                         .filter((a) => a && !curados.has(a.id.toLowerCase()));
@@ -714,19 +753,49 @@
         return card;
     }
 
+    function mostrarStatusWinget(texto, comRetry) {
+        el.wingetStatusTexto.textContent = texto;
+        el.wingetRetry.hidden = !comRetry;
+        el.wingetStatus.hidden = false;
+        el.wingetAviso.hidden = true;
+        el.wingetSub.textContent = "";
+        el.wingetCompleto.hidden = false;
+    }
+
+    function limparStatusWinget() {
+        el.wingetStatus.hidden = true;
+        el.wingetRetry.hidden = true;
+        el.wingetAviso.hidden = false;
+    }
+
     async function renderBuscaWinget(termo, curadosAchados) {
         const vez = ++buscaWingetVez;
         el.wingetGrid.innerHTML = "";
         el.wingetCompleto.hidden = true;
         if (termo.length < 2) return;
         let res;
+        if (!indiceCarregado) {
+            // O indice ainda esta vindo: diz isso em vez de parecer que nao ha resultado.
+            mostrarStatusWinget("Carregando o catálogo completo do winget...", false);
+            el.emptyState.hidden = true;
+        }
         try {
             res = buscarNoIndice(await carregarIndice(), termo);
         } catch (err) {
             console.warn("indice do winget indisponivel:", err);
+            if (vez === buscaWingetVez) {
+                mostrarStatusWinget("Não consegui carregar o catálogo completo do winget. Os programas da lista continuam funcionando.", true);
+                el.emptyState.hidden = true;
+            }
             return;
         }
-        if (vez !== buscaWingetVez || res.total === 0) return;
+        if (vez !== buscaWingetVez) return;
+        limparStatusWinget();
+        if (res.total === 0) {
+            el.wingetCompleto.hidden = true;
+            if (!curadosAchados) el.emptyState.hidden = false;
+            return;
+        }
         res.apps.forEach((a) => {
             vistosNoWinget.set(a.id, a);
             el.wingetGrid.appendChild(criarCardExtra(a));
@@ -1462,5 +1531,10 @@
         if (compartilhados.length || (instalar && state.selected.size)) openPanel();
     }
 
-    document.addEventListener("DOMContentLoaded", init);
+    document.addEventListener("DOMContentLoaded", () => {
+        init();
+        el.wingetRetry.addEventListener("click", () => { indicePromessa = null; renderGrid(); });
+        // Baixa o indice com a pagina ociosa: na primeira busca ele ja esta aqui.
+        if (typeof fetch === "function") setTimeout(() => carregarIndice().catch(() => {}), 2000);
+    });
 })();

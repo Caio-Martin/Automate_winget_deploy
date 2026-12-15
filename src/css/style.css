@@ -1414,6 +1414,19 @@ form.search-box { margin: 0; }
 
 /* Busca no catalogo completo do winget: secao abaixo dos resultados testados. */
 .winget-completo { margin-top: 32px; }
+.winget-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+}
+.winget-status[hidden], .winget-aviso[hidden] { display: none; }
 .winget-aviso {
     margin: 0 0 14px;
     padding: 10px 14px;

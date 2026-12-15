@@ -260,6 +260,44 @@ test("catalogo completo: lista longa vai colada no fim do .exe e o nome fica cur
     assert.equal(ids[N - 1], `Zzteste.ProgramaLongo${N - 1}`);
 });
 
+const esperarMais = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test("indice fora do ar: avisa e oferece tentar de novo, sem dizer 'nada encontrado'", SE_TEM_JSDOM, async () => {
+    const w = montarPagina();
+    const d = w.document;
+    let chamadas = 0;
+    w.fetch = async () => { chamadas++; return { ok: false, status: 503, json: async () => ({}) }; };
+    await buscar(w, "zz editor");
+    await esperarMais(3500); // 3 tentativas com espera
+    assert.ok(chamadas >= 3, `esperava 3 tentativas, houve ${chamadas}`);
+    assert.equal(d.getElementById("wingetCompleto").hidden, false);
+    assert.match(d.getElementById("wingetStatusTexto").textContent, /Não consegui carregar o catálogo completo/);
+    assert.equal(d.getElementById("wingetRetry").hidden, false);
+    assert.equal(d.getElementById("emptyState").hidden, true, "nao pode dizer 'nada encontrado' quando o problema e o indice");
+    // volta o servico: o botao tenta de novo e a lista aparece
+    w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ gerado: "x", total: 1, pacotes: INDICE.pacotes }) });
+    d.getElementById("wingetRetry").click();
+    await esperarMais(300);
+    assert.ok(d.querySelector('#wingetGrid [data-app-id="Zzteste.Editor"]'), "depois de tentar de novo o pacote aparece");
+    assert.equal(d.getElementById("wingetStatus").hidden, true);
+});
+
+test("indice: resposta que nao e a lista (HTML, vazia) conta como falha e tenta sem ?v=", SE_TEM_JSDOM, async () => {
+    const w = montarPagina();
+    const urls = [];
+    w.fetch = async (u) => {
+        urls.push(String(u));
+        return urls.length === 1
+            ? { ok: true, status: 200, json: async () => { throw new Error("nao e json"); } }
+            : { ok: true, status: 200, json: async () => ({ gerado: "x", total: 1, pacotes: INDICE.pacotes }) };
+    };
+    await buscar(w, "zz editor");
+    await esperarMais(1200);
+    assert.ok(w.document.querySelector('#wingetGrid [data-app-id="Zzteste.Editor"]'));
+    assert.equal(urls.length, 2);
+    assert.ok(!urls[1].includes("?v="), "a segunda tentativa vai sem o ?v= da versao");
+});
+
 test("catalogo completo: o script colado num console nao fica esperando Enter", SE_TEM_JSDOM, async () => {
     const w = montarPagina();
     const d = w.document;

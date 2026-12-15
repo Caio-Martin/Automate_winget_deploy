@@ -164,9 +164,14 @@ test("parametros: ?q= busca e ?instalar=1 abre a tela de instalacao", SE_TEM_JSD
     assert.equal(w.document.getElementById("scriptPanel").hidden, true);
 });
 
-test("busca vazia: mostra o termo e o botao limpa a busca", SE_TEM_JSDOM, () => {
+test("busca vazia: mostra o termo e o botao limpa a busca", SE_TEM_JSDOM, async () => {
     const w = montarPagina("http://localhost/?q=programa-que-nao-existe");
     const d = w.document;
+    w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ gerado: "x", total: 1, pacotes: [["Outro.Programa", "Outro Programa"]] }) });
+    const busca = d.getElementById("searchInput");
+    busca.value = "programa-que-nao-existe";
+    busca.dispatchEvent(new w.Event("input"));
+    await new Promise((r) => setTimeout(r, 1500)); // a carga iniciada pela URL refaz a tentativa (700 ms) ja com o indice
     assert.equal(d.getElementById("emptyState").hidden, false);
     assert.match(d.getElementById("emptyMsg").textContent, /programa-que-nao-existe/);
     d.getElementById("emptyLimpar").click();
