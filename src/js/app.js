@@ -961,6 +961,7 @@
         lines.push('        -1978334975 = "outro instalador em andamento (ex. Windows Update)"');
         lines.push('        -1978334965 = "aplicativo em uso; feche-o e tente de novo"');
         lines.push('        -1978335215 = "hash do instalador nao confere"');
+        lines.push('        -1978335107 = "o winget nao instala este pacote (so para o usuario) como Administrador"');
         lines.push("    }");
         // Atualizando, "nao esta instalado" nao e falha: so nao ha o que atualizar.
         lines.push(`    $contaComoOk = @(0, -1978335189, -1978334967${atualizando() ? ", -1978335212" : ""})`);
@@ -983,6 +984,15 @@
         lines.push("        $idioma = @(); if ($app.Locale) { $idioma = @(\"--locale\", $app.Locale) }");
         lines.push(`        winget ${verbo} --id $($app.Id) --source $($app.Source) ${flagsStr} @idioma`);
         lines.push("        $rc = $LASTEXITCODE");
+        if (!atualizando()) {
+            // winget 1.30+: pacote de escopo de usuario (ex. portatil) e recusado como
+            // Administrador (-1978335107); para todos os usuarios ele instala.
+            lines.push("        if ($rc -eq -1978335107) {");
+            lines.push('            Write-Host "   Pacote so de usuario recusado como Administrador; tentando para todos os usuarios..." -ForegroundColor DarkYellow');
+            lines.push(`            winget ${verbo} --id $($app.Id) --source $($app.Source) ${flagsStr} @idioma --scope machine`);
+            lines.push("            $rc = $LASTEXITCODE");
+            lines.push("        }");
+        }
         lines.push(`        if ($rc -eq 0) { $msg = "${atualizando() ? "atualizado" : "instalado"}" }`);
         lines.push("        elseif ($motivos.ContainsKey($rc)) { $msg = $motivos[$rc] }");
         lines.push('        else { $msg = "falhou (codigo $rc)" }');
