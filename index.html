@@ -10,7 +10,7 @@
          icones sao servidos do proprio site. frame-ancestors nao funciona via meta - se
          o site passar por um proxy (Cloudflare), vale repetir isso em
          cabecalho de resposta e acrescentar X-Frame-Options. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; media-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <meta name="description" content="Escolha os programas e instale tudo de uma vez no Windows via winget: baixe um instalador .exe, .bat, PowerShell ou winget import. Grátis e sem cadastro." />
@@ -352,6 +352,13 @@
                     A lista de apps vai no nome do arquivo (<code>win-auto_...exe</code>), então
                     <strong>não renomeie</strong> o arquivo baixado.
                 </p>
+                <details class="tutorial-video">
+                    <summary>Ver o vídeo: como usar o .exe</summary>
+                    <video controls preload="none" playsinline width="960" height="600" poster="/src/assets/tutoriais/exe.webp">
+                        <source src="/src/assets/tutoriais/exe.mp4" type="video/mp4" />
+                    </video>
+                    <p class="tutorial-legenda">Gravado numa máquina de teste com Windows 11, instalando 7-Zip, Notepad++ e VLC.</p>
+                </details>
             </div>
 
             <div class="fmt-pane" data-pane="bat" hidden>
@@ -365,6 +372,13 @@
                     <code>.exe</code>, mas também aparece.
                 </p>
                 <button class="btn btn-primary" id="downloadBtn" type="button">Baixar .bat</button>
+                <details class="tutorial-video">
+                    <summary>Ver o vídeo: como usar o .bat</summary>
+                    <video controls preload="none" playsinline width="960" height="600" poster="/src/assets/tutoriais/bat.webp">
+                        <source src="/src/assets/tutoriais/bat.mp4" type="video/mp4" />
+                    </video>
+                    <p class="tutorial-legenda">Gravado numa máquina de teste com Windows 11, instalando 7-Zip, Notepad++ e VLC.</p>
+                </details>
             </div>
 
             <div class="fmt-pane" data-pane="ps1" hidden>
@@ -383,6 +397,13 @@
                     <button class="btn btn-ghost" id="copyBtn" type="button">Copiar</button>
                     <button class="btn btn-primary" id="downloadPs1Btn" type="button">Baixar .ps1</button>
                 </div>
+                <details class="tutorial-video">
+                    <summary>Ver o vídeo: como rodar o .ps1</summary>
+                    <video controls preload="none" playsinline width="960" height="600" poster="/src/assets/tutoriais/ps1.webp">
+                        <source src="/src/assets/tutoriais/ps1.mp4" type="video/mp4" />
+                    </video>
+                    <p class="tutorial-legenda">Gravado numa máquina de teste com Windows 11, instalando 7-Zip, Notepad++ e VLC.</p>
+                </details>
             </div>
 
             <div class="fmt-pane" data-pane="json" hidden>
@@ -396,6 +417,13 @@
                     <button class="btn btn-ghost" id="copyJsonBtn" type="button">Copiar</button>
                     <button class="btn btn-primary" id="downloadJsonBtn" type="button">Baixar .json</button>
                 </div>
+                <details class="tutorial-video">
+                    <summary>Ver o vídeo: como usar o winget import</summary>
+                    <video controls preload="none" playsinline width="960" height="600" poster="/src/assets/tutoriais/json.webp">
+                        <source src="/src/assets/tutoriais/json.mp4" type="video/mp4" />
+                    </video>
+                    <p class="tutorial-legenda">Gravado numa máquina de teste com Windows 11, instalando 7-Zip, Notepad++ e VLC.</p>
+                </details>
             </div>
 
             <div class="sel-apps-head">
