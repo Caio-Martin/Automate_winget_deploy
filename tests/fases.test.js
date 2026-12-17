@@ -218,6 +218,24 @@ test("atualizar: troca install por upgrade e esconde .exe e .json", SE_TEM_JSDOM
     assert.equal(d.querySelector('.fmt-tab[data-fmt="exe"]').hidden, false);
 });
 
+test("tutoriais: cada formato tem video com o arquivo e a capa no repo, sem baixar antes do play", () => {
+    const html = fs.readFileSync(path.join(RAIZ, "index.html"), "utf8");
+    // sem media-src a CSP (default-src 'none') bloqueia o video em silencio
+    assert.match(html, /Content-Security-Policy[^>]*media-src 'self'/);
+    for (const fmt of ["exe", "bat", "ps1", "json"]) {
+        const pane = html.split(`data-pane="${fmt}"`)[1].split('class="fmt-pane"')[0];
+        assert.match(pane, /<details class="tutorial-video">/, `sem video no ${fmt}`);
+        assert.match(pane, /preload="none"/);
+        assert.ok(pane.includes(`/src/assets/tutoriais/${fmt}.mp4`), `src do ${fmt}`);
+        assert.ok(pane.includes(`/src/assets/tutoriais/${fmt}.webp`), `capa do ${fmt}`);
+        for (const ext of ["mp4", "webp"]) {
+            const f = path.join(RAIZ, "src/assets/tutoriais", `${fmt}.${ext}`);
+            assert.ok(fs.existsSync(f), `falta ${fmt}.${ext}`);
+            assert.ok(fs.statSync(f).size < 3 * 1024 * 1024, `${fmt}.${ext} grande demais`);
+        }
+    }
+});
+
 // ===== Paginas geradas no build ============================================
 
 function montarSite() {
