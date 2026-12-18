@@ -115,7 +115,9 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
 ## Requisitos
 
 - Windows 10 versão 1809 ou mais recente, Windows 11 ou Windows Server 2025.
-- **App Installer** (winget) atualizado. Já vem no Windows 11; no Windows 10, instale pela Microsoft Store.
+- **App Installer** (winget). Se faltar ou estiver quebrado, o .exe, o .bat e o .ps1 baixam a versão oficial
+  (release do winget no GitHub, com as dependências da arquitetura) e instalam antes dos programas.
+  O .exe usa o `dism.exe`; os scripts, o `Add-AppxPackage`. O Winget Import precisa do winget já instalado.
 - Permissão para aprovar o pedido de administrador (UAC).
 - Internet no PC de destino: o winget baixa cada instalador do fabricante.
 

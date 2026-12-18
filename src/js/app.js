@@ -969,6 +969,16 @@
             // Programa portatil nao ganha atalho do winget (ver PS_ATALHO_PORTATIL em apps.js).
             PS_ATALHO_PORTATIL.split("\n").forEach((l) => lines.push(`    ${l}`));
         }
+        // Sem winget funcionando, instala o Instalador de Aplicativo antes (ver
+        // PS_GARANTIR_WINGET em apps.js) e passa a chamar o caminho achado.
+        PS_GARANTIR_WINGET.split("\n").forEach((l) => lines.push(`    ${l}`));
+        lines.push("    $WingetExe = Garantir-Winget");
+        lines.push("    if (-not $WingetExe) {");
+        lines.push('        Write-Host "`nSem o winget nao da para instalar. Instale o \'Instalador de Aplicativo\' pela Microsoft Store e rode de novo." -ForegroundColor Red');
+        lines.push('        if ($script:JanelaElevada) { Read-Host "`nPressione Enter para fechar" | Out-Null }');
+        lines.push("        exit 1");
+        lines.push("    }");
+        lines.push("    function winget { & $WingetExe @args }");
         lines.push(`    Write-Host "Iniciando ${atualizando() ? "atualizacao" : "instalacao"} de $($apps.Count) programa(s)..." -ForegroundColor Cyan`);
         lines.push("    $resultado = @()");
         if (atualizando() && atualizarTudo()) {
@@ -1047,7 +1057,16 @@
         lines.push("    # das mensagens virar operador de redirecionamento. A janela elevada abria");
         lines.push("    # e fechava sem executar nada. Em base64 nao ha espaco nem aspa para quebrar.");
         lines.push('    $codigo = "`$script:JanelaElevada = `$true`n& {" + $payload.ToString() + "}"');
-        lines.push("    $bytes = [System.Text.Encoding]::Unicode.GetBytes($codigo)");
+        // Linha de comando do Windows tem no maximo 32767 caracteres, e o base64
+        // UTF-16 do payload cresce ~2,7x: com ~30 apps a janela elevada nao abria
+        // (conferido na VM 103). Comprimido em gzip, o payload cabe com folga e e
+        // descomprimido do lado elevado.
+        lines.push("    $ms = New-Object System.IO.MemoryStream");
+        lines.push("    $gz = New-Object System.IO.Compression.GZipStream($ms, [System.IO.Compression.CompressionMode]::Compress)");
+        lines.push("    $b = [System.Text.Encoding]::UTF8.GetBytes($codigo); $gz.Write($b, 0, $b.Length); $gz.Close()");
+        lines.push("    $z = [Convert]::ToBase64String($ms.ToArray())");
+        lines.push('    $boot = "`$s = New-Object System.IO.StreamReader((New-Object System.IO.Compression.GZipStream((New-Object System.IO.MemoryStream(,[Convert]::FromBase64String(\'$z\'))), [System.IO.Compression.CompressionMode]::Decompress)), [System.Text.Encoding]::UTF8); & ([scriptblock]::Create(`$s.ReadToEnd()))"');
+        lines.push("    $bytes = [System.Text.Encoding]::Unicode.GetBytes($boot)");
         lines.push("    $encoded = [Convert]::ToBase64String($bytes)");
         lines.push("");
         lines.push("    try {");
@@ -1246,17 +1265,25 @@
         return btoa(binary);
     }
 
+    // .bat "poliglota": o cmd so executa ate o exit /b; o script do PowerShell
+    // vai depois do marcador, em texto, e o PowerShell le o proprio .bat (caminho
+    // pela variavel de ambiente, sem problema com aspa no nome da pasta). Antes ia
+    // tudo em -EncodedCommand numa linha so, que passa de 32767 caracteres com
+    // ~55 apps (o Windows recusa: "O sistema nao pode executar o programa").
+    // Roda como comando (scriptblock), nao como arquivo .ps1: a politica de
+    // execucao nao se aplica e nao precisa de Unblock-File nem bypass.
+    // RC guardado antes do pause: quem roda o .bat por automacao recebe 1
+    // quando algum app falhou.
+    function batDoScript(script) {
+        const MARCA = "<#WGTK#>";
+        const ler = "$t = [IO.File]::ReadAllText($env:WGTK_BAT); & ([scriptblock]::Create($t.Substring($t.IndexOf('<#WG' + 'TK#>') + 8)))";
+        return `@echo off\r\nset "WGTK_BAT=%~f0"\r\npowershell -NoProfile -Command "${ler}"\r\nset "RC=%ERRORLEVEL%"\r\npause\r\nexit /b %RC%\r\n${MARCA}\r\n${script.replace(/\r?\n/g, "\r\n")}`;
+    }
+
     function downloadScript() {
-        // Empacota o script como .bat chamando "powershell -EncodedCommand".
-        // .bat nao e governado pela politica de execucao do PowerShell, e
-        // -EncodedCommand roda como comando (nao como arquivo .ps1 assinado/bloqueado),
-        // entao o arquivo baixado ja funciona de primeira, sem Unblock-File e sem bypass.
-        const encoded = toBase64Utf16LE(el.scriptOutput.value);
-        // RC guardado antes do pause: quem roda o .bat por automacao recebe
-        // 1 quando algum app falhou (o pause nao altera, mas o exit /b deixa
-        // explicito qual codigo sai).
-        const batContent = `@echo off\r\npowershell -NoProfile -EncodedCommand ${encoded}\r\nset "RC=%ERRORLEVEL%"\r\npause\r\nexit /b %RC%\r\n`;
-        baixarArquivo(batContent, atualizando() ? "win-atualizar.bat" : "win-auto.bat", "text/plain;charset=utf-8");
+        // .bat nao e governado pela politica de execucao do PowerShell: o arquivo
+        // baixado funciona de primeira (ver batDoScript).
+        baixarArquivo(batDoScript(el.scriptOutput.value), atualizando() ? "win-atualizar.bat" : "win-auto.bat", "text/plain;charset=utf-8");
     }
 
     // --- Formatos de download ------------------------------------------------

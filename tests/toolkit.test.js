@@ -32,10 +32,10 @@ const lerTexto = (p) => fs.readFileSync(path.join(RAIZ, p), "utf8");
 // avalia no realm do teste e devolve objetos comparaveis.
 function carregarCatalogo() {
     const src = lerTexto("src/js/apps.js");
-    return new Function(src + "\n;return { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL };")();
+    return new Function(src + "\n;return { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL, PS_GARANTIR_WINGET };")();
 }
 
-const { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL } = carregarCatalogo();
+const { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL, PS_GARANTIR_WINGET } = carregarCatalogo();
 const APP_JS = lerTexto("src/js/app.js");
 const HTML = lerTexto("index.html");
 const CSS = lerTexto("src/css/style.css");
@@ -65,6 +65,7 @@ function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", tud
     const ctx = {
         APPS,
         PS_ATALHO_PORTATIL,
+        PS_GARANTIR_WINGET,
         // extras: apps do catalogo completo do winget (fora da lista testada)
         state: { selected: new Set([...idsSelecionados, ...extras.map((a) => a.id)]), modo,
                  extras: new Map(extras.map((a) => [a.id, { extra: true, desc: "", ...a }])) },
@@ -80,7 +81,7 @@ function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", tud
     };
     vm.createContext(ctx);
     vm.runInContext(
-        ["escapePs", "buildScript", "buildWingetImport", "toBase64Utf16LE", "flagsWinget",
+        ["escapePs", "buildScript", "buildWingetImport", "toBase64Utf16LE", "flagsWinget", "batDoScript",
          "atualizando", "appsSelecionados", "appsTestados", "codificarApps", "decodificarApps", "nomeExe",
          "atualizarTudo", "agendar", "rotinaAgendada", "idParaBase32"]
             .map(extrairFuncao).join("\n") + '\nconst ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";' +
@@ -318,7 +319,7 @@ test("script (VM): orienta como rodar o .ps1 baixado (politica Restricted)", () 
 
 test("bat (VM): guarda o codigo de saida antes do pause e sai com ele", () => {
     const fonte = fs.readFileSync(path.join(__dirname, "..", "src", "js", "app.js"), "utf8");
-    const i = fonte.indexOf("function downloadScript(");
+    const i = fonte.indexOf("function batDoScript(");
     const corpo = fonte.slice(i, fonte.indexOf("\n    }\n", i));
     assert.match(corpo, /set "RC=%ERRORLEVEL%"\\r\\npause\\r\\nexit \/b %RC%/);
 });
@@ -378,6 +379,46 @@ test("bat: payload codificado nao contem espaco nem aspa (o bug que quebrava o .
     const ctx = montarAmbiente(["Google.Chrome"]);
     const b64 = ctx.toBase64Utf16LE(ctx.buildScript());
     assert.doesNotMatch(b64, /[ "'\r\n]/);
+});
+
+test("bat: script vai em texto depois do exit /b, e as linhas que o cmd executa sao curtas", () => {
+    // Em -EncodedCommand numa linha so, com ~55 apps a linha passava de 32767
+    // caracteres e o Windows recusava ("O sistema nao pode executar o programa").
+    const ctx = montarAmbiente(APPS.slice(0, 90).map((a) => a.id));
+    const script = ctx.buildScript();
+    const bat = ctx.batDoScript(script);
+    const [cabeca, corpo] = bat.split("\r\n<#WGTK#>\r\n");
+    assert.ok(cabeca.endsWith("exit /b %RC%"), "nada do cmd depois do exit /b");
+    for (const l of cabeca.split("\r\n")) assert.ok(l.length < 300, `linha longa no .bat: ${l.length}`);
+    assert.equal(corpo, script.replace(/\n/g, "\r\n"));
+    assert.match(cabeca, /set "WGTK_BAT=%~f0"/);
+    // o marcador nao aparece inteiro na linha que o procura (senao achava a si mesma)
+    assert.equal(bat.indexOf("<#WGTK#>"), cabeca.length + 2);
+});
+
+test("script: janela elevada recebe o payload comprimido (cabe na linha de comando com muitos apps)", () => {
+    const s = montarAmbiente(["Google.Chrome"]).buildScript();
+    assert.match(s, /GZipStream\(\$ms, \[System\.IO\.Compression\.CompressionMode\]::Compress\)/);
+    assert.match(s, /CompressionMode\]::Decompress/);
+    assert.match(s, /\$bytes = \[System\.Text\.Encoding\]::Unicode\.GetBytes\(\$boot\)/);
+});
+
+test("script: garante um winget que funciona antes de instalar (e instala o App Installer se faltar)", () => {
+    for (const modo of ["instalar", "atualizar"]) {
+        const s = montarAmbiente(["Google.Chrome"], { modo }).buildScript();
+        assert.match(s, /function Garantir-Winget/);
+        assert.match(s, /\$WingetExe = Garantir-Winget/);
+        assert.match(s, /function winget \{ & \$WingetExe @args \}/);
+        // a funcao vem antes do primeiro uso do winget
+        assert.ok(s.indexOf("function winget {") < s.search(/\n\s+winget (install|upgrade)/), modo);
+    }
+    // testa rodando, nao so a existencia do apelido (que fica la quebrado)
+    assert.match(PS_GARANTIR_WINGET, /& \$w --version/);
+    assert.match(PS_GARANTIR_WINGET, /-RegisterByFamilyName -MainPackage Microsoft\.DesktopAppInstaller_8wekyb3d8bbwe/);
+    assert.match(PS_GARANTIR_WINGET, /releases\/latest\/download\/Microsoft\.DesktopAppInstaller_8wekyb3d8bbwe\.msixbundle/);
+    assert.match(PS_GARANTIR_WINGET, /DesktopAppInstaller_Dependencies\.zip/);
+    assert.doesNotMatch(PS_GARANTIR_WINGET, /Expand-Archive/, "extrair so a arquitetura (zip inteiro falhou na VM)");
+    assert.doesNotMatch(PS_GARANTIR_WINGET, /[^\x00-\x7f]/, "sem acento: roda colado no console");
 });
 
 // ===== BATERIA 5b — instalador .exe =========================================
