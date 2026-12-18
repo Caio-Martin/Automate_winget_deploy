@@ -45,9 +45,14 @@ var errosConhecidos = map[uint32]string{
 	0x8A15010B: "o instalador recusou: aplicativo em uso; feche-o e tente de novo",
 	0x8A150103: "o instalador está sendo usado por outro processo",
 	0x8A150011: "hash do instalador não confere (download corrompido ou pacote alterado)",
+	codigoEscopoUsuario: "o winget não instala este pacote (só para o usuário) como Administrador",
 	0x8A15000F: "dados da fonte do winget ausentes; rode 'winget source reset --force'",
 	0x8A150019: "o termo de uso do pacote não foi aceito",
 }
+
+// winget 1.30 (visto na VM de teste): "The requested operation is not permitted from an
+// administrator context on packages installed within the user scope."
+const codigoEscopoUsuario uint32 = 0x8A15007D
 
 // Codigos que nao sao falha do ponto de vista de quem quer o app instalado.
 var contaComoOK = map[uint32]bool{0x8A15002B: true, 0x8A150109: true}
@@ -89,17 +94,6 @@ func reabrirComoAdmin() error {
 	return windows.ShellExecute(0, verbo, arq, args, dir, windows.SW_SHOWNORMAL)
 }
 
-func acharWinget() (string, error) {
-	if p, err := exec.LookPath("winget"); err == nil {
-		return p, nil
-	}
-	alias := filepath.Join(os.Getenv("LOCALAPPDATA"), "Microsoft", "WindowsApps", "winget.exe")
-	if _, err := os.Stat(alias); err == nil {
-		return alias, nil
-	}
-	return "", errors.New("Atualize o \"Instalador de Aplicativo\" pela Microsoft Store e rode de novo.")
-}
-
 type resultado struct {
 	app    App
 	codigo uint32
@@ -110,6 +104,17 @@ type resultado struct {
 // instalar roda o winget sem janela, le a saida linha a linha (para a barra de
 // progresso) e grava tudo no log.
 func instalar(winget string, app App, silent bool, log io.Writer, fase func(Fase)) resultado {
+	r := instalarCom(winget, app, silent, log, fase)
+	if r.codigo == codigoEscopoUsuario {
+		// winget 1.30+: pacote de escopo de usuario (ex. portatil) nao instala
+		// como Administrador. Para todos os usuarios (--scope machine) ele aceita.
+		fmt.Fprintln(log, "< pacote so de usuario recusado como Administrador; tentando para todos os usuarios (--scope machine)")
+		r = instalarCom(winget, app, silent, log, fase, "--scope", "machine")
+	}
+	return r
+}
+
+func instalarCom(winget string, app App, silent bool, log io.Writer, fase func(Fase), extra ...string) resultado {
 	fonte := app.Source
 	if fonte == "" {
 		fonte = "winget"
@@ -122,6 +127,7 @@ func instalar(winget string, app App, silent bool, log io.Writer, fase func(Fase
 	if app.Locale != "" {
 		args = append(args, "--locale", app.Locale)
 	}
+	args = append(args, extra...)
 	fmt.Fprintf(log, "\n> winget %s\n", strings.Join(args, " "))
 	cmd := exec.Command(winget, args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: CREATE_NO_WINDOW}
@@ -204,12 +210,6 @@ func main() {
 		os.Exit(3)
 	}
 
-	winget, err := acharWinget()
-	if err != nil {
-		avisoErro("O winget não foi encontrado neste Windows", err.Error(), auto)
-		os.Exit(4)
-	}
-
 	logPath := filepath.Join(os.TempDir(), fmt.Sprintf("winget-toolkit-%s.log", time.Now().Format("20060102-150405")))
 	var log io.Writer = io.Discard
 	if logF, err := os.Create(logPath); err == nil {
@@ -228,6 +228,17 @@ func main() {
 	go func() {
 		defer wg.Done()
 		defer estado.Terminar()
+		// Sem winget funcionando, instala o Instalador de Aplicativo antes.
+		winget, err := garantirWinget(log, func(texto string, pos int) {
+			estado.Mostrar("Preparando o winget", texto, pos)
+		})
+		if err != nil {
+			fmt.Fprintf(log, "< sem winget: %v\n", err)
+			for _, app := range cfg.Apps {
+				res = append(res, resultado{app: app, msg: "sem o winget: " + err.Error()})
+			}
+			return
+		}
 		for i, app := range cfg.Apps {
 			if estado.Cancelado() {
 				res = append(res, resultado{app: app, msg: "cancelado antes de começar"})

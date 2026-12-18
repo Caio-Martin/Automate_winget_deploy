@@ -190,7 +190,8 @@ test("painel: sem a aba Comando e sem o link da Microsoft Store no aviso do wing
     assert.equal(d.querySelector('.fmt-pane[data-pane="cmd"]'), null);
     assert.equal(d.getElementById("cmdOutput"), null);
     const aviso = d.querySelector("#scriptPanel .script-sub");
-    assert.match(aviso.textContent, /winget --version/);
+    // sem winget, o .exe, o .bat e o .ps1 instalam o App Installer sozinhos
+    assert.match(aviso.textContent, /O \.exe, o \.bat e o PowerShell instalam ele antes/);
     assert.doesNotMatch(aviso.innerHTML, /Microsoft Store|apps\.microsoft\.com|Não tem/);
     // a instalacao silenciosa continua mudando o script
     d.getElementById("silentToggle").checked = false;
@@ -234,6 +235,18 @@ test("tutoriais: cada formato tem video com o arquivo e a capa no repo, sem baix
             assert.ok(fs.statSync(f).size < 3 * 1024 * 1024, `${fmt}.${ext} grande demais`);
         }
     }
+});
+
+test("winget 1.30: pacote so de usuario recusado como admin tenta de novo com --scope machine", SE_TEM_JSDOM, () => {
+    const w = montarPagina("http://localhost/", { selecao: ["Google.Chrome"] });
+    const d = w.document;
+    d.getElementById("generateBtn").click();
+    const ps = d.getElementById("scriptOutput").value;
+    assert.match(ps, /-1978335107 = "o winget nao instala este pacote \(so para o usuario\) como Administrador"/);
+    assert.match(ps, /if \(\$rc -eq -1978335107\) \{[\s\S]*?winget install --id \$\(\$app\.Id\)[^\n]*--scope machine\n\s*\$rc = \$LASTEXITCODE/);
+    // atualizando nao tenta de novo (upgrade de pacote de usuario nao e para todos os usuarios)
+    d.querySelector('#modoToggle [data-modo="atualizar"]').click();
+    assert.doesNotMatch(d.getElementById("scriptOutput").value, /--scope machine/);
 });
 
 // ===== Paginas geradas no build ============================================

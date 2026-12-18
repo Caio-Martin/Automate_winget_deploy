@@ -961,6 +961,7 @@
         lines.push('        -1978334975 = "outro instalador em andamento (ex. Windows Update)"');
         lines.push('        -1978334965 = "aplicativo em uso; feche-o e tente de novo"');
         lines.push('        -1978335215 = "hash do instalador nao confere"');
+        lines.push('        -1978335107 = "o winget nao instala este pacote (so para o usuario) como Administrador"');
         lines.push("    }");
         // Atualizando, "nao esta instalado" nao e falha: so nao ha o que atualizar.
         lines.push(`    $contaComoOk = @(0, -1978335189, -1978334967${atualizando() ? ", -1978335212" : ""})`);
@@ -969,6 +970,16 @@
             // Programa portatil nao ganha atalho do winget (ver PS_ATALHO_PORTATIL em apps.js).
             PS_ATALHO_PORTATIL.split("\n").forEach((l) => lines.push(`    ${l}`));
         }
+        // Sem winget funcionando, instala o Instalador de Aplicativo antes (ver
+        // PS_GARANTIR_WINGET em apps.js) e passa a chamar o caminho achado.
+        PS_GARANTIR_WINGET.split("\n").forEach((l) => lines.push(`    ${l}`));
+        lines.push("    $WingetExe = Garantir-Winget");
+        lines.push("    if (-not $WingetExe) {");
+        lines.push('        Write-Host "`nSem o winget nao da para instalar. Instale o \'Instalador de Aplicativo\' pela Microsoft Store e rode de novo." -ForegroundColor Red');
+        lines.push('        if ($script:JanelaElevada) { Read-Host "`nPressione Enter para fechar" | Out-Null }');
+        lines.push("        exit 1");
+        lines.push("    }");
+        lines.push("    function winget { & $WingetExe @args }");
         lines.push(`    Write-Host "Iniciando ${atualizando() ? "atualizacao" : "instalacao"} de $($apps.Count) programa(s)..." -ForegroundColor Cyan`);
         lines.push("    $resultado = @()");
         if (atualizando() && atualizarTudo()) {
@@ -983,6 +994,15 @@
         lines.push("        $idioma = @(); if ($app.Locale) { $idioma = @(\"--locale\", $app.Locale) }");
         lines.push(`        winget ${verbo} --id $($app.Id) --source $($app.Source) ${flagsStr} @idioma`);
         lines.push("        $rc = $LASTEXITCODE");
+        if (!atualizando()) {
+            // winget 1.30+: pacote de escopo de usuario (ex. portatil) e recusado como
+            // Administrador (-1978335107); para todos os usuarios ele instala.
+            lines.push("        if ($rc -eq -1978335107) {");
+            lines.push('            Write-Host "   Pacote so de usuario recusado como Administrador; tentando para todos os usuarios..." -ForegroundColor DarkYellow');
+            lines.push(`            winget ${verbo} --id $($app.Id) --source $($app.Source) ${flagsStr} @idioma --scope machine`);
+            lines.push("            $rc = $LASTEXITCODE");
+            lines.push("        }");
+        }
         lines.push(`        if ($rc -eq 0) { $msg = "${atualizando() ? "atualizado" : "instalado"}" }`);
         lines.push("        elseif ($motivos.ContainsKey($rc)) { $msg = $motivos[$rc] }");
         lines.push('        else { $msg = "falhou (codigo $rc)" }');
@@ -1047,7 +1067,16 @@
         lines.push("    # das mensagens virar operador de redirecionamento. A janela elevada abria");
         lines.push("    # e fechava sem executar nada. Em base64 nao ha espaco nem aspa para quebrar.");
         lines.push('    $codigo = "`$script:JanelaElevada = `$true`n& {" + $payload.ToString() + "}"');
-        lines.push("    $bytes = [System.Text.Encoding]::Unicode.GetBytes($codigo)");
+        // Linha de comando do Windows tem no maximo 32767 caracteres, e o base64
+        // UTF-16 do payload cresce ~2,7x: com ~30 apps a janela elevada nao abria
+        // (conferido na VM 103). Comprimido em gzip, o payload cabe com folga e e
+        // descomprimido do lado elevado.
+        lines.push("    $ms = New-Object System.IO.MemoryStream");
+        lines.push("    $gz = New-Object System.IO.Compression.GZipStream($ms, [System.IO.Compression.CompressionMode]::Compress)");
+        lines.push("    $b = [System.Text.Encoding]::UTF8.GetBytes($codigo); $gz.Write($b, 0, $b.Length); $gz.Close()");
+        lines.push("    $z = [Convert]::ToBase64String($ms.ToArray())");
+        lines.push('    $boot = "`$s = New-Object System.IO.StreamReader((New-Object System.IO.Compression.GZipStream((New-Object System.IO.MemoryStream(,[Convert]::FromBase64String(\'$z\'))), [System.IO.Compression.CompressionMode]::Decompress)), [System.Text.Encoding]::UTF8); & ([scriptblock]::Create(`$s.ReadToEnd()))"');
+        lines.push("    $bytes = [System.Text.Encoding]::Unicode.GetBytes($boot)");
         lines.push("    $encoded = [Convert]::ToBase64String($bytes)");
         lines.push("");
         lines.push("    try {");
@@ -1246,17 +1275,25 @@
         return btoa(binary);
     }
 
+    // .bat "poliglota": o cmd so executa ate o exit /b; o script do PowerShell
+    // vai depois do marcador, em texto, e o PowerShell le o proprio .bat (caminho
+    // pela variavel de ambiente, sem problema com aspa no nome da pasta). Antes ia
+    // tudo em -EncodedCommand numa linha so, que passa de 32767 caracteres com
+    // ~55 apps (o Windows recusa: "O sistema nao pode executar o programa").
+    // Roda como comando (scriptblock), nao como arquivo .ps1: a politica de
+    // execucao nao se aplica e nao precisa de Unblock-File nem bypass.
+    // RC guardado antes do pause: quem roda o .bat por automacao recebe 1
+    // quando algum app falhou.
+    function batDoScript(script) {
+        const MARCA = "<#WGTK#>";
+        const ler = "$t = [IO.File]::ReadAllText($env:WGTK_BAT); & ([scriptblock]::Create($t.Substring($t.IndexOf('<#WG' + 'TK#>') + 8)))";
+        return `@echo off\r\nset "WGTK_BAT=%~f0"\r\npowershell -NoProfile -Command "${ler}"\r\nset "RC=%ERRORLEVEL%"\r\npause\r\nexit /b %RC%\r\n${MARCA}\r\n${script.replace(/\r?\n/g, "\r\n")}`;
+    }
+
     function downloadScript() {
-        // Empacota o script como .bat chamando "powershell -EncodedCommand".
-        // .bat nao e governado pela politica de execucao do PowerShell, e
-        // -EncodedCommand roda como comando (nao como arquivo .ps1 assinado/bloqueado),
-        // entao o arquivo baixado ja funciona de primeira, sem Unblock-File e sem bypass.
-        const encoded = toBase64Utf16LE(el.scriptOutput.value);
-        // RC guardado antes do pause: quem roda o .bat por automacao recebe
-        // 1 quando algum app falhou (o pause nao altera, mas o exit /b deixa
-        // explicito qual codigo sai).
-        const batContent = `@echo off\r\npowershell -NoProfile -EncodedCommand ${encoded}\r\nset "RC=%ERRORLEVEL%"\r\npause\r\nexit /b %RC%\r\n`;
-        baixarArquivo(batContent, atualizando() ? "win-atualizar.bat" : "win-auto.bat", "text/plain;charset=utf-8");
+        // .bat nao e governado pela politica de execucao do PowerShell: o arquivo
+        // baixado funciona de primeira (ver batDoScript).
+        baixarArquivo(batDoScript(el.scriptOutput.value), atualizando() ? "win-atualizar.bat" : "win-auto.bat", "text/plain;charset=utf-8");
     }
 
     // --- Formatos de download ------------------------------------------------
