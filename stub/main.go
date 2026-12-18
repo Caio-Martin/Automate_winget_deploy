@@ -94,17 +94,6 @@ func reabrirComoAdmin() error {
 	return windows.ShellExecute(0, verbo, arq, args, dir, windows.SW_SHOWNORMAL)
 }
 
-func acharWinget() (string, error) {
-	if p, err := exec.LookPath("winget"); err == nil {
-		return p, nil
-	}
-	alias := filepath.Join(os.Getenv("LOCALAPPDATA"), "Microsoft", "WindowsApps", "winget.exe")
-	if _, err := os.Stat(alias); err == nil {
-		return alias, nil
-	}
-	return "", errors.New("Atualize o \"Instalador de Aplicativo\" pela Microsoft Store e rode de novo.")
-}
-
 type resultado struct {
 	app    App
 	codigo uint32
@@ -221,12 +210,6 @@ func main() {
 		os.Exit(3)
 	}
 
-	winget, err := acharWinget()
-	if err != nil {
-		avisoErro("O winget não foi encontrado neste Windows", err.Error(), auto)
-		os.Exit(4)
-	}
-
 	logPath := filepath.Join(os.TempDir(), fmt.Sprintf("winget-toolkit-%s.log", time.Now().Format("20060102-150405")))
 	var log io.Writer = io.Discard
 	if logF, err := os.Create(logPath); err == nil {
@@ -245,6 +228,17 @@ func main() {
 	go func() {
 		defer wg.Done()
 		defer estado.Terminar()
+		// Sem winget funcionando, instala o Instalador de Aplicativo antes.
+		winget, err := garantirWinget(log, func(texto string, pos int) {
+			estado.Mostrar("Preparando o winget", texto, pos)
+		})
+		if err != nil {
+			fmt.Fprintf(log, "< sem winget: %v\n", err)
+			for _, app := range cfg.Apps {
+				res = append(res, resultado{app: app, msg: "sem o winget: " + err.Error()})
+			}
+			return
+		}
 		for i, app := range cfg.Apps {
 			if estado.Cancelado() {
 				res = append(res, resultado{app: app, msg: "cancelado antes de começar"})

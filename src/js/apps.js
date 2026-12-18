@@ -56,6 +56,47 @@ const PS_ATALHO_PORTATIL = String.raw`function Criar-AtalhoPortatil($id, $nome) 
     return 'programa portatil: atalho criado no menu Iniciar'
 }`;
 
+// Garante um winget que FUNCIONA antes de instalar. "Get-Command winget" nao
+// basta: com o Instalador de Aplicativo removido ou quebrado, o apelido
+// %LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe continua la e so falha ao
+// rodar ("O sistema nao pode executar o programa especificado", visto na VM 103).
+// Ordem: (1) um winget que responde a --version (no PATH ou no pacote
+// instalado); (2) re-registrar o Instalador de Aplicativo que ja esta no disco;
+// (3) baixar da release oficial do winget no GitHub (pacote + dependencias da
+// arquitetura) e instalar. Depois, "winget" no script vira uma funcao que chama
+// o caminho achado: funcao tem precedencia sobre programa no PowerShell, e
+// $LASTEXITCODE passa. Texto enxuto de proposito: o .bat leva o script inteiro
+// em base64 UTF-16 numa linha so, e cada caractere aqui vira ~2,7 na linha.
+// Do zip de dependencias extrai so a arquitetura do Windows: o Expand-Archive
+// do zip inteiro falhou na VM 103 (antivirus segurando um .appx de outra
+// arquitetura enquanto extraia).
+const PS_GARANTIR_WINGET = String.raw`function Achar-Winget {
+    $c = @((Get-Command winget.exe -CommandType Application -EA 0).Source) + @(Get-AppxPackage Microsoft.DesktopAppInstaller -EA 0 | % { Join-Path $_.InstallLocation winget.exe })
+    foreach ($w in $c) { if ($w) { try { $null = & $w --version 2>$null; if ($LASTEXITCODE -eq 0) { return $w } } catch { } } }
+}
+function Garantir-Winget {
+    $w = Achar-Winget; if ($w) { return $w }
+    Write-Host "winget ausente ou quebrado: instalando o Instalador de Aplicativo da Microsoft..." -ForegroundColor Yellow
+    try { Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe -EA Stop } catch { }
+    $w = Achar-Winget; if ($w) { return $w }
+    $t = Join-Path $env:TEMP ("wgtk-" + (Get-Random)); $u = "https://github.com/microsoft/winget-cli/releases/latest/download/Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle"
+    $a = @{ AMD64 = "x64"; ARM64 = "arm64"; x86 = "x86" }[$env:PROCESSOR_ARCHITECTURE]
+    try {
+        New-Item -ItemType Directory $t -Force | Out-Null; $ProgressPreference = "SilentlyContinue"
+        [Net.ServicePointManager]::SecurityProtocol = 3072
+        Write-Host "  Baixando o winget (cerca de 320 MB)..."
+        Invoke-WebRequest ($u -replace "Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle", "DesktopAppInstaller_Dependencies.zip") -OutFile "$t\d.zip" -UseBasicParsing
+        Invoke-WebRequest $u -OutFile "$t\w.msixbundle" -UseBasicParsing
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $z = [IO.Compression.ZipFile]::OpenRead("$t\d.zip"); $d = @()
+        foreach ($e in $z.Entries) { if ($e.FullName -like "$a/*.appx") { $d += "$t\$($e.Name)"; [IO.Compression.ZipFileExtensions]::ExtractToFile($e, "$t\$($e.Name)", $true) } }
+        $z.Dispose()
+        Add-AppxPackage "$t\w.msixbundle" -DependencyPath $d -ForceApplicationShutdown -EA Stop
+    } catch { Write-Host ("  Falhou: " + $_.Exception.Message) -ForegroundColor Red }
+    Remove-Item $t -Recurse -Force -EA 0
+    Achar-Winget
+}`;
+
 // Apps que sairam do site. Nao aparecem em lugar nenhum da pagina, mas o .exe
 // continua sabendo instala-los: um instalador baixado antes da remocao ainda
 // traz o codigo deles no nome. Todo "n" daqui precisa estar em CODIGOS_APOSENTADOS.

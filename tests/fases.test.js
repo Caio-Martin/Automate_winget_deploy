@@ -190,7 +190,8 @@ test("painel: sem a aba Comando e sem o link da Microsoft Store no aviso do wing
     assert.equal(d.querySelector('.fmt-pane[data-pane="cmd"]'), null);
     assert.equal(d.getElementById("cmdOutput"), null);
     const aviso = d.querySelector("#scriptPanel .script-sub");
-    assert.match(aviso.textContent, /winget --version/);
+    // sem winget, o .exe, o .bat e o .ps1 instalam o App Installer sozinhos
+    assert.match(aviso.textContent, /O \.exe, o \.bat e o PowerShell instalam ele antes/);
     assert.doesNotMatch(aviso.innerHTML, /Microsoft Store|apps\.microsoft\.com|Não tem/);
     // a instalacao silenciosa continua mudando o script
     d.getElementById("silentToggle").checked = false;
