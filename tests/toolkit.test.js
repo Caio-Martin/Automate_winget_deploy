@@ -61,7 +61,7 @@ function extrairFuncao(nome) {
 }
 
 // Ambiente minimo para rodar buildScript/buildWingetImport fora do navegador.
-function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", tudo = false, agendar = false, extras = [] } = {}) {
+function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", agendar = false, extras = [] } = {}) {
     const ctx = {
         APPS,
         PS_ATALHO_PORTATIL,
@@ -69,7 +69,7 @@ function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", tud
         // extras: apps do catalogo completo do winget (fora da lista testada)
         state: { selected: new Set([...idsSelecionados, ...extras.map((a) => a.id)]), modo,
                  extras: new Map(extras.map((a) => [a.id, { extra: true, desc: "", ...a }])) },
-        el: { silentToggle: { checked: silent }, tudoToggle: { checked: tudo }, agendarToggle: { checked: agendar } },
+        el: { silentToggle: { checked: silent }, agendarToggle: { checked: agendar } },
         console,
         Date,
         JSON,
@@ -83,7 +83,7 @@ function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", tud
     vm.runInContext(
         ["escapePs", "buildScript", "buildWingetImport", "toBase64Utf16LE", "flagsWinget", "batDoScript",
          "atualizando", "appsSelecionados", "appsTestados", "codificarApps", "decodificarApps", "nomeExe",
-         "atualizarTudo", "agendar", "rotinaAgendada", "idParaBase32"]
+         "agendar", "rotinaAgendada", "idParaBase32"]
             .map(extrairFuncao).join("\n") + '\nconst ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";' +
             '\nconst ALFABETO_B32 = "abcdefghijklmnopqrstuvwxyz234567";' +
             '\nconst TAREFA_AGENDADA = "WinGetToolkit-Atualizar";',
