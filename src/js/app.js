@@ -109,7 +109,6 @@
         addMoreBtn: document.getElementById("addMoreBtn"),
         modoToggle: document.getElementById("modoToggle"),
         opcoesAtualizar: document.getElementById("opcoesAtualizar"),
-        tudoToggle: document.getElementById("tudoToggle"),
         agendarToggle: document.getElementById("agendarToggle"),
         shareBtn: document.getElementById("shareBtn"),
         panelTitle: document.getElementById("panelTitle"),
@@ -190,7 +189,7 @@
         el.tabs.innerHTML = "";
         const searching = state.query.trim().length > 0;
         // "Pacotes" entra logo antes de "Todos" (ultima aba).
-        const semTodos = CATEGORIES.filter((c) => c.key !== "all");
+        const semTodos = CATEGORIES.filter((c) => c.key !== "all" && c.menu !== false);
         const todos = CATEGORIES.filter((c) => c.key === "all");
         const abas = [{ key: "home", label: "Início", icon: "home" }, ...semTodos,
                       { key: "packs", label: "Pacotes", icon: "pack" }, ...todos];
@@ -881,10 +880,6 @@
 
     const TAREFA_AGENDADA = "WinGetToolkit-Atualizar";
 
-    function atualizarTudo() {
-        return Boolean(el.tudoToggle && el.tudoToggle.checked);
-    }
-
     function agendar() {
         return atualizando() && Boolean(el.agendarToggle && el.agendarToggle.checked);
     }
@@ -902,16 +897,11 @@
         // 5.1 le em ANSI e o log saia com "VersÃ£o" (conferido na VM 103).
         r.push("[Console]::OutputEncoding = [System.Text.Encoding]::UTF8");
         r.push("Anotar (\"`n==== \" + (Get-Date -Format 'yyyy-MM-dd HH:mm') + \" ====\")");
-        if (atualizarTudo()) {
-            r.push(`Anotar (winget upgrade --all ${flags} 2>&1 | Out-String)`);
-            r.push("Anotar \"todos: codigo $LASTEXITCODE\"");
-        } else {
-            chosen.forEach((app) => {
-                const loc = app.locale ? ` --locale ${app.locale}` : "";
-                r.push(`Anotar (winget upgrade --id "${escapePs(app.id)}" --source ${app.source || "winget"} -e ${flags}${loc} 2>&1 | Out-String)`);
-                r.push(`Anotar "${escapePs(app.name)}: codigo $LASTEXITCODE"`);
-            });
-        }
+        chosen.forEach((app) => {
+            const loc = app.locale ? ` --locale ${app.locale}` : "";
+            r.push(`Anotar (winget upgrade --id "${escapePs(app.id)}" --source ${app.source || "winget"} -e ${flags}${loc} 2>&1 | Out-String)`);
+            r.push(`Anotar "${escapePs(app.name)}: codigo $LASTEXITCODE"`);
+        });
         return r;
     }
 
@@ -927,9 +917,7 @@
         lines.push("<#");
         lines.push("  Script gerado automaticamente pelo WinGet Toolkit");
         lines.push(`  Gerado em: ${stamp}`);
-        lines.push(atualizando() && atualizarTudo()
-            ? "  Atualizacao de todos os programas que o winget conhece"
-            : `  ${atualizando() ? "Atualizacao" : "Instalacao"} de ${chosen.length} programa(s)`);
+        lines.push(`  ${atualizando() ? "Atualizacao" : "Instalacao"} de ${chosen.length} programa(s)`);
         if (agendar()) lines.push("  Tambem agenda a mesma atualizacao toda semana (domingo, 12h).");
         lines.push("  Este script pede elevacao de Administrador sozinho, se precisar.");
         lines.push("  Para rodar o arquivo .ps1: botao direito > Executar com o PowerShell");
@@ -982,13 +970,6 @@
         lines.push("    function winget { & $WingetExe @args }");
         lines.push(`    Write-Host "Iniciando ${atualizando() ? "atualizacao" : "instalacao"} de $($apps.Count) programa(s)..." -ForegroundColor Cyan`);
         lines.push("    $resultado = @()");
-        if (atualizando() && atualizarTudo()) {
-            // "Atualizar tudo": um so winget upgrade --all.
-            lines.push(`    winget upgrade --all ${flagsWinget().filter((f) => f !== "-e").join(" ")}`);
-            lines.push("    $rc = $LASTEXITCODE");
-            lines.push('    $resultado += [PSCustomObject]@{ Nome = "Todos os programas"; Ok = ($contaComoOk -contains $rc); Msg = $(if ($rc -eq 0) { "atualizados" } elseif ($motivos.ContainsKey($rc)) { $motivos[$rc] } else { "falhou (codigo $rc)" }) }');
-            lines.push("    $apps = @()");
-        }
         lines.push("    foreach ($app in $apps) {");
         lines.push(`        Write-Host "\`n>> ${atualizando() ? "Atualizando" : "Instalando"} $($app.Nome) ($($app.Id))..." -ForegroundColor Yellow`);
         lines.push("        $idioma = @(); if ($app.Locale) { $idioma = @(\"--locale\", $app.Locale) }");
@@ -1513,7 +1494,7 @@
         el.silentToggle.addEventListener("change", () => {
             el.scriptOutput.value = buildScript();
         });
-        [el.tudoToggle, el.agendarToggle].forEach((t) => t.addEventListener("change", () => {
+        [el.agendarToggle].forEach((t) => t.addEventListener("change", () => {
             if (!el.panel.hidden) preencherPainel();
         }));
         el.shareBtn.addEventListener("click", copiarLink);

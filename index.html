@@ -79,42 +79,10 @@
             },
             {
                 "@type": "Question",
-                "name": "Por que o Windows mostra um aviso ao abrir o instalador?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "O .exe ainda não tem assinatura digital, então o SmartScreen avisa na primeira vez. Clique em Mais informações e depois em Executar assim mesmo. O .bat mostra um aviso mais simples."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Preciso ser administrador?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Sim, para a maioria dos programas. O instalador pede permissão uma vez e instala tudo em sequência, sem mais perguntas."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Os programas são instalados em português?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "A maioria dos instaladores segue o idioma do Windows sozinha. Quando o fabricante publica um instalador por idioma, o site pede o português: é o caso do WinRAR, e o Firefox vem do pacote em português. Os programas da Receita Federal já são em português."
-                }
-            },
-            {
-                "@type": "Question",
                 "name": "Funciona em quais versões do Windows?",
                 "acceptedAnswer": {
                     "@type": "Answer",
                     "text": "Windows 10 versão 1809 ou mais recente, Windows 11 e Windows Server 2025. Se o winget (App Installer) faltar ou estiver quebrado, o .exe, o .bat e o PowerShell instalam a versão oficial da Microsoft antes dos programas. Só o Winget Import precisa dele já instalado."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Como atualizo os programas depois?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Na tela do instalador, escolha Atualizar: o .bat, o PowerShell e o comando passam a usar winget upgrade. Dá para atualizar só os selecionados ou tudo o que o winget conhece, e para repetir toda semana com uma tarefa agendada do Windows."
                 }
             }
         ]
@@ -144,6 +112,7 @@
                     <div>
                         <!-- A marca nao e o h1: o h1 e a frase de valor do hero (SEO). -->
                         <p class="brand-name"><span class="brand-prompt" aria-hidden="true">PS&gt;</span> WinGet Toolkit</p>
+                        <p class="brand-tagline">Escolha os programas e instale tudo de uma vez, com o winget.</p>
                     </div>
                 </div>
                 <button class="icon-btn theme-toggle" id="themeToggle" title="Alternar tema" type="button" aria-label="Alternar tema claro/escuro">
@@ -206,24 +175,8 @@
                     <p>Os programas vêm do repositório oficial do winget ou da Microsoft Store, nunca deste site. O winget confere o hash de cada instalador antes de rodar, e todos os programas da lista foram instalados numa máquina Windows 11 de teste.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>Por que o Windows mostra um aviso ao abrir o instalador?</summary>
-                    <p>O .exe ainda não tem assinatura digital, então o SmartScreen avisa na primeira vez. Clique em Mais informações e depois em Executar assim mesmo. O .bat mostra um aviso mais simples.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>Preciso ser administrador?</summary>
-                    <p>Sim, para a maioria dos programas. O instalador pede permissão uma vez e instala tudo em sequência, sem mais perguntas.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>Os programas são instalados em português?</summary>
-                    <p>A maioria dos instaladores segue o idioma do Windows sozinha. Quando o fabricante publica um instalador por idioma, o site pede o português: é o caso do WinRAR, e o Firefox vem do pacote em português. Os programas da Receita Federal já são em português.</p>
-                </details>
-                <details class="faq-item">
                     <summary>Funciona em quais versões do Windows?</summary>
                     <p>Windows 10 versão 1809 ou mais recente, Windows 11 e Windows Server 2025. Se o winget (App Installer) faltar ou estiver quebrado, o .exe, o .bat e o PowerShell instalam a versão oficial da Microsoft antes dos programas. Só o Winget Import precisa dele já instalado.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>Como atualizo os programas depois?</summary>
-                    <p>Na tela do instalador, escolha Atualizar: o .bat, o PowerShell e o comando passam a usar winget upgrade. Dá para atualizar só os selecionados ou tudo o que o winget conhece, e para repetir toda semana com uma tarefa agendada do Windows.</p>
                 </details>
             </section>
         </section>
@@ -319,12 +272,8 @@
                 <input type="checkbox" id="silentToggle" checked />
                 Instalação silenciosa (sem janelas dos instaladores)
             </label>
-            <!-- So no modo Atualizar: atualizar tudo e agendar toda semana. -->
+            <!-- So no modo Atualizar: agendar toda semana. -->
             <div class="opcoes-atualizar" id="opcoesAtualizar" hidden>
-                <label class="script-options">
-                    <input type="checkbox" id="tudoToggle" />
-                    Atualizar todos os programas que o winget conhece, não só os selecionados
-                </label>
                 <label class="script-options">
                     <input type="checkbox" id="agendarToggle" />
                     Repetir toda semana (tarefa agendada do Windows, domingo ao meio-dia)

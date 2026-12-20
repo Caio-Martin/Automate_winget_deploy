@@ -96,15 +96,19 @@ test("paginas: categoria Navegadores (estatica) inclui o Chrome", () => {
 test("pacotes: ids existem, sem repeticao, tamanho razoavel", () => {
     for (const p of PACKS) {
         assert.equal(new Set(p.apps).size, p.apps.length, `${p.key} repete app`);
-        assert.ok(p.apps.length >= 4 && p.apps.length <= 10, `${p.key} com ${p.apps.length} apps`);
+        // limite subiu para 14 (20/12/2026): o Caio pediu mais apps no Essencial do Windows (12) e no de TI (13)
+        assert.ok(p.apps.length >= 4 && p.apps.length <= 14, `${p.key} com ${p.apps.length} apps`);
         for (const id of p.apps) assert.ok(app(id), `${p.key}: ${id} nao existe`);
     }
 });
 
 test("pacotes: cada um com apps do proprio tema", () => {
     const pack = (k) => PACKS.find((p) => p.key === k).apps;
-    // Essencial do Windows e para qualquer pessoa: nada de ferramenta de TI/dev
+    // Essencial do Windows e para qualquer pessoa: nada de ferramenta de dev. Exceção pedida pelo
+    // Caio (20/12/2026): os assistentes de IA de uso geral (Claude e ChatGPT).
+    const IA_DE_USO_GERAL = ["Anthropic.Claude", "OpenAI.ChatGPT"];
     for (const id of pack("windows-essentials")) {
+        if (IA_DE_USO_GERAL.includes(id)) continue;
         assert.ok(!["dev"].includes(app(id).category), `${id} nao e essencial para qualquer pessoa`);
     }
     assert.ok(!pack("windows-essentials").includes("Microsoft.PowerToys"));
