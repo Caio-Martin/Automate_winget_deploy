@@ -4,7 +4,7 @@
  *     Firefox pelo pacote pt-BR
  *   - Java: Temurin nos Recomendados e no pacote de TI; Oracle com aviso de licenca
  *   - pacote e categoria Receita Federal (IDs com acento)
- *   - link ?s=, "Atualizar tudo" e agendamento semanal
+ *   - link ?s= e agendamento semanal
  *   - guias gerados no build (e o SHA-256 do .exe, que saiu da pagina)
  */
 const test = require("node:test");
@@ -52,9 +52,11 @@ test("idioma: so o WinRAR pede --locale pt-BR; Firefox vem do pacote em portugue
     assert.equal(app("Mozilla.Firefox"), undefined);
 });
 
-test("java: Temurin nos Recomendados e no pacote de TI; Oracle avisa a licenca", () => {
-    assert.ok(DESTAQUES.includes("EclipseAdoptium.Temurin.8.JRE"));
-    assert.ok(!DESTAQUES.includes("Oracle.JavaRuntimeEnvironment"));
+// Mudou em 20/12/2026 a pedido do Caio: o Java "normal" (Oracle) vai nos Recomendados e no
+// Essencial; o Temurin fica no pacote de TI e em Todos.
+test("java: Oracle nos Recomendados e no Essencial; Temurin no pacote de TI; Oracle avisa a licenca", () => {
+    assert.ok(DESTAQUES.includes("Oracle.JavaRuntimeEnvironment"));
+    assert.ok(!DESTAQUES.includes("EclipseAdoptium.Temurin.8.JRE"));
     assert.ok(PACKS.find((p) => p.key === "it-admin").apps.includes("EclipseAdoptium.Temurin.8.JRE"));
     assert.match(app("Oracle.JavaRuntimeEnvironment").desc, /uso pessoal/);
     assert.match(app("Oracle.JavaRuntimeEnvironment").desc, /empresas precisam de licença/);
@@ -109,16 +111,14 @@ test("atualizar: opcoes so aparecem no modo Atualizar", SE_TEM_JSDOM, () => {
     assert.equal(d.getElementById("opcoesAtualizar").hidden, true);
 });
 
-test("atualizar tudo: winget upgrade --all no script", SE_TEM_JSDOM, () => {
+test("atualizar: sem a opcao de atualizar tudo (removida a pedido do Caio)", SE_TEM_JSDOM, () => {
     const w = abrirPainel(["Google.Chrome"]);
     const d = w.document;
     d.querySelector('#modoToggle [data-modo="atualizar"]').click();
-    d.getElementById("tudoToggle").checked = true;
-    d.getElementById("tudoToggle").dispatchEvent(new w.Event("change"));
+    assert.equal(d.getElementById("tudoToggle"), null);
     const ps = d.getElementById("scriptOutput").value;
-    assert.match(ps, /winget upgrade --all --accept-source-agreements/);
-    assert.match(ps, /Nome = "Todos os programas"/);
-    assert.match(ps, /Atualizacao de todos os programas que o winget conhece/);
+    assert.doesNotMatch(ps, /upgrade --all/);
+    assert.match(ps, /Atualizacao de 1 programa/);
 });
 
 test("agendar: tarefa semanal com a rotina em arquivo UTF-8 e log", SE_TEM_JSDOM, () => {

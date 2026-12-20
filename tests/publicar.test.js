@@ -54,7 +54,7 @@ test("publicar: home pre-renderizada no index.html (abas, destaques e pacotes)",
         const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
         assert.equal(r.destaques, DESTAQUES.length);
         assert.equal(r.pacotes, PACKS.length);
-        assert.equal(r.abas, CATEGORIES.length + 2, "abas: categorias + Inicio + Pacotes");
+        assert.equal(r.abas, CATEGORIES.filter((c) => c.menu !== false).length + 2, "abas: categorias do menu + Inicio + Pacotes");
         assert.doesNotMatch(html, /<div class="mini-grid" id="destaqueGrid"><\/div>/, "destaques nao entraram");
         // a CSP (style-src 'self') bloqueia atributo style: o pre-render nao pode gerar nenhum
         const corpo = html.slice(html.indexOf("<body"));
@@ -84,7 +84,7 @@ test("publicar: pagina publicada abre sem erro e o app.js redesenha sem duplicar
         assert.equal(antes, DESTAQUES.length, "HTML publicado ja deve trazer os destaques");
         assert.equal(d.querySelectorAll("#destaqueGrid .card-mini").length, DESTAQUES.length, "destaques duplicaram");
         assert.equal(d.querySelectorAll("#packGrid .pack-card").length, PACKS.length, "pacotes duplicaram");
-        assert.equal(d.querySelectorAll("#categoryTabs .tab").length, CATEGORIES.length + 2, "abas duplicaram");
+        assert.equal(d.querySelectorAll("#categoryTabs .tab").length, CATEGORIES.filter((c) => c.menu !== false).length + 2, "abas duplicaram");
         // e continua funcionando: clicar num destaque seleciona
         d.querySelector("#destaqueGrid .card-mini").click();
         assert.equal(d.getElementById("selectedCount").textContent, "1");

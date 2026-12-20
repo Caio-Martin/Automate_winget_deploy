@@ -149,7 +149,7 @@ function moldura(indexHtml) {
 
 function cabecalhoSimples(m, cat, categoriaAtiva) {
     const abas = [{ key: "home", label: "Início", url: "/" },
-        ...cat.CATEGORIES.filter((c) => c.key !== "all").map((c) => ({ key: c.key, label: c.label, url: cat.enderecoDe("categoria", c) })),
+        ...cat.CATEGORIES.filter((c) => c.key !== "all" && c.menu !== false).map((c) => ({ key: c.key, label: c.label, url: cat.enderecoDe("categoria", c) })),
         { key: "packs", label: "Pacotes", url: "/pacotes/" },
         ...cat.CATEGORIES.filter((c) => c.key === "all").map((c) => ({ key: c.key, label: c.label, url: cat.enderecoDe("categoria", c) }))];
     return `<header class="topbar">
@@ -157,7 +157,7 @@ function cabecalhoSimples(m, cat, categoriaAtiva) {
             <div class="topbar-inner">
                 <a class="brand" href="/">
                     <img class="brand-logo" src="/src/assets/brand/logo.svg" width="77" height="72" alt="" />
-                    <div><p class="brand-name"><span class="brand-prompt" aria-hidden="true">PS&gt;</span> WinGet Toolkit</p></div>
+                    <div><p class="brand-name"><span class="brand-prompt" aria-hidden="true">PS&gt;</span> WinGet Toolkit</p><p class="brand-tagline">Escolha os programas e instale tudo de uma vez, com o winget.</p></div>
                 </a>
                 ${m.tema}
             </div>

@@ -117,7 +117,8 @@ test("seo: JSON-LD valido, WebApplication gratuita, url = canonical", () => {
 test("seo: FAQ visivel e FAQPage do JSON-LD com as mesmas perguntas e respostas", () => {
     const faq = BLOCOS_LD.find((b) => b["@type"] === "FAQPage");
     const visiveis = [...HTML.matchAll(/<summary>([^<]+)<\/summary>\s*<p>([^<]+)<\/p>/g)].map((m) => [m[1], m[2]]);
-    assert.ok(visiveis.length >= 5, "FAQ com poucas perguntas");
+    // 3 perguntas desde 20/12/2026: o Caio tirou aviso do Windows, administrador, idioma e atualizacao
+    assert.ok(visiveis.length >= 3, "FAQ com poucas perguntas");
     assert.deepEqual(faq.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), visiveis);
     // fato que ja esteve errado no site
     assert.match(faq.mainEntity.map((q) => q.acceptedAnswer.text).join(" "), /1809/);

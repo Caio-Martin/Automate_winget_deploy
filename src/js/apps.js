@@ -17,7 +17,9 @@ const CATEGORIES = [
     { key: "dev", slug: "desenvolvimento", label: "Desenvolvimento", icon: "code" },
     { key: "comm", slug: "comunicacao", label: "Comunicação", icon: "chat" },
     { key: "media", slug: "midia-e-jogos", label: "Mídia & Jogos", icon: "film" },
-    { key: "gov", slug: "receita-federal", label: "Receita Federal", icon: "doc" },
+    // Fora do menu (pedido do Caio, 20/12/2026): os programas ficam em "Todos", na busca e no
+    // pacote Receita Federal. A pagina /categorias/receita-federal/ continua existindo (link publicado).
+    { key: "gov", slug: "receita-federal", label: "Receita Federal", icon: "doc", menu: false },
     { key: "all", slug: "todos", label: "Todos", icon: "grid" },
 ];
 
@@ -223,7 +225,7 @@ const PACKS = [
         key: "windows-essentials",
         slug: "essencial-do-windows",
         label: "Essencial do Windows",
-        desc: "O que quase todo PC novo precisa: navegador, WhatsApp, compactador em português, PDF, vídeo e Office.",
+        desc: "O que quase todo PC novo precisa: navegador, WhatsApp, compactador em português, PDF, vídeo, Office, Java, música, acesso remoto e IA.",
         icon: "star",
         apps: [
             "Google.Chrome",
@@ -232,13 +234,19 @@ const PACKS = [
             "Adobe.Acrobat.Reader.64-bit",
             "VideoLAN.VLC",
             "Microsoft.Office",
+            "Oracle.JavaRuntimeEnvironment",
+            "9NCBCSZSJRSB",
+            "AnyDesk.AnyDesk",
+            "TeamViewer.TeamViewer",
+            "Anthropic.Claude",
+            "OpenAI.ChatGPT",
         ],
     },
     {
         key: "work",
         slug: "trabalho-e-escritorio",
         label: "Trabalho e escritório",
-        desc: "Office, reuniões, arquivos na nuvem, senhas e suporte remoto para quem trabalha no PC.",
+        desc: "Office, reuniões, PDF, arquivos na nuvem, senhas e suporte remoto para quem trabalha no PC.",
         icon: "doc",
         apps: [
             "Microsoft.Office",
@@ -248,6 +256,7 @@ const PACKS = [
             "Google.GoogleDrive",
             "Bitwarden.Bitwarden",
             "AnyDesk.AnyDesk",
+            "Foxit.FoxitReader",
         ],
     },
     {
@@ -271,7 +280,7 @@ const PACKS = [
         key: "it-admin",
         slug: "essencial-de-ti",
         label: "Essencial de TI",
-        desc: "Suporte e manutenção: acesso remoto, SSH, saúde do disco, pendrive de boot e Java livre.",
+        desc: "Suporte e manutenção: acesso remoto, SSH, saúde do disco, pendrive de boot, Java livre e Visual Studio.",
         icon: "tool",
         apps: [
             "AnyDesk.AnyDesk",
@@ -284,6 +293,9 @@ const PACKS = [
             "voidtools.Everything",
             "Notepad++.Notepad++",
             "EclipseAdoptium.Temurin.8.JRE",
+            "TeamViewer.TeamViewer",
+            "Microsoft.VisualStudio.2022.Community",
+            "Microsoft.VisualStudioCode",
         ],
     },
     {
@@ -326,13 +338,12 @@ const PACKS = [
         key: "media-creator",
         slug: "midia-e-criacao",
         label: "Mídia & Criação",
-        desc: "Edição de imagem, vetores, áudio e vídeo, e gravação de tela.",
+        desc: "Edição de imagem, vetores e áudio, e gravação de tela.",
         icon: "film",
         apps: [
             "GIMP.GIMP",
             "Inkscape.Inkscape",
             "Audacity.Audacity",
-            "HandBrake.HandBrake",
             "OBSProject.OBSStudio",
             "ShareX.ShareX",
         ],
@@ -352,7 +363,12 @@ const ESSENCIAIS = [
     "7zip.7zip",
     "Adobe.Acrobat.Reader.64-bit",
     "VideoLAN.VLC",
-    "EclipseAdoptium.Temurin.8.JRE",
+    "Oracle.JavaRuntimeEnvironment",
+    "Microsoft.VisualStudioCode",
+    "Git.Git",
+    "Anthropic.Claude",
+    "OpenAI.ChatGPT",
+    "OpenAI.Codex",
 ];
 
 // Apps de uma aba de categoria, na ordem em que aparecem.
@@ -378,7 +394,9 @@ const DESTAQUES = [
     "VideoLAN.VLC",
     "9NCBCSZSJRSB",
     "Adobe.Acrobat.Reader.64-bit",
-    "EclipseAdoptium.Temurin.8.JRE",
+    "Oracle.JavaRuntimeEnvironment",
+    "AnyDesk.AnyDesk",
+    "TeamViewer.TeamViewer",
 ];
 
 /**
