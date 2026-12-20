@@ -169,15 +169,24 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  # Confere o site no ar depois de publicar: o index.html servido pela
-  # Cloudflare precisa apontar para os arquivos deste commit, e esses arquivos
-  # precisam ser os deste commit. O cache de HTML da Cloudflare dura ate 10 min,
-  # entao tenta por ate 20 min antes de acusar falha.
+  # Confere o site no ar depois de publicar: o index.html servido pelo GitHub
+  # Pages precisa apontar para os arquivos deste commit, e esses arquivos
+  # precisam ser os deste commit. Vai direto na origem (ver o passo abaixo);
+  # o cache da Cloudflare nao e conferido aqui. Tenta por ate 20 min.
   conferir:
     name: Conferir o site no ar
     needs: deploy
     runs-on: ubuntu-latest
     steps:
+      - name: Apontar winget.caiomartin.dev direto para o GitHub Pages
+        # O Bot Fight Mode da Cloudflare desafia (403) os runners do GitHub e o plano
+        # gratuito nao permite excecao. A conferencia vai direto na origem (GitHub
+        # Pages, com o certificado do proprio dominio), sem passar pela Cloudflare.
+        run: |
+          IP=$(getent ahostsv4 caio-martin.github.io | awk 'NR==1{print $1}')
+          test -n "$IP" || { echo "nao resolveu caio-martin.github.io"; exit 1; }
+          echo "$IP winget.caiomartin.dev" | sudo tee -a /etc/hosts
+          curl -sS -o /dev/null -w "origem $IP: HTTP %{http_code}\n" "https://winget.caiomartin.dev/"
       - name: index.html e app.js da versao publicada
         run: |
           V="${GITHUB_SHA:0:12}"
