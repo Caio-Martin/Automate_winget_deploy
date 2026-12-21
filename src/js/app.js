@@ -68,6 +68,8 @@
         count: document.getElementById("selectedCount"),
         countLabel: document.getElementById("selectedLabel"),
         actionBar: document.getElementById("actionBar"),
+        actionDica: document.getElementById("actionDica"),
+        actionCount: document.getElementById("actionCount"),
         clearSelBtn: document.getElementById("clearSelBtn"),
         clearBtn: document.getElementById("clearBtn"),
         generateBtn: document.getElementById("generateBtn"),
@@ -838,13 +840,17 @@
             .replace(/'/g, "&#39;");
     }
 
-    // Barra fixa no rodape da tela: aparece com algum app marcado e some na
-    // tela de instalacao (la ja estao a lista e o "Limpar tudo").
+    // Barra fixa no rodape da tela: sempre a vista para o proximo passo ficar
+    // claro; some na tela de instalacao (la ja estao a lista e o "Limpar tudo").
+    // Sem nada marcado mostra a dica no lugar da contagem.
     function updateCount() {
         const n = state.selected.size;
         el.count.textContent = String(n);
         el.countLabel.textContent = n === 1 ? "selecionado" : "selecionados";
-        el.actionBar.hidden = n === 0 || !el.panel.hidden;
+        el.actionBar.hidden = !el.panel.hidden;
+        el.actionDica.hidden = n > 0;
+        el.actionCount.hidden = n === 0;
+        el.clearSelBtn.hidden = n === 0;
         document.body.classList.toggle("com-barra", !el.actionBar.hidden);
         el.generateBtn.disabled = n === 0;
         el.clearSelBtn.disabled = n === 0;

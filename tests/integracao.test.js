@@ -142,14 +142,19 @@ test("integracao: clicar num card de 'Mais usados' seleciona o app", SE_TEM_JSDO
 
 // --- Selecao -------------------------------------------------------------------
 
-test("integracao: barra fixa no rodape aparece so com app marcado", SE_TEM_JSDOM, () => {
+test("integracao: barra fixa no rodape sempre a vista, com dica sem nada marcado", SE_TEM_JSDOM, () => {
     const d = montarPagina().document;
     const barra = d.getElementById("actionBar");
-    assert.equal(barra.hidden, true, "barra visivel sem nada selecionado");
+    // Sem nada marcado: barra a vista com a dica e o botao desativado (proximo passo claro).
+    assert.equal(barra.hidden, false, "barra escondida sem nada selecionado");
+    assert.equal(d.getElementById("actionDica").hidden, false);
+    assert.equal(d.getElementById("actionCount").hidden, true);
+    assert.equal(d.getElementById("generateBtn").disabled, true);
     assert.equal(d.getElementById("generateBtn").closest("#actionBar"), barra, "Gerar script fora da barra");
     d.querySelector("#destaqueGrid .card-mini").click();
     assert.equal(barra.hidden, false);
-    assert.equal(barra.textContent.replace(/\s+/g, " ").trim().startsWith("1 selecionado "), true);
+    assert.equal(d.getElementById("actionDica").hidden, true);
+    assert.equal(d.getElementById("actionCount").textContent.replace(/\s+/g, " ").trim(), "1 selecionado");
     d.querySelectorAll("#destaqueGrid .card-mini").forEach((c, i) => { if (i > 0 && i < 6) c.click(); });
     assert.equal(d.getElementById("selectedCount").textContent, "6");
     assert.equal(d.getElementById("selectedLabel").textContent, "selecionados");
@@ -159,7 +164,8 @@ test("integracao: barra fixa no rodape aparece so com app marcado", SE_TEM_JSDOM
     d.getElementById("addMoreBtn").click();
     assert.equal(barra.hidden, false);
     d.getElementById("clearSelBtn").click();
-    assert.equal(barra.hidden, true, "limpar nao escondeu a barra");
+    assert.equal(barra.hidden, false, "limpar escondeu a barra");
+    assert.equal(d.getElementById("actionDica").hidden, false, "dica nao voltou ao limpar");
     assert.equal(d.getElementById("generateBtn").disabled, true);
 });
 
