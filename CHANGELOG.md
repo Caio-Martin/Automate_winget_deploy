@@ -5,6 +5,15 @@ documentação de cada versão também fica arquivada no servidor de arquivos in
 
 ## Próxima versão (em desenvolvimento)
 
+- **Páginas dos 1000 pacotes mais usados do winget**: cada um ganha página própria em `/winget/<id>/`
+  (comando de instalar e atualizar, "Adicionar à seleção" e links para outros pacotes), mais a lista em
+  `/winget/`. Tudo entra no sitemap. As páginas saem do índice gerado no deploy; sem ele, nada é gerado.
+- **Próximo passo claro na tela inicial**: passo a passo curto embaixo do título (marcar, gerar, executar) e
+  a barra de baixo sempre à vista, com a dica "Marque os programas que quer instalar" e o botão desativado
+  até a primeira escolha.
+- **Títulos sem texto vazio no HTML**: os títulos das telas de pacote e de grade saem com texto padrão em vez
+  de vazios até o JavaScript preencher.
+
 PRs [#9](https://github.com/Caio-Martin/Automate_winget_deploy/pull/9), da fase 1 e das fases 2 a 4
 da auditoria.
 

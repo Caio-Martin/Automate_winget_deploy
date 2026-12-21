@@ -6,6 +6,7 @@
     "use strict";
 
     const SELECAO = "winget-toolkit-selection";
+    const EXTRAS = "winget-toolkit-extras";
     const TEMA = "winget-toolkit-theme";
 
     function lerSelecao() {
@@ -54,6 +55,18 @@
         const gerar = document.getElementById("appGerarLink");
         if (!botao) return;
         const id = botao.dataset.appId;
+        // Pacote do catalogo completo (/winget/...): o app so mostra o que estiver
+        // tambem nos extras, com a mesma linha do indice.
+        let extra = null;
+        try { extra = botao.dataset.extra ? JSON.parse(botao.dataset.extra) : null; } catch { extra = null; }
+        const gravarExtra = (marcar) => {
+            if (!extra) return;
+            try {
+                const lista = (JSON.parse(localStorage.getItem(EXTRAS)) || []).filter((l) => l[0] !== id);
+                if (marcar) lista.push(extra);
+                localStorage.setItem(EXTRAS, JSON.stringify(lista));
+            } catch { /* sem localStorage */ }
+        };
         const atualizar = () => {
             const sel = lerSelecao();
             const marcado = sel.includes(id);
@@ -64,12 +77,14 @@
         };
         botao.addEventListener("click", () => {
             const sel = lerSelecao();
-            gravarSelecao(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]);
+            const marcar = !sel.includes(id);
+            gravarSelecao(marcar ? [...sel, id] : sel.filter((x) => x !== id));
+            gravarExtra(marcar);
             atualizar();
         });
         // Sem nada marcado, "Gerar instalador" leva este programa sozinho.
         gerar?.addEventListener("click", () => {
-            if (!lerSelecao().length) gravarSelecao([id]);
+            if (!lerSelecao().length) { gravarSelecao([id]); gravarExtra(true); }
         });
         atualizar();
     }
