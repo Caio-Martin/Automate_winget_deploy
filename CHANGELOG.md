@@ -5,6 +5,9 @@ documentação de cada versão também fica arquivada no servidor de arquivos in
 
 ## Próxima versão (em desenvolvimento)
 
+- **+1000 ícones no catálogo completo**: a busca passa a mostrar o logo oficial de 2998 pacotes (eram 1998).
+  Os novos entram no fim da lista dos mais usados, então as páginas `/winget/` não mudam de endereço.
+
 - **Páginas dos 1000 pacotes mais usados do winget**: cada um ganha página própria em `/winget/<id>/`
   (comando de instalar e atualizar, "Adicionar à seleção" e links para outros pacotes), mais a lista em
   `/winget/`. Tudo entra no sitemap. As páginas saem do índice gerado no deploy; sem ele, nada é gerado.
