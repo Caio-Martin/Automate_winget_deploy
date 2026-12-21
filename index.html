@@ -142,6 +142,11 @@
             <div class="hero">
                 <h1>Instale todos os programas do PC novo de uma vez</h1>
                 <p>Marque os programas e baixe um instalador pronto. Tudo roda no seu navegador, sem cadastro.</p>
+                <ol class="passos" aria-label="Como funciona">
+                    <li><span class="passo-num" aria-hidden="true">1</span>Marque os programas</li>
+                    <li><span class="passo-num" aria-hidden="true">2</span>Clique em <strong>Gerar instalador</strong></li>
+                    <li><span class="passo-num" aria-hidden="true">3</span>Execute o arquivo no PC</li>
+                </ol>
             </div>
 
             <section class="home-section">
@@ -200,7 +205,7 @@
             </button>
             <div class="pack-detail-head">
                 <div class="pack-detail-info">
-                    <h1 id="packDetailTitle"></h1>
+                    <h1 id="packDetailTitle">Pacote</h1>
                     <p id="packDetailDesc"></p>
                     <div class="pack-badges" id="packDetailBadges"></div>
                 </div>
@@ -216,7 +221,7 @@
         </section>
 
         <div class="home-section-head grid-head" id="gridHead" hidden>
-            <h1 id="gridTitle"></h1>
+            <h1 id="gridTitle">Programas</h1>
             <p id="gridSub"></p>
         </div>
         <div class="grid" id="appGrid" hidden></div>
@@ -430,11 +435,12 @@
         </div>
     </footer>
 
-    <!-- Barra fixa no rodape da tela: so aparece com algum app marcado e leva
-         para a tela de instalacao. -->
+    <!-- Barra fixa no rodape da tela: fica sempre a vista (menos na tela de
+         instalacao). Sem nada marcado, mostra a dica e o botao desativado. -->
     <div class="action-bar" id="actionBar" hidden>
         <div class="action-bar-inner">
-            <span class="action-count"><strong id="selectedCount">0</strong> <span id="selectedLabel">selecionados</span></span>
+            <span class="action-dica" id="actionDica">Marque os programas que quer instalar.</span>
+            <span class="action-count" id="actionCount" hidden><strong id="selectedCount">0</strong> <span id="selectedLabel">selecionados</span></span>
             <button class="btn btn-ghost" id="clearSelBtn" type="button">Limpar seleção</button>
             <button class="btn btn-primary" id="generateBtn" type="button" disabled>Gerar instalador</button>
         </div>

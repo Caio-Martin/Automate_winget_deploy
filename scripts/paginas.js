@@ -387,6 +387,123 @@ function pagina404(cat, m) {
     return documento({ titulo: "Página não encontrada | WinGet Toolkit", descricao: "Página não encontrada no WinGet Toolkit.", url: null, ld: [], corpo, m, indexar: false });
 }
 
+// --- Catalogo completo: paginas dos pacotes mais usados ------------------------
+// Os N primeiros de scripts/dados/winget-principais.json (ordem de uso) ganham
+// pagina em /winget/<id em minusculas>/. Nome e fabricante vem do indice do
+// winget gerado no build (src/dados/winget-indice.json); sem o indice, nada e
+// gerado (os testes locais rodam sem ele).
+const MAX_PAGINAS_WINGET = 1000;
+const enderecoWinget = (id) => `/winget/${id.toLowerCase()}/`;
+const cssSafe = (s) => s.replace(/[^a-zA-Z0-9]/g, "-");
+
+function pacotesWinget(dirSite, raizRepo, cat) {
+    const arqIndice = path.join(dirSite, "src/dados/winget-indice.json");
+    if (!fs.existsSync(arqIndice)) return [];
+    const indice = new Map(JSON.parse(fs.readFileSync(arqIndice, "utf8")).pacotes.map((p) => [p[0], p]));
+    const curados = new Set(cat.APPS.map((a) => a.id));
+    const principais = JSON.parse(fs.readFileSync(path.join(raizRepo, "scripts/dados/winget-principais.json"), "utf8")).pacotes;
+    const out = [];
+    for (const p of principais) {
+        const linha = indice.get(p.id);
+        if (!linha || curados.has(p.id)) continue;
+        if (!fs.existsSync(path.join(raizRepo, "src/assets/icones-winget", `${cssSafe(p.id)}.webp`))) continue;
+        out.push({ id: p.id, name: linha[1], pub: linha[3] || p.pub || "", linha });
+        if (out.length === MAX_PAGINAS_WINGET) break;
+    }
+    return out;
+}
+
+function paginaWinget(pk, i, todos, cat, m) {
+    const url = enderecoWinget(pk.id);
+    const titulo = `${pk.name}: instalar pelo winget no Windows | WinGet Toolkit`;
+    const descricao = `Instale o ${pk.name}${pk.pub ? ` (${pk.pub})` : ""} no Windows pelo winget: comando pronto ou instalador junto com outros programas. Grátis e sem cadastro.`;
+    const icone = (p, lazy = true) => `<img src="/src/assets/icones-winget/${cssSafe(p.id)}.webp" alt="" width="96" height="96"${lazy ? ' loading="lazy"' : ""} decoding="async" />`;
+    const vizinhos = todos.slice(Math.max(0, i - 4), i).concat(todos.slice(i + 1, i + 5));
+    const ld = [
+        migalhas([["Início", "/"], ["Catálogo do winget", "/winget/"], [pk.name, url]]),
+        {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: pk.name,
+            operatingSystem: "Windows 10, Windows 11",
+            applicationCategory: "UtilitiesApplication",
+            url: SITE + url,
+            image: `${SITE}/src/assets/icones-winget/${cssSafe(pk.id)}.webp`,
+            ...(pk.pub ? { publisher: { "@type": "Organization", name: pk.pub } } : {}),
+        },
+    ];
+    const caixa = (id, rotulo, cmd) => `
+                <div class="cmd-box">
+                    <span class="cmd-rotulo">${rotulo}</span>
+                    <code id="${id}">${esc(cmd)}</code>
+                    <button class="btn btn-sm" type="button" data-copiar="${id}">Copiar</button>
+                </div>`;
+    // Mesma linha do indice que o app guarda em localStorage (extras).
+    const extra = JSON.stringify([pk.id, pk.name, "", pk.pub, pk.linha[4] ?? i, 1]);
+    const corpo = `${cabecalhoSimples(m, cat, null)}
+
+    <main class="app-page">
+        <nav class="migalhas" aria-label="Você está em">
+            <a href="/">Início</a> <span aria-hidden="true">›</span>
+            <a href="/winget/">Catálogo do winget</a> <span aria-hidden="true">›</span>
+            <span aria-current="page">${esc(pk.name)}</span>
+        </nav>
+
+        <section class="app-hero">
+            <span class="card-icon app-hero-icon" aria-hidden="true">${icone(pk, false)}</span>
+            <div class="app-hero-info">
+                <h1>${esc(pk.name)}</h1>
+                ${pk.pub ? `<p class="app-pub">${esc(pk.pub)}</p>` : ""}
+                <p class="app-desc">Pacote <code>${esc(pk.id)}</code> do repositório oficial do winget. Ele não está na nossa lista testada: o instalador mostra no fim se ele instalou.</p>
+            </div>
+            <div class="app-hero-acoes">
+                <button class="btn btn-primary" id="appSelBtn" type="button" data-app-id="${esc(pk.id)}" data-extra="${esc(extra)}">Adicionar à seleção</button>
+                <a class="btn btn-ghost" id="appGerarLink" href="/?instalar=1">Gerar instalador</a>
+            </div>
+        </section>
+
+        <section class="app-secao">
+            <h2>Instalar pelo terminal</h2>
+            <p class="app-secao-sub">Cole no PowerShell ou no Prompt de Comando. Para instalar vários programas de uma vez, marque-os no site e baixe um instalador só.</p>
+            ${caixa("cmdInstalar", "Instalar", `winget install -e --id ${pk.id}`)}
+            ${caixa("cmdAtualizar", "Atualizar", `winget upgrade -e --id ${pk.id}`)}
+        </section>
+
+        <section class="app-secao">
+            <h2>Outros pacotes muito usados</h2>
+            <ul class="app-vizinhos">
+                ${vizinhos.map((v) => `<li><a href="${enderecoWinget(v.id)}"><span class="card-icon" aria-hidden="true">${icone(v)}</span><span>${esc(v.name)}</span></a></li>`).join("\n                ")}
+            </ul>
+            <p><a class="link-forte" href="/winget/">Ver os ${todos.length} pacotes →</a></p>
+        </section>
+    </main>`;
+    return { url, html: documento({ titulo, descricao, url, ld, corpo, m }) };
+}
+
+function indiceWinget(todos, cat, m) {
+    const url = "/winget/";
+    const corpo = `${cabecalhoSimples(m, cat, null)}
+
+    <main class="app-page">
+        <nav class="migalhas" aria-label="Você está em">
+            <a href="/">Início</a> <span aria-hidden="true">›</span> <span aria-current="page">Catálogo do winget</span>
+        </nav>
+        <h1>Os ${todos.length} pacotes mais usados do winget</h1>
+        <p class="guia-resumo">Do mais para o menos usado. Abra um pacote para copiar o comando ou juntar com outros programas num instalador só.</p>
+        <ul class="app-vizinhos winget-lista">
+            ${todos.map((v) => `<li><a href="${enderecoWinget(v.id)}"><span>${esc(v.name)}</span></a></li>`).join("\n            ")}
+        </ul>
+    </main>`;
+    return {
+        url,
+        html: documento({
+            titulo: `Os ${todos.length} pacotes mais usados do winget | WinGet Toolkit`,
+            descricao: `Lista dos ${todos.length} pacotes mais usados do catálogo oficial do winget, com o comando de instalação de cada um e instalador junto com outros programas.`,
+            url, ld: [migalhas([["Início", "/"], ["Catálogo do winget", url]])], corpo, m,
+        }),
+    };
+}
+
 // Gera tudo dentro de dirSite. indexHtml = index.html ainda com o marcador
 // SEO:CATALOGO. Devolve os enderecos gerados (para o sitemap).
 function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, "..")) {
@@ -401,6 +518,8 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
     ];
     const { GUIAS, PUBLICADO } = require(path.join(raizRepo, "scripts/dados/guias.js"));
     paginas.push(indiceGuias(GUIAS, cat, m), ...GUIAS.map((g) => paginaGuia(g, cat, m, PUBLICADO)));
+    const winget = pacotesWinget(dirSite, raizRepo, cat);
+    if (winget.length) paginas.push(indiceWinget(winget, cat, m), ...winget.map((pk, i) => paginaWinget(pk, i, winget, cat, m)));
     const vistos = new Set();
     for (const p of paginas) {
         if (vistos.has(p.url)) throw new Error(`endereco repetido: ${p.url}`);
@@ -413,4 +532,4 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
     return paginas.map((p) => p.url);
 }
 
-module.exports = { gerarPaginas, carregarCatalogo, trocarCabecalho, SITE, CSP_PAGINA };
+module.exports = { gerarPaginas, carregarCatalogo, trocarCabecalho, SITE, CSP_PAGINA, MAX_PAGINAS_WINGET, enderecoWinget };
