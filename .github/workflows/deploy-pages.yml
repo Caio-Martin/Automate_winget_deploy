@@ -171,22 +171,19 @@ jobs:
 
   # Confere o site no ar depois de publicar: o index.html servido pelo GitHub
   # Pages precisa apontar para os arquivos deste commit, e esses arquivos
-  # precisam ser os deste commit. Vai direto na origem (ver o passo abaixo);
-  # o cache da Cloudflare nao e conferido aqui. Tenta por ate 20 min.
+  # precisam ser os deste commit. Usa o endereco publico (Cloudflare): o HTML
+  # nao e cacheado e os arquivos levam ?v=<commit>. Tenta por ate 20 min.
   conferir:
     name: Conferir o site no ar
     needs: deploy
     runs-on: ubuntu-latest
     steps:
-      - name: Apontar winget.caiomartin.dev direto para o GitHub Pages
-        # O Bot Fight Mode da Cloudflare desafia (403) os runners do GitHub e o plano
-        # gratuito nao permite excecao. A conferencia vai direto na origem (GitHub
-        # Pages, com o certificado do proprio dominio), sem passar pela Cloudflare.
+      - name: Conferir o endereco publico (Cloudflare)
+        # O site fica atras do proxy da Cloudflare com SSL "Full": o certificado do
+        # GitHub Pages na origem vence e nao renova (bad_authz), entao a conferencia
+        # usa o endereco publico, igual ao visitante, e nao a origem direto.
         run: |
-          IP=$(getent ahostsv4 caio-martin.github.io | awk 'NR==1{print $1}')
-          test -n "$IP" || { echo "nao resolveu caio-martin.github.io"; exit 1; }
-          echo "$IP winget.caiomartin.dev" | sudo tee -a /etc/hosts
-          curl -sS -o /dev/null -w "origem $IP: HTTP %{http_code}\n" "https://winget.caiomartin.dev/"
+          curl -sS -o /dev/null -w "publico: HTTP %{http_code} via %{remote_ip}\n" "https://winget.caiomartin.dev/"
       - name: index.html e app.js da versao publicada
         run: |
           V="${GITHUB_SHA:0:12}"
