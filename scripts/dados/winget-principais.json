@@ -27992,6 +27992,538 @@
   {
    "id": "Pleno.Pleno",
    "pub": "Otabek Sadiridinov"
+  },
+  {
+   "id": "Havysoft.MassTube",
+   "pub": "Havy Alegria"
+  },
+  {
+   "id": "Brlinkin.ReleaseGuard",
+   "pub": "Brlinkin"
+  },
+  {
+   "id": "PortDock.Serial",
+   "pub": "PortDock"
+  },
+  {
+   "id": "PortDock.PortInspector",
+   "pub": "PortDock"
+  },
+  {
+   "id": "PortDock.TCP",
+   "pub": "PortDock"
+  },
+  {
+   "id": "PortDock.Plot",
+   "pub": "PortDock"
+  },
+  {
+   "id": "PortDock.SCPI",
+   "pub": "PortDock"
+  },
+  {
+   "id": "PortDock.ModbusSlave",
+   "pub": "PortDock"
+  },
+  {
+   "id": "PortDock.ModbusMaster",
+   "pub": "PortDock"
+  },
+  {
+   "id": "PortDock.NetScan",
+   "pub": "PortDock"
+  },
+  {
+   "id": "MET.MECHCAD",
+   "pub": "MET"
+  },
+  {
+   "id": "Dibs.Chalkd",
+   "pub": "Dibs"
+  },
+  {
+   "id": "Ariazonaa.Sonarune",
+   "pub": "Ariazonaa"
+  },
+  {
+   "id": "DeskPrime.Remotely",
+   "pub": "DeskPrime"
+  },
+  {
+   "id": "InnerVoiceCloud.inneRVoice",
+   "pub": "Inner Voice Cloud"
+  },
+  {
+   "id": "ScanPrint.ScanPrint",
+   "pub": "ScanPrint"
+  },
+  {
+   "id": "YoannDev90.iconkit",
+   "pub": "YoannDev90"
+  },
+  {
+   "id": "kewldan.Tether",
+   "pub": "kewldan"
+  },
+  {
+   "id": "Orthant.Orthant",
+   "pub": "Orthant"
+  },
+  {
+   "id": "Xcomart.Rudbgen",
+   "pub": "Xcomart"
+  },
+  {
+   "id": "swisstopo.GeoSuite",
+   "pub": "swisstopo"
+  },
+  {
+   "id": "WingetEasy.WingetEasy",
+   "pub": "WingetEasy"
+  },
+  {
+   "id": "ALNajafi.iXpat",
+   "pub": "AL Najafi"
+  },
+  {
+   "id": "Sony.XperiaCompanion",
+   "pub": "Sony Corporation"
+  },
+  {
+   "id": "MediaHuman.AudioConverter",
+   "pub": "MediaHuman"
+  },
+  {
+   "id": "Lokashaka.Lokashaka",
+   "pub": "Lokashaka"
+  },
+  {
+   "id": "AbuSayed.Filmie",
+   "pub": "filmie"
+  },
+  {
+   "id": "ArixPHP.CLI",
+   "pub": "ArixPHP"
+  },
+  {
+   "id": "InfomaniakNetworkSA.kDrive",
+   "pub": "Infomaniak Network SA"
+  },
+  {
+   "id": "JorgeAlonso.PlexusTerm",
+   "pub": "Jorge Alonso"
+  },
+  {
+   "id": "HaltMode.Halt",
+   "pub": "Halt"
+  },
+  {
+   "id": "Mezi.Mezi",
+   "pub": "Yuri"
+  },
+  {
+   "id": "Matteo842.Wallfinch",
+   "pub": "Matteo842"
+  },
+  {
+   "id": "Jennefer.Hub",
+   "pub": "Ahmet Enes LLC"
+  },
+  {
+   "id": "ShipitSoftware.CsvValidator",
+   "pub": "Shipit Software"
+  },
+  {
+   "id": "BitStream.File-INNsider",
+   "pub": "BitStream GmbH"
+  },
+  {
+   "id": "evilsoft.MyDeskViewer",
+   "pub": "evilsoft.pl"
+  },
+  {
+   "id": "SolaceSoftware.Cursors",
+   "pub": "SolaceSoftware"
+  },
+  {
+   "id": "Oscillicious.RocketStreamingAudioServer",
+   "pub": "Oscillicious"
+  },
+  {
+   "id": "PortDock.PLCSimulator",
+   "pub": "PortDock"
+  },
+  {
+   "id": "InnovationTrigger.PDFluent",
+   "pub": "pdfluent"
+  },
+  {
+   "id": "FileTally.FileTally",
+   "pub": "FileTally"
+  },
+  {
+   "id": "DiskMop.DiskMop",
+   "pub": "Mahir GxFCndxFCz"
+  },
+  {
+   "id": "navarodesk.navarolink.Komplett",
+   "pub": "navarodesk"
+  },
+  {
+   "id": "Parpa.Parpa",
+   "pub": "Parpa"
+  },
+  {
+   "id": "PACE.iLokLicenseManager",
+   "pub": "PACE Anti-Piracy, Inc."
+  },
+  {
+   "id": "AndrewMarkin.Shprot",
+   "pub": "Andrew N. Markin"
+  },
+  {
+   "id": "Pandesa.ShareVaultReader",
+   "pub": "Pandesa Corporation dba ShareVault"
+  },
+  {
+   "id": "MarwanElhawary.Notivo",
+   "pub": "u0645u0631u0648u0627u0646 u0627u0644u0647u0648u0627u0631u064"
+  },
+  {
+   "id": "ArhasIndia.BRUTALOptimizer",
+   "pub": "Arhas India (OPC) Private Limited"
+  },
+  {
+   "id": "erkemoz.ChannelAnalytics",
+   "pub": "erkemoz"
+  },
+  {
+   "id": "RunMacro.RunMacro",
+   "pub": "RunMacro"
+  },
+  {
+   "id": "Airzone.Ductzone",
+   "pub": "iMventa Ingenieros"
+  },
+  {
+   "id": "NTXM.KinoFluxEditor",
+   "pub": "NTXM"
+  },
+  {
+   "id": "NTXM.TypeMaster",
+   "pub": "NTXM"
+  },
+  {
+   "id": "kz6fittycent.DesktopScriptures",
+   "pub": "kz6fittycent"
+  },
+  {
+   "id": "hewig.JayJay",
+   "pub": "hewig"
+  },
+  {
+   "id": "Ajax.AjaxPRODesktop",
+   "pub": "Ajax Systems Inc."
+  },
+  {
+   "id": "PatchMyPC.PatchMyPC",
+   "pub": "Patch My PC"
+  },
+  {
+   "id": "deepvibe-eu.DeepVibe",
+   "pub": "deepvibe-eu"
+  },
+  {
+   "id": "Lendarixon.LindaProbe",
+   "pub": "Linda"
+  },
+  {
+   "id": "Apryse.XodoPDFStudio",
+   "pub": "Apryse Software Inc."
+  },
+  {
+   "id": "Google.PlayGames",
+   "pub": "Google LLC"
+  },
+  {
+   "id": "IcecreamApps.PDFCandy",
+   "pub": "Icecream Apps"
+  },
+  {
+   "id": "Reemo.Reemo",
+   "pub": "Reemo SAS"
+  },
+  {
+   "id": "Softros.NetworkTimeSystem.Client",
+   "pub": "Softros Systems"
+  },
+  {
+   "id": "Dynooh.SiteManager",
+   "pub": "Christian Tanner"
+  },
+  {
+   "id": "Besware.Artweaver.8.Plus",
+   "pub": "Besware"
+  },
+  {
+   "id": "Apryse.XodoPDFReader",
+   "pub": "Apryse Software Corp."
+  },
+  {
+   "id": "CommerceKit.CLI",
+   "pub": "CommerceKit"
+  },
+  {
+   "id": "Nanosystems.Supremo",
+   "pub": "Nanosystems S.r.l."
+  },
+  {
+   "id": "Danfoss.Coolselector.2",
+   "pub": "Danfoss A/S"
+  },
+  {
+   "id": "Omnissa.WorkspaceONEIntelligentHub",
+   "pub": "Omnissa, LLC."
+  },
+  {
+   "id": "MakanLab.EpsilonDownloadManager",
+   "pub": "Makan A.D."
+  },
+  {
+   "id": "MarcScheffer.HelmBoySynthesizer",
+   "pub": "Marc Scheffer"
+  },
+  {
+   "id": "HetoAndrade.OfficeCerto",
+   "pub": "Hetoandrade"
+  },
+  {
+   "id": "ClockAssist.ClockAssist",
+   "pub": "ClockAssist"
+  },
+  {
+   "id": "NordSecurity.NordLayerBrowser",
+   "pub": "Nord Security"
+  },
+  {
+   "id": "ALMARFELD.SubFlow",
+   "pub": "ALMARFELD"
+  },
+  {
+   "id": "High-Logic.FontCreator",
+   "pub": "High-Logic B.V."
+  },
+  {
+   "id": "HARMONICinsight.InsightPy",
+   "pub": "HARMONIC insight"
+  },
+  {
+   "id": "Ferryfile.Ferryfile",
+   "pub": "Ferryfile"
+  },
+  {
+   "id": "HARMONICinsight.InsightTrainingStudio",
+   "pub": "HARMONIC insight"
+  },
+  {
+   "id": "HARMONICinsight.InsightDocTranslator",
+   "pub": "HARMONIC insight"
+  },
+  {
+   "id": "KDE.Akregator",
+   "pub": "KDE e.V."
+  },
+  {
+   "id": "PaytaLab.PassOrder",
+   "pub": "PaytaLab"
+  },
+  {
+   "id": "Alibaba.QwenWork.CN",
+   "pub": "DingTalk"
+  },
+  {
+   "id": "Catsxp.Catsxp",
+   "pub": "Catsxp Software Inc"
+  },
+  {
+   "id": "EnterpriseDT.CompleteFTP",
+   "pub": "Enterprise Distributed Technologies"
+  },
+  {
+   "id": "PitKrew.PitKrew",
+   "pub": "terralinhares"
+  },
+  {
+   "id": "MAMONOV.Kadrik",
+   "pub": "Evgeniy Mamonov"
+  },
+  {
+   "id": "Argente.DataShredder",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Argente.DriveAnalyzer",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Argente.DriveCleaner",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Argente.DuplicateFinder",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Argente.MalwareCleaner",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Argente.PasswordManager",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Argente.RegistryCleaner",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Argente.StartupManager",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Argente.SoftwareUpdater",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Argente.SystemManager",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Argente.UninstallManager",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Argente.SystemRepair",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Neumetrix.HttpWatch.Basic",
+   "pub": "Neumetrix Limited"
+  },
+  {
+   "id": "AlienHub.NetCheck",
+   "pub": "Alien Hub"
+  },
+  {
+   "id": "MouseOS.MouseOS",
+   "pub": "MouseOS"
+  },
+  {
+   "id": "WaseemAnjum.Plinth",
+   "pub": "Waseem Anjum"
+  },
+  {
+   "id": "LengxiQwQ.PlaylistOut",
+   "pub": "LengxiQwQ"
+  },
+  {
+   "id": "Argente.Utilities",
+   "pub": "RaxFAl Argente"
+  },
+  {
+   "id": "Superace.UPDF",
+   "pub": "Superace Software Technology Co., Ltd."
+  },
+  {
+   "id": "payhereinc.PayhereSeller",
+   "pub": "payhere inc."
+  },
+  {
+   "id": "Ruihu.HiFox",
+   "pub": "HiFox"
+  },
+  {
+   "id": "QuantumMaterials.HanFlowCut",
+   "pub": "QUANTUM MATERIALS Corp."
+  },
+  {
+   "id": "Multifactor.Multifactor",
+   "pub": "Multifactor, Inc."
+  },
+  {
+   "id": "AxialSolutions.KyriosForge.Companion",
+   "pub": "Axial Solutions"
+  },
+  {
+   "id": "DeskTime.Desktop",
+   "pub": "DeskTime, SIA"
+  },
+  {
+   "id": "Qualcomm.HexagonNPUDriver",
+   "pub": "Qualcomm"
+  },
+  {
+   "id": "BrowserStack.BrowserStackLocal",
+   "pub": "BrowserStack"
+  },
+  {
+   "id": "Lingbao.EasyClaw",
+   "pub": "EasyClaw Team"
+  },
+  {
+   "id": "WindInput.WindInput",
+   "pub": "u6E05u98CEu8F93u5165u6CD5 u9879u76EE"
+  },
+  {
+   "id": "SealedPrint.Relay",
+   "pub": "Tiny Tools Microservices GmbH"
+  },
+  {
+   "id": "Yuchen95.LucidDesk",
+   "pub": "Yuchen95"
+  },
+  {
+   "id": "gabrielolvv.Ghostclip",
+   "pub": "gabrielolvv"
+  },
+  {
+   "id": "Amazon.Quick",
+   "pub": "Amazon Web Services"
+  },
+  {
+   "id": "MediaHuman.YouTubeDownloader",
+   "pub": "MediaHuman"
+  },
+  {
+   "id": "Everbridge.Everbridge360",
+   "pub": "Everbridge Inc"
+  },
+  {
+   "id": "BoazCohenJ.OutageLog",
+   "pub": "Boaz Cohen"
+  },
+  {
+   "id": "BlastWave.BlastShield",
+   "pub": "BlastWave Inc."
+  },
+  {
+   "id": "Sarmad.InstaFind",
+   "pub": "Sarmad"
+  },
+  {
+   "id": "RoamDeck.RoamDeckServer",
+   "pub": "RoamDeck"
+  },
+  {
+   "id": "Floweb.Floweb",
+   "pub": "floweb"
+  },
+  {
+   "id": "Perplexity.Comet",
+   "pub": "The Comet Authors"
+  },
+  {
+   "id": "Logitech.Sync",
+   "pub": "Logitech Europe S.A."
   }
  ]
 }
