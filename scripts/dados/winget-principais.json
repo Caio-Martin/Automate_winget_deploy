@@ -36524,6 +36524,4006 @@
   {
    "id": "Mozilla.Firefox.ur",
    "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.uz",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.vi",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.xh",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.zh-CN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.zh-TW",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ach",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.af",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Buct0r.PassPort",
+   "pub": "Buct0r"
+  },
+  {
+   "id": "CrewHaus.CLI",
+   "pub": "CrewHaus"
+  },
+  {
+   "id": "Mozilla.Firefox.son",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "TageCode.CHMAssistant",
+   "pub": "TageCode"
+  },
+  {
+   "id": "tomoyukioya.FileHistoryClone",
+   "pub": "Tomoyuki Ohya"
+  },
+  {
+   "id": "JetBrains.CLion.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.af",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.ar",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.ast",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.be",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.bg",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.br",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.ca",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.cs",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.cy",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.da",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.de",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.dsb",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.el",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.en-CA",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.en-GB",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.es-AR",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.es-ES",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.es-MX",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.et",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.eu",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.fi",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.fr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.fy-NL",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.ga-IE",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.gd",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.gl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.he",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.hr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.hsb",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.hu",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.hy-AM",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.id",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.is",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.it",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.ja",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.ka",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.kab",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.kk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.ko",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.lt",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.lv",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.ms",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.nb-NO",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.nn-NO",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.pa-IN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.pl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.pt-BR",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.pt-PT",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.rm",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.ro",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.ru",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.sk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.sl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.sq",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.sr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.sv-SE",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.th",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.tr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.uk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.uz",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.vi",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.zh-CN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.zh-TW",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.nl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.MSIX",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Telerik.Fiddler.Everywhere",
+   "pub": "Progress Software Corporation"
+  },
+  {
+   "id": "Mozilla.Thunderbird.af",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.fi",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.fr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.fy-NL",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ga-IE",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.gd",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.gl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.he",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.hr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.hsb",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.hu",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.hy-AM",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.id",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.is",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.it",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ja",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ka",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.kab",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.kk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ko",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.lt",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.lv",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ms",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.nb-NO",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.nl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.nn-NO",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.pa-IN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.pl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.pt-BR",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.pt-PT",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.rm",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ro",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ru",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.sk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.sl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.sq",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.sr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.sv-SE",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.th",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.tr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.uk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.uz",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.vi",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.zh-CN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.zh-TW",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ar",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ast",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.be",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.bg",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.br",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ca",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.cs",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.cy",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.da",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.de",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.dsb",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.el",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.en-CA",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.en-GB",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.es-ES",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.es-MX",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.et",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.eu",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "AceisX.MiniBar",
+   "pub": "AceisX"
+  },
+  {
+   "id": "BitPlatform.Sales",
+   "pub": "BitPlatform"
+  },
+  {
+   "id": "CaprineLogic.CarePackage",
+   "pub": "Caprine Logic"
+  },
+  {
+   "id": "Glattziehen.Lazyfwd",
+   "pub": "glattziehen"
+  },
+  {
+   "id": "Mozilla.Thunderbird.es-AR",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "MuhammadFareezIqmal.SeriLink",
+   "pub": "Muhammad Fareez Iqmal"
+  },
+  {
+   "id": "Nexalit.Cram",
+   "pub": "Nexal IT"
+  },
+  {
+   "id": "ngudbhav.Webkiosk-Wrapper",
+   "pub": "NGUdbhav"
+  },
+  {
+   "id": "packetThrower.etch341",
+   "pub": "packetThrower"
+  },
+  {
+   "id": "RTF22.VOCIX",
+   "pub": "RTF22"
+  },
+  {
+   "id": "SAP.sap-iac",
+   "pub": "SAP SE"
+  },
+  {
+   "id": "SlackedLime.TimeSpent",
+   "pub": "Slacked Lime"
+  },
+  {
+   "id": "surajrathod.eagluet",
+   "pub": "SurajRathod"
+  },
+  {
+   "id": "TeamCharLS.NetpbmWicCodec",
+   "pub": "Team Charls"
+  },
+  {
+   "id": "Techambient.Fdows",
+   "pub": "Techambient"
+  },
+  {
+   "id": "TechyGeeksHome.DiskGeek",
+   "pub": "TechyGeeksHome"
+  },
+  {
+   "id": "ThaddeusMcCleary.Seatsmart",
+   "pub": "Thaddeus McCleary"
+  },
+  {
+   "id": "waar19.WindowsAIRemovalTool",
+   "pub": "waar19"
+  },
+  {
+   "id": "Walkoud.Palisades",
+   "pub": "Walkoud"
+  },
+  {
+   "id": "Zophie.Sticker",
+   "pub": "Zophie"
+  },
+  {
+   "id": "CerberAuth.jwtop",
+   "pub": "CerberAuth"
+  },
+  {
+   "id": "Dualface.Ullage",
+   "pub": "dualface"
+  },
+  {
+   "id": "havurgiray.aht",
+   "pub": "Giray Havur"
+  },
+  {
+   "id": "Mozilla.Thunderbird.ESR.cak",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "nassiharel.klim",
+   "pub": "nassiharel"
+  },
+  {
+   "id": "tomcoolpxl.cash",
+   "pub": "Tom Cool"
+  },
+  {
+   "id": "Discord.Discord.PTB.arm64",
+   "pub": "Discord Inc."
+  },
+  {
+   "id": "JetBrains.IntelliJIDEA.Community.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "Acqusys.Taskeract",
+   "pub": "Acqusys, LLC"
+  },
+  {
+   "id": "JetBrains.IntelliJIDEA.Ultimate.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "colibrisec.ojo",
+   "pub": "colibrisec"
+  },
+  {
+   "id": "Microsoft.VisualStudio.2019.BuildTools",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "Microsoft.VisualStudio.2019.Enterprise",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "Microsoft.VisualStudio.2019.Professional",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "JetBrains.PyCharm.Community.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "voidtools.Everything.Alpha",
+   "pub": "voidtools"
+  },
+  {
+   "id": "Yuanfudao.Yuanfudao",
+   "pub": "北京贞观雨科技有限公司"
+  },
+  {
+   "id": "InterfaceFluidics.Autobench.Beta",
+   "pub": "Interface Fluidics"
+  },
+  {
+   "id": "Google.Chrome.EXE",
+   "pub": "Google LLC"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ach",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.af",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.an",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ar",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ast",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.az",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.be",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.bg",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.br",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.bs",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ca",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ca-valencia",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.cak",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.cs",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.cy",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.da",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.de",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.dsb",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.en-CA",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.en-GB",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.eo",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.es-AR",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.es-CL",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.es-ES",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.es-MX",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.eu",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ff",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.fi",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.fr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.fur",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.fy-NL",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.gl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.gn",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.gu-IN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.hi-IN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.hr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.hsb",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.hu",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ia",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.id",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.is",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.it",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.kab",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.kk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.km",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.kn",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ko",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.lij",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.lt",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.lv",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.mk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.mr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ms",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.my",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ne-NP",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.nl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.nn-NO",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.oc",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.pa-IN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.pl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.pt-BR",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.pt-PT",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Tencent.TencentMeetingRooms",
+   "pub": "Tencent Technology (Shenzhen) Co. Ltd."
+  },
+  {
+   "id": "Mikrotik.Winbox.Beta",
+   "pub": "Mikrotik"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.bn",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.et",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ga-IE",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.gd",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.he",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.hy-AM",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ja",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ka",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.MSIX",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.nb-NO",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.rm",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ro",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ru",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.sc",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.sco",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.si",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.sk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.sl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.son",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.sq",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.sr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.sv-SE",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.szl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ta",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.te",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.tg",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.th",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.tl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.trs",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.uk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.ur",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.uz",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.vi",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.xh",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.zh-CN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.zh-TW",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.cak",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Thunderbird.MSIX",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "SKAARHOJApS.SKAARHOJUpdater",
+   "pub": "SKAARHOJ ApS"
+  },
+  {
+   "id": "StudioCodeAI.LyaStudioCoder",
+   "pub": "Studio Code AI"
+  },
+  {
+   "id": "ByteDance.Lark",
+   "pub": "Lark Technologies Pte. Ltd."
+  },
+  {
+   "id": "Discord.Discord.arm64",
+   "pub": "Discord Inc."
+  },
+  {
+   "id": "JetBrains.PyCharm.Professional.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.el",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.fa",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ESR.tr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Devolutions.ServerConsole",
+   "pub": "Devolutions inc."
+  },
+  {
+   "id": "Google.Chrome.Dev.EXE",
+   "pub": "Google LLC"
+  },
+  {
+   "id": "lqdev.PodcastTUI",
+   "pub": "lqdev"
+  },
+  {
+   "id": "Redisant.IEC104ServerSimulator",
+   "pub": "Redisant, Inc."
+  },
+  {
+   "id": "Redisant.IEC61850ClientSimulator",
+   "pub": "Redisant, Inc."
+  },
+  {
+   "id": "EdrawSoft.EdrawMind",
+   "pub": "EdrawSoft Co.,Ltd."
+  },
+  {
+   "id": "Google.Chrome.Beta.EXE",
+   "pub": "Google LLC"
+  },
+  {
+   "id": "Microsoft.VisualStudio.Community.Insiders",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "Microsoft.VisualStudio.Enterprise.Insiders",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "appmakes.Rai",
+   "pub": "appmakes"
+  },
+  {
+   "id": "CathedralOS.Omega",
+   "pub": "CathedralOS"
+  },
+  {
+   "id": "DataZoo.fairyfly",
+   "pub": "DataZoo GmbH"
+  },
+  {
+   "id": "ElrikCty.HeatSaveManager",
+   "pub": "Eduardo Baltra"
+  },
+  {
+   "id": "gedejong.AutoRotate",
+   "pub": "Edwin de Jong"
+  },
+  {
+   "id": "HolyPHP.HolyPHP",
+   "pub": "HolyPHP"
+  },
+  {
+   "id": "humbinal.ParqForge",
+   "pub": "humbinal"
+  },
+  {
+   "id": "IcyShadow5.RepoManager",
+   "pub": "IcyShadow5"
+  },
+  {
+   "id": "KimDim.AzPin",
+   "pub": "KimDim"
+  },
+  {
+   "id": "kipergrof.ShortcutForge",
+   "pub": "Krisztián Szilvágyi"
+  },
+  {
+   "id": "LeonAchteresch.l8db",
+   "pub": "Leon Achteresch"
+  },
+  {
+   "id": "Microsoft.Teams.Free",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "Microsoft.VisualStudio.Professional.Insiders",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "tea4go.QShell",
+   "pub": "tea4go"
+  },
+  {
+   "id": "AhaSend.CLI",
+   "pub": "AhaSend"
+  },
+  {
+   "id": "arndawg.zellij-windows",
+   "pub": "arndawg"
+  },
+  {
+   "id": "BoazCohenJ.MntWatch",
+   "pub": "Boaz Cohen"
+  },
+  {
+   "id": "caobinrg.electron-office-tools",
+   "pub": "GitHub"
+  },
+  {
+   "id": "FortitudeOmnis.OmnisRouter",
+   "pub": "Fortitude Omnis"
+  },
+  {
+   "id": "GruberQuentin.stay-hydrated",
+   "pub": "Gruber Quentin"
+  },
+  {
+   "id": "koprodev.Sumbo",
+   "pub": "koprodev"
+  },
+  {
+   "id": "luapp.Covid-19-cases-overview",
+   "pub": "Paul Le Gall"
+  },
+  {
+   "id": "peterfei.Differ",
+   "pub": "peterfei"
+  },
+  {
+   "id": "sky32.MCPort",
+   "pub": "Sky"
+  },
+  {
+   "id": "TechyGeeksHome.ReelGeek",
+   "pub": "TechyGeeksHome"
+  },
+  {
+   "id": "tth05.Reverything",
+   "pub": "tth05"
+  },
+  {
+   "id": "ABowlOfEleven.hopscout",
+   "pub": "hopscout contributors"
+  },
+  {
+   "id": "Areka.Areka.Portable",
+   "pub": "ekicyou"
+  },
+  {
+   "id": "arrow2nd.tokumei-player-pp",
+   "pub": "arrow2nd"
+  },
+  {
+   "id": "cadwal.BookDB",
+   "pub": "cadwal"
+  },
+  {
+   "id": "Confold.Confold",
+   "pub": "confold"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.27.JDK",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.27.JRE",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "Gjlumsden.Copilocal",
+   "pub": "Gary Lumsden"
+  },
+  {
+   "id": "rockbenben.Shuzhai",
+   "pub": "rockbenben"
+  },
+  {
+   "id": "RunDops.dops",
+   "pub": "RunDops"
+  },
+  {
+   "id": "Tencent.QQMusic",
+   "pub": "腾讯科技（深圳）有限公司"
+  },
+  {
+   "id": "VaporEx.SyncTa",
+   "pub": "Vapor-ex"
+  },
+  {
+   "id": "Victor141516.Voolime",
+   "pub": "Voolime"
+  },
+  {
+   "id": "xAI.GrokBot",
+   "pub": "SpaceXAI"
+  },
+  {
+   "id": "NetEase.Lingxi",
+   "pub": "网易灵犀"
+  },
+  {
+   "id": "Microsoft.VisualStudioCode.Insiders",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "WisprFlow.WisprFlow",
+   "pub": "Wispr Flow"
+  },
+  {
+   "id": "AsjerS.VeSCU",
+   "pub": "AsjerS"
+  },
+  {
+   "id": "EinsVier.BlitzText",
+   "pub": "EinsVier"
+  },
+  {
+   "id": "Hydraulic.Conveyor",
+   "pub": "Hydraulic"
+  },
+  {
+   "id": "lexandro.mdedit",
+   "pub": "Lexandros App Factory"
+  },
+  {
+   "id": "Ud3g.darkbright-helper",
+   "pub": "Ud3g"
+  },
+  {
+   "id": "votinvv.JustQuery",
+   "pub": "votinvv"
+  },
+  {
+   "id": "caribouhy.ExaTerm",
+   "pub": "caribouhy"
+  },
+  {
+   "id": "HoangLong.DiskInfo",
+   "pub": "Hoàng Long"
+  },
+  {
+   "id": "InterfaceFluidics.Autoanalysis.Beta",
+   "pub": "Interface Fluidics"
+  },
+  {
+   "id": "PsyChonek.SqlPlanForDummies",
+   "pub": "PsyChonek"
+  },
+  {
+   "id": "Qingfeng.HeyboxWow",
+   "pub": "Qingfeng"
+  },
+  {
+   "id": "relmer.TCDir",
+   "pub": "relmer"
+  },
+  {
+   "id": "EdrawSoft.EdrawMax",
+   "pub": "EdrawSoft Co.,Ltd."
+  },
+  {
+   "id": "Jianjing.XLJSCI",
+   "pub": "上海云又信息科技有限公司"
+  },
+  {
+   "id": "MoonshotAI.Kimi",
+   "pub": "Beijing Yuezhi Dark Face Technology Co., Ltd."
+  },
+  {
+   "id": "NetEase.YoudaoPokeClass",
+   "pub": "NetEase"
+  },
+  {
+   "id": "Resolume.Arena",
+   "pub": "Resolume"
+  },
+  {
+   "id": "Azul.Zulu.8.JRE",
+   "pub": "Azul Systems, Inc."
+  },
+  {
+   "id": "SiarheiKuchuk.ScreenshotAnnotator",
+   "pub": "Siarhei Kuchuk"
+  },
+  {
+   "id": "Cosine.CLI",
+   "pub": "Cosine"
+  },
+  {
+   "id": "Figma.FigmaAgent",
+   "pub": "Figma, Inc."
+  },
+  {
+   "id": "RedEyeNetworks.Logivore",
+   "pub": "RedEye Network Solutions LLC"
+  },
+  {
+   "id": "Shilihu.Mubu",
+   "pub": "mubu.com"
+  },
+  {
+   "id": "Zoom.ZoomRooms",
+   "pub": "Zoom Video Communications, Inc."
+  },
+  {
+   "id": "Amazon.AWSVPNClient",
+   "pub": "Amazon"
+  },
+  {
+   "id": "Sohu.SHPlayer",
+   "pub": "搜狐公司"
+  },
+  {
+   "id": "TooYi.IShell",
+   "pub": "ishell"
+  },
+  {
+   "id": "JetBrains.PyCharm",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "8LWXpg.SSHforCommandPalette",
+   "pub": "8LWXpg"
+  },
+  {
+   "id": "ashishpatel26.RAMKeeper",
+   "pub": "Ashish Patel"
+  },
+  {
+   "id": "BaldBeardedBuilder.WalkThisWayforCommandPalette",
+   "pub": "Bald Bearded Builder"
+  },
+  {
+   "id": "BurkeHolland.ResizeMe",
+   "pub": "Burke Holland"
+  },
+  {
+   "id": "iamlinxuhan.GomokuAI",
+   "pub": "iamlinxuhan"
+  },
+  {
+   "id": "Kataruna.Lemon",
+   "pub": "Kataruna"
+  },
+  {
+   "id": "luapp.ToDo",
+   "pub": "Paul Le Gall"
+  },
+  {
+   "id": "Mentenaz.Forge.Super",
+   "pub": "Mentenaz"
+  },
+  {
+   "id": "meop.WinEnvEdit",
+   "pub": "meop"
+  },
+  {
+   "id": "NewzenMC.NewzenLauncher",
+   "pub": "TIEB62"
+  },
+  {
+   "id": "roob-p.SkipUacTaskCreator",
+   "pub": "roob-p"
+  },
+  {
+   "id": "Savoreux.Winsta",
+   "pub": "Savoreux"
+  },
+  {
+   "id": "schn4ppi.SyncManga",
+   "pub": "schn4ppi"
+  },
+  {
+   "id": "SebDanielsson.Varys",
+   "pub": "SebDanielsson"
+  },
+  {
+   "id": "silviuk.Lunifier",
+   "pub": "silviuk"
+  },
+  {
+   "id": "telcoray.DigitalDetox",
+   "pub": "telcoray"
+  },
+  {
+   "id": "Ternix.Ternix",
+   "pub": "Ternix"
+  },
+  {
+   "id": "TotalCareCentralFlorida.TCALT",
+   "pub": "TotalCare Central Florida, LLC"
+  },
+  {
+   "id": "Zxilly.NotifyCli",
+   "pub": "ZNotify"
+  },
+  {
+   "id": "CreativeForce.Hue",
+   "pub": "Creative Force"
+  },
+  {
+   "id": "Alibaba.QoderCLI",
+   "pub": "Qoder"
+  },
+  {
+   "id": "OrdinLabs.wsm-cli",
+   "pub": "OrdinLabs"
+  },
+  {
+   "id": "Soluling.Soluling",
+   "pub": "Soluling"
+  },
+  {
+   "id": "Youdao.YoudaoTranslate",
+   "pub": "网易公司"
+  },
+  {
+   "id": "matchmycolor.Colibri",
+   "pub": "matchmycolor"
+  },
+  {
+   "id": "Tencent.VooVMeeting",
+   "pub": "Tencent Technology (Shenzhen) Co. Ltd."
+  },
+  {
+   "id": "aislx.FlameLauncher",
+   "pub": "aislx"
+  },
+  {
+   "id": "Ascending.JarvisRegistryCLI",
+   "pub": "ASCENDING"
+  },
+  {
+   "id": "BDvirus.NoteStitch",
+   "pub": "BDvirus"
+  },
+  {
+   "id": "DavideMaggi.KonciergeUI",
+   "pub": "Davide Maggi"
+  },
+  {
+   "id": "Divyang.Mushak",
+   "pub": "Divyang Chauhan"
+  },
+  {
+   "id": "FlowDevs.PrimeDictate",
+   "pub": "FlowDevs"
+  },
+  {
+   "id": "Hinaser.IsImeOn",
+   "pub": "Hinaser"
+  },
+  {
+   "id": "IBM.Semeru.22.JDK",
+   "pub": "Semeru"
+  },
+  {
+   "id": "IBM.Semeru.22.JRE",
+   "pub": "Semeru"
+  },
+  {
+   "id": "Iminetsoft.DarkSwitcher",
+   "pub": "Iminetsoft"
+  },
+  {
+   "id": "JetBrains.DataGrip.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "linsmod.proxied",
+   "pub": "linsmod"
+  },
+  {
+   "id": "marcinjahn.puff",
+   "pub": "Marcin Jahn"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.MSIX",
+   "pub": "Mozilla Corporation"
+  },
+  {
+   "id": "mtracer.mtracer",
+   "pub": "mtracer"
+  },
+  {
+   "id": "Nervosys.Nvtop",
+   "pub": "Nervosys"
+  },
+  {
+   "id": "PrettyOakTree.EXIFmod",
+   "pub": "prettyoaktree"
+  },
+  {
+   "id": "SnailDOS.SnailKM",
+   "pub": "SnailDOS"
+  },
+  {
+   "id": "SnowdreamTech.unistack",
+   "pub": "SnowdreamTech"
+  },
+  {
+   "id": "SosomLab.NexaBeep.Portable",
+   "pub": "SosomLab"
+  },
+  {
+   "id": "TechyGeeksHome.PDFGeek",
+   "pub": "TechyGeeksHome"
+  },
+  {
+   "id": "Tessariq.Taskrail",
+   "pub": "Tessariq"
+  },
+  {
+   "id": "THS.THS",
+   "pub": "浙江核新同花顺网络信息股份有限公司"
+  },
+  {
+   "id": "YunhoCho.OIMG",
+   "pub": "Yunho Cho"
+  },
+  {
+   "id": "datamitsu.datamitsu",
+   "pub": "datamitsu"
+  },
+  {
+   "id": "Panic.PlaydateSDK",
+   "pub": "Panic, Inc."
+  },
+  {
+   "id": "TheDocumentFoundation.LibreOffice.SDK",
+   "pub": "The Document Foundation"
+  },
+  {
+   "id": "Azul.Zulu.17.JDK",
+   "pub": "Azul Systems, Inc."
+  },
+  {
+   "id": "Mozilla.Firefox.Beta.MSIX",
+   "pub": "Mozilla Corporation"
+  },
+  {
+   "id": "Xiaoe.Xiaoetong",
+   "pub": "Shenzhen Goose Network Technology Co., Ltd."
+  },
+  {
+   "id": "Alibaba.MiniProgramStudio",
+   "pub": "Alipay.com Co., Ltd."
+  },
+  {
+   "id": "Azul.Zulu.11.JRE",
+   "pub": "Azul Systems, Inc."
+  },
+  {
+   "id": "JetBrains.IntelliJIDEA.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "Tencent.QiDian",
+   "pub": "腾讯科技(深圳)有限公司"
+  },
+  {
+   "id": "CeVIO.CeVIOAI",
+   "pub": "CeVIO"
+  },
+  {
+   "id": "Discloud.CLI",
+   "pub": "Discloud"
+  },
+  {
+   "id": "FleetingClarityStudios.RipShout",
+   "pub": "FleetingClarityStudios"
+  },
+  {
+   "id": "ITU.BRSpaceApplications",
+   "pub": "International Telecommunication Union"
+  },
+  {
+   "id": "JetBrains.MPS",
+   "pub": "JetBrains"
+  },
+  {
+   "id": "OpenSCAD.OpenSCAD.Nightly",
+   "pub": "The OpenSCAD Developers"
+  },
+  {
+   "id": "SmapItProject.SmapIt",
+   "pub": "SmapIt Project"
+  },
+  {
+   "id": "SosomLab.NexaBeep",
+   "pub": "SosomLab"
+  },
+  {
+   "id": "Tencent.Foxmail",
+   "pub": "腾讯公司"
+  },
+  {
+   "id": "THS.THS.Hevo",
+   "pub": "Hithink RoyalFlush Information Network Co.,Ltd."
+  },
+  {
+   "id": "AbdElMoniemElHifnawy.PidCat",
+   "pub": "AbdElMoniem ElHifnawy"
+  },
+  {
+   "id": "ChinmayKrishnRoy.cxt",
+   "pub": "Chinmay Krishn Roy"
+  },
+  {
+   "id": "Datacules.AgentDB",
+   "pub": "Datacules LLC"
+  },
+  {
+   "id": "JetBrains.PyCharm.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "johnlng.slickcmd",
+   "pub": "John Long"
+  },
+  {
+   "id": "MakotoArai.Zenith",
+   "pub": "Makoto Arai"
+  },
+  {
+   "id": "Opera.Opera.Beta",
+   "pub": "Opera Software"
+  },
+  {
+   "id": "Ryuapp.Rb",
+   "pub": "ryuapp"
+  },
+  {
+   "id": "SysSteve.SysRadio",
+   "pub": "SysSteve"
+  },
+  {
+   "id": "TabTin.TabTin",
+   "pub": "TabTin Team"
+  },
+  {
+   "id": "Tokalang.trg",
+   "pub": "Tokalang"
+  },
+  {
+   "id": "ToprakAhmetAydogmus.BestAI",
+   "pub": "Toprak Ahmet Aydoğmuş"
+  },
+  {
+   "id": "UjjwalDadhich.Darshan",
+   "pub": "Ujjwal Dadhich"
+  },
+  {
+   "id": "VictorMagne.ClaudTray",
+   "pub": "Victor Magne"
+  },
+  {
+   "id": "yeroo.agliteterm",
+   "pub": "Boris Kudriashov"
+  },
+  {
+   "id": "YoYoGames.GameMaker.Studio.2",
+   "pub": "YoYo Games Ltd."
+  },
+  {
+   "id": "ZedIndustries.Delta",
+   "pub": "Zed Industries, Inc."
+  },
+  {
+   "id": "Fluxer.Fluxer.Canary",
+   "pub": "Fluxer Platform AB"
+  },
+  {
+   "id": "JetBrains.MPS.EAP",
+   "pub": "JetBrains"
+  },
+  {
+   "id": "Youqu.ToDesk",
+   "pub": "ToDesk Remote Desktop"
+  },
+  {
+   "id": "Alibaba.UCCloudDrive",
+   "pub": "UC"
+  },
+  {
+   "id": "AstraLabs.Quo",
+   "pub": "Astra Labs Ltd"
+  },
+  {
+   "id": "Clovis500c.Legato",
+   "pub": "Clovis500c"
+  },
+  {
+   "id": "cristiano100.roforge",
+   "pub": "cristiano100"
+  },
+  {
+   "id": "DonislawDev.NaughtyKeyboard",
+   "pub": "DonislawDev"
+  },
+  {
+   "id": "DonislawDev.NaughtyKeyboard.CLI",
+   "pub": "DonislawDev"
+  },
+  {
+   "id": "everyday3d.TailWagStudio",
+   "pub": "Everyday 3D"
+  },
+  {
+   "id": "gaerae.PlayPets",
+   "pub": "gaerae"
+  },
+  {
+   "id": "IBM.Semeru.18.JDK",
+   "pub": "Semeru"
+  },
+  {
+   "id": "IBM.Semeru.18.JRE",
+   "pub": "Semeru"
+  },
+  {
+   "id": "knoopx.feeder",
+   "pub": "Víctor Martínez"
+  },
+  {
+   "id": "Moralia.Leve",
+   "pub": "Moralia"
+  },
+  {
+   "id": "pavelsimo.pxgo",
+   "pub": "pavelsimo"
+  },
+  {
+   "id": "PrintNode.PrintNode",
+   "pub": "PrintNode Ltd"
+  },
+  {
+   "id": "Revoconner.HeadlessTTY",
+   "pub": "revoconner"
+  },
+  {
+   "id": "rockbenben.TextDiff",
+   "pub": "rockbenben"
+  },
+  {
+   "id": "SalvatoreSorvillo.VistaCare",
+   "pub": "Salvatore Sorvillo"
+  },
+  {
+   "id": "SirCab.SirCab",
+   "pub": "SirCab"
+  },
+  {
+   "id": "sLingli.O-Lock",
+   "pub": "sLingli"
+  },
+  {
+   "id": "vPzBrig21.Arma3Sync",
+   "pub": "Virtuelle Panzerbrigade 21 (vPzBrig21)"
+  },
+  {
+   "id": "XPLassal.SimpleGoSnake",
+   "pub": "XPLassal"
+  },
+  {
+   "id": "Adobe.DNGConverter",
+   "pub": "Adobe Systems, Inc."
+  },
+  {
+   "id": "CloudCDN.Stratos",
+   "pub": "CloudCDN"
+  },
+  {
+   "id": "foolsgold.Muu",
+   "pub": "foolsgold"
+  },
+  {
+   "id": "i2van.WinNumTip",
+   "pub": "Ivan Ivon"
+  },
+  {
+   "id": "RestApia.RestApiaDesktop",
+   "pub": "RestApia"
+  },
+  {
+   "id": "Splunk.UniversalForwarder",
+   "pub": "Splunk, Inc."
+  },
+  {
+   "id": "StruisICT.ClutterCutter",
+   "pub": "Struis ICT"
+  },
+  {
+   "id": "toevi.WinMD",
+   "pub": "toevi"
+  },
+  {
+   "id": "Vathivis.paperq",
+   "pub": "Vathivis"
+  },
+  {
+   "id": "Canva.Canva.CN",
+   "pub": "Canva Pty Ltd"
+  },
+  {
+   "id": "iFlytek.iFlyRecMeeting",
+   "pub": "安徽听见科技有限公司"
+  },
+  {
+   "id": "Microsoft.SQLServerManagementStudio",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "CISDI.Qingtui",
+   "pub": "中冶赛迪信息技术（重庆）有限公司"
+  },
+  {
+   "id": "ScooterSoftware.BeyondCompare.5",
+   "pub": "Scooter Software"
+  },
+  {
+   "id": "Veracode.CLI",
+   "pub": "Veracode, Inc."
+  },
+  {
+   "id": "DisplayLink.GraphicsDriver.HotDesking",
+   "pub": "DisplayLink Corp."
+  },
+  {
+   "id": "Seewo.AirTeach",
+   "pub": "Seewo"
+  },
+  {
+   "id": "cutver.cutver",
+   "pub": "Cutver"
+  },
+  {
+   "id": "GoTo.LogMeInResolveDesktopConsole",
+   "pub": "GoTo"
+  },
+  {
+   "id": "JetBrains.IntelliJIDEA",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "KhanhKit.PxGo",
+   "pub": "KhanhKit"
+  },
+  {
+   "id": "MiniMax.MiniMaxHub.CN",
+   "pub": "MiniMax"
+  },
+  {
+   "id": "pagebrooks.maxdop",
+   "pub": "Page Brooks"
+  },
+  {
+   "id": "PlanetLinux98.GUARD",
+   "pub": "PlanetLinux98"
+  },
+  {
+   "id": "ShipDigital.PullWatch",
+   "pub": "ShipDigital"
+  },
+  {
+   "id": "Splashtop.SOS",
+   "pub": "Splashtop Inc."
+  },
+  {
+   "id": "SylvainRougeaux.Metatogger",
+   "pub": "Sylvain Rougeaux"
+  },
+  {
+   "id": "TamKungZ.ImageMerge",
+   "pub": "TamKungZ_"
+  },
+  {
+   "id": "Testfully.Testfully",
+   "pub": "testfully"
+  },
+  {
+   "id": "AcFun.AcFunVirtualTool",
+   "pub": "Beijing Kuaishou Technology Co., Ltd."
+  },
+  {
+   "id": "FineprintSoftware.pdfFactory.Pro",
+   "pub": "FinePrint Software"
+  },
+  {
+   "id": "KDE.KDiff3",
+   "pub": "KDE e.V."
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ach",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.af",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.an",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ar",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ast",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.az",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.be",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.bg",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.bn",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.br",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.bs",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ca",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ca-valencia",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.cak",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.cs",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.cy",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.da",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.de",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.dsb",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.el",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.en-CA",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.en-GB",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.eo",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.es-AR",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.es-CL",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.es-ES",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.es-MX",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.et",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.eu",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.fa",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ff",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.fi",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.fr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.fur",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.fy-NL",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ga-IE",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.gd",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.gl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.gn",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.gu-IN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.he",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.hi-IN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.hr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.hsb",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.hu",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.hy-AM",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ia",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.id",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.is",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.it",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ja",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ka",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.kab",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.kk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.km",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.kn",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ko",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.lij",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.lt",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.lv",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.mk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.mr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ms",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.my",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.nb-NO",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ne-NP",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.nl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.nn-NO",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.oc",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.pa-IN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.pl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.pt-BR",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.pt-PT",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.rm",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ro",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ru",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.sc",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.sco",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.si",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.sk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.sl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.sq",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.sr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.sv-SE",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.szl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ta",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.te",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.tg",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.th",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.tl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.tr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.trs",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.uk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.ur",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.uz",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.vi",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.xh",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.zh-CN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.zh-TW",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Unity.CLI",
+   "pub": "Unity Technologies Inc."
+  },
+  {
+   "id": "Unity.Unity.2023",
+   "pub": "Unity Technologies ApS"
+  },
+  {
+   "id": "VMware.SpringToolSuite",
+   "pub": "Broadcom Inc."
+  },
+  {
+   "id": "armadavalor.WinKnife",
+   "pub": "armadavalor"
+  },
+  {
+   "id": "BogdanCalapod.pdq-cli",
+   "pub": "Bogdan Calapod"
+  },
+  {
+   "id": "californiaAlmonds.Auricle",
+   "pub": "californiaAlmonds"
+  },
+  {
+   "id": "ChristianAviBulan.GlassCannon",
+   "pub": "Christian Avi Bulan"
+  },
+  {
+   "id": "CosmicDNA.ScreenLight",
+   "pub": "CosmicDNA"
+  },
+  {
+   "id": "DataFortressCloud.GOATLYMeetingSummarizer",
+   "pub": "DataFortressCloud"
+  },
+  {
+   "id": "Dimohy.SlogsObsidianDrive",
+   "pub": "dimohy"
+  },
+  {
+   "id": "DomitorAI.StayLit",
+   "pub": "DomitorAI"
+  },
+  {
+   "id": "Enesoglu.USBRelay",
+   "pub": "USB Relay contributors"
+  },
+  {
+   "id": "git-rain.git-rain",
+   "pub": "git-fire"
+  },
+  {
+   "id": "haliskilic.ser2netweb",
+   "pub": "Halis KILIÇ"
+  },
+  {
+   "id": "JinweiZhiguang.Lanhu.Photoshop",
+   "pub": "JWZG"
+  },
+  {
+   "id": "kovvbojAV.CuePool",
+   "pub": "kovvbojAV"
+  },
+  {
+   "id": "lamteteeow.PowerTranslate",
+   "pub": "CN=4B22C9A6-04CC-4DE0-A7BE-ED219F6F2DA2"
+  },
+  {
+   "id": "lukewire129.TokenDock",
+   "pub": "lukewire129"
+  },
+  {
+   "id": "ManfredMueller.Relock",
+   "pub": "Manfred Mueller"
+  },
+  {
+   "id": "Mealman1551.ADCArchiver",
+   "pub": "Mealman1551"
+  },
+  {
+   "id": "Profesor08.PixView",
+   "pub": "Profesor08"
+  },
+  {
+   "id": "Python.Python.3.13",
+   "pub": "Python Software Foundation"
+  },
+  {
+   "id": "Relux.ReluxDesktop",
+   "pub": "Relux Informatik AG"
+  },
+  {
+   "id": "sibber.MicMuter",
+   "pub": "sibber"
+  },
+  {
+   "id": "Snowflake.CortexCode",
+   "pub": "Snowflake Inc."
+  },
+  {
+   "id": "SourceBox.SearchBox",
+   "pub": "SourceBox LLC"
+  },
+  {
+   "id": "StephanOrgiazzi.EverythingNext",
+   "pub": "Stephan Orgiazzi"
+  },
+  {
+   "id": "Summit.ActionsMonitor",
+   "pub": "Summit"
+  },
+  {
+   "id": "THUnet.THUnet",
+   "pub": "THUnet contributors"
+  },
+  {
+   "id": "wanghongyu666qiang.AskBridge",
+   "pub": "wanghongyu666qiang"
+  },
+  {
+   "id": "wenming.ThirdSpace",
+   "pub": "thirdspace"
+  },
+  {
+   "id": "XuruDragon.XuruVOIPClient",
+   "pub": "XuruDragon"
+  },
+  {
+   "id": "Alibaba.Qoder.CN",
+   "pub": "Qoder"
+  },
+  {
+   "id": "CryptographicTriangles.TrianglesQt",
+   "pub": "Cryptographic Triangles"
+  },
+  {
+   "id": "Elgato.4KCaptureUtility",
+   "pub": "Corsair Memory, Inc."
+  },
+  {
+   "id": "HMCL.HMCL.Stable.Maven.TencentCloudMirror",
+   "pub": "huanghongxun"
+  },
+  {
+   "id": "Mozilla.Firefox.Nightly.MSIX",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Threema.Threema.2",
+   "pub": "Threema GmbH"
+  },
+  {
+   "id": "Threema.Threema.OnPrem.2",
+   "pub": "Threema GmbH"
+  },
+  {
+   "id": "Threema.Threema.Work.2",
+   "pub": "Threema GmbH"
+  },
+  {
+   "id": "TodayAI.Today",
+   "pub": "Today AI"
+  },
+  {
+   "id": "WinUAE.WinUAE",
+   "pub": "Arabuusimiehet"
+  },
+  {
+   "id": "Zoho.Mail",
+   "pub": "Zoho Mail"
+  },
+  {
+   "id": "1nstntKaRma.LegacyPaintDarkMode",
+   "pub": "1nstntKaRma"
+  },
+  {
+   "id": "chad3814.ZenvikGUI",
+   "pub": "Chad Walker"
+  },
+  {
+   "id": "CloudBrew.HopsMD",
+   "pub": "CloudBrew"
+  },
+  {
+   "id": "Continuity.Continuity",
+   "pub": "Continuity"
+  },
+  {
+   "id": "ControlUp.ControlUpAgent",
+   "pub": "ControlUp Technologies Ltd"
+  },
+  {
+   "id": "DaveEuson.Netpals",
+   "pub": "Dave Euson"
+  },
+  {
+   "id": "DewDB.DewDB",
+   "pub": "DewDB"
+  },
+  {
+   "id": "EmirTunahanAlim.DeezerElectron",
+   "pub": "Emir Tunahan Alim"
+  },
+  {
+   "id": "Exploitox.WebRadio",
+   "pub": "Exploitox"
+  },
+  {
+   "id": "hazeliscoding.Staypaw",
+   "pub": "Hazel Granados"
+  },
+  {
+   "id": "HiroshiFuu.onecopy",
+   "pub": "FENG Hao"
+  },
+  {
+   "id": "HMCL.HMCL.Stable.Maven",
+   "pub": "huanghongxun"
+  },
+  {
+   "id": "IBM.Semeru.16.JDK",
+   "pub": "Semeru"
+  },
+  {
+   "id": "IBM.Semeru.16.JRE",
+   "pub": "Semeru"
+  },
+  {
+   "id": "IBM.Semeru.26.JDK",
+   "pub": "Semeru"
+  },
+  {
+   "id": "IBM.Semeru.26.JRE",
+   "pub": "Semeru"
+  },
+  {
+   "id": "iFlytek.iFlyRecSI",
+   "pub": "安徽听见科技有限公司"
+  },
+  {
+   "id": "igarbayo.paste-photo",
+   "pub": "igarbayo"
+  },
+  {
+   "id": "Issinoho.veetee",
+   "pub": "Iain Smith"
+  },
+  {
+   "id": "jie17.electronic-gmail",
+   "pub": "Jie Lu"
+  },
+  {
+   "id": "Jisco.LoT",
+   "pub": "Jens Hoernecke"
+  },
+  {
+   "id": "JollyJive.NexPinger",
+   "pub": "Jolly Jive"
+  },
+  {
+   "id": "Jul13n1.ArcAgent",
+   "pub": "Jul13n1"
+  },
+  {
+   "id": "Loupedeck.Loupedeck",
+   "pub": "LoupeDeck Oy"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition.son",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "mydehq.autotitle",
+   "pub": "mydehq"
+  },
+  {
+   "id": "NicheAppLab.T-CodeIME",
+   "pub": "Niche App Lab"
+  },
+  {
+   "id": "NNDDRebuild.NNDD-RE",
+   "pub": "NNDD-Rebuild"
+  },
+  {
+   "id": "NoMachine.NoMachine.EnterpriseClient",
+   "pub": "NoMachine S.a.r.l."
+  },
+  {
+   "id": "NoMachine.NoMachine.EnterpriseCloudServer",
+   "pub": "NoMachine S.a.r.l."
+  },
+  {
+   "id": "NoMachine.NoMachine.EnterpriseCloudServerCluster",
+   "pub": "NoMachine S.a.r.l."
+  },
+  {
+   "id": "NoMachine.NoMachine.EnterpriseDesktop",
+   "pub": "NoMachine S.a.r.l."
+  },
+  {
+   "id": "OpslyCloud.opsly-cli",
+   "pub": "Opsly Cloud LTD"
+  },
+  {
+   "id": "PortDock.HardwareTester",
+   "pub": "PortDock"
+  },
+  {
+   "id": "Quantum-suite-org.QuantumVault",
+   "pub": "Quantum Suite Org"
+  },
+  {
+   "id": "rjk.ClipSqueezer",
+   "pub": "Rory Kingan"
+  },
+  {
+   "id": "RodrigoAntonioli.Trayffeine",
+   "pub": "Rodrigo Antonioli"
+  },
+  {
+   "id": "ronnikols.snbt-tr",
+   "pub": "ronnikols"
+  },
+  {
+   "id": "RWKSystems.TestPackage",
+   "pub": "RWK Systems"
+  },
+  {
+   "id": "sagami121.Audion",
+   "pub": "3aGaM1"
+  },
+  {
+   "id": "SergeyFilippov.RegistryFinder",
+   "pub": "Sergey Filippov"
+  },
+  {
+   "id": "shanuflash.ZeroZip",
+   "pub": "shanuflash"
+  },
+  {
+   "id": "siphyshu.Wallpy",
+   "pub": "siphyshu"
+  },
+  {
+   "id": "SmartBear.ReadyAPILoadUIAgent",
+   "pub": "SmartBear Software"
+  },
+  {
+   "id": "TechyGeeksHome.CleanGeek",
+   "pub": "TechyGeeksHome"
+  },
+  {
+   "id": "TechyGeeksHome.ShortGeek",
+   "pub": "TechyGeeksHome"
+  },
+  {
+   "id": "TekDT.SEZOY",
+   "pub": "TekDT"
+  },
+  {
+   "id": "ThejeshK.Vyuha",
+   "pub": "Thejesh K"
+  },
+  {
+   "id": "TheR7angelo.MyExpenses",
+   "pub": "TheR7angelo"
+  },
+  {
+   "id": "Tide.Tide",
+   "pub": "Tide"
+  },
+  {
+   "id": "UnitaryLab.CLI",
+   "pub": "Shanghai Unitary Lab Technology Co., Ltd."
+  },
+  {
+   "id": "UniversalDsc.User",
+   "pub": "UniversalDsc"
+  },
+  {
+   "id": "UsmanMateen.Untrail",
+   "pub": "Usman Mateen"
+  },
+  {
+   "id": "WaterbugStudios.Mazerator",
+   "pub": "Waterbug Studios/Awesome Arcade"
+  },
+  {
+   "id": "Wheatlay.Buffer",
+   "pub": "Wheatlay"
+  },
+  {
+   "id": "xiaojunyang0805.Yang-MarkD",
+   "pub": "xiaojunyang0805"
+  },
+  {
+   "id": "Xiaomi.MiMoDesktop.CN",
+   "pub": "北京小米移动软件有限公司"
+  },
+  {
+   "id": "Yukhnevich.BrightnessSync",
+   "pub": "Yukhnevich"
+  },
+  {
+   "id": "AGFEO.AGFEODashboard",
+   "pub": "AGFEO"
+  },
+  {
+   "id": "CatoNetworks.CatoClient",
+   "pub": "Cato Networks"
+  },
+  {
+   "id": "JetBrains.DataSpell.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "PyPy.PyPy.2.7",
+   "pub": "PyPy Team"
+  },
+  {
+   "id": "SaferNetworking.SpybotAntiBeacon",
+   "pub": "Safer-Networking Ltd."
+  },
+  {
+   "id": "SonicWall.NetExtender",
+   "pub": "SonicWall Inc."
+  },
+  {
+   "id": "SplitmediaLabs.VCam",
+   "pub": "SplitmediaLabs Limited"
+  },
+  {
+   "id": "Tencent.Weiyun",
+   "pub": "tencent.com"
+  },
+  {
+   "id": "VariCAD.VariCADViewer",
+   "pub": "VariCAD s.r.o"
+  },
+  {
+   "id": "Alibaba.AliMail",
+   "pub": "阿里邮箱"
+  },
+  {
+   "id": "Dixa.Dixa",
+   "pub": "Dixa"
+  },
+  {
+   "id": "Foxit.PhantomPDF.Subscription",
+   "pub": "Foxit Software Inc."
+  },
+  {
+   "id": "Huawei.IdeaShare",
+   "pub": "Huawei Technologies Co., Ltd."
+  },
+  {
+   "id": "Huawei.KooCLI",
+   "pub": "Huawei Cloud Computing Technologies Co., Ltd."
+  },
+  {
+   "id": "InterfaceFluidics.Autobench.Release-Candidate",
+   "pub": "Interface Fluidics"
+  },
+  {
+   "id": "MasterPackager.MasterPackagerDev",
+   "pub": "Master Packager"
+  },
+  {
+   "id": "Memurai.MemuraiDeveloper",
+   "pub": "Janea Systems"
+  },
+  {
+   "id": "NoMachine.NoMachine.WorkgroupCloudServer",
+   "pub": "NoMachine S.a.r.l."
+  },
+  {
+   "id": "Zoom.ZoomOutlookPlugin",
+   "pub": "Zoom"
+  },
+  {
+   "id": "AllroundAutomations.PLSQLDeveloper",
+   "pub": "Allround Automations"
+  },
+  {
+   "id": "Amazon.AthenaODBCDriver.2",
+   "pub": "Amazon.com Services LLC"
+  },
+  {
+   "id": "CommandLine.Wave",
+   "pub": "Command Line Inc"
+  },
+  {
+   "id": "IronmanSoftware.PowerShellUniversal",
+   "pub": "Ironman Software, LLC"
+  },
+  {
+   "id": "KhronosGroup.VulkanRT",
+   "pub": "LunarG Inc."
+  },
+  {
+   "id": "Redisant.ModbusMasterEmulator",
+   "pub": "Redisant"
+  },
+  {
+   "id": "Redisant.ModbusSlaveEmulator",
+   "pub": "Redisant"
+  },
+  {
+   "id": "RileyTestut.AltServer",
+   "pub": "Riley Testut"
+  },
+  {
+   "id": "SmartBear.ReadyAPIVirtServer",
+   "pub": "SmartBear Software"
+  },
+  {
+   "id": "tastyworks.tastyworks",
+   "pub": "tastyworks"
+  },
+  {
+   "id": "VGN.VGNHUB",
+   "pub": "VGN"
+  },
+  {
+   "id": "WatchGuard.MobileVPNWithSSLClient",
+   "pub": "WatchGuard"
+  },
+  {
+   "id": "Accreation.Aide",
+   "pub": "Accreation"
+  },
+  {
+   "id": "androidWG.Corkscrew",
+   "pub": "androidWG"
+  },
+  {
+   "id": "cloudnet.cloudnet",
+   "pub": "CloudNet Inc."
+  },
+  {
+   "id": "Codemao.kitten.4",
+   "pub": "深圳点猫科技有限公司"
+  },
+  {
+   "id": "Codexo.ExoSnap",
+   "pub": "Codexo"
+  },
+  {
+   "id": "cyz-yt.OrkaPlayer",
+   "pub": "_inc0gnit0"
+  },
+  {
+   "id": "DeDietrich.PRO",
+   "pub": "De Dietrich"
+  },
+  {
+   "id": "EclipseFoundation.Eclipse.Modeling",
+   "pub": "Eclipse.org Foundation, Inc."
+  },
+  {
+   "id": "EclipseFoundation.Eclipse.RCP",
+   "pub": "Eclipse.org Foundation, Inc."
+  },
+  {
+   "id": "evandde.G4Starter",
+   "pub": "evandde"
+  },
+  {
+   "id": "IBM.Semeru.23.JDK",
+   "pub": "Semeru"
+  },
+  {
+   "id": "IBM.Semeru.23.JRE",
+   "pub": "Semeru"
+  },
+  {
+   "id": "JetBrains.Writerside.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "Microsoft.AzureMonitorAgent",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "MYOB.AccountRight.Server",
+   "pub": "MYOB Technology Pty. Ltd."
+  },
+  {
+   "id": "Natthaphon-SNT.vibeKidbright",
+   "pub": "NECTEC Inc."
+  },
+  {
+   "id": "nebinfra.nebguard",
+   "pub": "Nebinfra Technologies"
+  },
+  {
+   "id": "NI.ni-daqmx",
+   "pub": "National Instruments Corporation"
+  },
+  {
+   "id": "OK1ZIA.Tucnak",
+   "pub": "OK1ZIA"
+  },
+  {
+   "id": "Python.Python.3.10",
+   "pub": "Python Software Foundation"
+  },
+  {
+   "id": "Quobyte.Client",
+   "pub": "Quobyte Inc."
+  },
+  {
+   "id": "Remeha.PRO",
+   "pub": "Remeha BV"
+  },
+  {
+   "id": "silviuk.Luminark",
+   "pub": "Silviu Vlasceanu"
+  },
+  {
+   "id": "Softros.TransparentLockScreen",
+   "pub": "Softros Systems"
+  },
+  {
+   "id": "SosomLab.NexaMemKeeper",
+   "pub": "SosomLab"
+  },
+  {
+   "id": "SosomLab.NexaMemKeeper.Portable",
+   "pub": "SosomLab"
+  },
+  {
+   "id": "Syntropica_Studio.GSML",
+   "pub": "Syntropica Studio"
+  },
+  {
+   "id": "Tencent.QQDevTools",
+   "pub": "Tencent"
+  },
+  {
+   "id": "Vibetuned.Battuta",
+   "pub": "Vibetuned"
+  },
+  {
+   "id": "Wildfoundry.DataplicityCLI",
+   "pub": "Wildfoundry Ltd"
+  },
+  {
+   "id": "Wondershare.ModaoAI",
+   "pub": "Shenzhen Pixso Technology Co., Ltd."
+  },
+  {
+   "id": "ZhoelSherk.VALVET",
+   "pub": "Zhoel Sherk"
+  },
+  {
+   "id": "Zoho.Meeting",
+   "pub": "Zoho Corporation"
+  },
+  {
+   "id": "ACDSystems.ACDSeePhotoStudio.Ultimate",
+   "pub": "ACD Systems International Inc."
+  },
+  {
+   "id": "Atlassian.Rovo",
+   "pub": "Atlassian"
+  },
+  {
+   "id": "cataWalter.Pinger",
+   "pub": "cataWalter"
+  },
+  {
+   "id": "Dell.CommandUpdate.Universal",
+   "pub": "Dell Inc."
+  },
+  {
+   "id": "Devolutions.Agent",
+   "pub": "Devolutions inc."
+  },
+  {
+   "id": "EclipseFoundation.Eclipse.EmbedCPP",
+   "pub": "Eclipse.org Foundation, Inc."
+  },
+  {
+   "id": "EclipseFoundation.Eclipse.JEE",
+   "pub": "Eclipse.org Foundation, Inc."
+  },
+  {
+   "id": "EclipseFoundation.Eclipse.PHP",
+   "pub": "Eclipse.org Foundation, Inc."
+  },
+  {
+   "id": "EclipseFoundation.Eclipse.Scout",
+   "pub": "Eclipse.org Foundation, Inc."
+  },
+  {
+   "id": "Google.JapaneseIME",
+   "pub": "Google Inc."
+  },
+  {
+   "id": "IBM.Aspera",
+   "pub": "IBM"
+  },
+  {
+   "id": "Okta.ScaleFT",
+   "pub": "ScaleFT"
+  },
+  {
+   "id": "pcvisit.pcvisitSupport",
+   "pub": "pcvisit Software AG"
+  },
+  {
+   "id": "Python.Python.3.8",
+   "pub": "Python Software Foundation"
+  },
+  {
+   "id": "Redisant.ComtradeChart",
+   "pub": "Redisant, Inc."
+  },
+  {
+   "id": "Soft64.fr.CanScan",
+   "pub": "Soft64.fr"
+  },
+  {
+   "id": "Sogou.SogouWBInput",
+   "pub": "Sogou.com"
+  },
+  {
+   "id": "Telerik.Fiddler.Classic",
+   "pub": "Progress Software Corporation"
+  },
+  {
+   "id": "Uzero.ScanScan",
+   "pub": "uzero"
+  },
+  {
+   "id": "YY.YYAudio",
+   "pub": "广州聚联云科技有限公司"
+  },
+  {
+   "id": "ACDSystems.ACDSeePhotoStudio.Home",
+   "pub": "ACD Systems International Inc."
+  },
+  {
+   "id": "ACDSystems.ACDSeePhotoStudio.Professional",
+   "pub": "ACD Systems International Inc."
+  },
+  {
+   "id": "Azul.Zulu.25.JDK",
+   "pub": "Azul Systems, Inc."
+  },
+  {
+   "id": "BiniSoft.WindowsFirewallControl",
+   "pub": "BiniSoft.org"
+  },
+  {
+   "id": "CeruleanStudios.Trillian.EXE",
+   "pub": "Cerulean Studios, LLC"
+  },
+  {
+   "id": "clanmonsterxd-cmd.Game-Menu",
+   "pub": "clanmonsterxd-cmd"
+  },
+  {
+   "id": "Codemao.Lessons",
+   "pub": "深圳点猫科技有限公司"
+  },
+  {
+   "id": "Cube.CubePlatform",
+   "pub": "方块游戏"
+  },
+  {
+   "id": "Cybelsoft.DriversCloud",
+   "pub": "Cybelsoft"
+  },
+  {
+   "id": "DaCosySheeep.FactDownloader",
+   "pub": "DaCosySheeep"
+  },
+  {
+   "id": "EclipseFoundation.Eclipse.Committers",
+   "pub": "Eclipse.org Foundation, Inc."
+  },
+  {
+   "id": "EclipseFoundation.Eclipse.DSL",
+   "pub": "Eclipse.org Foundation, Inc."
+  },
+  {
+   "id": "Elgato.Studio",
+   "pub": "Corsair Memory, Inc."
+  },
+  {
+   "id": "FileVoyager.FileVoyager",
+   "pub": "FileVoyager"
+  },
+  {
+   "id": "GIMP.GIMP.Nightly",
+   "pub": "The GIMP Team"
+  },
+  {
+   "id": "K8stooling.Kubazulo",
+   "pub": "K8stooling"
+  },
+  {
+   "id": "MobiSystems.MobiOffice",
+   "pub": "MobiSystems, Inc."
+  },
+  {
+   "id": "nPerf.nPerf",
+   "pub": "nPerf.com"
+  },
+  {
+   "id": "Python.Python.3.11",
+   "pub": "Python Software Foundation"
+  },
+  {
+   "id": "Python.Python.3.7",
+   "pub": "Python Software Foundation"
+  },
+  {
+   "id": "TechSmith.Snagit.2025",
+   "pub": "TechSmith Corporation"
+  },
+  {
+   "id": "Tencent.DeskGo",
+   "pub": "腾讯科技（深圳）有限公司"
+  },
+  {
+   "id": "ViewSonic.AirSyncSender",
+   "pub": "ViewSonic"
+  },
+  {
+   "id": "voidtools.Everything.Lite",
+   "pub": "voidtools"
+  },
+  {
+   "id": "Yealink.YealinkUSBConnect",
+   "pub": "Yealink"
+  },
+  {
+   "id": "ABowlOfEleven.NeonPrime",
+   "pub": "NeonPrime contributors"
+  },
+  {
+   "id": "Adobe.Connect.MSI",
+   "pub": "Adobe"
+  },
+  {
+   "id": "AmitkroutTheDev.Columnar",
+   "pub": "AmitkroutTheDev"
+  },
+  {
+   "id": "AnssolLabs.Hangar",
+   "pub": "Anssol Labs"
+  },
+  {
+   "id": "AnyLogic.AnyLogic.Professional",
+   "pub": "AnyLogic North America"
+  },
+  {
+   "id": "AnyLogic.AnyLogic.University",
+   "pub": "AnyLogic North America"
+  },
+  {
+   "id": "Aofusa.Veil",
+   "pub": "aofusa"
+  },
+  {
+   "id": "Aries-Sciences-LLC.AI-Chess",
+   "pub": "Ozan Mirza"
+  },
+  {
+   "id": "avi12.PADE",
+   "pub": "Avi"
+  },
+  {
+   "id": "Bacondude117.IMSU",
+   "pub": "IMSU"
+  },
+  {
+   "id": "becaring.Cubby",
+   "pub": "becaring"
+  },
+  {
+   "id": "BrandTactics.BTYouTubeDownloader",
+   "pub": "BrandTactics"
+  },
+  {
+   "id": "Canact.Canact",
+   "pub": "canact"
+  },
+  {
+   "id": "cgaeking.RootMind",
+   "pub": "Christian Gäking"
+  },
+  {
+   "id": "CostaFotiadis.AgentsPanelForCommandPalette",
+   "pub": "Costa Fotiadis"
+  },
+  {
+   "id": "CostaFotiadis.MarketsExtensionForCmdPalette",
+   "pub": "Costa Fotiadis"
+  },
+  {
+   "id": "DefinedNet.DNClient.Server",
+   "pub": "Defined Networking, Inc."
+  },
+  {
+   "id": "Dell.DisplayAndPeripheralManager",
+   "pub": "Dell Technologies"
+  },
+  {
+   "id": "Devolutions.Cloud.Services",
+   "pub": "Devolutions inc."
+  },
+  {
+   "id": "Driveleaf.Driveleaf",
+   "pub": "The Driveleaf Authors"
+  },
+  {
+   "id": "FireDaemon.FireDaemonPro",
+   "pub": "FireDaemon"
+  },
+  {
+   "id": "FlorinZamfir.Weather",
+   "pub": "Florin Zamfir"
+  },
+  {
+   "id": "Foldr.Foldr",
+   "pub": "Minnow IT"
+  },
+  {
+   "id": "Gazeomatic.CompareViewer",
+   "pub": "Stefan Karlsson"
+  },
+  {
+   "id": "GersonPortal.NotchIsla",
+   "pub": "Gerson Portal"
+  },
+  {
+   "id": "gjnail.Heft",
+   "pub": "Greg Nail"
+  },
+  {
+   "id": "jjshanks.guise",
+   "pub": "jjshanks"
+  },
+  {
+   "id": "Jor.jor",
+   "pub": "zypherison"
+  },
+  {
+   "id": "Kenkun.AviUtlExEdit2",
+   "pub": "ＫＥＮくん"
+  },
+  {
+   "id": "KST.UML.FRI",
+   "pub": "Ján Janech"
+  },
+  {
+   "id": "limboprog.TaseDeck",
+   "pub": "limboprog"
+  },
+  {
+   "id": "MaestroSoft.MaestroAarsoppgjoer.2025",
+   "pub": "Maestro Soft AS"
+  },
+  {
+   "id": "mercy123xz.Pulse",
+   "pub": "Pulse"
+  },
+  {
+   "id": "MeshHouse.MeshHouse",
+   "pub": "Maxim Makarov"
+  },
+  {
+   "id": "MichalSarna.BaseCreator",
+   "pub": "Michał Sarna"
+  },
+  {
+   "id": "Microsoft.SQLServerManagementStudio.21",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "Moductus.Moductus",
+   "pub": "Gustavo Cremonez"
+  },
+  {
+   "id": "monurpalan.Shardload",
+   "pub": "Mahsum Onur Palan"
+  },
+  {
+   "id": "Naplon_.KeyboardCleaner",
+   "pub": "Naplon_"
+  },
+  {
+   "id": "Notion.NotionCalendar",
+   "pub": "Notion Labs, Inc."
+  },
+  {
+   "id": "nunuvin.SilentBTAwake",
+   "pub": "nunivin"
+  },
+  {
+   "id": "OO-Software.AutoBackup",
+   "pub": "O&O Software GmbH"
+  },
+  {
+   "id": "PrimateLabs.Geekbench.5",
+   "pub": "Primate Labs Inc."
+  },
+  {
+   "id": "Proton.ProtonMeet",
+   "pub": "Proton"
+  },
+  {
+   "id": "PyPy.PyPy.3.9",
+   "pub": "PyPy Team"
+  },
+  {
+   "id": "Python.Python.3.6",
+   "pub": "Python Software Foundation"
+  },
+  {
+   "id": "Python.Python.3.9",
+   "pub": "Python Software Foundation"
+  },
+  {
+   "id": "rcktsci.WinWhisper",
+   "pub": "rcktsci"
+  },
+  {
+   "id": "REDZION.FreeCodeSigner",
+   "pub": "RED ZION d.o.o."
+  },
+  {
+   "id": "ShiftPad.ShiftPad",
+   "pub": "ShiftPad"
+  },
+  {
+   "id": "SkaLe3.Blackjack",
+   "pub": "SkaLe3"
+  },
+  {
+   "id": "Softlid.Softlid",
+   "pub": "Softlid"
+  },
+  {
+   "id": "Swiftwave.SwiftwaveTweaks",
+   "pub": "Swiftwave"
+  },
+  {
+   "id": "TechSmith.Audiate",
+   "pub": "TechSmith Corporation"
+  },
+  {
+   "id": "TechyGeeksHome.CutGeek",
+   "pub": "TechyGeeksHome"
+  },
+  {
+   "id": "TechyGeeksHome.SoundGeek",
+   "pub": "TechyGeeksHome"
+  },
+  {
+   "id": "Tencent.WeMeetOutlookPlugin",
+   "pub": "Tencent Technology (Shenzhen) Co. Ltd."
+  },
+  {
+   "id": "TheAbider.RackStack",
+   "pub": "TheAbider"
+  },
+  {
+   "id": "TomasBruckner.dbc",
+   "pub": "Tomáš Bruckner"
+  },
+  {
+   "id": "TourBox.TourBoxConsole",
+   "pub": "TourBox Tech Inc."
+  },
+  {
+   "id": "tromoSM.XcreenDesk",
+   "pub": "tromoSM"
+  },
+  {
+   "id": "Vijua.KotobeeAuthor",
+   "pub": "Vijua, Inc."
+  },
+  {
+   "id": "Vulpini.Quadra",
+   "pub": "Vulpini"
+  },
+  {
+   "id": "Wallnode.Wallnode",
+   "pub": "WALLNODE"
+  },
+  {
+   "id": "YagoLagrottiBracco.EnvRune",
+   "pub": "Yago Lagrotti Bracco"
+  },
+  {
+   "id": "Ziqing7226.GitCoffer",
+   "pub": "Ziqing7226"
+  },
+  {
+   "id": "53Software.VRAMShield",
+   "pub": "53Software"
+  },
+  {
+   "id": "ai94iq.Copyloft",
+   "pub": "Abdulwahb Isam"
+  },
+  {
+   "id": "Alibaba.AlipayKeyTool",
+   "pub": "Alipay"
+  },
+  {
+   "id": "andre12230-png.Pecule",
+   "pub": "andre12230-png"
+  },
+  {
+   "id": "Avarwand.APC",
+   "pub": "Avarwand Software"
+  },
+  {
+   "id": "Baxi.MyBaxiPRO",
+   "pub": "Baxi"
+  },
+  {
+   "id": "bluewhackadoo.RDPea",
+   "pub": "bluewhackadoo"
+  },
+  {
+   "id": "calebrob6.VSRecent",
+   "pub": "Caleb Robinson"
+  },
+  {
+   "id": "CodeLyokoGames.IFSCL.Standalone",
+   "pub": "CodeLyokoGames"
+  },
+  {
+   "id": "combostrap.doc-exec",
+   "pub": "combostrap"
+  },
+  {
+   "id": "Coreho.nudl",
+   "pub": "Coreho"
+  },
+  {
+   "id": "cyhzsznb.DailyPlan",
+   "pub": "cyhzsznb"
+  },
+  {
+   "id": "DanielRadicheski.Prose",
+   "pub": "Daniel Radicheski"
+  },
+  {
+   "id": "DBeaver.DBeaver.Ultimate",
+   "pub": "DBeaver Corp"
+  },
+  {
+   "id": "ealfarozi.ptb",
+   "pub": "ealfarozi"
+  },
+  {
+   "id": "Epilogue.EpilogueOperator",
+   "pub": "Epilogue"
+  },
+  {
+   "id": "Evexi.EvexiCLI",
+   "pub": "Evexi"
+  },
+  {
+   "id": "Fileman.HisuiPDF",
+   "pub": "Emanuele Filardo"
+  },
+  {
+   "id": "Giancan.AutoGRToolkit",
+   "pub": "Giancan"
+  },
+  {
+   "id": "IPEVO.Visualizer",
+   "pub": "IPEVO Inc."
+  },
+  {
+   "id": "Janne6565.Wharf",
+   "pub": "Janne6565"
+  },
+  {
+   "id": "JohnPerky.ResolutionFileManager",
+   "pub": "JohnPerky"
+  },
+  {
+   "id": "kayapater.WinKit",
+   "pub": "kayapater"
+  },
+  {
+   "id": "LittleGreenButton.LittleGreenButton",
+   "pub": "Little Green Button"
+  },
+  {
+   "id": "Lucanet.LucanetSoftwareManager",
+   "pub": "Lucanet AG"
+  },
+  {
+   "id": "Magnate.SpeedManager.Pro",
+   "pub": "Magnate Network Technology Co., Ltd."
+  },
+  {
+   "id": "MarkAlexander.WinVitals",
+   "pub": "Mark Isidore Nicholas Alexander"
+  },
+  {
+   "id": "metinata.caffeinate",
+   "pub": "Metin Ata YETER"
+  },
+  {
+   "id": "MoonlightOS.Helios",
+   "pub": "Moonlight OS"
+  },
+  {
+   "id": "Nyassistant.DiscordAiNetworkBot",
+   "pub": "Nyassistant"
+  },
+  {
+   "id": "OkuFlow.OkuRead",
+   "pub": "Cem Kaya"
+  },
+  {
+   "id": "OO-Software.SafeErase.Professional",
+   "pub": "O&O Software GmbH"
+  },
+  {
+   "id": "OO-Software.ShutUp10.Premium",
+   "pub": "O&O Software GmbH"
+  },
+  {
+   "id": "Orthogonal.APM",
+   "pub": "Orthogonal"
+  },
+  {
+   "id": "Provix.Provix",
+   "pub": "Provix"
+  },
+  {
+   "id": "Rphasical.MyUtils",
+   "pub": "Rphasical"
+  },
+  {
+   "id": "RSGames.RSGames.Client",
+   "pub": "RS Games"
+  },
+  {
+   "id": "sfx101.deck",
+   "pub": "team@DECK"
+  },
+  {
+   "id": "SnifferLP.Mnemo",
+   "pub": "The Mnemo Authors"
+  },
+  {
+   "id": "SosomLab.NexaCoffee",
+   "pub": "SosomLab"
+  },
+  {
+   "id": "SosomLab.NexaCoffee.Portable",
+   "pub": "SosomLab"
+  },
+  {
+   "id": "sumitdas76.Talkative",
+   "pub": "Sumit Das"
+  },
+  {
+   "id": "Syedtaj7.Deskvert",
+   "pub": "Deskvert"
+  },
+  {
+   "id": "Synology.BeeStation",
+   "pub": "Synology Inc."
+  },
+  {
+   "id": "TakuyaTsuchida.ReControl",
+   "pub": "Takuya Tsuchida"
+  },
+  {
+   "id": "Tencent.WeChat.Universal",
+   "pub": "腾讯科技(深圳)有限公司"
+  },
+  {
+   "id": "TheChosenVictor.Limitbar",
+   "pub": "TheChosenVictor LLC"
+  },
+  {
+   "id": "THS.Futures",
+   "pub": "Hithink RoyalFlush Information Network Co.,Ltd."
+  },
+  {
+   "id": "tomcoolpxl.CoolWSL",
+   "pub": "CoolWSL"
+  },
+  {
+   "id": "Tylergibbs1.Substrate",
+   "pub": "Tyler Gibbs"
+  },
+  {
+   "id": "Ubiquiti.IdentityDesktop.Enterprise",
+   "pub": "Ubiquiti Inc."
+  },
+  {
+   "id": "UweSieber.UsbTreeView",
+   "pub": "Uwe Sieber"
+  },
+  {
+   "id": "Voidstar.FilePilot",
+   "pub": "Voidstar"
+  },
+  {
+   "id": "WALTRONE.MouseKeeper",
+   "pub": "WALTRONE"
+  },
+  {
+   "id": "wanderlp.MergeMate",
+   "pub": "wanderlp"
+  },
+  {
+   "id": "Wiesemann-Theis.NetworkOPC",
+   "pub": "Wiesemann & Theis GmbH"
+  },
+  {
+   "id": "wnunezc.MFA-Forge",
+   "pub": "wnunezc"
+  },
+  {
+   "id": "Yeastar.Linkus.Desktop",
+   "pub": "Yeastar Digital Technology Co., Ltd."
+  },
+  {
+   "id": "yoogie27.largecopy",
+   "pub": "yoogie27"
+  },
+  {
+   "id": "ZhongshiHuiyun.Boom",
+   "pub": "济南中视慧云科技有限公司"
+  },
+  {
+   "id": "Ziadtareks.WinVelo",
+   "pub": "Ziadtareks"
+  },
+  {
+   "id": "Zoho.Cliq",
+   "pub": "Zoho Corporation"
+  },
+  {
+   "id": "ACDSystems.ACDSee.Free",
+   "pub": "ACD Systems International Inc."
+  },
+  {
+   "id": "AlphaTheta.rekordbox",
+   "pub": "AlphaTheta"
+  },
+  {
+   "id": "ArduinoSA.IDE.rc",
+   "pub": "Arduino SA"
+  },
+  {
+   "id": "Autodesk.DesktopConnector",
+   "pub": "Autodesk, Inc."
+  },
+  {
+   "id": "Barracuda.SecureEdgeAgent",
+   "pub": "Barracuda Networks, Inc."
+  },
+  {
+   "id": "CTerm.CTerm",
+   "pub": "https://devcpp.gitee.io/cterm/"
+  },
+  {
+   "id": "ElroiTheCreator.HolyBible",
+   "pub": "Elroi-thecreator"
+  },
+  {
+   "id": "EvaLing.dotzmy",
+   "pub": "dotz.my"
+  },
+  {
+   "id": "InterfaceFluidics.Autoanalysis.Release-Candidate",
+   "pub": "Interface Fluidics"
+  },
+  {
+   "id": "JanFiala.PSPad.x86",
+   "pub": "Jan Fiala"
+  },
+  {
+   "id": "Kingsoft.WPSOffice.x64",
+   "pub": "Kingsoft Corp."
+  },
+  {
+   "id": "MacmillanLearning.iClickerCloud",
+   "pub": "Macmillan Learning"
+  },
+  {
+   "id": "MinistryOfEducationOfThePRC.SmartSchools",
+   "pub": "中华人民共和国教育部"
+  },
+  {
+   "id": "MPI.ELAN",
+   "pub": "Max Planck Institute for Psycholinguistics"
+  },
+  {
+   "id": "OakwoodCommons.kvx",
+   "pub": "OakwoodCommons"
+  },
+  {
+   "id": "Olvid.Olvid",
+   "pub": "Olvid"
+  },
+  {
+   "id": "OO-Software.Defrag.Server",
+   "pub": "O&O Software GmbH"
+  },
+  {
+   "id": "Seewo.EasiDirector",
+   "pub": "Seewo"
+  },
+  {
+   "id": "Seewo.SeewoIwbAssistant",
+   "pub": "Seewo"
+  },
+  {
+   "id": "SimonG4ELI.WorldMap",
+   "pub": "Simon Brown, G4ELI"
+  },
+  {
+   "id": "SmartBear.ReadyAPITestEngine",
+   "pub": "SmartBear Software"
+  },
+  {
+   "id": "Stinkshot.Stinkshot",
+   "pub": "Stinkshot contributors"
+  },
+  {
+   "id": "SubrotoSaha.wum",
+   "pub": "Subroto Saha"
+  },
+  {
+   "id": "TechSmith.Snagit.2023",
+   "pub": "TechSmith Corporation"
+  },
+  {
+   "id": "Vijua.KotobeeReader",
+   "pub": "Vijua, Inc."
+  },
+  {
+   "id": "Wondershare.Mockitt.CN",
+   "pub": "MockingBot LLC"
+  },
+  {
+   "id": "YY.YY",
+   "pub": "广州津虹网络传媒有限公司"
+  },
+  {
+   "id": "Zenvara.Zen",
+   "pub": "Zenvara"
+  },
+  {
+   "id": "ADInstruments.kuraCloudDesktop",
+   "pub": "kuraCloud Limited"
+  },
+  {
+   "id": "ADInstruments.LtSampling",
+   "pub": "ADInstruments Limited"
+  },
+  {
+   "id": "Agilent.LabAdvisor",
+   "pub": "Agilent Technologies"
+  },
+  {
+   "id": "Altoviz.CLI",
+   "pub": "Altoviz"
+  },
+  {
+   "id": "BeamUp.BeamNotes",
+   "pub": "Beam"
+  },
+  {
+   "id": "Bunker.Bunker",
+   "pub": "Bunker Contributors"
+  },
+  {
+   "id": "cLLeB.Gear",
+   "pub": "cLLeB"
+  },
+  {
+   "id": "Comix.FastMeeting",
+   "pub": "深圳齐心好视通云计算有限公司"
+  },
+  {
+   "id": "DrygvalArtyom.DelAfterReboot",
+   "pub": "DrygvalArtyom"
+  },
+  {
+   "id": "DW.Spectrum.Server",
+   "pub": "Digital Watchdog"
+  },
+  {
+   "id": "Egnyte.EgnyteWebEdit",
+   "pub": "Egnyte, Inc"
+  },
+  {
+   "id": "EmbravaPtyLtd.EmbravaConnect",
+   "pub": "Embrava Pty Ltd"
+  },
+  {
+   "id": "iFlytek.iFlyDocs",
+   "pub": "科大讯飞股份有限公司"
+  },
+  {
+   "id": "JetBrains.Air.Preview",
+   "pub": "JetBrains"
+  },
+  {
+   "id": "joyint.jyn",
+   "pub": "Joydev GmbH"
+  },
+  {
+   "id": "Microsoft.Dynamics365ContactCenterDesktop",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "Microsoft.RemoteHelp",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "Microsoft.UpdateAssistant",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "Microsoft.WindowsPCHealthCheck",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "Nanome.Nanome",
+   "pub": "Nanome"
   }
  ]
 }
