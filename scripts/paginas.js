@@ -156,7 +156,7 @@ function cabecalhoSimples(m, cat, categoriaAtiva) {
         <div class="topbar-dark">
             <div class="topbar-inner">
                 <a class="brand" href="/">
-                    <img class="brand-logo" src="/src/assets/brand/logo.svg" width="77" height="72" alt="" />
+                    <img class="brand-logo" src="/src/assets/brand/logo.svg" width="60" height="60" alt="" />
                     <div><p class="brand-name"><span class="brand-prompt" aria-hidden="true">PS&gt;</span> WinGet Toolkit</p><p class="brand-tagline">Escolha os programas e instale tudo de uma vez, com o winget.</p></div>
                 </a>
                 ${m.tema}

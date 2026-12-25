@@ -65,6 +65,15 @@ internet (SmartScreen e UAC) e listas de 10 a 40 apps. Resultado e bugs corrigid
 Os ícones vêm do site oficial de cada fabricante (favicon em alta resolução ou logo público). São
 marcas dos fabricantes, usadas só para identificar os programas.
 
+### Marca do WinGet Toolkit
+
+Os arquivos ficam em `src/assets/brand/` (`logo.svg`, `og-image.jpg` e os ícones PNG) e na raiz
+(`favicon.ico`). O `logo.svg` é a fonte: depois de mudá-lo, rode
+`python3 scripts/icones-app.py` para refazer `apple-touch-icon.png`, `icon-app-192/512.png`,
+`icon-maskable-512.png` (glifo dentro do círculo de 80%) e `icon-256.png` (ícone do `.exe`).
+O `favicon.ico` (16 e 32 desenhados pixel a pixel) e a `og-image.jpg` vêm do gerador da marca,
+mantido fora do repositório.
+
 ### Adicionar uma categoria
 
 Acrescente em `CATEGORIES` (`apps.js`). A aba aparece sozinha, antes de Pacotes e Todos.
