@@ -1154,10 +1154,6 @@
    "pub": "Kakao Corp."
   },
   {
-   "id": "SakiStudio.SakiSSH",
-   "pub": "Saki Studio"
-  },
-  {
    "id": "ElectronicArts.Origin",
    "pub": "Electronic Arts, Inc."
   },
@@ -7328,10 +7324,6 @@
   {
    "id": "workman-layout.workman",
    "pub": "Workman-Layout"
-  },
-  {
-   "id": "RcloneUI.RcloneUI",
-   "pub": "Rclone UI"
   },
   {
    "id": "BinaryMark.BatchEncodingConverter",
