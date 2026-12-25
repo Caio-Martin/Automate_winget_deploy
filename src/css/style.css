@@ -1112,6 +1112,14 @@ footer.site-footer {
 
 .footer-brand { display: flex; gap: 12px; align-items: flex-start; }
 .footer-brand img { flex: 0 0 auto; width: 40px; height: auto; }
+/* O rodape muda de fundo com o tema: caixa em tinta no claro, caixa branca no escuro. */
+.footer-brand .logo-tema-escuro { display: none; }
+:root[data-theme="dark"] .footer-brand .logo-tema-claro { display: none; }
+:root[data-theme="dark"] .footer-brand .logo-tema-escuro { display: block; }
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .footer-brand .logo-tema-claro { display: none; }
+    :root:not([data-theme="light"]) .footer-brand .logo-tema-escuro { display: block; }
+}
 .footer-brand strong { display: block; color: var(--text); font-size: 16px; font-weight: 900; margin-bottom: 4px; }
 .footer-brand p { margin: 0; line-height: 1.5; }
 
