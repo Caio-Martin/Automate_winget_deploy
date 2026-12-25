@@ -1,0 +1,13 @@
+<!-- Logo do WinGet Toolkit so com a caixa-checklist (sem o quadrado azul). Usado no
+     cabecalho e no rodape do site. Os icones de app continuam em logo.svg (com o ladrilho). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 6 54 52" width="54" height="52" role="img" aria-label="WinGet Toolkit">
+    <title>WinGet Toolkit</title>
+    <g id="glifo">
+        <rect x="7" y="8.5" width="50" height="9" rx="2.5" fill="#ffffff"/>
+        <path d="M12.6 13.20L15.6 15.80L20.6 10.50" fill="none" stroke="#1769ff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="7" y="19.5" width="50" height="9" rx="2.5" fill="#ffffff"/>
+        <path d="M12.6 24.20L15.6 26.80L20.6 21.50" fill="none" stroke="#1769ff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M11 31.5H53V51.5a3.5 3.5 0 0 1-3.5 3.5H14.5a3.5 3.5 0 0 1-3.5-3.5Z" fill="#ffffff"/>
+        <path d="M27.5 19.5H36.5V44.5a1.5 1.5 0 0 1-1.5 1.5H29a1.5 1.5 0 0 1-1.5-1.5Z" fill="#1769ff"/>
+    </g>
+</svg>
