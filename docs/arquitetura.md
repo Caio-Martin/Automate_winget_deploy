@@ -177,7 +177,7 @@ e diz isso abaixo do título. A ordem fica em `DESTAQUES`, em `src/js/apps.js`.
 ## SEO e indexação
 
 - `title`, `description`, `canonical` (`https://winget.caiomartin.dev/`), Open Graph e Twitter com
-  imagem JPEG 1200x630 de 57 KB (`src/assets/brand/og-image.jpg`).
+  imagem JPEG 1200x630 de 55 KB (`src/assets/brand/og-image.jpg`).
 - JSON-LD: `WebApplication` gratuita, `FAQPage` (o mesmo texto das perguntas frequentes visíveis) e
   `ItemList` dos recomendados na home; `BreadcrumbList` e `ItemList` nas páginas de pacote e
   categoria; `BreadcrumbList` e `SoftwareApplication` nas páginas de programa.

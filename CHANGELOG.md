@@ -5,6 +5,10 @@ documentação de cada versão também fica arquivada no servidor de arquivos in
 
 ## Próxima versão (em desenvolvimento)
 
+- **Logo novo (caixa-checklist)**: ladrilho azul com a tampa da caixa formada pelas linhas marcadas e a fita
+  do pacote. Troca o logo do cabeçalho e do rodapé, o `favicon.ico` (16 e 32 desenhados pixel a pixel), os
+  ícones de fixar o site, o ícone do `.exe` e a imagem de compartilhamento.
+
 - **+1000 ícones no catálogo completo**: a busca passa a mostrar o logo oficial de 2998 pacotes (eram 1998).
   Os novos entram no fim da lista dos mais usados, então as páginas `/winget/` não mudam de endereço.
 
