@@ -6182,10 +6182,6 @@
    "pub": "VoidZero Inc. & Contributors"
   },
   {
-   "id": "EpicMorg.AtlassianDownloader",
-   "pub": "EpicMorg"
-  },
-  {
    "id": "SpikeHD.Dorion",
    "pub": "SpikeHD"
   },
@@ -10014,10 +10010,6 @@
    "pub": "Jenius Apps"
   },
   {
-   "id": "Kubecolor.kubecolor",
-   "pub": "Kubecolor"
-  },
-  {
    "id": "mmalmi.nostr-vpn",
    "pub": "iris"
   },
@@ -12072,10 +12064,6 @@
   {
    "id": "steipete.discrawl",
    "pub": "Peter Steinberger"
-  },
-  {
-   "id": "aiko-chan-ai.DiscordBotClient",
-   "pub": "aiko-chan-ai"
   },
   {
    "id": "Mopra.Horadric",
