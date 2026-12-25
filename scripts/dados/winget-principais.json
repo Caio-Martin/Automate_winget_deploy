@@ -32524,6 +32524,4006 @@
   {
    "id": "MaaAssistantArknights.maa-cli",
    "pub": "MaaAssistantArknights"
+  },
+  {
+   "id": "Devolutions.MsRdpEx",
+   "pub": "Devolutions Inc."
+  },
+  {
+   "id": "ronghuaxueleng.ClaudeCodeConfigManager",
+   "pub": "claude-config-manager"
+  },
+  {
+   "id": "Darkly.Darkly",
+   "pub": "Darkly Community"
+  },
+  {
+   "id": "SoroushChehresa.UnsplashWallpapers",
+   "pub": "Soroush Chehresa"
+  },
+  {
+   "id": "sorairolake.qrtool",
+   "pub": "Shun Sakai"
+  },
+  {
+   "id": "PhatMT97.VKey.Classic",
+   "pub": "PhatMT97"
+  },
+  {
+   "id": "VMPlex.VMPlex",
+   "pub": "VMPlex"
+  },
+  {
+   "id": "lstratman.easyconnect",
+   "pub": "Luke Stratman"
+  },
+  {
+   "id": "Alia5.VIIPER",
+   "pub": "Peter Repukat"
+  },
+  {
+   "id": "86Box.86BoxManager",
+   "pub": "86Box Project"
+  },
+  {
+   "id": "iwalton3.plex-mpv-shim",
+   "pub": "Ian Walton"
+  },
+  {
+   "id": "SourMesen.Mesen-S",
+   "pub": "SourMesen"
+  },
+  {
+   "id": "NicolasRamz.React-Explorer",
+   "pub": "Nicolas Ramz"
+  },
+  {
+   "id": "X-Hax.SAModManager",
+   "pub": "X-Hax"
+  },
+  {
+   "id": "decipher.Capter",
+   "pub": "decipher"
+  },
+  {
+   "id": "calendulish.SteamToolsNG",
+   "pub": "calendulish"
+  },
+  {
+   "id": "PandaDEV.Qopy",
+   "pub": "pandadev"
+  },
+  {
+   "id": "sidneys.desktop-dimmer",
+   "pub": "sidneys"
+  },
+  {
+   "id": "Skyline.BalatroModManager",
+   "pub": "Skyline"
+  },
+  {
+   "id": "EduMIPS64.EduMIPS64",
+   "pub": "EduMIPS64 Development Team"
+  },
+  {
+   "id": "JetBrains.KtorCLI",
+   "pub": "JetBrains"
+  },
+  {
+   "id": "UniversalCtags.Ctags.Nightly",
+   "pub": "Universal Ctags"
+  },
+  {
+   "id": "siper.Youamp",
+   "pub": "Copyright (c) 2024 Kirill Zhukov"
+  },
+  {
+   "id": "FireCubeStudios.Protecc",
+   "pub": "FireCubeStudios"
+  },
+  {
+   "id": "BlindPandasTeam.Bookworm",
+   "pub": "BlindPandasTeam"
+  },
+  {
+   "id": "FelipeSantos.VolumeLocker",
+   "pub": "Felipe Santos"
+  },
+  {
+   "id": "Luau.Lute",
+   "pub": "Luau"
+  },
+  {
+   "id": "Rayforge.Rayforge",
+   "pub": "Samuel Abels"
+  },
+  {
+   "id": "EVEMonDevelopmentTeam.EVEMon",
+   "pub": "EVEMon Development Team"
+  },
+  {
+   "id": "Jubler.App",
+   "pub": "Panayotis Katsaloulis"
+  },
+  {
+   "id": "GreenfootTeam.Greenfoot",
+   "pub": "Greenfoot Team"
+  },
+  {
+   "id": "squalou.google-chat-linux",
+   "pub": "Roberto Fasciolo"
+  },
+  {
+   "id": "hisschemoller.music-pattern-generator",
+   "pub": "Wouter Hisschemöller"
+  },
+  {
+   "id": "Exoscale.CLI",
+   "pub": "Exoscale"
+  },
+  {
+   "id": "sstraus.TUICommander",
+   "pub": "tuic"
+  },
+  {
+   "id": "GreycLab.GMIC-Qt.GIMP",
+   "pub": "GreycLab"
+  },
+  {
+   "id": "luynrs.justray",
+   "pub": "luynrs"
+  },
+  {
+   "id": "imLinguin.nile",
+   "pub": "Paweł Lidwin"
+  },
+  {
+   "id": "Myster-Tee.NxFileViewer",
+   "pub": "Myster-Tee"
+  },
+  {
+   "id": "Porrey.VirtualZPLPrinter",
+   "pub": "Daniel Porrey"
+  },
+  {
+   "id": "Trelby.Trelby",
+   "pub": "Trelby.org"
+  },
+  {
+   "id": "OctopusDeploy.Cli",
+   "pub": "Octopus Deploy Pty. Ltd."
+  },
+  {
+   "id": "ChungZH.notepanda",
+   "pub": "ChungZH"
+  },
+  {
+   "id": "Soneliem.WAIUA",
+   "pub": "Soneliem"
+  },
+  {
+   "id": "TillFriebe.TubeCards",
+   "pub": "Till Friebe"
+  },
+  {
+   "id": "ZRainbow1275.BentoDesk",
+   "pub": "方寒"
+  },
+  {
+   "id": "DaiyuuNobori.Win10Pcap",
+   "pub": "Daiyuu Nobori, University of Tsukuba, Japan"
+  },
+  {
+   "id": "CKylinMC.PasteMe",
+   "pub": "CKylinMC"
+  },
+  {
+   "id": "Exploitox.GoAwayEdge",
+   "pub": "Exploitox"
+  },
+  {
+   "id": "Pothosware.PothosSDR",
+   "pub": "Pothosware"
+  },
+  {
+   "id": "AnalogDevicesInc.IIO-Oscilloscope",
+   "pub": "Analog Devices, Inc."
+  },
+  {
+   "id": "OONI.OONI-Probe",
+   "pub": "Open Observatory of Network Interference"
+  },
+  {
+   "id": "PiotrMachowski.HomeAssistantTaskbarMenu",
+   "pub": "Piotr Machowski"
+  },
+  {
+   "id": "LaserWeb.LaserWeb",
+   "pub": "github.com/LaserWeb"
+  },
+  {
+   "id": "mtkennerly.madamiru",
+   "pub": "mtkennerly"
+  },
+  {
+   "id": "OliverKieselbach.SyncMLViewer",
+   "pub": "OliverKieselbach"
+  },
+  {
+   "id": "LuyuHuang.DWords2",
+   "pub": "Luyu Huang"
+  },
+  {
+   "id": "JasperDevs.Yoink",
+   "pub": "Yoink Contributors"
+  },
+  {
+   "id": "assassing.BrutalityExtractor.Cli",
+   "pub": "assassing"
+  },
+  {
+   "id": "kay-ou.SimTradeDesk",
+   "pub": "kay-ou"
+  },
+  {
+   "id": "projectkudu.ARMClient",
+   "pub": "projectkudu"
+  },
+  {
+   "id": "sputt.Wabbitemu",
+   "pub": "Spencer Putt"
+  },
+  {
+   "id": "AAS.WorldWideTelescope",
+   "pub": "American Astronomical Society"
+  },
+  {
+   "id": "Vleer.Vleer",
+   "pub": "vleerapp"
+  },
+  {
+   "id": "Tencent.COSBrowser",
+   "pub": "Tencent"
+  },
+  {
+   "id": "LeenHawk.GPROXY.Headless",
+   "pub": "Leen Hawk"
+  },
+  {
+   "id": "ThioJoe.BackgroundAppNotifier",
+   "pub": "ThioJoe"
+  },
+  {
+   "id": "btargac.excel-parser-processor",
+   "pub": "Burak Targaç"
+  },
+  {
+   "id": "NathanielJohns.Beatdrop",
+   "pub": "Nathaniel Johns"
+  },
+  {
+   "id": "PINE64.BLISP",
+   "pub": "PINE64"
+  },
+  {
+   "id": "wmwlwmwl.LuminSSH",
+   "pub": "Lumin"
+  },
+  {
+   "id": "maze-mei.DXManager",
+   "pub": "maze-mei"
+  },
+  {
+   "id": "DrizzleTime.Skiff",
+   "pub": "shiyu"
+  },
+  {
+   "id": "Momento.cli",
+   "pub": "Momento"
+  },
+  {
+   "id": "FAForever.FAFClient",
+   "pub": "FAForever"
+  },
+  {
+   "id": "SiriusMS.SIRIUS",
+   "pub": "SIRIUS"
+  },
+  {
+   "id": "63BeetleSmurf.PinnyNotes",
+   "pub": "63BeetleSmurf"
+  },
+  {
+   "id": "Corsinvest.cv4pve.report",
+   "pub": "Corsinvest Srl"
+  },
+  {
+   "id": "Argorar.WebMConverter",
+   "pub": "argorar"
+  },
+  {
+   "id": "Snaz.Snaz",
+   "pub": "JimsApps"
+  },
+  {
+   "id": "OneGal.Viper",
+   "pub": "0neGal"
+  },
+  {
+   "id": "ThioJoe.FullStackAIMemeGenerator",
+   "pub": "ThioJoe"
+  },
+  {
+   "id": "ElektroStudios.Easy-Link-File-Viewer",
+   "pub": "ElektroStudios"
+  },
+  {
+   "id": "FelixdelasPozas.TrayWeather",
+   "pub": "Felix de las Pozas Alvarez"
+  },
+  {
+   "id": "WikidPad.WikidPad",
+   "pub": "WikidPad"
+  },
+  {
+   "id": "JoyHak.QuickSwitch",
+   "pub": "JoyHak"
+  },
+  {
+   "id": "Oksion.XiControl",
+   "pub": "Oksion"
+  },
+  {
+   "id": "YARC.YARCLauncher",
+   "pub": "YARC"
+  },
+  {
+   "id": "stuncloud.uwscr",
+   "pub": "stuncloud"
+  },
+  {
+   "id": "Xieweikang123.ReFast",
+   "pub": "re-fast"
+  },
+  {
+   "id": "OpenGMK.GM8Decompiler",
+   "pub": "OpenGMK"
+  },
+  {
+   "id": "chrlsio.AgentSkills",
+   "pub": "agentskills"
+  },
+  {
+   "id": "builder555.PineSAM",
+   "pub": "builder555"
+  },
+  {
+   "id": "MarcoBeltrame.WinLens",
+   "pub": "Marco Beltrame"
+  },
+  {
+   "id": "Tillitis.TKeySSHAgent",
+   "pub": "Tillitis"
+  },
+  {
+   "id": "BirdNETTeam.BirdNETLive",
+   "pub": "BirdNET Team"
+  },
+  {
+   "id": "asdfjkl.JerryChess",
+   "pub": "org.asdfjkl"
+  },
+  {
+   "id": "Stream-Pi.Client",
+   "pub": "Stream-Pi"
+  },
+  {
+   "id": "Aldaviva.AuthenticatorChooser",
+   "pub": "Aldaviva"
+  },
+  {
+   "id": "GoyalSoftech.Website2APKBuilderPro",
+   "pub": "Goyal Softech Pvt. Ltd."
+  },
+  {
+   "id": "NBIS.MrBayes",
+   "pub": "National Bioinformatics Infrastructure Sweden"
+  },
+  {
+   "id": "assassing.BrutalityExtractor",
+   "pub": "assassing"
+  },
+  {
+   "id": "UtopianAcademy.Deckboy",
+   "pub": "Utopian Academy"
+  },
+  {
+   "id": "AdoptOpenJDK.IcedTea-Web",
+   "pub": "AdoptOpenJDK"
+  },
+  {
+   "id": "JS8Call-improved.JS8Call-improved",
+   "pub": "Ham Radio"
+  },
+  {
+   "id": "STYInc.STY1001.UnowhyTools",
+   "pub": "STY Inc. (STY1001)"
+  },
+  {
+   "id": "NinjaCheetah.NUSGet",
+   "pub": "NinjaCheetah"
+  },
+  {
+   "id": "Falcosoft.VSTMidiDriver",
+   "pub": "Falcosoft"
+  },
+  {
+   "id": "zokugun.MrCode",
+   "pub": "Zokugun"
+  },
+  {
+   "id": "dream-rec.DreamPaper",
+   "pub": "dreampaper"
+  },
+  {
+   "id": "LazapDevelopment.Lazap",
+   "pub": "lazap"
+  },
+  {
+   "id": "Nextcloud.Talk.Beta",
+   "pub": "Nextcloud GmbH"
+  },
+  {
+   "id": "ChrisRizzitello.BlackChocobo",
+   "pub": "Chris Rizzitello"
+  },
+  {
+   "id": "Equicord.Equilotl",
+   "pub": "Equicord"
+  },
+  {
+   "id": "Corsinvest.cv4pve.pepper",
+   "pub": "Corsinvest Srl"
+  },
+  {
+   "id": "elbereth.DragonUnPACKer",
+   "pub": "Alexandre Devilliers (aka Elbereth)"
+  },
+  {
+   "id": "Microsoft.MRDL.UnityPeriodicTable",
+   "pub": "Microsoft"
+  },
+  {
+   "id": "PicGuard.PicGuard",
+   "pub": "Qiazo"
+  },
+  {
+   "id": "elieserdejesus.JamTaba",
+   "pub": "Jamtaba"
+  },
+  {
+   "id": "Corsinvest.cv4pve.cli",
+   "pub": "Corsinvest Srl"
+  },
+  {
+   "id": "GamaPlatform.Gama",
+   "pub": "Gama-platform"
+  },
+  {
+   "id": "daruyanagi.XTimelineViewer",
+   "pub": "daruyanagi"
+  },
+  {
+   "id": "NimLang.ChooseNim",
+   "pub": "The Nim programming language"
+  },
+  {
+   "id": "sdercolin.recstar",
+   "pub": "sdercolin"
+  },
+  {
+   "id": "amrdeveloper.fileql",
+   "pub": "AmrDeveloper"
+  },
+  {
+   "id": "usagirei.3DSThemeEditor",
+   "pub": "usagirei"
+  },
+  {
+   "id": "DonislawDev.BeanNetworkTester",
+   "pub": "DonislawDev"
+  },
+  {
+   "id": "YueMiyuki.Risuko.CLI",
+   "pub": "YueMiyuki"
+  },
+  {
+   "id": "JamiePine.CacheMonkey",
+   "pub": "Jamie Pine"
+  },
+  {
+   "id": "Tencent.COSCLI",
+   "pub": "Tencent Cloud"
+  },
+  {
+   "id": "DeveloperInABox.AgentDVR",
+   "pub": "DEVELOPER IN A BOX"
+  },
+  {
+   "id": "NishkalKashyap.Quark",
+   "pub": "Nishkal Kashyap"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.25.JDK",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.25.JRE",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "xssnick.TON-Torrent",
+   "pub": "TON Torrent"
+  },
+  {
+   "id": "Lolle2000la.ImageSort",
+   "pub": "Lolle2000la"
+  },
+  {
+   "id": "vinaypamnani.WMIExplorer",
+   "pub": "vinaypamnani"
+  },
+  {
+   "id": "Vup.Vup",
+   "pub": "redsolver"
+  },
+  {
+   "id": "Soplang.Soplang",
+   "pub": "Soplang Software Foundation"
+  },
+  {
+   "id": "mak448a.Qtcord",
+   "pub": "mak448a"
+  },
+  {
+   "id": "SwingTeam.Pendulums",
+   "pub": "Swing Team"
+  },
+  {
+   "id": "ImageMagick.ImageMagick.Q8",
+   "pub": "ImageMagick Studio LLC"
+  },
+  {
+   "id": "kts982.WinTUI",
+   "pub": "kts982"
+  },
+  {
+   "id": "Suwayomi.Tachidesk-VaadinUI",
+   "pub": "Suwayomi"
+  },
+  {
+   "id": "fairdataihub.FAIRshare",
+   "pub": "Fair Data Innovations Hub"
+  },
+  {
+   "id": "ImageMagick.ImageMagick.Q16",
+   "pub": "ImageMagick Studio LLC"
+  },
+  {
+   "id": "Sumologic.OtelcolSumo",
+   "pub": "Sumo Logic"
+  },
+  {
+   "id": "UniRound-Tec.HRack",
+   "pub": "UniRound-Tec"
+  },
+  {
+   "id": "Corsinvest.cv4pve.diag",
+   "pub": "Corsinvest Srl"
+  },
+  {
+   "id": "WowUp.CF",
+   "pub": "WowUp LLC"
+  },
+  {
+   "id": "Redisant.TinyGUI",
+   "pub": "redisant"
+  },
+  {
+   "id": "GPBeta.SAOUtils.2",
+   "pub": "Studio GPBeta"
+  },
+  {
+   "id": "GPBeta.SAOUtils.Exp",
+   "pub": "Studio GPBeta"
+  },
+  {
+   "id": "dfgHiatus.Baballonia",
+   "pub": "dfgHiatus"
+  },
+  {
+   "id": "sireliah.dragit",
+   "pub": "Piotr Gołąb"
+  },
+  {
+   "id": "CemuUser8.Mouse2joystickForCEMU",
+   "pub": "CemuUser8"
+  },
+  {
+   "id": "LesFerch.FolderThumbnailFix",
+   "pub": "Les Ferch"
+  },
+  {
+   "id": "Skycoin.Skywire",
+   "pub": "Skycoin"
+  },
+  {
+   "id": "RickClark.Pullp",
+   "pub": "Rick Clark"
+  },
+  {
+   "id": "MSEndpointMgr.1PhoneMirror",
+   "pub": "MSEndpointMgr"
+  },
+  {
+   "id": "TarakSharma.Nighthawk",
+   "pub": "Tarak Sharma"
+  },
+  {
+   "id": "7gxycn08.PyAutoActions",
+   "pub": "7gxycn08"
+  },
+  {
+   "id": "ZenForge.FlashTester",
+   "pub": "ZenForge"
+  },
+  {
+   "id": "TravisCobbs.LDView",
+   "pub": "Travis Cobbs"
+  },
+  {
+   "id": "AlexRedden.G14ControlV2",
+   "pub": "Alex Redden"
+  },
+  {
+   "id": "Microsoft.Azure.BatchExplorer",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "KevinGosse.ClipPing",
+   "pub": "Kevin Gosse"
+  },
+  {
+   "id": "zemoto.WhatAmIHearing",
+   "pub": "zemoto"
+  },
+  {
+   "id": "Sumologic.OtelcolSumo.Fips",
+   "pub": "Sumo Logic"
+  },
+  {
+   "id": "Aldaviva.AuthenticatorChooser.Prerelease",
+   "pub": "Aldaviva"
+  },
+  {
+   "id": "Mingo.Mingo",
+   "pub": "Mingo"
+  },
+  {
+   "id": "sum1re.CaptionOCRTool",
+   "pub": "sum1re"
+  },
+  {
+   "id": "MSEndpointMgr.IntuneDebugToolkit",
+   "pub": "MSEndpointMgr"
+  },
+  {
+   "id": "piratesephiroth.TeconmoonWiiVCInjector",
+   "pub": "piratesephiroth"
+  },
+  {
+   "id": "Ghostery.GhosteryDawn",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "toyobayashi.mishiro",
+   "pub": "toyobayashi"
+  },
+  {
+   "id": "Benisgo.Symbolic11",
+   "pub": "Benisgo"
+  },
+  {
+   "id": "DineshSolanki.FoliCon",
+   "pub": "Dinesh Solanki"
+  },
+  {
+   "id": "FahrenheitResearch.ArWen",
+   "pub": "Fahrenheit Research"
+  },
+  {
+   "id": "tushev.org.AJUpdateWatcher",
+   "pub": "Simon Tushev"
+  },
+  {
+   "id": "Olympus.Olympus",
+   "pub": "Olympus"
+  },
+  {
+   "id": "Outerbase.Studio",
+   "pub": "Outerbase"
+  },
+  {
+   "id": "BoxHero.BoxHero",
+   "pub": "BoxHero, Inc."
+  },
+  {
+   "id": "fairdataihub.SODA-for-SPARC",
+   "pub": "SODA Team"
+  },
+  {
+   "id": "GrangerHub.Tremulous",
+   "pub": "GrangerHub"
+  },
+  {
+   "id": "CNRISTI.RelightLab",
+   "pub": "Visual Computing Lab - ISTI - CNR"
+  },
+  {
+   "id": "WarcraftLogs.Uploader",
+   "pub": "RPGLogs"
+  },
+  {
+   "id": "WinsiderSS.SystemInformer",
+   "pub": "Winsider Seminars & Solutions, Inc."
+  },
+  {
+   "id": "LinuxSuRen.HTTPdownloader",
+   "pub": "LinuxSuRen"
+  },
+  {
+   "id": "Bitmutex.Winhider",
+   "pub": "Bitmutex Technologies"
+  },
+  {
+   "id": "nzbfast.nzbfast",
+   "pub": "nzbfast"
+  },
+  {
+   "id": "UpCloud.upcloud-cli",
+   "pub": "UpCloud Ltd"
+  },
+  {
+   "id": "arika0093.console2svg",
+   "pub": "ConsoleToSvg contributors"
+  },
+  {
+   "id": "FelipeSantos.ClipboardSync",
+   "pub": "Felipe Santos"
+  },
+  {
+   "id": "EnigmaGame.Enigma",
+   "pub": "Enigma Devel"
+  },
+  {
+   "id": "chezhe.Aleph",
+   "pub": "chezhe"
+  },
+  {
+   "id": "SerialLab.SerialLab",
+   "pub": "Serial Lab"
+  },
+  {
+   "id": "GeodeSDK.GeodeCLI",
+   "pub": "GeodeSDK"
+  },
+  {
+   "id": "layerssss.manager-for-upyun",
+   "pub": "Michael Yin"
+  },
+  {
+   "id": "Toxblh.WinToLinux",
+   "pub": "Anton Palgunov"
+  },
+  {
+   "id": "LittleTijn.SpookyView",
+   "pub": "LittleTijn"
+  },
+  {
+   "id": "heStudioCommunity.APKSignerGUI",
+   "pub": "heStudio Community"
+  },
+  {
+   "id": "makeev.alphai-tui",
+   "pub": "Mikhail Makeev"
+  },
+  {
+   "id": "OlimoffDev.DevProjex",
+   "pub": "Olimoff Dev"
+  },
+  {
+   "id": "XWolfOverride.DuckDNS",
+   "pub": "XWolf Override"
+  },
+  {
+   "id": "Steccas.ProtonClient",
+   "pub": "Luca Steccanella"
+  },
+  {
+   "id": "M4elstr0m.gophoner",
+   "pub": "M4elstr0m"
+  },
+  {
+   "id": "Microsoft.TeamMate",
+   "pub": "https://github.com/microsoft/teammate"
+  },
+  {
+   "id": "lexoyo.silex-desktop",
+   "pub": "lexoyo"
+  },
+  {
+   "id": "PikeNote.TaskbarGroups",
+   "pub": "PikeNote"
+  },
+  {
+   "id": "LengxiQwQ.LivePhotoBox",
+   "pub": "LengxiQwQ"
+  },
+  {
+   "id": "nimblenote.nimblenote",
+   "pub": "leaves under foot ltd"
+  },
+  {
+   "id": "okkosh.fnlock",
+   "pub": "okkosh"
+  },
+  {
+   "id": "darktakayanagi.Achievement-Watcher",
+   "pub": "Anthony Beaumont"
+  },
+  {
+   "id": "nvisionative.nvQuickSite",
+   "pub": "nvisionative"
+  },
+  {
+   "id": "frequency403.OpenSSHGUI",
+   "pub": "frequency403"
+  },
+  {
+   "id": "RikkiGibson.DreamPotato",
+   "pub": "Rikki Gibson"
+  },
+  {
+   "id": "PatrickWaweru.FLBMusic",
+   "pub": "Patrick Waweru"
+  },
+  {
+   "id": "crgimenes.kutta",
+   "pub": "Cesar Gimenes"
+  },
+  {
+   "id": "hellowind777.hellogrok",
+   "pub": "hellowind777"
+  },
+  {
+   "id": "hellowind777.hellogrok.CLI",
+   "pub": "hellowind777"
+  },
+  {
+   "id": "IBM.Semeru.17.JDK",
+   "pub": "Semeru"
+  },
+  {
+   "id": "pokanop.nostromo",
+   "pub": "pokanop"
+  },
+  {
+   "id": "Valyreon.Subloader",
+   "pub": "Valyreon"
+  },
+  {
+   "id": "the1812.TouhouTagger.CLI",
+   "pub": "Grant Howard"
+  },
+  {
+   "id": "the1812.TouhouTagger.GUI",
+   "pub": "Grant Howard"
+  },
+  {
+   "id": "wcksnrdn.flipfile",
+   "pub": "wcksnrdn"
+  },
+  {
+   "id": "PolarGoose.CoffeeBean",
+   "pub": "PolarGoose"
+  },
+  {
+   "id": "hrzlgnm.mdns-tui-browser",
+   "pub": "hrzlgnm"
+  },
+  {
+   "id": "MuhammadFareezIqmal.IIUMSchedule",
+   "pub": "Muhammad Fareez Iqmal"
+  },
+  {
+   "id": "RussellBanks.HashHash",
+   "pub": "Russell Banks"
+  },
+  {
+   "id": "r12f.DivoomCli",
+   "pub": "r12f"
+  },
+  {
+   "id": "LahaiRoi.MDNote",
+   "pub": "Lahai-Roi"
+  },
+  {
+   "id": "FireCubeStudios.WinverUWP",
+   "pub": "FireCubeStudios"
+  },
+  {
+   "id": "SailPoint.SailPointCLI",
+   "pub": "SailPoint Technologies."
+  },
+  {
+   "id": "DJ7NT.WaveLogGate",
+   "pub": "DJ7NT"
+  },
+  {
+   "id": "CarstenGehling.JiraStopWatch",
+   "pub": "Carsten Gehling"
+  },
+  {
+   "id": "snapetech.slskr",
+   "pub": "snapetech"
+  },
+  {
+   "id": "FajoX1.FAgramDesktop",
+   "pub": "FAteam."
+  },
+  {
+   "id": "Devolutions.Pinget",
+   "pub": "Devolutions"
+  },
+  {
+   "id": "num-scope.pix",
+   "pub": "num-scope"
+  },
+  {
+   "id": "shakaran.whatly",
+   "pub": "shakaran"
+  },
+  {
+   "id": "VICE-Team.VICE.GTK3",
+   "pub": "VICE Team"
+  },
+  {
+   "id": "VICE-Team.VICE.SDL2",
+   "pub": "VICE Team"
+  },
+  {
+   "id": "darkautism.PS3TrophyIsGood",
+   "pub": "darkautism"
+  },
+  {
+   "id": "MercatorOcean.Copernicus-Marine-Toolbox",
+   "pub": "MercatorOcean"
+  },
+  {
+   "id": "OxideComputer.OxideCLI",
+   "pub": "Oxide Computer Company"
+  },
+  {
+   "id": "Strem.App",
+   "pub": "Strem"
+  },
+  {
+   "id": "fclairamb.SolidPing",
+   "pub": "Florent Clairambault"
+  },
+  {
+   "id": "Vogan.TinyCodes",
+   "pub": "y-not-u"
+  },
+  {
+   "id": "IBM.Semeru.17.JRE",
+   "pub": "Semeru"
+  },
+  {
+   "id": "dawg.dawg",
+   "pub": "Jacob Smith"
+  },
+  {
+   "id": "Corsinvest.cv4pve.botgram",
+   "pub": "Corsinvest Srl"
+  },
+  {
+   "id": "RedDucks.CemUI",
+   "pub": "RedDucks"
+  },
+  {
+   "id": "1357310795.TboxWebdav",
+   "pub": "1357310795"
+  },
+  {
+   "id": "Snijderlab.Annotator",
+   "pub": "snijderlab"
+  },
+  {
+   "id": "AmN.YASBGUI",
+   "pub": "AmN"
+  },
+  {
+   "id": "Microsoft.OpenCLGLVulkanCompatibilityPack",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "Ryanisgood.SecondDesk",
+   "pub": "SecondDesk"
+  },
+  {
+   "id": "JohnCantrell.Juggernaut",
+   "pub": "John Cantrell"
+  },
+  {
+   "id": "Skiff.Skiff",
+   "pub": "Skiff"
+  },
+  {
+   "id": "JiriPolasek.MediaControlsforCommandPalette",
+   "pub": "Jiri Polasek"
+  },
+  {
+   "id": "long-woo.12306-electron",
+   "pub": "long.woo"
+  },
+  {
+   "id": "OrangeNote.RuneBook",
+   "pub": "OrangeNote"
+  },
+  {
+   "id": "ngudbhav.TriCo",
+   "pub": "NGUdbhav"
+  },
+  {
+   "id": "TungH.Indirect",
+   "pub": "Tung H."
+  },
+  {
+   "id": "yafp.ttth",
+   "pub": "yafp"
+  },
+  {
+   "id": "KernelWanderers.OCSysInfo",
+   "pub": "KernelWanderers"
+  },
+  {
+   "id": "YunYueSama.codex-deepseek-pet",
+   "pub": "YunYueSama"
+  },
+  {
+   "id": "Yao666.Lunoir",
+   "pub": "Yao666"
+  },
+  {
+   "id": "IliasHad.makerlapse",
+   "pub": "IliasHad"
+  },
+  {
+   "id": "ClipTeam.ClipCC.Beta",
+   "pub": "Clip Team"
+  },
+  {
+   "id": "KeyWorks.wxUiEditor",
+   "pub": "KeyWorks"
+  },
+  {
+   "id": "Bare7a.BarSQL",
+   "pub": "Bare7a"
+  },
+  {
+   "id": "ozkancirak.Ration",
+   "pub": "Özkan Çırak"
+  },
+  {
+   "id": "MichaelBromley.SKQW",
+   "pub": "Michael Bromley"
+  },
+  {
+   "id": "AGNTCY.agentbridge",
+   "pub": "AGNTCY"
+  },
+  {
+   "id": "Danilov.Soundscape",
+   "pub": "Denis Danilov"
+  },
+  {
+   "id": "cawa-93.anime-library",
+   "pub": "Alex Kozack"
+  },
+  {
+   "id": "ryanSn.winMoji",
+   "pub": "ryanSn"
+  },
+  {
+   "id": "BorisYakubchik.SimplestFileRenamer",
+   "pub": "Boris Yakubchik"
+  },
+  {
+   "id": "Graphixa.FontGet",
+   "pub": "Graphixa"
+  },
+  {
+   "id": "Skyjos.Redfish",
+   "pub": "Skyjos Ltd."
+  },
+  {
+   "id": "packetThrower.Baudrun",
+   "pub": "packetThrower"
+  },
+  {
+   "id": "GitHub.ClassroomAssistant",
+   "pub": "GitHub, Inc."
+  },
+  {
+   "id": "MarkoBL.Rosi",
+   "pub": "MarkoBL"
+  },
+  {
+   "id": "WiiLink24.PatcherGUI",
+   "pub": "WiiLink24"
+  },
+  {
+   "id": "Beyond-All-Reason.Beyond-All-Reason",
+   "pub": "BAR Team"
+  },
+  {
+   "id": "DeXPeriX.EbookTalker",
+   "pub": "DeXPeriX"
+  },
+  {
+   "id": "Slik.Subversion",
+   "pub": "SlikSvn & The SharpSvn Project"
+  },
+  {
+   "id": "HarshKhandeparkar.RainbowBoard",
+   "pub": "Harsh Khandeparkar"
+  },
+  {
+   "id": "DuckStudio.Sundry",
+   "pub": "DuckStudio"
+  },
+  {
+   "id": "theIYD.coursehunt",
+   "pub": "Idrees Dargahwala"
+  },
+  {
+   "id": "SteamDatabase.SteamTokenDumper",
+   "pub": "SteamDB"
+  },
+  {
+   "id": "Dichromate.Browser",
+   "pub": "The Dichromate Authors"
+  },
+  {
+   "id": "Aafff623.Pane",
+   "pub": "Aafff623"
+  },
+  {
+   "id": "yeroo.agwinterm",
+   "pub": "Boris Kudriashov"
+  },
+  {
+   "id": "Coloryr.ColorMC",
+   "pub": "Coloryr"
+  },
+  {
+   "id": "VibeBrains.VibeIDE",
+   "pub": "VibeBrains"
+  },
+  {
+   "id": "ZH-heng.TextLens",
+   "pub": "ZH-heng"
+  },
+  {
+   "id": "3ll3d00d.beqdesigner",
+   "pub": "3ll3d00d"
+  },
+  {
+   "id": "itsnateai.MicMute",
+   "pub": "itsnateai"
+  },
+  {
+   "id": "Microsoft.WinGetStudio.Experimental",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "Coder.CoderDesktop",
+   "pub": "Coder Technologies Inc."
+  },
+  {
+   "id": "Brows.App",
+   "pub": "Brows App"
+  },
+  {
+   "id": "ClipTeam.ClipCC",
+   "pub": "Clip Team"
+  },
+  {
+   "id": "mmozeiko.TwitchNotify",
+   "pub": "mmozeiko"
+  },
+  {
+   "id": "jopemachine.Arvis",
+   "pub": "jopemachine"
+  },
+  {
+   "id": "CatfinityStudios.Grimoire",
+   "pub": "Catfinity Studios"
+  },
+  {
+   "id": "bitscoper.BitscoperCyberKit",
+   "pub": "bitscoper"
+  },
+  {
+   "id": "Splunk.ACS",
+   "pub": "Splunk"
+  },
+  {
+   "id": "StormshieldSAS.HiveSwarming",
+   "pub": "Stormshield SAS"
+  },
+  {
+   "id": "Urlscan.urlscan-cli",
+   "pub": "urlscan GmbH"
+  },
+  {
+   "id": "K2VRTeam.Amethyst.Portable",
+   "pub": "K2VR Team"
+  },
+  {
+   "id": "MaLuns.wallhaven-electron",
+   "pub": "mal"
+  },
+  {
+   "id": "ThioJoe.DynamicLightingKeyIndicator",
+   "pub": "ThioJoe"
+  },
+  {
+   "id": "xvitaly.MicroHostsEditor",
+   "pub": "xvitaly"
+  },
+  {
+   "id": "KDani-99.timetable",
+   "pub": "Patrick&Daniel"
+  },
+  {
+   "id": "Microsoft.IIS.Compression",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "OpenHPSDR-TAPR.Thetis",
+   "pub": "OpenHPSDR/TAPR"
+  },
+  {
+   "id": "JamesTsang.Nettune",
+   "pub": "James Tsang"
+  },
+  {
+   "id": "MichalDuda.VookiImageViewer",
+   "pub": "Michal Duda"
+  },
+  {
+   "id": "r12f.DivoomGateway",
+   "pub": "r12f"
+  },
+  {
+   "id": "WEBNSNM.terminalManage",
+   "pub": "kuyep"
+  },
+  {
+   "id": "lhak.DependenciesWAS",
+   "pub": "lhak"
+  },
+  {
+   "id": "XCP-ng.WindowsPvDrivers",
+   "pub": "XCP-ng"
+  },
+  {
+   "id": "PS.KubeDevDashboard",
+   "pub": "PS"
+  },
+  {
+   "id": "agentjp.bdinfo-rs-gui",
+   "pub": "agentjp"
+  },
+  {
+   "id": "AriesOxO.piz",
+   "pub": "AriesOxO"
+  },
+  {
+   "id": "Italia.CieMiddleware",
+   "pub": "Developers Italia"
+  },
+  {
+   "id": "Palsternakka.OutlookWindowHook",
+   "pub": "Palsternakka"
+  },
+  {
+   "id": "SaeraSoft.CaesiumPH",
+   "pub": "SaeraSoft"
+  },
+  {
+   "id": "jetyu.NoteWizard",
+   "pub": "NoteWizard Team"
+  },
+  {
+   "id": "vividos.winLAME",
+   "pub": "Michael Fink"
+  },
+  {
+   "id": "rustty.Rustty",
+   "pub": "rustty"
+  },
+  {
+   "id": "yukimemi.shun",
+   "pub": "yukimemi"
+  },
+  {
+   "id": "DonislawDev.TestingFilesGenerator",
+   "pub": "DonislawDev"
+  },
+  {
+   "id": "feugy.melodie",
+   "pub": "Damien Simonin Feugas"
+  },
+  {
+   "id": "Kebler.Kebler",
+   "pub": "Kebler"
+  },
+  {
+   "id": "DonislawDev.BetterWindowsServices",
+   "pub": "DonislawDev"
+  },
+  {
+   "id": "DonislawDev.BetterWindowsServices.CLI",
+   "pub": "DonislawDev"
+  },
+  {
+   "id": "AutoDoc.AutoDoc",
+   "pub": "Duet Display, Inc."
+  },
+  {
+   "id": "bluecfd.bluecfd",
+   "pub": "FSD blueCAPE Lda"
+  },
+  {
+   "id": "scimusmn.stele",
+   "pub": "Science Museum of Minnesota"
+  },
+  {
+   "id": "SteampunkLabs.AWSLoggy",
+   "pub": "Steampunk Labs"
+  },
+  {
+   "id": "Hoornet.Vega",
+   "pub": "Hoornet"
+  },
+  {
+   "id": "Mostaqem.Mostaqem",
+   "pub": "Mazen Omar"
+  },
+  {
+   "id": "gpt4free.g4fexe",
+   "pub": "jokukiller"
+  },
+  {
+   "id": "MrMYHuang.cbetar2",
+   "pub": "Meng-Yuan Huang"
+  },
+  {
+   "id": "Ethersphere.Swarm-Desktop",
+   "pub": "Swarm Association"
+  },
+  {
+   "id": "Microsoft.bitsmanager",
+   "pub": "Contoso.com"
+  },
+  {
+   "id": "wl-std.pulse",
+   "pub": "Pouriya Parniyan"
+  },
+  {
+   "id": "UgurLabs.TenuVault",
+   "pub": "UgurLabs"
+  },
+  {
+   "id": "IBM.Semeru.8.JDK",
+   "pub": "Semeru"
+  },
+  {
+   "id": "PatrickDemichiel.VolumeScroller",
+   "pub": "Patrick Demichiel"
+  },
+  {
+   "id": "gurayyarar.SnipCommand",
+   "pub": "Güray Yarar"
+  },
+  {
+   "id": "aglab2.SM64StarDisplay",
+   "pub": "aglab2"
+  },
+  {
+   "id": "Aptivi.Nitrocid.0.2.0.x",
+   "pub": "Aptivi"
+  },
+  {
+   "id": "ScratchForDiscord.ScratchForDiscord",
+   "pub": "Scratch For Discord"
+  },
+  {
+   "id": "DevLG.CmdPalVideoDownloader",
+   "pub": "DevLG"
+  },
+  {
+   "id": "deviceinsight.kafkactl-azure-plugin",
+   "pub": "deviceinsight"
+  },
+  {
+   "id": "ImFeH2.Pinote",
+   "pub": "ImFeH2"
+  },
+  {
+   "id": "Jisco.VisualFamilyTree",
+   "pub": "Jens Hoernecke"
+  },
+  {
+   "id": "SiarheiKuchuk.BUtil",
+   "pub": "Siarhei Kuchuk"
+  },
+  {
+   "id": "pulsejet.edgeandbingdeflector",
+   "pub": "pulsejet"
+  },
+  {
+   "id": "Timocop.BasicPawn",
+   "pub": "Timocop"
+  },
+  {
+   "id": "kanywst.y509",
+   "pub": "kanywst"
+  },
+  {
+   "id": "AGILELEAP.SlideBrowser",
+   "pub": "AGILELEAP Inc."
+  },
+  {
+   "id": "AshishBharadwajJ.Flawesome",
+   "pub": "Ashish Bharadwaj J"
+  },
+  {
+   "id": "fredserva.birdskitchen",
+   "pub": "Frédéric Serva"
+  },
+  {
+   "id": "weolar.xpchrome",
+   "pub": "weolar"
+  },
+  {
+   "id": "IBM.Semeru.8.JRE",
+   "pub": "Semeru"
+  },
+  {
+   "id": "JackDevey.Lux",
+   "pub": "BanDev"
+  },
+  {
+   "id": "KarelDonk.WMFPreview",
+   "pub": "Karel Donk"
+  },
+  {
+   "id": "SamsidParty.OberonRemote.Client",
+   "pub": "SamsidParty"
+  },
+  {
+   "id": "SamsidParty.OberonRemote.Server",
+   "pub": "SamsidParty"
+  },
+  {
+   "id": "DonislawDev.TestingFilesGenerator.CLI",
+   "pub": "DonislawDev"
+  },
+  {
+   "id": "NickOtmazgin.FluentVoicePro",
+   "pub": "Nick Otmazgin"
+  },
+  {
+   "id": "aqtq314.Vogen",
+   "pub": "aqtq314"
+  },
+  {
+   "id": "AwesomeDog.soma",
+   "pub": "AwesomeDog"
+  },
+  {
+   "id": "OSCHINA.MothX",
+   "pub": "OSCHINA"
+  },
+  {
+   "id": "DelphiBlocks.Blocks",
+   "pub": "delphi-blocks"
+  },
+  {
+   "id": "klinker24.google-calendar-desktop",
+   "pub": "Luke Klinker"
+  },
+  {
+   "id": "Invizi.Invizi",
+   "pub": "Invizi"
+  },
+  {
+   "id": "JackHumphries.Socially",
+   "pub": "Jack Humphries"
+  },
+  {
+   "id": "jayakumarreddy.Local-Mock-Server",
+   "pub": "Jaya Kumar Reddy Regalla"
+  },
+  {
+   "id": "SimpleLedger.ElectronCashSLP",
+   "pub": "Electron Cash LLC"
+  },
+  {
+   "id": "team-aie.aie",
+   "pub": "team-aie"
+  },
+  {
+   "id": "BPBible.BPBible",
+   "pub": "BPBible Development Team"
+  },
+  {
+   "id": "mdyna.mdyna",
+   "pub": "David Morais"
+  },
+  {
+   "id": "Odizinne.QontrolPanel",
+   "pub": "Odizinne"
+  },
+  {
+   "id": "Changepacks.Changepacks",
+   "pub": "Devfive"
+  },
+  {
+   "id": "S3Drive.S3Drive",
+   "pub": "S3Drive"
+  },
+  {
+   "id": "AmN.KomoGUI",
+   "pub": "AmN"
+  },
+  {
+   "id": "Timthreetwelve.GetMyIP",
+   "pub": "Timthreetwelve"
+  },
+  {
+   "id": "tecwindow.Albayan",
+   "pub": "tecwindow"
+  },
+  {
+   "id": "YelovSK.Dameview",
+   "pub": "YelovSK"
+  },
+  {
+   "id": "Keboola.KeboolaCLI2",
+   "pub": "Keboola"
+  },
+  {
+   "id": "Marko19907.OLEDShift",
+   "pub": "Marko19907"
+  },
+  {
+   "id": "ExBinProject.BinEd",
+   "pub": "ExBin Project"
+  },
+  {
+   "id": "kerinlin.OrangePlayer",
+   "pub": "kerinlin"
+  },
+  {
+   "id": "skulitom.Anode",
+   "pub": "skulitom"
+  },
+  {
+   "id": "whiteducksoftware.azctx",
+   "pub": "white duck GmbH"
+  },
+  {
+   "id": "dumbasPL.CSGOAccountChecker",
+   "pub": "dumbasPL"
+  },
+  {
+   "id": "Rojetto.ReNeo.bone",
+   "pub": "Rojetto"
+  },
+  {
+   "id": "Rojetto.ReNeo.neo2",
+   "pub": "Rojetto"
+  },
+  {
+   "id": "Rojetto.ReNeo.NeoQWERTZ",
+   "pub": "Rojetto"
+  },
+  {
+   "id": "Bildungsportal.Next-Exam-Teacher",
+   "pub": "Bildungsportal"
+  },
+  {
+   "id": "relmer.Casso",
+   "pub": "Robert Elmer"
+  },
+  {
+   "id": "RitvikDayal.FeatherWall",
+   "pub": "Ritvik Dayal"
+  },
+  {
+   "id": "trinsic.okapi",
+   "pub": "Trinsic"
+  },
+  {
+   "id": "htrb.ngraph-gtk",
+   "pub": "htrb"
+  },
+  {
+   "id": "ykhwong.DOSBoxSVN-Daum",
+   "pub": "ted"
+  },
+  {
+   "id": "wandersick.AeroZoom",
+   "pub": "a wandersick"
+  },
+  {
+   "id": "MojtabaTajik.WSBBuilder",
+   "pub": "MojtabaTajik"
+  },
+  {
+   "id": "AmekoProject.Ameko",
+   "pub": "AmekoProject"
+  },
+  {
+   "id": "Heizi.HeiziFlashTools",
+   "pub": "Heizi"
+  },
+  {
+   "id": "WildByDesign.AppControlTrayTool",
+   "pub": "WildByDesign"
+  },
+  {
+   "id": "davidegiacometti.EdgeFavoritesForCmdPal",
+   "pub": "davidegiacometti"
+  },
+  {
+   "id": "Datalust.seqfwd",
+   "pub": "Datalust Pty Ltd"
+  },
+  {
+   "id": "cornradio.pausemygame",
+   "pub": "cornradio"
+  },
+  {
+   "id": "dev47apps.DroidCamOBSClient",
+   "pub": "Dev47Apps"
+  },
+  {
+   "id": "amsdias.Keet",
+   "pub": "Angelo Dias"
+  },
+  {
+   "id": "AntimatterStudios.ext4-win-driver",
+   "pub": "Antimatter Studios"
+  },
+  {
+   "id": "kashamalasha.Owlet",
+   "pub": "kashamalasha"
+  },
+  {
+   "id": "Sinspired.SubsFree",
+   "pub": "Sinspired"
+  },
+  {
+   "id": "TooAme.linuxdo-cli",
+   "pub": "TooAme"
+  },
+  {
+   "id": "Outcasts.Fuseforks",
+   "pub": "Outcasts"
+  },
+  {
+   "id": "EvolveOS.Optimizer",
+   "pub": "EvolveOS Software"
+  },
+  {
+   "id": "CompLabs.GoogleDocs",
+   "pub": "Comp Labs"
+  },
+  {
+   "id": "zeankundev.suside",
+   "pub": "zeankun.dev"
+  },
+  {
+   "id": "BrunoNova.DrMIPS",
+   "pub": "Bruno Nova"
+  },
+  {
+   "id": "CloudOpsSL.K8Studio",
+   "pub": "CloudOps S.L."
+  },
+  {
+   "id": "8LWXpg.ProcessKillerforCommandPalette",
+   "pub": "8LWXpg"
+  },
+  {
+   "id": "CodeF0x.violin",
+   "pub": "Tobias CodeF0x Oettl"
+  },
+  {
+   "id": "Ghostshadowplays.GhostyTools",
+   "pub": "Ghostshadowplays"
+  },
+  {
+   "id": "Corsinvest.cv4pve.metrics-exporter",
+   "pub": "Corsinvest Srl"
+  },
+  {
+   "id": "JiriPolasek.RecentFilesforCommandPalette",
+   "pub": "Jiri Polasek"
+  },
+  {
+   "id": "wahao.Electron-iGot",
+   "pub": "wahao-mac"
+  },
+  {
+   "id": "FredEmmott.FredsControllerTester",
+   "pub": "Fred Emmott"
+  },
+  {
+   "id": "melon-masou.MonMouse",
+   "pub": "melon-masou"
+  },
+  {
+   "id": "bl00mber.alarm-cron",
+   "pub": "Nick Reiley"
+  },
+  {
+   "id": "IBM.Semeru.21.JDK",
+   "pub": "Semeru"
+  },
+  {
+   "id": "IBM.Semeru.21.JRE",
+   "pub": "Semeru"
+  },
+  {
+   "id": "JasonSandys.UI++",
+   "pub": "Jason Sandys"
+  },
+  {
+   "id": "LucasReade.OhHaiBrowser",
+   "pub": "Lucas Reade"
+  },
+  {
+   "id": "SandwichFox.mbcord",
+   "pub": "SandwichFox"
+  },
+  {
+   "id": "fstubner.netscli.gui",
+   "pub": "Felix Stubner"
+  },
+  {
+   "id": "token2.FIDO2Manager",
+   "pub": "TOKEN2 Sàrl."
+  },
+  {
+   "id": "ACLAP.DownloadHelperCoApp",
+   "pub": "ACLAP"
+  },
+  {
+   "id": "g0orx.hpsdr-rs",
+   "pub": "John Melton"
+  },
+  {
+   "id": "JiriPolasek.ColorsforCommandPalette",
+   "pub": "Jiri Polasek"
+  },
+  {
+   "id": "NumeRe.NumeRe.Portable",
+   "pub": "Erik Hänel et al."
+  },
+  {
+   "id": "ktmouk.Hackaru",
+   "pub": "ktmouk"
+  },
+  {
+   "id": "Qiyuey.BingWallpaperNow",
+   "pub": "qiyuey"
+  },
+  {
+   "id": "SimonEriksson.veesem",
+   "pub": "Simon Eriksson (sp1187)"
+  },
+  {
+   "id": "bestseller.harpocrates",
+   "pub": "BESTSELLER"
+  },
+  {
+   "id": "RobinJullian.Shuttle",
+   "pub": "Robin Jullian"
+  },
+  {
+   "id": "SnowdreamTech.unirtm",
+   "pub": "SnowdreamTech"
+  },
+  {
+   "id": "wordmark.wordmark",
+   "pub": "Hao Liu"
+  },
+  {
+   "id": "YanMing-lxb.PyTeXMK",
+   "pub": "YanMing-lxb"
+  },
+  {
+   "id": "Redisant.LittleTips",
+   "pub": "Redisant"
+  },
+  {
+   "id": "wherewhere.WSATools",
+   "pub": "wherewhere"
+  },
+  {
+   "id": "Atticus64.juice",
+   "pub": "Atticus64"
+  },
+  {
+   "id": "BiSS.WSLDiskShrinker",
+   "pub": "Believers in Science Studio"
+  },
+  {
+   "id": "EugeneZrazhevsky.WeblocOpener",
+   "pub": "benchdoos"
+  },
+  {
+   "id": "GnOuGo.Agent",
+   "pub": "GnOuGo"
+  },
+  {
+   "id": "RaptorTwentyOne.Anabolic",
+   "pub": "Raptor 21"
+  },
+  {
+   "id": "Winbee.cashcash",
+   "pub": "Samuel Gagnepain"
+  },
+  {
+   "id": "YikuanSun.WebKitty",
+   "pub": "Yikuan Sun"
+  },
+  {
+   "id": "barkure.Orayo",
+   "pub": "barkure"
+  },
+  {
+   "id": "davidegiacometti.VisualStudioForCmdPal",
+   "pub": "davidegiacometti"
+  },
+  {
+   "id": "krush62.KPix",
+   "pub": "krush62"
+  },
+  {
+   "id": "Pencil.Desktop",
+   "pub": "High Agency"
+  },
+  {
+   "id": "k-affan-th.RightType",
+   "pub": "k-affan-th"
+  },
+  {
+   "id": "OpenOSRS.OpenOSRSLauncher",
+   "pub": "OpenOSRS"
+  },
+  {
+   "id": "gilnett.wstrace",
+   "pub": "gilnett"
+  },
+  {
+   "id": "ShatteredChaos.FightPlanner",
+   "pub": "Shattered Chaos"
+  },
+  {
+   "id": "AmN.IconExtractor",
+   "pub": "AmN"
+  },
+  {
+   "id": "BaldBeardedBuilder.WeatherforCommandPalette",
+   "pub": "Bald Bearded Builder"
+  },
+  {
+   "id": "Testsmith.APISpector",
+   "pub": "Testsmith"
+  },
+  {
+   "id": "Corsinvest.cv4pve.nodeprotect",
+   "pub": "Corsinvest Srl"
+  },
+  {
+   "id": "JonahFintzDEV.CommandPalette-VSCode",
+   "pub": "Jonah Fintz DEV"
+  },
+  {
+   "id": "QLogExplorer.QLogExplorer",
+   "pub": "QLogExplorer"
+  },
+  {
+   "id": "NecdetSanli.EyeRest",
+   "pub": "Necdet Şanlı"
+  },
+  {
+   "id": "celloza.Porthole",
+   "pub": "celloza"
+  },
+  {
+   "id": "Gardener.gardenlogin",
+   "pub": "SAP SE"
+  },
+  {
+   "id": "cfmleditor.clif",
+   "pub": "cfmleditor"
+  },
+  {
+   "id": "spacebub.qzdl",
+   "pub": "spacebub"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.18.JDK",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "m1nuzz.FluxLauncher",
+   "pub": "m1nuzz"
+  },
+  {
+   "id": "SMLNJ.SMLNJ.Legacy",
+   "pub": "Fellowship of SML/NJ"
+  },
+  {
+   "id": "ishizakahiroshi.many-ai-cli",
+   "pub": "ishizakahiroshi"
+  },
+  {
+   "id": "Reothor.Elevate",
+   "pub": "Reothor"
+  },
+  {
+   "id": "Aptivi.Nitrocid.0.2.1.x",
+   "pub": "Aptivi"
+  },
+  {
+   "id": "NGLSL.Kite",
+   "pub": "NGLSL"
+  },
+  {
+   "id": "Benji377.Tooka",
+   "pub": "Benjamin Demetz"
+  },
+  {
+   "id": "mazvazzeg.hvtop",
+   "pub": "mazvazzeg"
+  },
+  {
+   "id": "AlphaJack.Rusticlone",
+   "pub": "AlphaJack"
+  },
+  {
+   "id": "BoanAnbo.ZoteroCitationPicker",
+   "pub": "Bo An"
+  },
+  {
+   "id": "deep5050.MrDclutterer",
+   "pub": "Dipankar Pal"
+  },
+  {
+   "id": "femtoCommunity.LegendUtil",
+   "pub": "femto Community"
+  },
+  {
+   "id": "jie17.v2ray-electron",
+   "pub": "Jie Lu"
+  },
+  {
+   "id": "Reothor.Elevate.CLI",
+   "pub": "Reothor"
+  },
+  {
+   "id": "Deta.Space.CLI",
+   "pub": "Deta"
+  },
+  {
+   "id": "yourmoln.moligeek",
+   "pub": "yourmoln"
+  },
+  {
+   "id": "VoltKraft.ImmichFolderWatch",
+   "pub": "VoltKraft"
+  },
+  {
+   "id": "dagaza.Qube.Vulkan",
+   "pub": "dagaza"
+  },
+  {
+   "id": "rizukirr.apic-gui",
+   "pub": "Rizki Rakasiwi"
+  },
+  {
+   "id": "unpaved028.ClipTyper",
+   "pub": "unpaved028"
+  },
+  {
+   "id": "krezio.Framecalm",
+   "pub": "krezio"
+  },
+  {
+   "id": "willibrandon.dotsider-mcp",
+   "pub": "willibrandon"
+  },
+  {
+   "id": "oleg-shilo.mkshim",
+   "pub": "oleg-shilo"
+  },
+  {
+   "id": "Wrenchware.ForecastCenter",
+   "pub": "Wrenchware"
+  },
+  {
+   "id": "ProjectEnv.ProjectEnvCli",
+   "pub": "Project-Env"
+  },
+  {
+   "id": "Caret.CaretBeta",
+   "pub": "caret.io"
+  },
+  {
+   "id": "K1DBO.slice-master-6000",
+   "pub": "K1DBO"
+  },
+  {
+   "id": "Microsoft.ProjectTelescope",
+   "pub": "Microsoft"
+  },
+  {
+   "id": "PascalBerger.MSIXCommander",
+   "pub": "Pascal Berger"
+  },
+  {
+   "id": "Sentinel.SentinelCLI",
+   "pub": "Sentinel"
+  },
+  {
+   "id": "Reckel.Cantara",
+   "pub": "Jan Martin Reckel"
+  },
+  {
+   "id": "Arylmera.TokenDashboard",
+   "pub": "Arylmera"
+  },
+  {
+   "id": "sunabozu.subordination",
+   "pub": "troorl"
+  },
+  {
+   "id": "Timber1900.WebDL",
+   "pub": "Timber1900"
+  },
+  {
+   "id": "TJSmith.cfgd",
+   "pub": "TJ Smith"
+  },
+  {
+   "id": "Kubri.Kubri",
+   "pub": "Kubri"
+  },
+  {
+   "id": "rizukirr.apic",
+   "pub": "Rizki Rakasiwi"
+  },
+  {
+   "id": "corda.node-explorer",
+   "pub": "R3"
+  },
+  {
+   "id": "XueshiQiao.NetstatCat",
+   "pub": "Xueshi Qiao"
+  },
+  {
+   "id": "KorigamiK.mangu",
+   "pub": "KorigamiK"
+  },
+  {
+   "id": "kalink0.Peach",
+   "pub": "kalink0"
+  },
+  {
+   "id": "GDATA.TypeRefHasher",
+   "pub": "G DATA CyberDefense AG"
+  },
+  {
+   "id": "JiveOff.roPresence",
+   "pub": "JiveOff"
+  },
+  {
+   "id": "monsterkodi.clippo",
+   "pub": "monsterkodi"
+  },
+  {
+   "id": "QuestPDF.Companion",
+   "pub": "QuestPDF"
+  },
+  {
+   "id": "So2K.UltraExplorer.Beta",
+   "pub": "UltraExplorer"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.18.JRE",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "LouisHinchliffe.HardwareMon",
+   "pub": "Louis Hinchliffe"
+  },
+  {
+   "id": "BinaryFetch-CLI.BinaryFetch",
+   "pub": "BinaryFetch-CLI"
+  },
+  {
+   "id": "deep5050.qikQR",
+   "pub": "dipankar Pal"
+  },
+  {
+   "id": "tnunamak.Clawmeter",
+   "pub": "Tim Nunamaker"
+  },
+  {
+   "id": "MetanoicArmor.I2PChat.TUI",
+   "pub": "MetanoicArmor"
+  },
+  {
+   "id": "AlperAkca79.SkyNotepad",
+   "pub": "AlperAkca79"
+  },
+  {
+   "id": "jonasmusall.texpaste",
+   "pub": "Jonas Musall"
+  },
+  {
+   "id": "MetanoicArmor.I2PChat",
+   "pub": "MetanoicArmor"
+  },
+  {
+   "id": "AswaPaul.Sorter",
+   "pub": "Aswa Paul"
+  },
+  {
+   "id": "DonislawDev.ChronoMock",
+   "pub": "DonislawDev"
+  },
+  {
+   "id": "DonislawDev.ChronoMock.CLI",
+   "pub": "DonislawDev"
+  },
+  {
+   "id": "ElectronX.GbxDump",
+   "pub": "Electron-X (Wolfgang Rolke)"
+  },
+  {
+   "id": "o-murphy.ebalistyka",
+   "pub": "o-murphy"
+  },
+  {
+   "id": "IBM.Semeru.11.JDK",
+   "pub": "Semeru"
+  },
+  {
+   "id": "IBM.Semeru.11.JRE",
+   "pub": "Semeru"
+  },
+  {
+   "id": "JitzuLang.Jitzu",
+   "pub": "JitzuLang"
+  },
+  {
+   "id": "sharpninja.ViceSharp",
+   "pub": "sharpninja"
+  },
+  {
+   "id": "RobbeVerhelst.Tsarr",
+   "pub": "Robbe Verhelst"
+  },
+  {
+   "id": "AdoptOpenJDK.OpenJDK.16",
+   "pub": "AdoptOpenJDK"
+  },
+  {
+   "id": "RaynerSec.Hyper-V-Switch",
+   "pub": "RaynerSec"
+  },
+  {
+   "id": "tanaton.mendo",
+   "pub": "tanaton"
+  },
+  {
+   "id": "JonahFintzDEV.CmdPal-RandomDataGenerator",
+   "pub": "Jonah Fintz DEV"
+  },
+  {
+   "id": "FlorianFechner.Cells",
+   "pub": "Florian Fechner"
+  },
+  {
+   "id": "ovh.okms-cli",
+   "pub": "OVHcloud"
+  },
+  {
+   "id": "SecurityRonin.blazehash",
+   "pub": "SecurityRonin"
+  },
+  {
+   "id": "Yanother.Resurrector",
+   "pub": "Yanother"
+  },
+  {
+   "id": "davidegiacometti.SnippetsForCmdPal",
+   "pub": "davidegiacometti"
+  },
+  {
+   "id": "dom1torii.yasp",
+   "pub": "dom1torii"
+  },
+  {
+   "id": "metalalchemist.VeTube",
+   "pub": "metalalchemist"
+  },
+  {
+   "id": "ngudbhav.lazyType",
+   "pub": "NGUdbhav"
+  },
+  {
+   "id": "ElCruncharino.NeoStego",
+   "pub": "Nick Haghiri"
+  },
+  {
+   "id": "fwilhe2.Grind",
+   "pub": "Florian Wilhelm"
+  },
+  {
+   "id": "sulkyjp.ZenithFiler",
+   "pub": "sulkyjp"
+  },
+  {
+   "id": "Stylebending.Aperture",
+   "pub": "Stylebending"
+  },
+  {
+   "id": "fosslife.truthy",
+   "pub": "fosslife"
+  },
+  {
+   "id": "JulienBlanchon.Xivly",
+   "pub": "Julien Blanchon"
+  },
+  {
+   "id": "last-hit-team.last-hit",
+   "pub": "last-hit-team"
+  },
+  {
+   "id": "wellstsai.Yobi",
+   "pub": "wellstsai"
+  },
+  {
+   "id": "lxndr.gswatcher",
+   "pub": "Alexander Burobin"
+  },
+  {
+   "id": "yetone.Confirmo",
+   "pub": "yetone"
+  },
+  {
+   "id": "jayhuang75.med",
+   "pub": "jayhuang75"
+  },
+  {
+   "id": "Reqwey.OllaMate",
+   "pub": "reqwey"
+  },
+  {
+   "id": "Bennewitz.Ninja.ClaudeForge",
+   "pub": "Brian Bennewitz"
+  },
+  {
+   "id": "dagaza.Qube.CUDA",
+   "pub": "dagaza"
+  },
+  {
+   "id": "AgentCard.AICatalog",
+   "pub": "Agent-Card"
+  },
+  {
+   "id": "Ellosoft.AWSCredentialsManager",
+   "pub": "Ellosoft Limited"
+  },
+  {
+   "id": "InTheLoop.LoopEmail.Beta",
+   "pub": "MARG"
+  },
+  {
+   "id": "Discord.Discord.Canary",
+   "pub": "Discord Inc."
+  },
+  {
+   "id": "geteduroam.geteduroam",
+   "pub": "geteduroam"
+  },
+  {
+   "id": "geteduroam.getgovroam",
+   "pub": "geteduroam"
+  },
+  {
+   "id": "SimulatedRealitySoft.USBDDFix",
+   "pub": "Simulated Reality Soft"
+  },
+  {
+   "id": "strimio.strimio",
+   "pub": "Strimio"
+  },
+  {
+   "id": "Aida-Enna.GamebarHandler",
+   "pub": "Aida-Enna"
+  },
+  {
+   "id": "nodemailer.nodemailer",
+   "pub": "Andris Reinman"
+  },
+  {
+   "id": "schild-report.schild-report",
+   "pub": "Bernd Homuth"
+  },
+  {
+   "id": "Armaria.Armaria",
+   "pub": "Jonathan Hope"
+  },
+  {
+   "id": "DiodeEditor.Diode",
+   "pub": "Diode"
+  },
+  {
+   "id": "wslkit.skrog",
+   "pub": "wslkit"
+  },
+  {
+   "id": "Mbelgin.PivBO",
+   "pub": "Mbelgin"
+  },
+  {
+   "id": "asklar.lvt",
+   "pub": "Alexander Sklar"
+  },
+  {
+   "id": "Harshul1484.oow",
+   "pub": "Harshul1484"
+  },
+  {
+   "id": "y-chan.SHAREVOX.CPU",
+   "pub": "y-chan"
+  },
+  {
+   "id": "y-chan.SHAREVOX.NVIDIA",
+   "pub": "y-chan"
+  },
+  {
+   "id": "Fefedu973.UniversalSearchSuggestions",
+   "pub": "Fefe_du_973"
+  },
+  {
+   "id": "Aserto.CLI",
+   "pub": "Aserto"
+  },
+  {
+   "id": "galacius.Galacius",
+   "pub": "galacius"
+  },
+  {
+   "id": "JiriPolasek.QRCodesforCommandPalette",
+   "pub": "Jiri Polasek"
+  },
+  {
+   "id": "WEP-56.TTTTV",
+   "pub": "ttttv"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.20.JDK",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.20.JRE",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "RedSalamanders.RedSalamander",
+   "pub": "RedSalamanders"
+  },
+  {
+   "id": "OpenDumpViewer.OpenDumpViewer.BETA",
+   "pub": "YANAI Taketo"
+  },
+  {
+   "id": "ghostersk.ftp-server-gui",
+   "pub": "ghostersk"
+  },
+  {
+   "id": "Deimz.SoundKeeper",
+   "pub": "Deimz"
+  },
+  {
+   "id": "Kiramei.BAASTauri",
+   "pub": "Kiramei"
+  },
+  {
+   "id": "OlimoffDev.StereoKeeper",
+   "pub": "Olimoff Dev"
+  },
+  {
+   "id": "D2L.BMX",
+   "pub": "D2L"
+  },
+  {
+   "id": "Devlooped.ndx",
+   "pub": "Devlooped"
+  },
+  {
+   "id": "HERE.OLPCLI",
+   "pub": "HERE Technologies"
+  },
+  {
+   "id": "Choihunchul.Lazyifconfig",
+   "pub": "Choihunchul"
+  },
+  {
+   "id": "AdoptOpenJDK.OpenJDK.16.OpenJ9",
+   "pub": "AdoptOpenJDK"
+  },
+  {
+   "id": "JebbyCodes.OpenTick",
+   "pub": "JebbyCodes"
+  },
+  {
+   "id": "trigger-segfault.WiimoteAudioPlayer",
+   "pub": "trigger-segfault"
+  },
+  {
+   "id": "Xsxdot.handoff",
+   "pub": "Xsxdot"
+  },
+  {
+   "id": "OpenSelena.OpenOmni",
+   "pub": "OpenSelena"
+  },
+  {
+   "id": "Yeelight.yeelight-home",
+   "pub": "Yeelight"
+  },
+  {
+   "id": "Excelano.xql",
+   "pub": "Excelano LLC"
+  },
+  {
+   "id": "Glyph.GlyphPDF",
+   "pub": "Glyph"
+  },
+  {
+   "id": "BellSoft.LibericaNIK.22.JDK11",
+   "pub": "BellSoft"
+  },
+  {
+   "id": "BellSoft.LibericaNIK.22.JDK11.Core",
+   "pub": "BellSoft"
+  },
+  {
+   "id": "BellSoft.LibericaNIK.22.JDK11.Full",
+   "pub": "BellSoft"
+  },
+  {
+   "id": "BellSoft.LibericaNIK.23.JDK17",
+   "pub": "BellSoft"
+  },
+  {
+   "id": "BellSoft.LibericaNIK.23.JDK17.Core",
+   "pub": "BellSoft"
+  },
+  {
+   "id": "BellSoft.LibericaNIK.23.JDK17.Full",
+   "pub": "BellSoft"
+  },
+  {
+   "id": "BellSoft.LibericaNIK.23.JDK21",
+   "pub": "BellSoft"
+  },
+  {
+   "id": "BellSoft.LibericaNIK.23.JDK21.Core",
+   "pub": "BellSoft"
+  },
+  {
+   "id": "BellSoft.LibericaNIK.23.JDK21.Full",
+   "pub": "BellSoft"
+  },
+  {
+   "id": "BellSoft.LibericaNIK.24.JDK22",
+   "pub": "BellSoft"
+  },
+  {
+   "id": "BellSoft.LibericaNIK.24.JDK22.Full",
+   "pub": "BellSoft"
+  },
+  {
+   "id": "shawnbanasick.kade",
+   "pub": "Shawn Banasick"
+  },
+  {
+   "id": "Tunepack.Tunepack",
+   "pub": "Team Tunepack"
+  },
+  {
+   "id": "WOAToolsOfficial.WOAToolbox",
+   "pub": "WOA Tools Official"
+  },
+  {
+   "id": "arghena.katharsis",
+   "pub": "Arghena"
+  },
+  {
+   "id": "EliWeitzman.ETT",
+   "pub": "Eli Weitzman"
+  },
+  {
+   "id": "kevinboss.port",
+   "pub": "Kevin Boss"
+  },
+  {
+   "id": "mrmjstc.EVE-MajPreview",
+   "pub": "mrmjstc"
+  },
+  {
+   "id": "AdoptOpenJDK.OpenJDK.14",
+   "pub": "AdoptOpenJDK"
+  },
+  {
+   "id": "noguia.lockbox",
+   "pub": "Bleriot Noguia"
+  },
+  {
+   "id": "MichaelJolley.RandomDadJokesForCmdPal",
+   "pub": "Michael Jolley"
+  },
+  {
+   "id": "Shivu516.WindowsHelloFix",
+   "pub": "Shivu516"
+  },
+  {
+   "id": "cjerrington.net-check",
+   "pub": "Clayton Errington"
+  },
+  {
+   "id": "IBM.Semeru.25.JDK",
+   "pub": "Semeru"
+  },
+  {
+   "id": "IBM.Semeru.25.JRE",
+   "pub": "Semeru"
+  },
+  {
+   "id": "itsnateai.MWBToggle",
+   "pub": "itsnateai"
+  },
+  {
+   "id": "LUPhysics.PyMODA",
+   "pub": "Lancaster University Physics"
+  },
+  {
+   "id": "relmer.MatrixRain",
+   "pub": "relmer"
+  },
+  {
+   "id": "DitoTechnologies.BCue",
+   "pub": "Dito Technologies LLC"
+  },
+  {
+   "id": "SnailDOS.SnailFM",
+   "pub": "SnailDOS"
+  },
+  {
+   "id": "Parslee.Car",
+   "pub": "Parslee AI"
+  },
+  {
+   "id": "SecurityRonin.timeglyph",
+   "pub": "Security Ronin Ltd"
+  },
+  {
+   "id": "R-Hatim.Scry",
+   "pub": "R-Hatim"
+  },
+  {
+   "id": "Wfrog.Wfrog",
+   "pub": "Wfrog"
+  },
+  {
+   "id": "Wfrog.Wfrog.SVN",
+   "pub": "Wfrog"
+  },
+  {
+   "id": "Discord.Discord.Canary.arm64",
+   "pub": "Discord Inc."
+  },
+  {
+   "id": "7room.Aya",
+   "pub": "7room"
+  },
+  {
+   "id": "Asdmir786.HalalDL.Lite",
+   "pub": "Asdmir786"
+  },
+  {
+   "id": "Asdmir786.HalalDL.Portable",
+   "pub": "Asdmir786"
+  },
+  {
+   "id": "ClawSharp.ClawSharp",
+   "pub": "ClawSharp"
+  },
+  {
+   "id": "Diskuv.dk",
+   "pub": "Diskuv, Inc."
+  },
+  {
+   "id": "EazyHood.AppCloner",
+   "pub": "EazyHood"
+  },
+  {
+   "id": "EmptyFlow.ArdorQuery",
+   "pub": "EmptyFlow"
+  },
+  {
+   "id": "rockbenben.QuickText",
+   "pub": "rockbenben"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.19.JDK",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.19.JRE",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "nikzmx.KiCk",
+   "pub": "nikzmx"
+  },
+  {
+   "id": "RejminetGroupInc.PDFShow",
+   "pub": "Rejminet Group Inc."
+  },
+  {
+   "id": "Akaere.whois",
+   "pub": "Akaere NetWorks"
+  },
+  {
+   "id": "echocat.watch",
+   "pub": "echocat"
+  },
+  {
+   "id": "kts982.SAPODataExplorer",
+   "pub": "kts982"
+  },
+  {
+   "id": "AwesomeDog.MaxLaunchpad",
+   "pub": "AwesomeDog"
+  },
+  {
+   "id": "WGlunz.pstoedit",
+   "pub": "H&W Glunz"
+  },
+  {
+   "id": "AdoptOpenJDK.OpenJDK.15",
+   "pub": "AdoptOpenJDK"
+  },
+  {
+   "id": "INotSleep.Detour",
+   "pub": "Vladyslav Muntian"
+  },
+  {
+   "id": "jmanuelcorral.SquadCenter",
+   "pub": "jmanuelcorral"
+  },
+  {
+   "id": "StontyTech.SteamPalforCommandPalette",
+   "pub": "StontyTech"
+  },
+  {
+   "id": "AderitoNeto.AfterLife",
+   "pub": "Aderito Neto"
+  },
+  {
+   "id": "HLPlanet.RTSOCDTester",
+   "pub": "HLPlanet"
+  },
+  {
+   "id": "kylehesi.WindowsPartitionManager",
+   "pub": "Windows Partition Manager contributors"
+  },
+  {
+   "id": "Chaython.WindowsMaintenanceTool",
+   "pub": "Chaython"
+  },
+  {
+   "id": "PaloAltoNetworks.Idira.Idsec",
+   "pub": "Idira"
+  },
+  {
+   "id": "AhmedSamy.PureLink",
+   "pub": "Ahmed Samy El-khouly"
+  },
+  {
+   "id": "AmrZriek.EarGuard",
+   "pub": "Amr Zriek"
+  },
+  {
+   "id": "Delido.SignalRGBWallpaper",
+   "pub": "Sebastian Mendyka"
+  },
+  {
+   "id": "donid.WingetRepoBrowser",
+   "pub": "donid"
+  },
+  {
+   "id": "hclivess.diskmaster",
+   "pub": "hclivess"
+  },
+  {
+   "id": "JagK.ClipboardTransformer",
+   "pub": "jag-k"
+  },
+  {
+   "id": "Issinoho.tvdinner",
+   "pub": "Iain Smith"
+  },
+  {
+   "id": "SickSartori.SvgPreview",
+   "pub": "Gabriel Sartori"
+  },
+  {
+   "id": "ZauJulio.ZeroWhats",
+   "pub": "ZauJulio"
+  },
+  {
+   "id": "Globulario.Sensei",
+   "pub": "Globulario"
+  },
+  {
+   "id": "TheJonaz.Moraine",
+   "pub": "Jonaz Thern"
+  },
+  {
+   "id": "AdoptOpenJDK.OpenJDK.17",
+   "pub": "AdoptOpenJDK"
+  },
+  {
+   "id": "AdoptOpenJDK.OpenJDK.17.OpenJ9",
+   "pub": "AdoptOpenJDK"
+  },
+  {
+   "id": "AlexanderPershin.lsdeer",
+   "pub": "Alexander Pershin"
+  },
+  {
+   "id": "FrameScale.FrameScaleAI",
+   "pub": "FrameScale AI"
+  },
+  {
+   "id": "monsterkodi.kappo",
+   "pub": "monsterkodi"
+  },
+  {
+   "id": "Xpoz.XpozCli",
+   "pub": "Xpoz"
+  },
+  {
+   "id": "Ganksoft.Nanopad",
+   "pub": "Ganksoft LLC"
+  },
+  {
+   "id": "kayapater.VideoDownloader",
+   "pub": "kayapater"
+  },
+  {
+   "id": "songlim327.mpwt",
+   "pub": "songlim327"
+  },
+  {
+   "id": "OdinoCano.3va",
+   "pub": "OdinoCano"
+  },
+  {
+   "id": "Snesnopic.Chisel",
+   "pub": "Snesnopic"
+  },
+  {
+   "id": "martona.WM_NIGHT",
+   "pub": "martona"
+  },
+  {
+   "id": "PatentLobster.stinker",
+   "pub": "PatentLobster"
+  },
+  {
+   "id": "Servo.Servo.Nightly",
+   "pub": "Servo"
+  },
+  {
+   "id": "Takeshi.Sumifold",
+   "pub": "Takeshi Arai"
+  },
+  {
+   "id": "ynjmxn.Gengchou",
+   "pub": "ynjmxn"
+  },
+  {
+   "id": "zyno-io.sp2p",
+   "pub": "Zyno Consulting"
+  },
+  {
+   "id": "TheCodeSaiyan.Loadout",
+   "pub": "TheCodeSaiyan Ltd"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.23.JDK",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.23.JRE",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "MichaelJolley.RandomFactsForCmdPal",
+   "pub": "Michael Jolley"
+  },
+  {
+   "id": "qingwz1994.EasyDB",
+   "pub": "easydb"
+  },
+  {
+   "id": "StephenGenusa.HashCalc",
+   "pub": "Stephen Genusa"
+  },
+  {
+   "id": "oleg-shilo.win-sudo",
+   "pub": "oleg-shilo"
+  },
+  {
+   "id": "OlimoffDev.OmenGamingHubUnlocker",
+   "pub": "Olimoff Dev"
+  },
+  {
+   "id": "Google.AndroidStudio.Canary",
+   "pub": "Google LLC"
+  },
+  {
+   "id": "RoniLehto.LMath",
+   "pub": "Roni Lehto"
+  },
+  {
+   "id": "AppLocate.AppLocate",
+   "pub": "AppLocate"
+  },
+  {
+   "id": "Blame.Blame",
+   "pub": "Blame"
+  },
+  {
+   "id": "Ephraem.PremiereCompanion",
+   "pub": "Ephraem"
+  },
+  {
+   "id": "FleetingClarityStudios.QuickFixMyPic",
+   "pub": "FleetingClarityStudios"
+  },
+  {
+   "id": "leonsnajdr.sast",
+   "pub": "leonsnajdr"
+  },
+  {
+   "id": "packetThrower.PortFinder",
+   "pub": "packetThrower"
+  },
+  {
+   "id": "paologiua.Tilde",
+   "pub": "paologiua"
+  },
+  {
+   "id": "skypjack.QSapecNG",
+   "pub": "Michele Caini michele.caini@gmail.com"
+  },
+  {
+   "id": "SynrgStudio.STLRenderer",
+   "pub": "SynrgStudio"
+  },
+  {
+   "id": "Tu2525.OpenCrosshair",
+   "pub": "Tu2525"
+  },
+  {
+   "id": "Wimysoft.WimyGit.Nightly",
+   "pub": "Wimysoft"
+  },
+  {
+   "id": "HERE.OLPCLI.NATIVE",
+   "pub": "HERE Technologies"
+  },
+  {
+   "id": "skh2945932142.OMPSwitch",
+   "pub": "OMP Switch contributors"
+  },
+  {
+   "id": "S42yt.FreSH.Portable",
+   "pub": "Musa Bostanci"
+  },
+  {
+   "id": "SomePythonThings.ZipManager",
+   "pub": "SomePythonThings"
+  },
+  {
+   "id": "CodeMiracle.MagicBox",
+   "pub": "dmqj123"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.22.JDK",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.22.JRE",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "Microsoft.LogCheetah",
+   "pub": "Microsoft"
+  },
+  {
+   "id": "Reothor.Elevate.Audit",
+   "pub": "Reothor"
+  },
+  {
+   "id": "WJZ_P.BiliMaku",
+   "pub": "bilimaku"
+  },
+  {
+   "id": "Tadis.ILens",
+   "pub": "Tadis"
+  },
+  {
+   "id": "Vivaldi.Vivaldi.Snapshot",
+   "pub": "Vivaldi Technologies AS."
+  },
+  {
+   "id": "Incipiens.WindowsControlCenter",
+   "pub": "Incipiens"
+  },
+  {
+   "id": "rhshourav.Hydracast",
+   "pub": "rhshourav"
+  },
+  {
+   "id": "Outcasts.Lorekeel",
+   "pub": "Outcasts"
+  },
+  {
+   "id": "EDM115.monorepo-hash",
+   "pub": "EDM115"
+  },
+  {
+   "id": "hidaba.HidaChat",
+   "pub": "Massimo Balestrieri (hidaba)"
+  },
+  {
+   "id": "JJs23.Racemo",
+   "pub": "racemo-dev"
+  },
+  {
+   "id": "JustinGrote.PingoMeter",
+   "pub": "Justin Grote (github.com/JustinGrote)"
+  },
+  {
+   "id": "MDZip.Cli",
+   "pub": "MDZip Project"
+  },
+  {
+   "id": "PhonePresenter.PhonePresenter",
+   "pub": "James King"
+  },
+  {
+   "id": "YuniqueUnic.Callai",
+   "pub": "YuniqueUnic"
+  },
+  {
+   "id": "Mozilla.Firefox.DeveloperEdition",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "SecretLUL.WinMedic",
+   "pub": "SecretLUL"
+  },
+  {
+   "id": "maojindao55.Etcder",
+   "pub": "maojindao55"
+  },
+  {
+   "id": "TheServer-lab.DoScript",
+   "pub": "TheServer-lab"
+  },
+  {
+   "id": "Dubsky.Aiko",
+   "pub": "Dubsky"
+  },
+  {
+   "id": "SosomLab.NexaDir",
+   "pub": "SosomLab"
+  },
+  {
+   "id": "Flowscripter.template-bun-executable",
+   "pub": "Flowscripter"
+  },
+  {
+   "id": "Discord.Discord.PTB",
+   "pub": "Discord Inc."
+  },
+  {
+   "id": "TheBrowserCompany.Arc",
+   "pub": "The Browser Company of New York"
+  },
+  {
+   "id": "nikpapa.palamedes",
+   "pub": "Nikolaos Papahristou"
+  },
+  {
+   "id": "oleg-shilo.explobar",
+   "pub": "oleg-shilo"
+  },
+  {
+   "id": "udit-001.Pharos",
+   "pub": "udit-001"
+  },
+  {
+   "id": "FediMust.EyesAndEars",
+   "pub": "Fedi-Must"
+  },
+  {
+   "id": "SerZhyAle.FastMediaSorter.Server",
+   "pub": "SerZhyAle"
+  },
+  {
+   "id": "Tencent.TencentVideo",
+   "pub": "腾讯科技(深圳)有限公司"
+  },
+  {
+   "id": "RigSmith.ChangeRig",
+   "pub": "RigSmith"
+  },
+  {
+   "id": "RigSmith.ShipRig",
+   "pub": "RigSmith"
+  },
+  {
+   "id": "DuckStudio.GitHubView.Nightly",
+   "pub": "鸭鸭「カモ」"
+  },
+  {
+   "id": "joyint.joy",
+   "pub": "Joydev GmbH"
+  },
+  {
+   "id": "Smallstep.step-agent",
+   "pub": "Smallstep Labs, LLC"
+  },
+  {
+   "id": "Aitherium.AitherShell",
+   "pub": "Aitherium"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.19.JRE.x86",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "Trivia-Bot-Apps.trivia-desktop",
+   "pub": "Evan Gubarev"
+  },
+  {
+   "id": "RigSmith.ClaudeRig",
+   "pub": "RigSmith"
+  },
+  {
+   "id": "14ag.dlna_server_14ag",
+   "pub": "14ag"
+  },
+  {
+   "id": "RoosteSSH.RoosteSSH",
+   "pub": "Martin Vooremäe"
+  },
+  {
+   "id": "YogeshSharma.NullByte",
+   "pub": "Yogesh Sharma"
+  },
+  {
+   "id": "StruisICT.InLook",
+   "pub": "Struis ICT"
+  },
+  {
+   "id": "YOUNES-2-wq.CachyMonitor",
+   "pub": "YOUNES-2-wq"
+  },
+  {
+   "id": "skssmd.AIBrowserToolkit",
+   "pub": "skssmd"
+  },
+  {
+   "id": "SnailDOS.StreamBop",
+   "pub": "SnailDOS"
+  },
+  {
+   "id": "arrow2nd.serizawa",
+   "pub": "arrow2nd"
+  },
+  {
+   "id": "ComicCatcher.ComicCatcher",
+   "pub": "ComicCatcher"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.24.JDK",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.24.JRE",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "MLMGames.Imagot",
+   "pub": "MLM Games"
+  },
+  {
+   "id": "pangeacyber.pangea",
+   "pub": "PangeaCyber"
+  },
+  {
+   "id": "4ngel2769.MessyOrganizer",
+   "pub": "Angel Dev0"
+  },
+  {
+   "id": "AhmedSamy.ImageType",
+   "pub": "Ahmed Samy Elkhouly"
+  },
+  {
+   "id": "Ant-lib.Hingewave",
+   "pub": "Ant-lib"
+  },
+  {
+   "id": "endcloud.OnetabRe",
+   "pub": "shizi"
+  },
+  {
+   "id": "oxygendioxide.Deepvocal-Hitsuboku-Kumi-CHN",
+   "pub": "oxygendioxide"
+  },
+  {
+   "id": "PavelDelPozo.repoke",
+   "pub": "Pavel del Pozo"
+  },
+  {
+   "id": "SUSE.openSUSE.Tumbleweed",
+   "pub": "SUSE"
+  },
+  {
+   "id": "vantoan1511.TableView",
+   "pub": "Toan Nguyen"
+  },
+  {
+   "id": "SteelSeries.GG",
+   "pub": "SteelSeries ApS"
+  },
+  {
+   "id": "PortSwigger.BurpSuite.Professional",
+   "pub": "PortSwigger Web Security"
+  },
+  {
+   "id": "Wiremux.Wiremux",
+   "pub": "Wiremux"
+  },
+  {
+   "id": "Microsoft.VisualStudio.2022.Professional",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "sysmanage.sysmanage-agent",
+   "pub": "SysManage"
+  },
+  {
+   "id": "Alexbed.ALMP",
+   "pub": "Alexander Bediako"
+  },
+  {
+   "id": "DrewNaylor.UXL-Launcher",
+   "pub": "Drew Naylor"
+  },
+  {
+   "id": "EdgeDelta.edx",
+   "pub": "Edge Delta"
+  },
+  {
+   "id": "Feel11ng.ExitEcho",
+   "pub": "Feel11ng"
+  },
+  {
+   "id": "jdalley.ToggleHDRforCommandPalette",
+   "pub": "jdalley"
+  },
+  {
+   "id": "morning-start.silk",
+   "pub": "silk"
+  },
+  {
+   "id": "Rupprath.ModelMeter",
+   "pub": "Rob Rupprath"
+  },
+  {
+   "id": "treealarm.OnvifSim",
+   "pub": "treealarm"
+  },
+  {
+   "id": "Craftbag.Craftbag",
+   "pub": "Craftbag"
+  },
+  {
+   "id": "Google.AndroidStudio.Beta",
+   "pub": "Google LLC"
+  },
+  {
+   "id": "ServersCom.srvctl",
+   "pub": "Servers.com"
+  },
+  {
+   "id": "SubrotoSaha.DeepCleaner",
+   "pub": "Subroto Saha"
+  },
+  {
+   "id": "Twistedst.scale-serial-reader",
+   "pub": "Steven Hawley"
+  },
+  {
+   "id": "Baidu.BaiduNetdisk",
+   "pub": "北京度友科技有限公司"
+  },
+  {
+   "id": "afractal.Metronome",
+   "pub": "afractal"
+  },
+  {
+   "id": "BambooMintKey.BambooMintKey",
+   "pub": "LMO-LAB"
+  },
+  {
+   "id": "Bristlenose.Bristlenose",
+   "pub": "Bristlenose"
+  },
+  {
+   "id": "byCrookie.TypeCode",
+   "pub": "byCrookie"
+  },
+  {
+   "id": "CodingKiwi.graSSHopper",
+   "pub": "CodingKiwi"
+  },
+  {
+   "id": "cyberbara01.AITUDesk",
+   "pub": "cyberbara01"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.16.JDK",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "erict16.RagdollMail",
+   "pub": "Eric Tan"
+  },
+  {
+   "id": "InterceptSuite.InterceptSuite.Standard",
+   "pub": "InterceptSuite"
+  },
+  {
+   "id": "JiriPolasek.DevNumbersforCommandPalette",
+   "pub": "Jiri Polasek"
+  },
+  {
+   "id": "librun.ha-backup-tool",
+   "pub": "librun"
+  },
+  {
+   "id": "M-Rajabi-Dev.AudioShelf",
+   "pub": "M-Rajabi-Dev"
+  },
+  {
+   "id": "n2ns.HyperHand",
+   "pub": "n2ns"
+  },
+  {
+   "id": "Riri.QRCodeforCmdPal",
+   "pub": "Riri"
+  },
+  {
+   "id": "DuckDuckGo.DesktopBrowser.Preview",
+   "pub": "DuckDuckGo"
+  },
+  {
+   "id": "Tencent.TencentDocs",
+   "pub": "腾讯科技(深圳)有限公司"
+  },
+  {
+   "id": "AdaptiveML.adpt",
+   "pub": "Adaptive ML"
+  },
+  {
+   "id": "Unity.Unity.6000",
+   "pub": "Unity Technologies ApS"
+  },
+  {
+   "id": "ZhipuAI.ZCode",
+   "pub": "Z.AI"
+  },
+  {
+   "id": "JetBrains.Rider.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "Mozilla.Firefox.ESR",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Microsoft.Edge.Beta",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "1nstntKaRma.TaskManagerDarkMode",
+   "pub": "1nstntKaRma"
+  },
+  {
+   "id": "5mdt.WinGoDarkTray",
+   "pub": "5mdt"
+  },
+  {
+   "id": "Arks-Layer.PSO2Tweaker",
+   "pub": "Arks-Layer"
+  },
+  {
+   "id": "ChangeXbc.AgentCompanion",
+   "pub": "agentcompanion"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.26.JDK",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "EclipseAdoptium.Temurin.26.JRE",
+   "pub": "Eclipse Adoptium"
+  },
+  {
+   "id": "Orivon.Browser.Preview",
+   "pub": "Orivon"
+  },
+  {
+   "id": "Pomidor8639.OpenSoundPad",
+   "pub": "Pomidor8639"
+  },
+  {
+   "id": "Pranav435.Dink",
+   "pub": "Pranav435"
+  },
+  {
+   "id": "ScorpioSoftware.WinSysLive",
+   "pub": "Scorpio Software"
+  },
+  {
+   "id": "SnakeTech.hdrshot.CLI",
+   "pub": "snake.tech"
+  },
+  {
+   "id": "TechyGeeksHome.AppGeek",
+   "pub": "TechyGeeksHome"
+  },
+  {
+   "id": "ThomazMoura.SpotlightDimmer",
+   "pub": "Thomaz Moura"
+  },
+  {
+   "id": "wnunezc.WSDD",
+   "pub": "wnunezc"
+  },
+  {
+   "id": "xeroz369.BKStudyDesk",
+   "pub": "xeroz369"
+  },
+  {
+   "id": "JetBrains.WebStorm.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "Dangalcan.Shoal",
+   "pub": "Daniel Galván Cancio"
+  },
+  {
+   "id": "JetBrains.RubyMine.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "muchobliged.SimpleDoomLauncher",
+   "pub": "muchobliged"
+  },
+  {
+   "id": "OpenDCL.Runtime",
+   "pub": "OpenDCL Consortium"
+  },
+  {
+   "id": "Postman.Postman.arm64",
+   "pub": "Postman"
+  },
+  {
+   "id": "JoeyG.YTDownload",
+   "pub": "Joey G"
+  },
+  {
+   "id": "Opera.Opera.Dev",
+   "pub": "Opera Software"
+  },
+  {
+   "id": "PixPin.PixPin.Beta",
+   "pub": "Shenzhen Shendu Tujing Technology Co., Ltd."
+  },
+  {
+   "id": "ByteDance.Trae",
+   "pub": "SPRING (SG) PTE. LTD"
+  },
+  {
+   "id": "JetBrains.PhpStorm.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "Python.Launcher",
+   "pub": "Python Software Foundation"
+  },
+  {
+   "id": "tisun2.OofManager",
+   "pub": "tisun2"
+  },
+  {
+   "id": "Microsoft.Edge.Dev",
+   "pub": "Microsoft Corporation"
+  },
+  {
+   "id": "JetBrains.GoLand.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "AryaSharma.Bunbun",
+   "pub": "Arya Sharma"
+  },
+  {
+   "id": "AyibatariIbaba.Stopawu",
+   "pub": "Ayibatari Ibaba"
+  },
+  {
+   "id": "BryanCandi.BandwidthCalculator",
+   "pub": "BryanCandi"
+  },
+  {
+   "id": "Darek3399.MCPHotplug",
+   "pub": "Darek3399"
+  },
+  {
+   "id": "DaveEuson.RigMatch",
+   "pub": "Dave Euson"
+  },
+  {
+   "id": "FusionCloud.FusionCloud",
+   "pub": "FusionCloud Team"
+  },
+  {
+   "id": "Gary-zy.AliasGUI",
+   "pub": "AliasGUI Team"
+  },
+  {
+   "id": "gjergj.testmyapp",
+   "pub": "gjergj"
+  },
+  {
+   "id": "ISpotify.ISpotify",
+   "pub": "ISpotify"
+  },
+  {
+   "id": "JTechMe.JumpGoBrowser.Legacy",
+   "pub": "JTechMe"
+  },
+  {
+   "id": "MichalSarna.MillCreator",
+   "pub": "Michał Sarna"
+  },
+  {
+   "id": "monsterkodi.kalk",
+   "pub": "monsterkodi"
+  },
+  {
+   "id": "TechyGeeksHome.DriverGeek",
+   "pub": "TechyGeeksHome"
+  },
+  {
+   "id": "twibster.ScreenSound",
+   "pub": "twibster"
+  },
+  {
+   "id": "Audio_Arcade.Audio_Arcade",
+   "pub": "Audio_Arcade"
+  },
+  {
+   "id": "badluma.Comprobot",
+   "pub": "badluma"
+  },
+  {
+   "id": "Headwindsim.HeadwindInstaller",
+   "pub": "Headwindsim"
+  },
+  {
+   "id": "SensibleBit.CertKit",
+   "pub": "SensibleBit"
+  },
+  {
+   "id": "Sogou.SogouInput",
+   "pub": "Sogou.com"
+  },
+  {
+   "id": "Wimysoft.WimyGit",
+   "pub": "Wimysoft"
+  },
+  {
+   "id": "JetBrains.RustRover.EAP",
+   "pub": "JetBrains s.r.o."
+  },
+  {
+   "id": "Superhuman.Superhuman",
+   "pub": "Superhuman Labs, LLC"
+  },
+  {
+   "id": "Unity.Unity.2021",
+   "pub": "Unity Technologies ApS"
+  },
+  {
+   "id": "Unity.Unity.2022",
+   "pub": "Unity Technologies ApS"
+  },
+  {
+   "id": "Docker.DockerCLI",
+   "pub": "Docker Inc."
+  },
+  {
+   "id": "HERE.MAPMAKING.CLI",
+   "pub": "HERE Technologies"
+  },
+  {
+   "id": "Mozilla.Firefox.an",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ar",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ast",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.az",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.be",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.bg",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.bn",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.br",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ca",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ca-valencia",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.cak",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.cs",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.cy",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.da",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.de",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.dsb",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.el",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.en-CA",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.en-GB",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.eo",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.es-AR",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.es-CL",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.es-ES",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.es-MX",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.et",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.eu",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.fa",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ff",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.fi",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.fr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.fur",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.fy-NL",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ga-IE",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.gd",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.gl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.gn",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.gu-IN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.he",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.hi-IN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.hr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.hu",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.hy-AM",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.id",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.is",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.it",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ja",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ka",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.kab",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.kk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.km",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.kn",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ko",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.lij",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.lt",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.lv",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.mk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.mr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ms",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.my",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.nb-NO",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ne-NP",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.nl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.nn-NO",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.pa-IN",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.pl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.pt-PT",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.rm",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ro",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ru",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.sc",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "SosomLab.NexaSQL",
+   "pub": "SosomLab"
+  },
+  {
+   "id": "Adobe.Acrobat.Reader.32-bit",
+   "pub": "Adobe Systems Incorporated"
+  },
+  {
+   "id": "DevMando.MandoCode.Desktop",
+   "pub": "DevMando"
+  },
+  {
+   "id": "HarryBMa.PCGamePak",
+   "pub": "HarryBMa"
+  },
+  {
+   "id": "JakobHellermann.Atlas",
+   "pub": "JakobHellermann"
+  },
+  {
+   "id": "jawhitti.INTERCAL64",
+   "pub": "jawhitti"
+  },
+  {
+   "id": "Mozilla.Firefox.bs",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.hsb",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ia",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.oc",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.sco",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.sl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.sq",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.sr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.sv-SE",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.szl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ta",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.te",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.tg",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "HMCL.HMCL.Dev.Maven",
+   "pub": "huanghongxun"
+  },
+  {
+   "id": "HMCL.HMCL.Dev.Maven.TencentCloudMirror",
+   "pub": "huanghongxun"
+  },
+  {
+   "id": "Mozilla.Firefox.MSIX",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.si",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.sk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.th",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.tl",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.tr",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.trs",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.uk",
+   "pub": "Mozilla"
+  },
+  {
+   "id": "Mozilla.Firefox.ur",
+   "pub": "Mozilla"
   }
  ]
 }
