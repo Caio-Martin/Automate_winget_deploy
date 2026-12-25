@@ -1,74 +1,56 @@
 #!/usr/bin/env python3
-"""Gera os icones do site e do .exe a partir de src/assets/brand/logo.svg.
+"""Gera os icones de "fixar" o site a partir de src/assets/brand/logo.svg.
 
-O logo e um ladrilho azul (#ladrilho) com o desenho branco (#glifo). Barras
-laterais, atalhos e a tela inicial do celular desenham um fundo proprio com
-margem em volta de icone transparente: o logo ficava pequeno perto dos outros.
-Por isso os icones de "fixar" sao opacos e sangrados (quadrado azul cheio, o
-proprio sistema arredonda os cantos), com o glifo em escala:
+Barras laterais de navegador, atalhos e a tela inicial do celular desenham um
+fundo proprio com margem em volta de icone transparente: o logo ficava pequeno
+perto dos outros. Estes icones tem fundo branco solido preenchendo o quadrado.
 
-  apple-touch-icon.png   180x180  glifo em 92%  (iOS e barras laterais)
-  icon-app-192.png       192x192  glifo em 92%  (manifest, purpose any)
-  icon-app-512.png       512x512  glifo em 92%  (manifest, purpose any)
-  icon-maskable-512.png  512x512  glifo em 74%  (manifest, purpose maskable: o
-                                               glifo cabe no circulo de 80%)
-  icon-256.png           256x256  logo inteiro, transparente (icone do .exe)
+  apple-touch-icon.png   180x180  logo em 80%  (iOS e barras laterais)
+  icon-app-192.png       192x192  logo em 80%  (manifest, purpose any)
+  icon-app-512.png       512x512  logo em 80%  (manifest, purpose any)
+  icon-maskable-512.png  512x512  logo em 60%  (manifest, purpose maskable: o
+                                               sistema recorta em circulo)
 
-A aba do navegador usa o favicon.ico da raiz (16 e 32 desenhados pixel a pixel,
-48 do vetor); ele vem do gerador da marca, fora do repo (ver docs/desenvolvimento.md).
+A aba do navegador continua usando logo.svg e favicon.ico (transparentes).
 Precisa do Playwright (para rasterizar o SVG) e do Pillow.
 Uso: python3 scripts/icones-app.py
 """
 import io
 import os
-import re
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 BRAND = os.path.join(RAIZ, "src", "assets", "brand")
-SANGRADOS = [("apple-touch-icon.png", 180, 0.92), ("icon-app-192.png", 192, 0.92),
-             ("icon-app-512.png", 512, 0.92), ("icon-maskable-512.png", 512, 0.74)]
-CENTRO_GLIFO = (32, 31.75)  # centro do desenho na grade 64 (x 7..57, y 8.5..55)
+FUNDO = (255, 255, 255, 255)
+SAIDAS = [("apple-touch-icon.png", 180, 0.80), ("icon-app-192.png", 192, 0.80),
+          ("icon-app-512.png", 512, 0.80), ("icon-maskable-512.png", 512, 0.60)]
 
 
-def partes_do_logo():
+def rasterizar_logo(lado=1024):
     svg = open(os.path.join(BRAND, "logo.svg"), encoding="utf-8").read()
-    cor = re.search(r'<rect id="ladrilho"[^>]*fill="([^"]+)"', svg).group(1)
-    glifo = re.search(r'<g id="glifo">(.*?)</g>', svg, re.S).group(1)
-    return svg, cor, glifo
-
-
-def sangrado(cor, glifo, fracao):
-    cx, cy = CENTRO_GLIFO
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">'
-            f'<rect width="64" height="64" fill="{cor}"/>'
-            f'<g transform="translate(32 32) scale({fracao}) translate(-{cx} -{cy})">{glifo}</g></svg>')
-
-
-def rasterizar(pg, svg, lado, transparente):
-    pg.set_viewport_size({"width": lado, "height": lado})
-    svg = re.sub(r'<svg([^>]*?) width="[^"]+" height="[^"]+"', rf'<svg\1 width="{lado}" height="{lado}"', svg, count=1)
-    pg.set_content(f"<html><body style='margin:0;background:transparent'>{svg}</body></html>")
-    png = pg.screenshot(omit_background=transparente, clip={"x": 0, "y": 0, "width": lado, "height": lado})
-    return Image.open(io.BytesIO(png))
+    html = f"<html><body style='margin:0;background:transparent'><div style='width:{lado}px;height:{lado}px;display:flex;align-items:center;justify-content:center'>{svg.replace('width=\"128\" height=\"119\"', f'width=\"{lado}\" height=\"{round(lado * 119 / 128)}\"')}</div></body></html>"
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": lado, "height": lado})
+        pg.set_content(html)
+        png = pg.screenshot(omit_background=True)
+        b.close()
+    im = Image.open(io.BytesIO(png)).convert("RGBA")
+    return im.crop(im.getchannel("A").getbbox())
 
 
 def main():
-    logo, cor, glifo = partes_do_logo()
-    with sync_playwright() as p:
-        b = p.chromium.launch()
-        pg = b.new_page()
-        for nome, lado, fracao in SANGRADOS:
-            rasterizar(pg, sangrado(cor, glifo, fracao), lado, False).convert("RGB").save(
-                os.path.join(BRAND, nome), optimize=True)
-            print(f"{nome}: {lado}x{lado}, glifo em {round(fracao * 100)}%")
-        # .exe: ladrilho com 2/64 de respiro em volta (igual ao simbolo da marca)
-        exe = logo.replace('viewBox="2 2 60 60"', 'viewBox="0 0 64 64"')
-        rasterizar(pg, exe, 256, True).convert("RGBA").save(os.path.join(BRAND, "icon-256.png"), optimize=True)
-        print("icon-256.png: 256x256, transparente")
-        b.close()
+    logo = rasterizar_logo()
+    for nome, lado, fracao in SAIDAS:
+        tela = Image.new("RGBA", (lado, lado), FUNDO)
+        alvo = round(lado * fracao)
+        escala = alvo / max(logo.size)
+        lg = logo.resize((round(logo.width * escala), round(logo.height * escala)), Image.Resampling.LANCZOS)
+        tela.alpha_composite(lg, ((lado - lg.width) // 2, (lado - lg.height) // 2))
+        tela.convert("RGB").save(os.path.join(BRAND, nome), optimize=True)
+        print(f"{nome}: {lado}x{lado}, logo {lg.width}x{lg.height}")
 
 
 if __name__ == "__main__":
