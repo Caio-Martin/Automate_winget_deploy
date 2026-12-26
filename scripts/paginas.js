@@ -392,7 +392,8 @@ function pagina404(cat, m) {
 // pagina em /winget/<id em minusculas>/. Nome e fabricante vem do indice do
 // winget gerado no build (src/dados/winget-indice.json); sem o indice, nada e
 // gerado (os testes locais rodam sem ele).
-const MAX_PAGINAS_WINGET = 7000;
+// Sem limite: todos os principais com icone (fora os curados) ganham pagina.
+const MAX_PAGINAS_WINGET = Infinity;
 const milhar = (n) => n.toLocaleString("pt-BR");
 const enderecoWinget = (id) => `/winget/${id.toLowerCase()}/`;
 const cssSafe = (s) => s.replace(/[^a-zA-Z0-9]/g, "-");

@@ -34,15 +34,15 @@ test("winget: sem o indice do build nenhuma pagina /winget/ e gerada", () => {
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test("winget: 7000 paginas dos mais usados, mais a lista, todas no sitemap", () => {
+test("winget: pagina para todos os principais com icone, mais a lista, todas no sitemap", () => {
     const { dir, ler: pagina } = montar();
     try {
-        assert.equal(MAX_PAGINAS_WINGET, 7000);
+        assert.equal(MAX_PAGINAS_WINGET, Infinity);
         const esperados = PRINCIPAIS.filter((p) => !CURADOS.has(p.id) &&
-            fs.existsSync(path.join(RAIZ, "src/assets/icones-winget", `${cssSafe(p.id)}.webp`))).slice(0, 7000);
-        assert.equal(esperados.length, 7000);
+            fs.existsSync(path.join(RAIZ, "src/assets/icones-winget", `${cssSafe(p.id)}.webp`)));
+        assert.ok(esperados.length > 11000, `so ${esperados.length} esperados`);
         const pastas = fs.readdirSync(path.join(dir, "winget")).filter((f) => f !== "index.html");
-        assert.equal(pastas.length, 7000);
+        assert.equal(pastas.length, esperados.length);
         const sitemap = fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8");
         assert.match(sitemap, /<loc>https:\/\/winget\.caiomartin\.dev\/winget\/<\/loc>/);
         for (const p of esperados.slice(0, 50)) {
@@ -57,7 +57,7 @@ test("winget: 7000 paginas dos mais usados, mais a lista, todas no sitemap", () 
             const extra = JSON.parse(h.match(/data-extra="([^"]+)"/)[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&"));
             assert.equal(extra[0], p.id);
         }
-        assert.match(pagina("/winget/"), /<h1>Os 7\.000 pacotes mais usados do winget<\/h1>/);
+        assert.ok(pagina("/winget/").includes(`<h1>Os ${esperados.length.toLocaleString("pt-BR")} pacotes mais usados do winget</h1>`));
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
