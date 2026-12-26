@@ -1771,3 +1771,44 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, .faixa-link-texto:focus { outl
         border-color: var(--accent);
     }
 }
+
+/* x6: hubs /apps/ e /categorias/ e a 404 com links. */
+.hub-grupo h2 { display: flex; align-items: center; gap: 8px; }
+.hub-conta {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 0 8px;
+}
+.hub-apps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 8px;
+}
+.hub-apps li, .hub-apps a { min-width: 0; }
+.hub-apps a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;
+}
+.hub-apps a:hover { border-color: var(--accent); }
+.hub-apps .card-icon { width: 40px; height: 40px; flex: 0 0 40px; }
+.hub-app-texto { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.hub-app-texto strong { font-size: 14.5px; font-weight: 800; }
+.hub-app-texto span { font-size: 13px; color: var(--text-muted); line-height: 1.35; }
+.hub-mais { margin-top: 8px; }
+.pagina-404 nav { margin-top: 22px; }
+.pagina-404 .busca-404 input { min-width: 0; }
