@@ -311,6 +311,14 @@
             });
             el.tabs.appendChild(btn);
         });
+        // A aba ativa fica visivel na faixa rolavel (no celular, /pacotes/ abria
+        // com "Pacotes" fora da tela). So rola a faixa, nunca a pagina.
+        const ativaEl = el.tabs.querySelector(".tab.active");
+        if (ativaEl && el.tabs.scrollWidth > el.tabs.clientWidth) {
+            const esq = ativaEl.getBoundingClientRect().left - el.tabs.getBoundingClientRect().left + el.tabs.scrollLeft;
+            const fora = esq < el.tabs.scrollLeft || esq + ativaEl.offsetWidth > el.tabs.scrollLeft + el.tabs.clientWidth;
+            if (fora) el.tabs.scrollLeft = Math.max(0, esq - (el.tabs.clientWidth - ativaEl.offsetWidth) / 2);
+        }
         marcarAbasCortadas();
     }
 

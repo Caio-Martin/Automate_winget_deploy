@@ -77,7 +77,7 @@ montados no seu navegador.
 
 | Aba Pacotes | Tema claro |
 |---|---|
-| ![Aba Pacotes (print desatualizado)](docs/img/pacotes.png) | ![Tema claro (print desatualizado)](docs/img/tema-claro.png) |
+| ![Aba Pacotes](docs/img/pacotes.png) | ![Tema claro (print desatualizado)](docs/img/tema-claro.png) |
 
 ## Como usar
 
