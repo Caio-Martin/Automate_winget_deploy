@@ -71,9 +71,9 @@ Clique em **Instalar**. A tela "Seus apps estão prontos" tem quatro abas:
 | Formato | Quando usar |
 |---|---|
 | **Instalador (`.exe`)** | Caminho mais simples: dois cliques |
-| **Batch (`.bat`)** | Também dois cliques, com aviso do Windows mais simples |
+| **Arquivo `.bat`** | Também dois cliques, com aviso do Windows mais simples |
 | **PowerShell** | Para ler ou editar o script antes, ou colar direto no PowerShell |
-| **Winget Import** | Para quem já usa o winget e quer o formato nativo |
+| **winget import (`.json`)** | Para quem já usa o winget e quer o formato nativo |
 
 **Instalação silenciosa** (marcada por padrão) pede aos instaladores que não abram janelas. Mesmo
 desmarcada, a maioria dos pacotes instala sem perguntar nada, porque esse é o padrão do winget.

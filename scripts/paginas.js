@@ -103,6 +103,25 @@ function tituloPrograma(nome, dif = "", id = "") {
 
 const chaveNome = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 
+// Fabricante com o escape do manifesto sem a barra ("u817Eu8BAF...", "Rafau0142"):
+// mesma regra do decodificar_escapes de scripts/indice-winget.py (o indice ja
+// chega decodificado; isto cobre o pub cru de winget-principais.json). Se nao
+// der para decodificar, zera: nunca vai cru para title/h1/diferencial.
+const SO_ESCAPE = /^(u[0-9A-Fa-f]{4})+$/;
+function decodificarFabricante(texto) {
+    let s = String(texto || "");
+    if ([...s.matchAll(/u([0-9A-F]{4})/g)].some((m) => parseInt(m[1], 16) >= 0x80)) {
+        s = s.replace(/u([0-9A-F]{4})/g, (t, h) => (parseInt(h, 16) >= 0x80 ? String.fromCharCode(parseInt(h, 16)) : t))
+            .replace(/x([A-F][0-9A-F])/g, (t, h) => String.fromCharCode(parseInt(h, 16)))
+            .replace(/u[0-9A-F]{1,3}$/, "")
+            .replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')
+            .replace(/[\u0080-\u009f\u200b-\u200f\u2018-\u201f\u2028-\u202e\u2060-\u206f\ufeff]/g, "")
+            .trim();
+        if (/[\ud800-\udfff\ufffd]/.test(s)) return "";
+    }
+    return SO_ESCAPE.test(s) ? "" : s;
+}
+
 // Programas com o mesmo nome (curados + /winget/) ganham um diferencial tirado
 // do ID: o pedaco que sobra depois do comum ("GIMP 3", "OpenTofu (beta)") ou o
 // fabricante quando o ID e de outro dono ("Loom (Teradata)"). O curado fica com
@@ -134,7 +153,7 @@ function diferenciais(itens) {
             const resto = segs[i].slice(comum);
             if (donos.size === 1 && resto.length) dif.set(it.id, formatar(resto));
             else if (donos.size === 1 && !puroUsado) { dif.set(it.id, ""); puroUsado = true; }
-            else if (donos.size > 1 && it.pub && pubs.size === g.length && chaveNome(it.pub) !== chaveNome(it.name)) dif.set(it.id, ` (${it.pub})`);
+            else if (donos.size > 1 && it.pub && !SO_ESCAPE.test(it.pub) && !/u[0-9A-F]{4}/.test(it.pub) && pubs.size === g.length && chaveNome(it.pub) !== chaveNome(it.name)) dif.set(it.id, ` (${it.pub})`);
             else dif.set(it.id, ` (${it.id})`);
         }
     }
@@ -597,7 +616,7 @@ function pacotesWinget(dirSite, raizRepo, cat) {
         const linha = indice.get(p.id);
         if (!linha || curados.has(p.id)) continue;
         if (!fs.existsSync(path.join(raizRepo, "src/assets/icones-winget", `${cssSafe(p.id)}.webp`))) continue;
-        out.push({ id: p.id, name: linha[1], pub: linha[3] || p.pub || "", linha });
+        out.push({ id: p.id, name: linha[1], pub: decodificarFabricante(linha[3] || p.pub || ""), linha });
         if (out.length === MAX_PAGINAS_WINGET) break;
     }
     return out;
@@ -627,8 +646,10 @@ function paginaWinget(pk, i, todos, cat, m) {
     const linhaTestada = conhecido
         ? `<p class="app-desc aviso-testada"><strong>Use a versão testada:</strong> <a class="link-forte" href="${cat.enderecoDe("app", conhecido.testado)}">${esc(conhecido.testado.name)}</a>. ${esc(conhecido.motivo)}.</p>`
         : curados.length ? `<p class="app-desc">Na nossa lista testada: ${curados.map((a) => `<a class="link-forte" href="${cat.enderecoDe("app", a)}">${esc(a.name)}</a>`).join(", ")}.</p>` : "";
-    const linhaIdioma = pk.principal
-        ? `<p class="app-desc">Versão em outro idioma (<code>${esc(pk.idioma)}</code>). Página principal: <a class="link-forte" href="${enderecoWinget(pk.principal.id)}">${esc(pk.principal.rotulo)}</a>.</p>`
+    // Variante de idioma: a nota do idioma entra na mesma linha do "nao testado"
+    // (eram 3 notas empilhadas com a do CONHECIDO).
+    const notaIdioma = pk.principal
+        ? ` Versão em outro idioma (<code>${esc(pk.idioma)}</code>). Página principal: <a class="link-forte" href="${enderecoWinget(pk.principal.id)}">${esc(pk.principal.rotulo)}</a>.`
         : "";
     const ld = [
         migalhas([["Início", "/"], ["Catálogo do winget", "/winget/"], [pk.rotulo, url]]),
@@ -665,9 +686,8 @@ function paginaWinget(pk, i, todos, cat, m) {
             <div class="app-hero-info">
                 <h1>${esc(pk.rotulo)}</h1>
                 ${pk.pub ? `<p class="app-pub">${esc(pk.pub)}</p>` : ""}
-                <p class="app-desc">Pacote <code>${esc(pk.id)}</code> do repositório oficial do winget. Ele não está na nossa lista testada: o instalador mostra no fim se ele instalou.</p>
+                <p class="app-desc">Pacote <code>${esc(pk.id)}</code> do repositório oficial do winget. Ele não está na nossa lista testada: o instalador mostra no fim se ele instalou.${notaIdioma}</p>
                 ${linhaTestada}
-                ${linhaIdioma}
             </div>
             <div class="app-hero-acoes">
                 <button class="btn btn-primary" id="appSelBtn" type="button" data-app-id="${esc(pk.id)}" data-extra="${esc(extra)}">Adicionar à seleção</button>
@@ -849,4 +869,4 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
     return paginas.filter((p) => !p.noSitemap).map((p) => p.url);
 }
 
-module.exports = { gerarPaginas, carregarCatalogo, marcarVariantesDeIdioma, MIN_IDIOMAS_FAMILIA, trocarCabecalho, SITE, CSP_PAGINA, MAX_PAGINAS_WINGET, enderecoWinget, semLinkWinget, tituloPrograma, diferenciais, caber, TITULO_MAX, DESCRICAO_MAX };
+module.exports = { gerarPaginas, decodificarFabricante, carregarCatalogo, marcarVariantesDeIdioma, MIN_IDIOMAS_FAMILIA, trocarCabecalho, SITE, CSP_PAGINA, MAX_PAGINAS_WINGET, enderecoWinget, semLinkWinget, tituloPrograma, diferenciais, caber, TITULO_MAX, DESCRICAO_MAX };

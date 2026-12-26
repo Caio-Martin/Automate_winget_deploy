@@ -53,6 +53,37 @@ def limpar(texto):
     return TEXTO_PERIGOSO.sub("", texto or "").strip()
 
 
+# Alguns fabricantes chegam com o escape do manifesto sem a barra invertida:
+# "u817Eu8BAF..." (\u817E\u8BAF), "Rafau0142 Mikrut" (Rafal), "VxE1clav" (\xE1).
+# So decodifica uXXXX em hexa MAIUSCULO e fora do ASCII (U+0080 em diante), como
+# o winget grava; com isso, xXX (>= 0xA0) e o pedaco cortado no fim ("u043") so
+# sao tratados quando o texto ja tinha um uXXXX. Se ainda sobrar escape, zera.
+ESC_U = re.compile(r"u([0-9A-F]{4})")
+ESC_X = re.compile(r"x([A-F][0-9A-F])")
+ESC_CORTADO = re.compile(r"u[0-9A-F]{1,3}$")
+SO_ESCAPE = re.compile(r"^(u[0-9A-Fa-f]{4})+$")
+
+
+def decodificar_escapes(texto):
+    texto = texto or ""
+    if SO_ESCAPE.match(texto.strip()):
+        pass
+    elif not any(int(m.group(1), 16) >= 0x80 for m in ESC_U.finditer(texto)):
+        return texto
+    out = ESC_U.sub(lambda m: chr(int(m.group(1), 16)) if int(m.group(1), 16) >= 0x80 else m.group(0), texto)
+    out = ESC_X.sub(lambda m: chr(int(m.group(1), 16)), out)
+    out = ESC_CORTADO.sub("", out).strip()
+    # Aspa tipografica decodificada ("Capu2019n Proto") vira a ASCII; o limpar tiraria.
+    out = out.translate({0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"'})
+    if SO_ESCAPE.match(out) or "\ufffd" in out or any(0xD800 <= ord(c) <= 0xDFFF for c in out):
+        return ""
+    return out
+
+
+def limpar_fabricante(pub):
+    return limpar(decodificar_escapes(pub))
+
+
 def filtrar(linhas, principais):
     """Linhas (id, nome, apelido) do index.db -> (pacotes do indice, contagem).
 
@@ -70,7 +101,7 @@ def filtrar(linhas, principais):
         nome = nome or i
         if i in principais:
             pos, pub, icone = principais[i]
-            pub_limpo = limpar(pub)
+            pub_limpo = limpar_fabricante(pub)
             conta["fabricante"] += pub_limpo != (pub or "").strip()
             pacotes.append([i, nome, apelido, pub_limpo, pos, 1 if icone else 0])
         else:

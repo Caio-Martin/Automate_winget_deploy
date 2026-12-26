@@ -272,7 +272,7 @@ test("U08: aviso dos nao testados aparece em todos os formatos", SE, () => {
     for (const fmt of ["exe", "bat", "ps1", "json"]) {
         w.document.querySelector(`.fmt-tab[data-fmt="${fmt}"]`).click();
         assert.equal($(w, "exeAvisoExtras").hidden, false, `aviso escondido no ${fmt}`);
-        assert.match($(w, "exeAvisoExtras").textContent, /não passaram pelos nossos testes/);
+        assert.match($(w, "exeAvisoExtras").textContent, /não passou pelos nossos testes/ /* F1: 1 extra, singular */);
     }
 });
 
