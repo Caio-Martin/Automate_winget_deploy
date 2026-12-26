@@ -508,8 +508,8 @@ function paginaGuia(g, cat, m, publicado) {
             headline: g.titulo,
             description: g.descricao,
             inLanguage: "pt-BR",
-            datePublished: publicado,
-            dateModified: publicado,
+            datePublished: g.publicado || publicado,
+            dateModified: g.publicado || publicado,
             mainEntityOfPage: SITE + url,
             author: { "@type": "Person", name: "Caio Martin do Nascimento", url: "https://caiomartin.dev" },
         },
@@ -547,7 +547,7 @@ function indiceGuias(guias, cat, m) {
         url,
         html: documento({
             titulo: "Guias: formatar o PC e instalar programas no Windows",
-            descricao: "Guias em português para preparar um PC com Windows: o que instalar depois de formatar e como manter tudo atualizado.",
+            descricao: "Guias em português para o PC com Windows: o que instalar depois de formatar, como usar o winget, atualizar tudo e levar os programas para outro PC.",
             url, ld: [migalhas([["Início", "/"], ["Guias", url]])], corpo, m,
         }),
     };

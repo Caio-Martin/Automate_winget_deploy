@@ -1565,3 +1565,31 @@ form.search-box { margin: 0; }
 
 /* w2: "Copiar link da seleção" desativado (só programas do catálogo completo) */
 .link-btn:disabled { color: var(--text-muted); cursor: not-allowed; text-decoration: none; }
+
+/* x2: selos de confiança abaixo do botão de baixar (.exe e .bat) */
+.selos-confianca {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+/* Check antes de cada selo (e nao "·" entre eles): na quebra de linha o
+   separador ficava sozinho no comeco da linha, no celular. */
+.selos-confianca li::before { content: "✓"; margin-right: 5px; color: var(--success); font-weight: 800; }
+.selos-confianca a { color: var(--accent); font-weight: 700; }
+
+/* x2: comandos nos guias (inline, quebram em tela estreita) */
+.guia-secao code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
