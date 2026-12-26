@@ -330,7 +330,7 @@ test("paginas: programa com comando, sem a secao Detalhes e com JSON-LD Software
         assert.doesNotMatch(zap, /softwareVersion/);
         // CSP: so recurso local; busca e formulario GET para a home
         assert.match(chrome, /form-action 'self'/);
-        assert.doesNotMatch(chrome, /<script(?! type="application\/ld\+json")(?! src="\/src\/js\/pagina\.js")/);
+        assert.doesNotMatch(chrome, /<script(?! type="application\/ld\+json")(?! src="\/src\/js\/(?:pagina|tema)\.js")/);
         assert.doesNotMatch(chrome, /\sstyle="/);
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
