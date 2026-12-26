@@ -81,7 +81,7 @@ function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", age
     };
     vm.createContext(ctx);
     vm.runInContext(
-        ["escapePs", "buildScript", "buildWingetImport", "toBase64Utf16LE", "flagsWinget", "batDoScript",
+        ["psLiteral", "idGeravel", "appsGeraveis", "buildScript", "buildWingetImport", "toBase64Utf16LE", "flagsWinget", "batDoScript",
          "atualizando", "appsSelecionados", "appsTestados", "codificarApps", "decodificarApps", "nomeExe",
          "agendar", "rotinaAgendada", "idParaBase32"]
             .map(extrairFuncao).join("\n") + '\nconst ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";' +
@@ -219,8 +219,8 @@ test("destaques: ids existem, sem duplicata", () => {
 test("script: inclui exatamente os apps selecionados", () => {
     const ctx = montarAmbiente(["Google.Chrome", "7zip.7zip"]);
     const s = ctx.buildScript();
-    assert.match(s, /Id = "Google\.Chrome"/);
-    assert.match(s, /Id = "7zip\.7zip"/);
+    assert.match(s, /Id = 'Google\.Chrome'/);
+    assert.match(s, /Id = '7zip\.7zip'/);
     assert.match(s, /Instalacao de 2 programa\(s\)/);
     assert.doesNotMatch(s, /Mozilla\.Firefox/);
 });
@@ -232,7 +232,7 @@ test("script: --silent entra e sai conforme o toggle", () => {
 
 test("script: app de msstore carrega o source correto", () => {
     const s = montarAmbiente(["9NKSQGP7F2NH"]).buildScript();
-    assert.match(s, /Source = "msstore"/);
+    assert.match(s, /Source = 'msstore'/);
 });
 
 test("script: pede elevacao e usa EncodedCommand (nao quebra em espaco)", () => {
@@ -242,14 +242,87 @@ test("script: pede elevacao e usa EncodedCommand (nao quebra em espaco)", () => 
     assert.match(s, /ToBase64String/);
 });
 
-test("script: escapePs neutraliza aspa, acento grave e subshell $()", () => {
-    const { escapePs } = montarAmbiente([]);
-    // $() dentro de string dupla EXECUTA no PowerShell -- e o script roda elevado.
-    assert.equal(escapePs('$(whoami)'), '`$(whoami)');
-    assert.equal(escapePs('a"b'), 'a""b');
-    assert.equal(escapePs("a`b"), "a``b");
-    // ordem importa: o acento grave e escapado antes de ser usado como escape
-    assert.equal(escapePs('`$x'), '```$x');
+// ----- C01/C12: nome e ID hostis nao viram codigo nos scripts ---------------
+// O PowerShell trata “ ” „ ‟ (U+201C-U+201F) como aspa dupla e ‘ ’ ‚ ‛
+// (U+2018-U+201B) como aspa simples. Os literais saem em aspas simples, com
+// toda aspa simples dobrada; controle e quebras de linha saem.
+const ASPAS_SIMPLES = "'\u2018\u2019\u201a\u201b";
+const CONTROLE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g;
+const NOMES_HOSTIS = [
+    "Zz\u201c + (New-Item -ItemType File -Force PWN_dq) + \u201d",
+    "Zz\u201e + (New-Item -ItemType File -Force PWN_dq2) + \u201c",
+    "Zz\u201f + (New-Item -ItemType File -Force PWN_201f) + \u201f",
+    "Zz' + (New-Item -ItemType File -Force PWN_asq) + '",
+    "Zz\u2018 + (New-Item -ItemType File -Force PWN_sq) + \u2019",
+    "Zz\u201a + (New-Item -ItemType File -Force PWN_sq2) + \u201b",
+    "Zz\u2019\u2019 + (New-Item -ItemType File -Force PWN_sq3) + '",
+    "Zz $(New-Item -ItemType File -Force PWN_sub) `whoami` ${env:PATH} $env:TEMP",
+    "Zz & | ^ % ; ! %PATH% ( ) # <# #> @' '@ \" \"\" ``",
+    "Zz\r\n'@\r\nNew-Item -ItemType File -Force PWN_nl\r\n@'",
+    "Zz\u2028New-Item -ItemType File -Force PWN_ls\u0085x\u2029y",
+    "Zz\u0000\u0001\u0007\t\u001b[31m\u007f\u009bfim",
+    "Cap\u2019n Proto",
+];
+
+// Le um literal do PowerShell em aspas simples no inicio de `s` (ou null se
+// nao for um literal fechado): devolve { valor, resto }.
+function lerLiteralPs(s) {
+    if (!ASPAS_SIMPLES.includes(s[0])) return null;
+    let valor = "";
+    for (let i = 1; i < s.length; i++) {
+        if (ASPAS_SIMPLES.includes(s[i])) {
+            if (ASPAS_SIMPLES.includes(s[i + 1])) { valor += s[i]; i++; continue; }
+            return { valor, resto: s.slice(i + 1) };
+        }
+        valor += s[i];
+    }
+    return null;
+}
+
+test("script: psLiteral gera literal em aspas simples que nada interpreta", () => {
+    const { psLiteral } = montarAmbiente([]);
+    assert.equal(psLiteral("7-Zip"), "'7-Zip'");
+    assert.equal(psLiteral("$(whoami) `x ${y}"), "'$(whoami) `x ${y}'");
+    assert.equal(psLiteral("a'b"), "'a''b'");
+    assert.equal(psLiteral("Cap\u2019n"), "'Cap\u2019\u2019n'");
+    assert.equal(psLiteral("\u2018\u201a\u201b"), "'\u2018\u2018\u201a\u201a\u201b\u201b'");
+    // aspas duplas (ASCII ou tipograficas) sao texto comum dentro de aspas simples
+    assert.equal(psLiteral('a"b\u201cc\u201dd\u201ee'), "'a\"b\u201cc\u201dd\u201ee'");
+    assert.equal(psLiteral("a\r\nb\u2028c\u0085d\u0000e\u007ff"), "'abcdef'");
+    for (const nome of NOMES_HOSTIS) {
+        const lit = lerLiteralPs(psLiteral(nome));
+        assert.ok(lit && lit.resto === "", `literal nao fecha no fim: ${JSON.stringify(nome)}`);
+        assert.equal(lit.valor, nome.replace(CONTROLE, ""));
+    }
+});
+
+test("script: nome hostil (aspas tipograficas, $(), crase, quebra de linha) nao sai do literal", () => {
+    for (const modo of ["instalar", "atualizar"]) {
+        const ids = NOMES_HOSTIS.map((_, i) => `Zz.Hostil${i}`);
+        const ctx = montarAmbiente([], { modo, agendar: modo === "atualizar",
+            extras: NOMES_HOSTIS.map((name, i) => ({ id: ids[i], name })) });
+        const s = ctx.buildScript();
+        const linhas = s.split("\n");
+        NOMES_HOSTIS.forEach((nome, i) => {
+            const esperado = nome.replace(CONTROLE, "");
+            const linha = linhas.find((l) => l.includes(`Id = '${ids[i]}'`));
+            assert.ok(linha, `${modo}: app ${i} no script`);
+            const pre = "        [PSCustomObject]@{ Nome = ";
+            assert.ok(linha.startsWith(pre), linha);
+            const lit = lerLiteralPs(linha.slice(pre.length));
+            assert.ok(lit, `${modo}: literal do nome ${i} nao fecha`);
+            assert.equal(lit.valor, esperado, `${modo}: nome ${i} mudou`);
+            assert.equal(lit.resto, `; Id = '${ids[i]}'; Source = 'winget' }`, `${modo}: sobrou codigo apos o nome ${i}`);
+            if (modo === "atualizar") {
+                const rot = linhas.find((l) => l.startsWith("Anotar (") && l.includes("codigo ") && lerLiteralPs(l.slice(8)) &&
+                    lerLiteralPs(l.slice(8)).valor === `${esperado}: codigo `);
+                assert.ok(rot, `rotina: linha do nome ${i}`);
+                assert.equal(lerLiteralPs(rot.slice(8)).resto, " + $LASTEXITCODE)", `rotina: sobrou codigo apos o nome ${i}`);
+            }
+        });
+        // o here-string da rotina so fecha uma vez, na coluna 0
+        if (modo === "atualizar") assert.equal(s.split("\n").filter((l) => /^['\u2018-\u201b]@/.test(l)).length, 1);
+    }
 });
 
 test("script: nome hostil no catalogo nao escapa da string PowerShell", () => {
@@ -258,8 +331,75 @@ test("script: nome hostil no catalogo nao escapa da string PowerShell", () => {
     const ctx = montarAmbiente(["Google.Chrome"]);
     ctx.APPS = [{ id: "Google.Chrome", name: '"; calc.exe; "', category: "essential", desc: "x" }];
     const s = ctx.buildScript();
-    assert.doesNotMatch(s, /Nome = ""; calc\.exe; ""/);
-    assert.match(s, /""; calc\.exe; ""/); // aspas duplicadas = inerte
+    assert.match(s, /Nome = '"; calc\.exe; "'; Id = 'Google\.Chrome'/); // aspa dupla dentro de aspas simples = texto
+});
+
+test("script: ID do catalogo completo so com [A-Za-z0-9._+-] (C12)", () => {
+    const { idGeravel } = montarAmbiente([]);
+    for (const id of ["Zz.Teste-1_2+3", "9NKSQGP7F2NH", "Mozilla.Firefox.pt-BR"]) {
+        assert.equal(idGeravel({ id, extra: true }), true, id);
+    }
+    const ruins = ["G\u03bfogle.Chrome", "G\u043e\u043egle.Chrome", "Zz.Cont\u00e1bil", "Zz.Teste\u201dx", "Zz.Teste\u2019x",
+                   "Zz.Teste\u200bx", "Zz.Teste\u00a0x", "Zz.Teste\nx", "Zz.Teste&calc", "Zz.Teste|x", "Zz.Teste^x",
+                   "Zz.Teste%PATH%", "Zz.Teste$(x)", "Zz.Teste`x", "Zz.Teste'x", "Zz.Teste x", "-Zz.Teste", ".Zz", "",
+                   "A".repeat(101)];
+    for (const id of ruins) assert.equal(idGeravel({ id, extra: true }), false, JSON.stringify(id));
+    // lista testada: acento da Receita continua valendo (conferido na VM)
+    assert.equal(idGeravel({ id: "ReceitaFederaldoBrasil.SpedCont\u00e1bil" }), true);
+    assert.equal(idGeravel({ id: "Zz.Teste;calc" }), false);
+    const ctx = montarAmbiente(["7zip.7zip"], { extras: ruins.slice(0, 5).map((id) => ({ id, name: "Zz Fora" })) });
+    assert.doesNotMatch(ctx.buildScript(), /Zz Fora/);
+    assert.doesNotMatch(ctx.buildWingetImport(), /Zz\.Cont|G\u03bf|G\u043e/);
+    assert.match(ctx.buildScript(), /Id = '7zip\.7zip'/);
+});
+
+test("script: filtro do indice tira aspas tipograficas, controle e invisiveis do nome", () => {
+    const m = APP_JS.match(/const TEXTO_PERIGOSO = (\/.*\/g);/);
+    assert.ok(m, "TEXTO_PERIGOSO em app.js");
+    const re = new Function(`return ${m[1]};`)();
+    for (let c = 0x2018; c <= 0x201f; c++) assert.equal("a\u0000".replace(re, "") + String.fromCharCode(c).replace(re, ""), "a", c.toString(16));
+    for (const ch of ["\u0000", "\u0009", "\r", "\n", "\u001b", "\u007f", "\u0085", "\u2028", "\u2029", "\u200b", "\u202e", "\u2066", "\ufeff",
+                      "<", ">", '"', "'", "`", "$", "\\"]) {
+        assert.equal(`a${ch}b`.replace(re, ""), "ab", JSON.stringify(ch));
+    }
+    assert.equal("AT&T Tool (x64) 1.0 + Contábil".replace(re, ""), "AT&T Tool (x64) 1.0 + Contábil");
+});
+
+// Com PowerShell na maquina (pwsh no PATH ou WGTK_PWSH; o ubuntu-latest do CI tem):
+// gera os scripts com os nomes hostis, confere o AST e EXECUTA a lista de apps e
+// a rotina agendada (com winget falso). Nenhum arquivo PWN_* pode aparecer e o
+// Nome lido pelo PowerShell tem de ser o texto original.
+function acharPwsh() {
+    const { spawnSync } = require("node:child_process");
+    for (const c of [process.env.WGTK_PWSH, "pwsh"].filter(Boolean)) {
+        const r = spawnSync(c, ["-NoProfile", "-Command", "1"], { env: { ...process.env, DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1" } });
+        if (r.status === 0) return c;
+    }
+    return null;
+}
+const PWSH = acharPwsh();
+
+test("script (pwsh): AST e execucao com nomes hostis nao rodam codigo injetado", { skip: PWSH ? false : "sem pwsh" }, () => {
+    const { spawnSync } = require("node:child_process");
+    const os = require("node:os");
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wgtk-pwsh-"));
+    const nomes = NOMES_HOSTIS.map((n) => n.replace(/PWN_/g, path.join(tmp, "PWN_").replace(/\\/g, "/")));
+    const extras = nomes.map((name, i) => ({ id: `Zz.Hostil${i}`, name }));
+    const ctx = montarAmbiente([], { modo: "atualizar", agendar: true, extras });
+    const script = ctx.buildScript();
+    fs.writeFileSync(path.join(tmp, "s.ps1"), "\ufeff" + script);
+    fs.writeFileSync(path.join(tmp, "nomes.json"), JSON.stringify(nomes.map((n) => n.replace(CONTROLE, ""))));
+    const r = spawnSync(PWSH, ["-NoProfile", "-NonInteractive", "-File", path.join(__dirname, "pwsh", "checar-scripts.ps1"), tmp],
+                        { encoding: "utf8", env: { ...process.env, DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1" } });
+    assert.equal(r.status, 0, r.stderr);
+    const out = JSON.parse(r.stdout.trim().split("\n").pop());
+    const esperados = JSON.parse(fs.readFileSync(path.join(tmp, "nomes.json"), "utf8"));
+    assert.equal(out.erros, 0, "erro de parse");
+    assert.equal(out.injetados, 0, "New-Item injetado no AST");
+    assert.deepEqual(out.criados, [], "codigo injetado rodou");
+    assert.deepEqual(out.nomes, esperados, "o PowerShell leu outro nome");
+    for (const n of esperados) assert.ok(out.anotado.some((a) => a.startsWith(`${n}: codigo `)), `rotina: ${JSON.stringify(n)}`);
+    fs.rmSync(tmp, { recursive: true, force: true });
 });
 
 // ----- Regressoes achadas rodando os arquivos num Windows 11 real -----------

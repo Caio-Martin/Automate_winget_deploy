@@ -22,7 +22,6 @@ import (
 	"strings"
 	"sync"
 	"syscall"
-	"time"
 
 	"golang.org/x/sys/windows"
 )
@@ -210,13 +209,15 @@ func main() {
 		os.Exit(3)
 	}
 
-	logPath := filepath.Join(os.TempDir(), fmt.Sprintf("winget-toolkit-%s.log", time.Now().Format("20060102-150405")))
+	// Log com nome aleatorio e criado com O_EXCL (os.CreateTemp): este processo e
+	// elevado, e um nome previsivel em %TEMP% deixava um processo comum do mesmo
+	// usuario pre-criar um link ali e fazer o admin escrever em outro arquivo.
 	var log io.Writer = io.Discard
-	if logF, err := os.Create(logPath); err == nil {
+	logPath := ""
+	if logF, err := criarLog(""); err == nil {
 		defer logF.Close()
 		log = logF
-	} else {
-		logPath = ""
+		logPath = logF.Name()
 	}
 	fmt.Fprintf(log, "WinGet Toolkit: %d programa(s); %d código(s) ignorado(s)\n", len(cfg.Apps), len(cfg.Ignorados))
 

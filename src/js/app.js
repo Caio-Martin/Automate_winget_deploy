@@ -25,7 +25,14 @@
     // Dado externo vira texto de PowerShell e de HTML: so ID no formato do
     // winget, e nome/fabricante sem caractere que saia de string.
     const ID_WINGET = /^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$/u;
-    const TEXTO_PERIGOSO = /[<>"'`$\\\r\n]/g;
+    // Alem do ASCII, sai o que o PowerShell e o cmd tratam como especial ou que
+    // esconde texto: controle (U+0000-U+001F, U+007F-U+009F, inclusive U+0085),
+    // aspas tipograficas U+2018-U+201F (o PowerShell le “ ” „ como aspa dupla e
+    // ‘ ’ ‚ ‛ como aspa simples), U+2028/U+2029 (quebra de linha) e invisiveis
+    // de largura zero/direcao do texto (U+200B-U+200F, U+202A-U+202E,
+    // U+2060-U+206F, U+FEFF). Os scripts ainda geram literais em aspas simples
+    // (psLiteral): este filtro e a primeira barreira, nao a unica.
+    const TEXTO_PERIGOSO = /[<>"'`$\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2018-\u201f\u2028-\u202e\u2060-\u206f\ufeff]/g;
 
     function urlIcone(app) {
         return ICON_BASE + cssSafe(app.id) + ".webp" + (VERSAO === "dev" ? "" : "?v=" + VERSAO);
@@ -896,15 +903,16 @@
         r.push("[Console]::OutputEncoding = [System.Text.Encoding]::UTF8");
         r.push("Anotar (\"`n==== \" + (Get-Date -Format 'yyyy-MM-dd HH:mm') + \" ====\")");
         chosen.forEach((app) => {
-            const loc = app.locale ? ` --locale ${app.locale}` : "";
-            r.push(`Anotar (winget upgrade --id "${escapePs(app.id)}" --source ${app.source || "winget"} -e ${flags}${loc} 2>&1 | Out-String)`);
-            r.push(`Anotar "${escapePs(app.name)}: codigo $LASTEXITCODE"`);
+            const loc = app.locale ? ` --locale ${psLiteral(app.locale)}` : "";
+            const fonte = app.source === "msstore" ? "msstore" : "winget";
+            r.push(`Anotar (winget upgrade --id ${psLiteral(app.id)} --source ${fonte} -e ${flags}${loc} 2>&1 | Out-String)`);
+            r.push(`Anotar (${psLiteral(app.name + ": codigo ")} + $LASTEXITCODE)`);
         });
         return r;
     }
 
     function buildScript() {
-        const chosen = appsSelecionados();
+        const chosen = appsGeraveis();
         const verbo = atualizando() ? "upgrade" : "install";
         const flagsStr = flagsWinget().join(" ");
 
@@ -927,10 +935,10 @@
         lines.push("");
         lines.push("    $apps = @(");
         chosen.forEach((app) => {
-            const source = app.source || "winget";
+            const source = app.source === "msstore" ? "msstore" : "winget";
             // Locale: so para quem publica instalador por idioma (ex. WinRAR).
-            const loc = app.locale ? `; Locale = "${escapePs(app.locale)}"` : "";
-            lines.push(`        [PSCustomObject]@{ Nome = "${escapePs(app.name)}"; Id = "${escapePs(app.id)}"; Source = "${escapePs(source)}"${loc} }`);
+            const loc = app.locale ? `; Locale = ${psLiteral(app.locale)}` : "";
+            lines.push(`        [PSCustomObject]@{ Nome = ${psLiteral(app.name)}; Id = ${psLiteral(app.id)}; Source = ${psLiteral(source)}${loc} }`);
         });
         lines.push("    )");
         lines.push("");
@@ -1081,16 +1089,32 @@
         return lines.filter((l) => l.trim() !== "").join("\n") + "\n";
     }
 
-    // Dentro de uma string "..." o PowerShell interpreta tres coisas: a propria
-    // aspa (encerra a string), o acento grave (escape) e o cifrao (expande
-    // variavel e, em $(...), EXECUTA codigo). Escapar so a aspa deixaria passar
-    // $(...) — e o script gerado roda elevado. A ordem importa: o acento grave
-    // vem primeiro, senao escaparia os escapes inseridos logo abaixo.
-    function escapePs(str) {
-        return String(str)
-            .replace(/`/g, "``")
-            .replace(/"/g, '""')
-            .replace(/\$/g, "`$");
+    // Texto de fora (nome, ID) vira literal do PowerShell em ASPAS SIMPLES: ali
+    // nada e interpretado (nem $, nem $(...), nem acento grave). So a aspa simples
+    // encerra a string, e o PowerShell aceita como aspa simples tambem ‘ ’ ‚ ‛
+    // (U+2018-U+201B): todas sao dobradas, que e o escape dele. Antes era string
+    // em aspas duplas, e “ ” „ (que o PowerShell tambem trata como aspa dupla)
+    // fechavam a string e deixavam rodar codigo como Administrador.
+    // Controle e quebras de linha saem: nao cabem numa linha do script nem no
+    // here-string da rotina agendada.
+    function psLiteral(str) {
+        const limpo = String(str).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, "");
+        return "'" + limpo.replace(/['\u2018-\u201b]/g, "$&$&") + "'";
+    }
+
+    // ID que pode ir para os instaladores. Lista testada: o formato do winget
+    // (com acento: os pacotes da Receita, conferidos na VM). Catalogo completo
+    // (dado de fora): so [A-Za-z0-9._+-], ate 100 caracteres, sem comecar por
+    // simbolo; letra de outro alfabeto (homoglifo, ex. "ο" grego) fica de fora.
+    // Mesmo criterio do stub (idExtraValido em stub/config.go).
+    function idGeravel(app) {
+        if (!app || typeof app.id !== "string") return false;
+        if (!app.extra) return /^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$/u.test(app.id);
+        return /^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$/.test(app.id);
+    }
+
+    function appsGeraveis() {
+        return appsSelecionados().filter(idGeravel);
     }
 
     // A tela de instalacao substitui a home/grade.
@@ -1118,12 +1142,16 @@
         el.jsonOutput.value = buildWingetImport();
         const escolhidos = appsSelecionados();
         el.selAppsTitle.textContent = `Programas selecionados (${escolhidos.length})`;
-        const extras = escolhidos.filter((a) => a.extra);
+        const extras = escolhidos.filter((a) => a.extra && idGeravel(a));
+        // C12: ID do catalogo completo fora de [A-Za-z0-9._+-] nao entra em
+        // nenhum instalador; a tela diz quantos ficaram de fora.
+        const fora = escolhidos.filter((a) => !idGeravel(a));
         const cabe = exePossivel();
-        el.exeAvisoExtras.hidden = extras.length === 0;
-        el.exeAvisoExtras.textContent = cabe
+        el.exeAvisoExtras.hidden = extras.length === 0 && fora.length === 0;
+        const avisoFora = fora.length === 0 ? "" : `${fora.length === 1 ? "1 programa do catálogo completo ficou" : `${fora.length} programas do catálogo completo ficaram`} de fora dos instaladores: o código do pacote tem letra ou símbolo que eles não aceitam. `;
+        el.exeAvisoExtras.textContent = avisoFora + (extras.length === 0 ? "" : cabe
             ? `${extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`} no .exe${cabeNoNome(extras) ? " pelo nome do arquivo" : " (lista longa: vai dentro do arquivo)"}. Eles não passaram pelos nossos testes: o resumo no fim mostra se cada um instalou.`
-            : `Programas demais do catálogo completo para um .exe (até ${MAX_EXTRAS_ANEXO}). Use o .bat ou o PowerShell.`;
+            : `Programas demais do catálogo completo para um .exe (até ${MAX_EXTRAS_ANEXO}). Use o .bat ou o PowerShell.`);
         el.downloadExeBtn.disabled = !cabe;
         el.selApps.innerHTML = "";
         escolhidos.forEach((app) => {
@@ -1302,7 +1330,7 @@
     function buildWingetImport() {
         // Formato aceito por "winget import -i arquivo.json".
         // Fontes diferentes (winget x msstore) exigem blocos Sources separados.
-        const chosen = appsSelecionados();
+        const chosen = appsGeraveis();
         const porFonte = new Map();
         chosen.forEach((app) => {
             const fonte = app.source || "winget";
@@ -1393,12 +1421,12 @@
     }
 
     function extrasEscolhidos() {
-        return appsSelecionados().filter((a) => a.extra);
+        return appsGeraveis().filter((a) => a.extra);
     }
 
     // O .exe cabe se o nome do arquivo comporta todos os programas escolhidos.
     function exePossivel() {
-        if (state.selected.size === 0) return false;
+        if (state.selected.size === 0 || appsGeraveis().length === 0) return false;
         const extras = extrasEscolhidos();
         return extras.length <= MAX_EXTRAS_ANEXO;
     }

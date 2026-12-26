@@ -91,8 +91,12 @@ O script tem duas partes:
    espaços e aspas não quebram o comando. A janela elevada espera Enter antes de fechar, e o código
    de saída dela volta para a janela original.
 
-Nomes e IDs entram no script por `escapePs()`, que neutraliza aspas, acento grave e `$()`. Sem isso,
-um nome malicioso no catálogo executaria código como administrador.
+Nomes e IDs entram no script por `psLiteral()`, como texto entre aspas simples: ali o PowerShell não
+interpreta `$`, `$()` nem acento grave. As aspas simples, inclusive as tipográficas `‘ ’ ‚ ‛` (que o
+PowerShell também aceita como aspa), são dobradas, e controle e quebras de linha saem. Os nomes do
+catálogo completo ainda perdem as aspas tipográficas, os caracteres de controle e os invisíveis
+(`TEXTO_PERIGOSO`), e o ID de lá só entra com `A-Z a-z 0-9 . _ + -` (`idGeravel()`; o stub confere de
+novo). Sem isso, um nome malicioso no catálogo executaria código como administrador.
 
 ### `.bat`
 

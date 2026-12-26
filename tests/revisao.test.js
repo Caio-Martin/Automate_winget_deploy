@@ -87,8 +87,8 @@ test("stub Go: catalogo gerado leva o Locale e o ID com acento", () => {
 
 test("script: --locale vai so no app que pede idioma", SE_TEM_JSDOM, () => {
     const ps = abrirPainel(["RARLab.WinRAR", "7zip.7zip"]).document.getElementById("scriptOutput").value;
-    assert.match(ps, /Id = "RARLab\.WinRAR"; Source = "winget"; Locale = "pt-BR" \}/);
-    assert.match(ps, /Id = "7zip\.7zip"; Source = "winget" \}/);
+    assert.match(ps, /Id = 'RARLab\.WinRAR'; Source = 'winget'; Locale = 'pt-BR' \}/);
+    assert.match(ps, /Id = '7zip\.7zip'; Source = 'winget' \}/);
     assert.match(ps, /\$idioma = @\(\); if \(\$app\.Locale\) \{ \$idioma = @\("--locale", \$app\.Locale\) \}/);
     assert.match(ps, /winget install --id \$\(\$app\.Id\) --source \$\(\$app\.Source\) .* @idioma/);
 });
@@ -135,9 +135,9 @@ test("agendar: tarefa semanal com a rotina em arquivo UTF-8 e log", SE_TEM_JSDOM
     assert.match(ps, /-LogonType Interactive -RunLevel Highest/);
     assert.match(ps, /Set-Content -Path \$rotina -Value \$conteudo -Encoding UTF8/);
     // a rotina atualiza os mesmos apps, com o idioma, e grava o codigo de cada um
-    assert.match(ps, /winget upgrade --id "RARLab\.WinRAR" .*--locale pt-BR 2>&1 \| Out-String\)/);
-    assert.match(ps, /winget upgrade --id "ReceitaFederaldoBrasil\.SpedContábil"/);
-    assert.match(ps, /Anotar "WinRAR: codigo \$LASTEXITCODE"/);
+    assert.match(ps, /winget upgrade --id 'RARLab\.WinRAR' .*--locale 'pt-BR' 2>&1 \| Out-String\)/);
+    assert.match(ps, /winget upgrade --id 'ReceitaFederaldoBrasil\.SpedContábil'/);
+    assert.match(ps, /Anotar \('WinRAR: codigo ' \+ \$LASTEXITCODE\)/);
     // saida do winget lida como UTF-8 na tarefa (sem isso o log saia "VersÃ£o")
     assert.match(ps, /\[Console\]::OutputEncoding = \[System\.Text\.Encoding\]::UTF8\n/);
     // o terminador do here-string precisa estar na coluna 0
