@@ -161,7 +161,31 @@
         });
     }
 
+    // S14: o GitHub Pages diferencia maiusculas. Na 404, /winget/Mozilla.Firefox/
+    // ou /apps/Google-Chrome/ vao para a versao em minusculas, se ela existir
+    // (HEAD no proprio site; nada de terceiros). Fora desses dois padroes, nada.
+    const PADRAO_MINUSCULAS = /^\/(winget|apps)\/([^/]+)\/?(index\.html)?$/i;
+    function enderecoMinusculo(caminho) {
+        let p;
+        try { p = decodeURIComponent(caminho); } catch { return null; }
+        const m = p.match(PADRAO_MINUSCULAS);
+        // So caminho com maiuscula (senao a 404 e de verdade) e so caracteres de id/slug.
+        if (!m || p === p.toLowerCase()) return null;
+        const resto = m[2].toLowerCase();
+        if (!/^[a-z0-9._+-]+$/.test(resto) || /^\.+$/.test(resto)) return null;
+        return `/${m[1].toLowerCase()}/${resto}/`;
+    }
+    function corrigirMaiusculas() {
+        if (!document.querySelector(".pagina-404")) return;
+        const destino = enderecoMinusculo(location.pathname);
+        if (!destino || typeof fetch !== "function") return;
+        fetch(destino, { method: "HEAD", cache: "no-cache" })
+            .then((r) => { if (r.ok) location.replace(destino + location.search + location.hash); })
+            .catch(() => { /* sem rede: fica a 404 */ });
+    }
+
     function iniciar() {
+        corrigirMaiusculas();
         iniciarTema();
         iniciarCopiar();
         iniciarSelecao();

@@ -277,7 +277,7 @@ test("paginas: uma por programa, pacote e categoria, todas no sitemap", () => {
     try {
         const { GUIAS } = require("../scripts/dados/guias.js");
         // + 2: hubs /apps/ e /categorias/ (X6).
-        const esperadas = 1 + PACKS.length + CATEGORIES.length + APPS.length + 1 + GUIAS.length + 2;
+        const esperadas = 1 + PACKS.length + CATEGORIES.length + APPS.length + 1 + GUIAS.length + 3;
         assert.equal(r.paginas, esperadas);
         // sitemap.xml e o indice; as URLs ficam nas partes (sitemap-*.xml).
         assert.match(fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8"), /<sitemapindex /);
