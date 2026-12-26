@@ -57,19 +57,19 @@ Tudo o que o usuário baixa é gerado no navegador.
   `tituloDe()`, em `apps.js`, os mesmos que o build usa. **Nunca mude um slug publicado.**
 - **Parâmetros**: `?apps=<códigos>` (link da seleção, os mesmos códigos do nome do `.exe`) troca a
   seleção e abre a tela de instalação; `?q=<termo>` busca; `?instalar=1` abre a tela de instalação.
-- **Instalar × Atualizar**: no modo Atualizar o `.bat`, o `.ps1` e o comando usam `winget upgrade`,
+- **Instalar × Atualizar**: no modo Atualizar o `.bat` e o `.ps1` usam `winget upgrade`,
   e "não está instalado" (-1978335212) conta como "nada a atualizar", não como falha. O `.exe` e o
   `.json` só instalam e somem nesse modo.
-- **Comando**: `winget install -e <flags> <ID> <ID> ...`. O winget aceita vários pacotes soltos na
-  mesma linha (`--id` aceita um só); conferido na VM de teste com o winget 1.29, inclusive misturando
-  winget e Microsoft Store.
+- **Comando** (só nas páginas de programa e de pacote; a aba saiu do painel):
+  `winget install -e <flags> <ID> <ID> ...`. O winget aceita vários pacotes soltos na mesma linha
+  (`--id` aceita um só); conferido na VM de teste com o winget 1.29, inclusive misturando winget e
+  Microsoft Store.
 - **Fabricante**: campo `pub` de cada app, tirado do `winget show` na VM de teste.
 - **Idioma**: campo `locale` só nos apps que publicam instalador por idioma (hoje o WinRAR). O
   winget trata `--locale` como filtro, sem cair para outro idioma: em app sem instalador pt-BR o
   comando falha. Por isso o script passa `--locale` app por app, e o comando de uma linha põe esses
   apps numa linha própria. O Firefox em português é outro pacote (`Mozilla.Firefox.pt-BR`).
-- **Atualizar tudo e agendar** (modo Atualizar): "todos os programas" usa `winget upgrade --all`;
-  "repetir toda semana" grava a rotina em `%LOCALAPPDATA%\WinGetToolkit\atualizar.ps1` e registra a
+- **Agendar** (modo Atualizar): "repetir toda semana" atualiza os programas selecionados e grava a rotina em `%LOCALAPPDATA%\WinGetToolkit\atualizar.ps1` e registra a
   tarefa `WinGetToolkit-Atualizar` (usuário atual, elevada, domingo 12h, `StartWhenAvailable`).
   Cada execução grava `atualizacao.log` na mesma pasta.
 - **Ícones dos apps**: WebP de 96 px em `src/assets/icones/`, servidos pelo próprio site e gerados
@@ -122,7 +122,7 @@ O site é estático, sem servidor para montar um `.exe` por pedido. O `.exe` é
    ```
 
    Os códigos são um mapa de bits: o caractere *i* guarda os bits 5*i* a 5*i*+4, e o bit *k* ligado
-   significa o app de código *k*. O catálogo inteiro (75 apps) cabe em 16 caracteres.
+   significa o app de código *k*. Cada 5 códigos somam 1 caractere: com o maior código hoje (85), a lista inteira cabe em 18.
 5. Ao rodar, o `.exe` lê o próprio nome (ignora o " (1)" que o navegador acrescenta em download
    repetido), confere os apps no catálogo embutido e só então executa. Código que não existe mais
    no catálogo é avisado e pulado. Arquivo renomeado dá erro claro pedindo para baixar de novo.
@@ -186,16 +186,15 @@ e diz isso abaixo do título. A ordem fica em `DESTAQUES`, em `src/js/apps.js`.
 - No deploy, `scripts/seo.js`:
   - gera as páginas estáticas com `scripts/paginas.js`: `/pacotes/`, uma por pacote e por categoria
     (cópias do `index.html` com title, description, canonical e JSON-LD próprios), uma por programa
-    (`/apps/<slug>/`: comando de instalar e atualizar, dados do winget, pacotes e programas
-    relacionados) e a `404.html` com busca;
+    (`/apps/<slug>/`: comando de instalar e atualizar, pacotes e programas relacionados) e a `404.html` com busca;
   - gera o `sitemap.xml` com todos esses endereços e a data do commit;
   - troca o marcador `<!-- SEO:CATALOGO -->` por uma lista estática dos apps, com link para a página
     de cada um, dentro de `<noscript>`.
 - Gera também os **guias** (`/guias/` e um por guia), escritos em `scripts/dados/guias.js`. Links
   `app:<ID>` e `pacote:<slug>` viram o endereço certo; ID ou slug inexistente derruba o build.
-- Os dados das páginas de programa (fabricante, versão, licença, site) ficam em
-  `scripts/dados/winget.json`, gerado por `scripts/detalhes-winget.js` a partir da saída do
-  `winget show` na VM de teste. A página mostra a data da coleta.
+- Os dados do `winget show` na VM de teste ficam em `scripts/dados/winget.json`, gerado por
+  `scripts/detalhes-winget.js`, e alimentam o JSON-LD das páginas de programa (a seção visível de
+  detalhes saiu).
 - Em seguida, `scripts/publicar.js`:
   - **versiona os arquivos**: `style.css`, `apps.js`, `app.js` e os ícones passam a ser pedidos com
     `?v=<commit>`. Antes disso, a Cloudflare (cache de 4 h) entregou o `index.html` novo com o
