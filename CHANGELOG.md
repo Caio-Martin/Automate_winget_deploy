@@ -3,6 +3,99 @@
 Todas as mudanças relevantes do WinGet Toolkit, por versão. O código de cada versão está no git; a
 documentação de cada versão também fica arquivada no servidor de arquivos interno.
 
+## Não lançado — melhorias de 26/12/2026
+
+PR [#61](https://github.com/Caio-Martin/Automate_winget_deploy/pull/61) (rascunho, para a `dev`).
+
+### Segurança
+
+- **Instaladores mais seguros contra nomes de pacote maliciosos**: nomes, IDs e fontes entram no
+  PowerShell como texto entre aspas simples, que o PowerShell não executa. Um nome do catálogo
+  completo com `$()` ou aspas tipográficas não vira mais comando de administrador.
+- **IDs estranhos ficam de fora**: um programa do catálogo completo com acento, letra parecida de
+  outro alfabeto ou símbolo no ID não entra no `.exe`, no `.bat`, no PowerShell nem no `.json`, e o
+  painel avisa. A lista testada continua aceitando os IDs da Receita Federal com acento.
+- **Rotina semanal protegida**: a atualização agendada passa a ficar em
+  `%ProgramData%\WinGetToolkit`, numa pasta que só Administradores e o sistema alteram (os usuários
+  só leem o log). Pasta suspeita deixada antes é renomeada, não reaproveitada. Quem já tinha a
+  tarefa antiga (em `%LOCALAPPDATA%`) tem a tarefa recriada no lugar novo na próxima vez que rodar
+  o arquivo. Validado num Windows 11 real.
+- **Atalho de programa portátil** vai para o menu Iniciar de todos só quando o programa está em
+  Arquivos de Programas; senão, fica no menu do usuário atual.
+- **Log do `.exe`** com nome aleatório em `%TEMP%` (`winget-toolkit-<data>-<número>.log`), que não
+  pode ser trocado por um atalho plantado antes.
+- **Índice do catálogo completo filtrado na origem**: o deploy tira pacotes com ID fora do padrão e
+  limpa caracteres invisíveis e de controle dos nomes; se algo passar, publica o site só com a lista
+  testada.
+- Workflows do GitHub com permissões mínimas e ações fixadas por versão exata; atualização semanal
+  das dependências; `SECURITY.md` e `/.well-known/security.txt` dizem como relatar uma falha.
+
+### Busca e seleção
+
+- **Busca sem acento e por apelido**: "contabil" acha o Sped Contábil, "vscode" e "vs code" acham o
+  Visual Studio Code, "7zip" acha o 7-Zip, "zap" acha o WhatsApp. Também busca pelo fabricante
+  ("Igor Pavlov") e pela categoria ("navegadores"). O que bate com o nome aparece primeiro.
+- **Busca mais leve**: o catálogo completo espera você parar de digitar antes de procurar.
+- **Firefox sem 30 cópias**: as versões só de outro idioma somem quando o Firefox principal aparece
+  (quem digita o ID exato ainda acha a variante).
+- **"Use a versão testada"**: pacotes do winget que repetem um programa da lista testada (Spotify
+  fora da Store, Chrome `.EXE`, Firefox em inglês, Teams antigo...) mostram o atalho para o testado,
+  e clicar no card marca o testado.
+- **Desfazer**: "Limpar tudo" e "Limpar seleção" mostram "Seleção limpa · Desfazer" por 8 segundos.
+- **Link recebido não apaga sua lista**: abrir um link de lista com outra seleção já marcada mostra
+  Substituir, Juntar ou Manter a minha. Link sem nenhum programa reconhecido avisa em vez de abrir
+  vazio. Quem abre um link sem seleção vê "Lista compartilhada com você".
+- **Compartilhar lista**: botão novo no painel, com o menu do celular ou, no computador, Copiar link
+  e Enviar pelo WhatsApp. O link continua sem rastreio.
+- **Remover um pacote** não tira programas que estão em outro pacote marcado ou que você marcou à
+  mão.
+- **Voltar do navegador** fecha o painel em vez de sair do site.
+- Seleção sem programas fantasmas (IDs que não existem mais saem) e igual entre abas abertas.
+- Botão **Gerar instalador (N)** com a quantidade; vazio, fica desativado com a dica do que fazer.
+
+### Acessibilidade e visual
+
+- Contraste mínimo de leitura (AA) em todos os textos, nos dois temas; "Limpar tudo" em vermelho.
+- Foco vai para o título ao abrir o painel ou um pacote e volta para quem abriu ao fechar; leitores de
+  tela ouvem o que mudou (programa marcado, link copiado, resultados da busca, download).
+- Abas de formato e Instalar/Atualizar andam com as setas do teclado.
+- Celular: cabeçalho menor, que não fica fixo com o celular deitado; botões de toque com 44 px; nada
+  estoura a tela a 320 px, inclusive o painel com toque.
+- Tema escuro sem piscar branco ao abrir a página.
+- O cursor do logo para de piscar, e quem pede menos movimento no sistema não vê animações.
+
+### SEO
+
+- Títulos e descrições das páginas mais curtos e sem repetição entre páginas.
+- Sitemap dividido em partes (`sitemap.xml` vira um índice).
+- Variantes só de idioma do Firefox e do Thunderbird apontam para a página principal.
+- Ligação entre a página do programa testado e as variantes do catálogo completo, nos dois sentidos.
+- Lista `/winget/` em linhas simples e bem mais rápida para abrir.
+- Fabricantes com nome em outros alfabetos aparecem certos (antes saíam como `u6DF1...`).
+
+### Conteúdo
+
+- Perguntas frequentes de 3 para 8 (vírus, o que o instalador faz, preço, uso em empresa, falhas).
+- Selos abaixo dos botões de download: grátis, programas do fabricante ou da Store, lista testada,
+  código aberto.
+- Depois de baixar o `.exe` ou o `.bat`, o painel diz exatamente o que clicar no aviso do Windows.
+- 4 guias novos: como usar o winget, atualizar todos os programas, "winget não é reconhecido" e
+  passar os programas para outro PC.
+- Nomes iguais em todo o site: "Arquivo .bat" e "winget import".
+
+### Catálogo
+
+- Pacotes novos: **PC da família**, **Estudante** e **Formatação de cliente**, só com programas
+  testados. Jogos sobe para o segundo lugar.
+- Claude, ChatGPT e Windows App passam para Utilitários; descrições repetidas reescritas.
+
+### CI e documentação
+
+- Os testes rodam também a checagem de sintaxe dos scripts no PowerShell e a medida de largura no
+  navegador, quando disponíveis (`WGTK_PWSH` e `WGTK_PLAYWRIGHT_PY`).
+- Arquivos de cache do Python fora do git.
+- Guia de uso revisado para as telas atuais.
+
 ## Próxima versão (em desenvolvimento)
 
 - **Página própria para todos os principais com ícone** (eram 1000): os 11.915 principais com ícone, fora da lista
