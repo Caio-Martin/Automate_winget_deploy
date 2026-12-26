@@ -204,7 +204,10 @@ test("sitemap: indice com a parte do site e as do catalogo, /winget/<id>/ sem la
         assert.doesNotMatch(x, /<lastmod>/, `${f} com lastmod`);
         urls += n;
     }
-    assert.equal(urls, fs.readdirSync(path.join(SITE, "winget")).filter((f) => f !== "index.html").length);
+    // Todas as /winget/<id>/ menos as variantes de idioma (canonical para a principal).
+    const proprias = fs.readdirSync(path.join(SITE, "winget")).filter((f) => f !== "index.html").filter((f) =>
+        fs.readFileSync(path.join(SITE, "winget", f, "index.html"), "utf8").includes(`<link rel="canonical" href="https://winget.caiomartin.dev/winget/${f}/" />`));
+    assert.equal(urls, proprias.length);
     // O robots.txt continua apontando so o indice.
     assert.match(ler("robots.txt"), /^Sitemap: https:\/\/winget\.caiomartin\.dev\/sitemap\.xml$/m);
 });

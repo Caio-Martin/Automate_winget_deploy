@@ -850,16 +850,32 @@
         const nome = pagina
             ? `<a class="card-name" href="${escapeHtml(pagina)}">${escapeHtml(app.name)}</a>`
             : `<span class="card-name">${escapeHtml(app.name)}</span>`;
+        // Duplica ou falha ao lado de um curado (CONHECIDOS em apps.js): no
+        // lugar da descricao, o caminho para a versao testada. Clique simples
+        // marca a testada (e desmarca este); Ctrl/meio abre a pagina dela.
+        const conhecido = typeof conhecidoDe === "function" ? conhecidoDe(app.id) : null;
+        const desc = conhecido
+            ? `<span class="card-desc card-conhecido" title="${escapeHtml(conhecido.motivo)}">Use a versão testada: <a class="link-forte" href="${escapeHtml(enderecoDe("app", conhecido.testado))}" data-usar-testada="${escapeHtml(conhecido.testado.id)}" aria-label="Marcar ${escapeHtml(conhecido.testado.name)} da lista testada no lugar deste pacote">${escapeHtml(conhecido.testado.name)}</a></span>`
+            : `<span class="card-desc">${escapeHtml(app.desc)}</span>`;
         card.innerHTML = `
             <span class="card-icon" aria-hidden="true"></span>
             <span class="card-body">
                 ${nome}
                 <span class="card-pub" title="${escapeHtml(app.id)}">${app.pub ? escapeHtml(app.pub) + " · " : ""}<code>${escapeHtml(app.id)}</code></span>
-                <span class="card-desc">${escapeHtml(app.desc)}</span>
+                ${desc}
             </span>
             ${botaoSelecao(app)}
         `;
         card.querySelector(".card-icon").appendChild(criarIcone(app));
+        if (conhecido) {
+            card.classList.add("card-extra-conhecido");
+            card.querySelector("[data-usar-testada]").addEventListener("click", (e) => {
+                if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                if (state.selected.has(app.id)) alternarApp(app.id, false);
+                alternarApp(conhecido.testado.id, true);
+            });
+        }
         ligarSelecao(card, app);
         return card;
     }

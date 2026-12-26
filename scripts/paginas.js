@@ -175,7 +175,7 @@ function descricaoWinget(pk) {
 
 function carregarCatalogo(arquivo) {
     const fonte = fs.readFileSync(arquivo, "utf8");
-    return new Function(`${fonte}\n;return { APPS, CATEGORIES, PACKS, DESTAQUES, ESSENCIAIS, appsDaCategoria, slugDoApp, enderecoDe, tituloDe };`)();
+    return new Function(`${fonte}\n;return { APPS, CATEGORIES, PACKS, DESTAQUES, ESSENCIAIS, CONHECIDOS, conhecidoDe, SUFIXO_IDIOMA, appsDaCategoria, slugDoApp, enderecoDe, tituloDe };`)();
 }
 
 function nomeArquivoIcone(app) {
@@ -329,7 +329,10 @@ const CSP_PAGINA = "default-src 'none'; script-src 'self'; style-src 'self'; img
 // A imagem e a mesma da home (og-image.jpg, 1200x630); o texto alternativo tambem.
 const OG_ALT = "WinGet Toolkit: escolha os programas e instale tudo de uma vez no Windows";
 
-function documento({ titulo, descricao, url, ld, corpo, m, indexar = true, tipoOg = "website" }) {
+// canonica: endereco de outra pagina quando esta e so uma variante dela (S04:
+// idiomas do Firefox/Thunderbird). A pagina continua existindo, fora do sitemap.
+function documento({ titulo, descricao, url, ld, corpo, m, indexar = true, tipoOg = "website", canonica = null }) {
+    const oficial = canonica || url;
     return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -341,13 +344,13 @@ function documento({ titulo, descricao, url, ld, corpo, m, indexar = true, tipoO
     <meta name="description" content="${esc(descricao)}" />
     <meta name="robots" content="${indexar ? "index, follow, max-image-preview:large" : "noindex"}" />
     <meta name="theme-color" content="#0b0e14" />
-${url ? `    <link rel="canonical" href="${SITE}${url}" />
+${url ? `    <link rel="canonical" href="${SITE}${oficial}" />
     <meta property="og:type" content="${tipoOg}" />
     <meta property="og:site_name" content="WinGet Toolkit" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:title" content="${esc(titulo)}" />
     <meta property="og:description" content="${esc(descricao)}" />
-    <meta property="og:url" content="${SITE}${url}" />
+    <meta property="og:url" content="${SITE}${oficial}" />
     <meta property="og:image" content="${SITE}/src/assets/brand/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -443,7 +446,7 @@ function paginaApp(app, cat, detalhes, coletadoEm, m, extra = {}) {
             </div>
             <div class="app-hero-acoes">
                 <button class="btn btn-primary" id="appSelBtn" type="button" data-app-id="${esc(app.id)}">Adicionar à seleção</button>
-                <a class="btn btn-ghost" id="appGerarLink" href="/?instalar=1">Gerar instalador</a>
+                <a class="btn btn-ghost" id="appGerarLink" href="/?instalar=1" rel="nofollow">Gerar instalador</a>
             </div>
         </section>
 
@@ -618,6 +621,15 @@ function paginaWinget(pk, i, todos, cat, m) {
     const icone = (p, lazy = true) => `<img src="/src/assets/icones-winget/${cssSafe(p.id)}.webp" alt="" width="96" height="96"${lazy ? ' loading="lazy"' : ""} decoding="async" />`;
     const vizinhos = todos.slice(Math.max(0, i - 4), i).concat(todos.slice(i + 1, i + 5));
     const curados = pk.curados || [];
+    const conhecido = cat.conhecidoDe(pk.id);
+    // Duplica ou falha ao lado de um curado (CONHECIDOS em apps.js): o aviso
+    // aponta a versao testada no lugar da linha "Na nossa lista testada".
+    const linhaTestada = conhecido
+        ? `<p class="app-desc aviso-testada"><strong>Use a versão testada:</strong> <a class="link-forte" href="${cat.enderecoDe("app", conhecido.testado)}">${esc(conhecido.testado.name)}</a>. ${esc(conhecido.motivo)}.</p>`
+        : curados.length ? `<p class="app-desc">Na nossa lista testada: ${curados.map((a) => `<a class="link-forte" href="${cat.enderecoDe("app", a)}">${esc(a.name)}</a>`).join(", ")}.</p>` : "";
+    const linhaIdioma = pk.principal
+        ? `<p class="app-desc">Versão em outro idioma (<code>${esc(pk.idioma)}</code>). Página principal: <a class="link-forte" href="${enderecoWinget(pk.principal.id)}">${esc(pk.principal.rotulo)}</a>.</p>`
+        : "";
     const ld = [
         migalhas([["Início", "/"], ["Catálogo do winget", "/winget/"], [pk.rotulo, url]]),
         {
@@ -654,11 +666,12 @@ function paginaWinget(pk, i, todos, cat, m) {
                 <h1>${esc(pk.rotulo)}</h1>
                 ${pk.pub ? `<p class="app-pub">${esc(pk.pub)}</p>` : ""}
                 <p class="app-desc">Pacote <code>${esc(pk.id)}</code> do repositório oficial do winget. Ele não está na nossa lista testada: o instalador mostra no fim se ele instalou.</p>
-                ${curados.length ? `<p class="app-desc">Na nossa lista testada: ${curados.map((a) => `<a class="link-forte" href="${cat.enderecoDe("app", a)}">${esc(a.name)}</a>`).join(", ")}.</p>` : ""}
+                ${linhaTestada}
+                ${linhaIdioma}
             </div>
             <div class="app-hero-acoes">
                 <button class="btn btn-primary" id="appSelBtn" type="button" data-app-id="${esc(pk.id)}" data-extra="${esc(extra)}">Adicionar à seleção</button>
-                <a class="btn btn-ghost" id="appGerarLink" href="/?instalar=1">Gerar instalador</a>
+                <a class="btn btn-ghost" id="appGerarLink" href="/?instalar=1" rel="nofollow">Gerar instalador</a>
             </div>
         </section>
 
@@ -677,7 +690,35 @@ function paginaWinget(pk, i, todos, cat, m) {
             <p><a class="link-forte" href="/winget/">Ver os ${milhar(todos.length)} pacotes →</a></p>
         </section>
     </main>`;
-    return { url, html: documento({ titulo, descricao, url, ld, corpo, m }) };
+    const canonica = pk.principal ? enderecoWinget(pk.principal.id) : null;
+    return { url, html: documento({ titulo, descricao, url, ld, corpo, m, canonica }), noSitemap: Boolean(canonica) };
+}
+
+// S04: familias com muitas variantes so de idioma (Mozilla.Firefox.ko,
+// Mozilla.Thunderbird.es-AR...) viram uma pagina principal (a do ID sem o
+// idioma). As variantes continuam com pagina (o botao e a busca usam), mas com
+// canonical para a principal e fora do sitemap. Familia = base com pagina e
+// pelo menos MIN_IDIOMAS_FAMILIA variantes de idioma; menos que isso (um
+// "ZWCAD.fr" solto, "netscli.gui") fica como esta.
+const MIN_IDIOMAS_FAMILIA = 5;
+function marcarVariantesDeIdioma(winget, cat) {
+    const porId = new Map(winget.map((pk) => [pk.id.toLowerCase(), pk]));
+    const familias = new Map();
+    for (const pk of winget) {
+        const corte = pk.id.lastIndexOf(".");
+        if (corte < 0) continue;
+        const idioma = pk.id.slice(corte + 1);
+        const base = porId.get(pk.id.slice(0, corte).toLowerCase());
+        if (!base || !cat.SUFIXO_IDIOMA.test(idioma)) continue;
+        if (!familias.has(base)) familias.set(base, []);
+        familias.get(base).push([pk, idioma]);
+    }
+    let n = 0;
+    for (const [base, variantes] of familias) {
+        if (variantes.length < MIN_IDIOMAS_FAMILIA) continue;
+        for (const [pk, idioma] of variantes) { pk.principal = base; pk.idioma = idioma; n++; }
+    }
+    return n;
 }
 
 // A lista vai em blocos de ITENS_POR_BLOCO: o CSS marca cada bloco com
@@ -748,6 +789,8 @@ function relacionarCurados(winget, cat) {
         const segs = pk.id.toLowerCase().split(".");
         for (let n = 2; n < segs.length; n++) { const a = porId.get(segs.slice(0, n).join(".")); if (a) achados.add(a); }
         for (const a of prefixos.get(pk.id.toLowerCase()) || []) achados.add(a);
+        const conhecido = cat.conhecidoDe(pk.id);
+        if (conhecido) achados.add(conhecido.testado);
         pk.curados = [...achados];
         for (const a of achados) doCurado.get(a.id).push(pk);
     }
@@ -782,6 +825,7 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
         usados.add(chaveNome(t));
     }
     const doCurado = relacionarCurados(winget, cat);
+    marcarVariantesDeIdioma(winget, cat);
 
     const paginas = [
         paginaSpa(indexHtml, cat, "pacotes", null),
@@ -801,7 +845,8 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
         fs.writeFileSync(destino, p.html);
     }
     fs.writeFileSync(path.join(dirSite, "404.html"), pagina404(cat, m));
-    return paginas.map((p) => p.url);
+    // Variante com canonical para outra pagina nao vai para o sitemap.
+    return paginas.filter((p) => !p.noSitemap).map((p) => p.url);
 }
 
-module.exports = { gerarPaginas, carregarCatalogo, trocarCabecalho, SITE, CSP_PAGINA, MAX_PAGINAS_WINGET, enderecoWinget, semLinkWinget, tituloPrograma, diferenciais, caber, TITULO_MAX, DESCRICAO_MAX };
+module.exports = { gerarPaginas, carregarCatalogo, marcarVariantesDeIdioma, MIN_IDIOMAS_FAMILIA, trocarCabecalho, SITE, CSP_PAGINA, MAX_PAGINAS_WINGET, enderecoWinget, semLinkWinget, tituloPrograma, diferenciais, caber, TITULO_MAX, DESCRICAO_MAX };
