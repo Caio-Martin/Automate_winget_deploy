@@ -96,6 +96,30 @@ func nomeDoAtalho(nome, id, produto, exe string) string {
 	return strings.TrimSuffix(filepath.Base(exe), filepath.Ext(exe))
 }
 
+// pastaDoMenu escolhe onde fica o atalho. Menu Iniciar de todos os usuarios so
+// para programa em %ProgramFiles% (so Administrador altera); portatil em
+// %LOCALAPPDATA% (o normal do winget) vai para o menu do usuario atual, senao
+// outra conta abriria um .exe que este usuario pode trocar. Devolve "" sem
+// pasta do usuario. O mesmo criterio esta em PS_ATALHO_PORTATIL (apps.js).
+func pastaDoMenu(alvo, programFiles, programData, appData string) string {
+	sub := filepath.Join("Microsoft", "Windows", "Start Menu", "Programs")
+	if programFiles != "" && programData != "" && dentroDe(alvo, programFiles) {
+		return filepath.Join(programData, sub)
+	}
+	if appData == "" {
+		return ""
+	}
+	return filepath.Join(appData, sub)
+}
+
+// dentroDe compara sem diferenciar maiusculas (como o Windows), depois de
+// limpar "..": "C:\Program Files Evil\x.exe" nao esta em "C:\Program Files".
+func dentroDe(caminho, pasta string) bool {
+	sep := string(filepath.Separator)
+	base := strings.ToLower(strings.TrimRight(filepath.Clean(pasta), sep)) + sep
+	return strings.HasPrefix(strings.ToLower(filepath.Clean(caminho)), base)
+}
+
 // decisao diz o que fazer com um pacote recem instalado.
 type decisao struct {
 	Atalho string // executavel com janela para apontar o atalho ("" se nao houver)

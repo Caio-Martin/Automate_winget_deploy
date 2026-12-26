@@ -66,7 +66,7 @@
                 "name": "O que é o winget?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "É o gerenciador de pacotes oficial da Microsoft para o Windows, que vem no App Installer. Ele baixa cada programa do fabricante ou da Microsoft Store e confere o arquivo antes de instalar."
+                    "text": "É o gerenciador de pacotes oficial da Microsoft para o Windows, que vem no App Installer (Instalador de Aplicativo). Ele baixa cada programa do fabricante ou da Microsoft Store e confere o arquivo antes de instalar."
                 }
             },
             {
@@ -74,7 +74,31 @@
                 "name": "É seguro?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Os programas vêm do repositório oficial do winget ou da Microsoft Store, nunca deste site. O winget confere o hash de cada instalador antes de rodar, e todos os programas da lista foram instalados numa máquina Windows 11 de teste."
+                    "text": "Os programas vêm do repositório oficial do winget ou da Microsoft Store, nunca deste site. Antes de rodar, o winget confere pelo hash se cada instalador é o original, e todos os programas da lista testada foram instalados numa máquina Windows 11 de teste."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Vem vírus ou propaganda junto?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "O WinGet Toolkit não guarda nem altera nenhum programa: o winget baixa o instalador oficial de cada fabricante (ou da Microsoft Store) e confere o arquivo antes de instalar. O que vem é o mesmo instalador que você baixaria no site de cada programa."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "O que o instalador faz no meu PC?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Pede permissão de administrador, instala o winget se ele faltar e chama o winget para cada programa da sua lista, um por vez. No fim, mostra um resumo do que instalou e do que falhou. Ele só instala os programas da lista (com o que cada um precisar para funcionar) e o próprio winget, se faltar, e não fica rodando depois. Só o modo Atualizar com Repetir toda semana deixa uma tarefa agendada, que você pode remover quando quiser."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "É grátis? Precisa de conta?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "É grátis e não tem cadastro. Alguns programas da lista têm licença própria: o Microsoft 365 pede a sua conta da Microsoft e o Java 8 da Oracle é gratuito só para uso pessoal (na empresa, prefira o Java 8 Temurin)."
                 }
             },
             {
@@ -82,7 +106,23 @@
                 "name": "Funciona em quais versões do Windows?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Windows 10 versão 1809 ou mais recente, Windows 11 e Windows Server 2025. Se o winget (App Installer) faltar ou estiver quebrado, o .exe, o .bat e o PowerShell instalam a versão oficial da Microsoft antes dos programas. Só o Winget Import precisa dele já instalado."
+                    "text": "Windows 10 versão 1809 ou mais recente, Windows 11 e Windows Server 2025. Se o winget (App Installer) faltar ou estiver quebrado, o .exe, o .bat e o PowerShell instalam a versão oficial da Microsoft antes dos programas. Só o winget import precisa dele já instalado."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "Posso usar em vários PCs ou na empresa?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Pode. O mesmo instalador roda em quantos PCs você quiser, e o link da seleção guarda a lista para montar o mesmo PC de novo (programas de fora da lista testada não vão no link). Na empresa, confira a licença de cada programa: alguns são gratuitos só para uso pessoal."
+                }
+            },
+            {
+                "@type": "Question",
+                "name": "E se um programa falhar?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Os outros continuam. O resumo no fim mostra o motivo de cada falha (por exemplo, programa aberto ou outro instalador em andamento). Depois, é só rodar o mesmo arquivo de novo: o que já foi instalado aparece como já instalado."
                 }
             }
         ]
@@ -101,6 +141,7 @@
     <!-- Fonte pedida junto com o CSS: sem isso ela chegava depois da primeira
          pintura e o texto mudava de largura (deslocamento de layout). -->
     <link rel="preload" href="/src/assets/fonts/nunito-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+    <script src="/src/js/tema.js"></script>
     <link rel="stylesheet" href="/src/css/style.css" />
 </head>
 <body>
@@ -167,15 +208,35 @@
                 </div>
                 <details class="faq-item">
                     <summary>O que é o winget?</summary>
-                    <p>É o gerenciador de pacotes oficial da Microsoft para o Windows, que vem no App Installer. Ele baixa cada programa do fabricante ou da Microsoft Store e confere o arquivo antes de instalar.</p>
+                    <p>É o gerenciador de pacotes oficial da Microsoft para o Windows, que vem no App Installer (Instalador de Aplicativo). Ele baixa cada programa do fabricante ou da Microsoft Store e confere o arquivo antes de instalar.</p>
                 </details>
                 <details class="faq-item">
                     <summary>É seguro?</summary>
-                    <p>Os programas vêm do repositório oficial do winget ou da Microsoft Store, nunca deste site. O winget confere o hash de cada instalador antes de rodar, e todos os programas da lista foram instalados numa máquina Windows 11 de teste.</p>
+                    <p>Os programas vêm do repositório oficial do winget ou da Microsoft Store, nunca deste site. Antes de rodar, o winget confere pelo hash se cada instalador é o original, e todos os programas da lista testada foram instalados numa máquina Windows 11 de teste.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Vem vírus ou propaganda junto?</summary>
+                    <p>O WinGet Toolkit não guarda nem altera nenhum programa: o winget baixa o instalador oficial de cada fabricante (ou da Microsoft Store) e confere o arquivo antes de instalar. O que vem é o mesmo instalador que você baixaria no site de cada programa.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>O que o instalador faz no meu PC?</summary>
+                    <p>Pede permissão de administrador, instala o winget se ele faltar e chama o winget para cada programa da sua lista, um por vez. No fim, mostra um resumo do que instalou e do que falhou. Ele só instala os programas da lista (com o que cada um precisar para funcionar) e o próprio winget, se faltar, e não fica rodando depois. Só o modo Atualizar com Repetir toda semana deixa uma tarefa agendada, que você pode remover quando quiser.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>É grátis? Precisa de conta?</summary>
+                    <p>É grátis e não tem cadastro. Alguns programas da lista têm licença própria: o Microsoft 365 pede a sua conta da Microsoft e o Java 8 da Oracle é gratuito só para uso pessoal (na empresa, prefira o Java 8 Temurin).</p>
                 </details>
                 <details class="faq-item">
                     <summary>Funciona em quais versões do Windows?</summary>
-                    <p>Windows 10 versão 1809 ou mais recente, Windows 11 e Windows Server 2025. Se o winget (App Installer) faltar ou estiver quebrado, o .exe, o .bat e o PowerShell instalam a versão oficial da Microsoft antes dos programas. Só o Winget Import precisa dele já instalado.</p>
+                    <p>Windows 10 versão 1809 ou mais recente, Windows 11 e Windows Server 2025. Se o winget (App Installer) faltar ou estiver quebrado, o .exe, o .bat e o PowerShell instalam a versão oficial da Microsoft antes dos programas. Só o winget import precisa dele já instalado.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>Posso usar em vários PCs ou na empresa?</summary>
+                    <p>Pode. O mesmo instalador roda em quantos PCs você quiser, e o link da seleção guarda a lista para montar o mesmo PC de novo (programas de fora da lista testada não vão no link). Na empresa, confira a licença de cada programa: alguns são gratuitos só para uso pessoal.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>E se um programa falhar?</summary>
+                    <p>Os outros continuam. O resumo no fim mostra o motivo de cada falha (por exemplo, programa aberto ou outro instalador em andamento). Depois, é só rodar o mesmo arquivo de novo: o que já foi instalado aparece como já instalado.</p>
                 </details>
             </section>
         </section>
@@ -248,14 +309,17 @@
             <!-- Instalar ou atualizar (winget upgrade) o que esta selecionado. -->
             <div class="modo-toggle" id="modoToggle" role="radiogroup" aria-label="O que fazer com os programas">
                 <button type="button" role="radio" data-modo="instalar" aria-checked="true">Instalar</button>
-                <button type="button" role="radio" data-modo="atualizar" aria-checked="false">Atualizar</button>
+                <button type="button" role="radio" data-modo="atualizar" aria-checked="false" tabindex="-1">Atualizar</button>
             </div>
 
-            <div class="fmt-tabs" role="tablist" id="fmtTabs">
-                <button class="fmt-tab active" type="button" role="tab" data-fmt="exe" aria-selected="true">Instalador (.exe)</button>
-                <button class="fmt-tab" type="button" role="tab" data-fmt="bat" aria-selected="false">Batch (.bat)</button>
-                <button class="fmt-tab" type="button" role="tab" data-fmt="ps1" aria-selected="false">PowerShell</button>
-                <button class="fmt-tab" type="button" role="tab" data-fmt="json" aria-selected="false">Winget Import</button>
+            <!-- Programas do catalogo completo (nao testados): vale para todo formato. -->
+            <p class="winget-aviso" id="exeAvisoExtras" hidden></p>
+
+            <div class="fmt-tabs" role="tablist" id="fmtTabs" aria-label="Formato do arquivo">
+                <button class="fmt-tab active" type="button" role="tab" id="aba-exe" aria-controls="pane-exe" data-fmt="exe" aria-selected="true">Instalador (.exe)</button>
+                <button class="fmt-tab" type="button" role="tab" id="aba-bat" aria-controls="pane-bat" data-fmt="bat" aria-selected="false" tabindex="-1">Arquivo .bat</button>
+                <button class="fmt-tab" type="button" role="tab" id="aba-ps1" aria-controls="pane-ps1" data-fmt="ps1" aria-selected="false" tabindex="-1">PowerShell</button>
+                <button class="fmt-tab" type="button" role="tab" id="aba-json" aria-controls="pane-json" data-fmt="json" aria-selected="false" tabindex="-1">winget import</button>
             </div>
 
             <label class="script-options">
@@ -270,18 +334,23 @@
                 </label>
                 <p class="script-footnote">
                     A tarefa roda no seu usuário, sem janela, e grava o resultado em
-                    <code>%LOCALAPPDATA%\WinGetToolkit\atualizacao.log</code>. Para desligar:
+                    <code>%ProgramData%\WinGetToolkit\atualizacao.log</code>. Para desligar:
                     <code>Unregister-ScheduledTask -TaskName "WinGetToolkit-Atualizar"</code>.
                 </p>
             </div>
 
-            <div class="fmt-pane" data-pane="exe">
+            <div class="fmt-pane" data-pane="exe" id="pane-exe" role="tabpanel" aria-labelledby="aba-exe">
                 <p class="script-hint">
                     Baixe e dê dois cliques. O instalador pede permissão de administrador e mostra uma
                     janela com a barra de progresso de cada programa, sem tela preta. No fim, um resumo.
                 </p>
                 <button class="btn btn-primary" id="downloadExeBtn" type="button">Baixar instalador (.exe)</button>
-                <p class="winget-aviso" id="exeAvisoExtras" hidden></p>
+                <ul class="selos-confianca" aria-label="Sobre o instalador">
+                    <li>Grátis, sem cadastro</li>
+                    <li>Programas baixados do fabricante ou da Microsoft Store</li>
+                    <li>Lista testada no Windows 11</li>
+                    <li><a href="https://github.com/Caio-Martin/Automate_winget_deploy" target="_blank" rel="noopener">Código aberto</a></li>
+                </ul>
                 <details class="tutorial-video">
                     <summary>Ver o vídeo: como usar o .exe</summary>
                     <video controls preload="none" playsinline width="960" height="600" poster="/src/assets/tutoriais/exe.webp">
@@ -294,22 +363,28 @@
                     mesmo</strong> e depois em <strong>Sim</strong> no pedido de administrador.
                 </p>
                 <p class="script-footnote">
-                    A lista de apps vai no nome do arquivo (<code>win-auto_...exe</code>), então
+                    A lista de programas vai no nome do arquivo (<code>win-auto_...exe</code>), então
                     <strong>não renomeie</strong> o arquivo baixado.
                 </p>
             </div>
 
-            <div class="fmt-pane" data-pane="bat" hidden>
+            <div class="fmt-pane" data-pane="bat" id="pane-bat" role="tabpanel" aria-labelledby="aba-bat" hidden>
                 <p class="script-hint">
-                    Baixe e dê duplo clique. O próprio arquivo pede permissão de administrador, cuida de
+                    Baixe e dê dois cliques. O próprio arquivo pede permissão de administrador, cuida de
                     um programa por vez e mostra um resumo no fim, sem colar nada no PowerShell.
                 </p>
                 <p class="script-footnote">
-                    Por ter vindo da internet, o Windows pergunta antes: "O fornecedor não pôde ser
-                    verificado". Clique em <strong>Executar</strong>. O aviso é mais simples que o do
-                    <code>.exe</code>, mas também aparece.
+                    Por ter vindo da internet, o Windows avisa antes: "O fornecedor não pôde ser
+                    verificado". É mais simples que o aviso do <code>.exe</code>; ao baixar, aparece aqui
+                    o que clicar.
                 </p>
                 <button class="btn btn-primary" id="downloadBtn" type="button">Baixar .bat</button>
+                <ul class="selos-confianca" aria-label="Sobre o instalador">
+                    <li>Grátis, sem cadastro</li>
+                    <li>Programas baixados do fabricante ou da Microsoft Store</li>
+                    <li>Lista testada no Windows 11</li>
+                    <li><a href="https://github.com/Caio-Martin/Automate_winget_deploy" target="_blank" rel="noopener">Código aberto</a></li>
+                </ul>
                 <details class="tutorial-video">
                     <summary>Ver o vídeo: como usar o .bat</summary>
                     <video controls preload="none" playsinline width="960" height="600" poster="/src/assets/tutoriais/bat.webp">
@@ -318,10 +393,10 @@
                 </details>
             </div>
 
-            <div class="fmt-pane" data-pane="ps1" hidden>
+            <div class="fmt-pane" data-pane="ps1" id="pane-ps1" role="tabpanel" aria-labelledby="aba-ps1" hidden>
                 <p class="script-hint">
                     Abra o <strong>PowerShell</strong>, cole e pressione Enter. Não precisa abrir como
-                    administrador: o script pede elevação sozinho.
+                    administrador: o script pede permissão de administrador sozinho.
                 </p>
                 <p class="script-footnote">
                     Baixou o <code>.ps1</code>? Clique com o botão direito nele e escolha
@@ -342,7 +417,7 @@
                 </details>
             </div>
 
-            <div class="fmt-pane" data-pane="json" hidden>
+            <div class="fmt-pane" data-pane="json" id="pane-json" role="tabpanel" aria-labelledby="aba-json" hidden>
                 <p class="script-hint">
                     Para quem já usa o winget:
                     <code>winget import -i winget-packages.json --ignore-unavailable --accept-package-agreements --accept-source-agreements</code>
@@ -365,6 +440,13 @@
                 <h3 id="selAppsTitle">Programas selecionados</h3>
                 <span class="sel-apps-acoes">
                     <button class="link-btn" id="shareBtn" type="button">Copiar link da seleção</button>
+                    <span class="compartilhar" id="compartilhar">
+                        <button class="link-btn" id="compartilharBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="compartilharMenu">Compartilhar lista</button>
+                        <span class="compartilhar-menu" id="compartilharMenu" role="menu" aria-labelledby="compartilharBtn" hidden>
+                            <button type="button" role="menuitem" tabindex="-1" data-compartilhar="copiar">Copiar link</button>
+                            <a role="menuitem" tabindex="-1" data-compartilhar="whatsapp" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+                        </span>
+                    </span>
                     <button class="link-btn" id="addMoreBtn" type="button">Adicionar mais</button>
                     <button class="link-btn link-perigo" id="clearBtn" type="button">Limpar tudo</button>
                 </span>
@@ -389,21 +471,29 @@
             <div class="footer-cols">
                 <div class="footer-col">
                     <h2>Privacidade</h2>
-                    <p>Nada é enviado para nenhum servidor. O instalador é montado no seu navegador.</p>
+                    <p>Sem cadastro e sem cookies. A lista de programas é montada no seu navegador e não é enviada a nenhum servidor.</p>
                 </div>
                 <div class="footer-col">
                     <h2>Requisitos</h2>
                     <p>Windows 10 versão 1809 ou mais recente, Windows 11 ou Windows Server 2025. Sem o winget, o instalador baixa o oficial da Microsoft.</p>
                 </div>
                 <div class="footer-col">
-                    <h2>Guias</h2>
+                    <h2>Guias e catálogo</h2>
                     <ul>
                         <li><a href="/guias/pos-formatacao/">O que instalar depois de formatar</a></li>
+                        <li><a href="/guias/como-usar-o-winget/">Como usar o winget</a></li>
+                        <li><a href="/guias/atualizar-todos-os-programas/">Atualizar todos os programas</a></li>
+                        <li><a href="/guias/winget-nao-reconhecido/">'winget' não é reconhecido</a></li>
+                        <li><a href="/guias/passar-programas-para-outro-pc/">Passar os programas para outro PC</a></li>
+                        <li><a href="/apps/">Programas testados</a></li>
+                        <li><a href="/guias/">Todos os guias</a></li>
+                        <li><a href="/winget/">Todos os programas do winget</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
                     <h2>Projeto</h2>
                     <ul>
+                        <li><a href="/sobre/">Sobre o WinGet Toolkit</a></li>
                         <li><a href="https://caiomartin.dev" target="_blank" rel="noopener">caiomartin.dev</a></li>
                     </ul>
                 </div>
@@ -429,6 +519,13 @@
             <button class="btn btn-ghost" id="clearSelBtn" type="button">Limpar seleção</button>
             <button class="btn btn-primary" id="generateBtn" type="button" disabled>Gerar instalador</button>
         </div>
+    </div>
+
+    <!-- x1: avisos para leitor de tela (contador, copia, download, busca). -->
+    <p class="sr-only" id="anuncio" aria-live="polite" aria-atomic="true"></p>
+    <!-- x1: "Selecao limpa · Desfazer" por 8 s depois de Limpar. -->
+    <div class="aviso-desfazer" id="avisoDesfazer" hidden>
+        <span>Seleção limpa</span><span aria-hidden="true"> · </span><button type="button" class="link-btn" id="desfazerBtn">Desfazer</button>
     </div>
 
     <script src="/src/js/apps.js"></script>

@@ -44,7 +44,7 @@ function validarVersao(versao) {
 // Qualquer pagina: CSS, scripts e icones locais ganham ?v=.
 function versionarPagina(html, v) {
     return html
-        .replace(/(href|src)="(\/src\/(?:css\/style\.css|js\/(?:apps|app|pagina)\.js))"/g, `$1="$2?v=${v}"`)
+        .replace(/(href|src)="(\/src\/(?:css\/style\.css|js\/(?:apps|app|pagina|tema)\.js))"/g, `$1="$2?v=${v}"`)
         .replace(/src="(\/src\/assets\/icones\/[A-Za-z0-9-]+\.webp)"/g, `src="$1?v=${v}"`);
 }
 

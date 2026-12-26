@@ -7,6 +7,9 @@
     // quando ela busca.
     const EXTRAS_KEY = "winget-toolkit-extras";
     const THEME_KEY = "winget-toolkit-theme";
+    // Programas marcados um a um (card, pagina do programa), e nao por pacote:
+    // "Remover da selecao" de um pacote nao tira esses (B7).
+    const AVULSOS_KEY = "winget-toolkit-avulsos";
 
     // --- Origem dos icones ---------------------------------------------------
     // WebP de 96 px servidos do proprio site (gerados por scripts/icones.py a
@@ -25,7 +28,14 @@
     // Dado externo vira texto de PowerShell e de HTML: so ID no formato do
     // winget, e nome/fabricante sem caractere que saia de string.
     const ID_WINGET = /^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$/u;
-    const TEXTO_PERIGOSO = /[<>"'`$\\\r\n]/g;
+    // Alem do ASCII, sai o que o PowerShell e o cmd tratam como especial ou que
+    // esconde texto: controle (U+0000-U+001F, U+007F-U+009F, inclusive U+0085),
+    // aspas tipograficas U+2018-U+201F (o PowerShell le “ ” „ como aspa dupla e
+    // ‘ ’ ‚ ‛ como aspa simples), U+2028/U+2029 (quebra de linha) e invisiveis
+    // de largura zero/direcao do texto (U+200B-U+200F, U+202A-U+202E,
+    // U+2060-U+206F, U+FEFF). Os scripts ainda geram literais em aspas simples
+    // (psLiteral): este filtro e a primeira barreira, nao a unica.
+    const TEXTO_PERIGOSO = /[<>"'`$\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2018-\u201f\u2028-\u202e\u2060-\u206f\ufeff]/g;
 
     function urlIcone(app) {
         return ICON_BASE + cssSafe(app.id) + ".webp" + (VERSAO === "dev" ? "" : "?v=" + VERSAO);
@@ -52,6 +62,7 @@
     const state = {
         selected: new Set(loadSelection()),
         extras: new Map(loadExtras()), // id -> app do catalogo completo
+        avulsos: new Set(loadAvulsos()), // ids marcados um a um (ver AVULSOS_KEY)
         category: "home",
         query: "",
         pack: null, // chave do pacote aberto (pagina do pacote) ou null
@@ -124,10 +135,62 @@
 
     const CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
+    // --- Acessibilidade: anuncios, foco e movimento (x1) ----------------------
+    // Uma regiao viva so (#anuncio, invisivel) para o leitor de tela ouvir o que
+    // mudou: contador, copia, download, resultados da busca (WCAG 4.1.3).
+    function regiaoAnuncio() {
+        let r = document.getElementById("anuncio");
+        if (!r) {
+            r = document.createElement("p");
+            r.id = "anuncio";
+            r.className = "sr-only";
+            r.setAttribute("aria-live", "polite");
+            r.setAttribute("aria-atomic", "true");
+            document.body.appendChild(r);
+        }
+        return r;
+    }
+
+    function anunciar(texto) {
+        const r = regiaoAnuncio();
+        // Mesmo texto duas vezes seguidas nao e relido: muda um espaco invisivel.
+        r.textContent = r.textContent === texto ? texto + "\u00a0" : texto;
+    }
+
+    function menosMovimento() {
+        return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+
+    // scrollTo do JS nao obedece ao CSS de reduced-motion (U13).
+    function rolarTopo() {
+        window.scrollTo({ top: 0, behavior: menosMovimento() ? "auto" : "smooth" });
+    }
+
+    function focar(alvo) {
+        if (!alvo) return;
+        if (!alvo.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(alvo.tagName)) {
+            alvo.setAttribute("tabindex", "-1");
+        }
+        try { alvo.focus({ preventScroll: true }); } catch { alvo.focus(); }
+    }
+
+    function visivel(no) {
+        return Boolean(no && no.isConnected && !no.closest("[hidden]") && !no.disabled);
+    }
+
+    // h1 da tela que esta a vista (home, pacotes, pacote aberto ou grade).
+    function tituloDaVista() {
+        if (!el.packDetail.hidden) return el.packDetailTitle;
+        if (!el.packsView.hidden) return el.packsView.querySelector("h1");
+        if (!el.home.hidden) return el.home.querySelector("h1");
+        if (!el.gridHead.hidden) return el.gridTitle;
+        return el.search;
+    }
+
     function loadSelection() {
         try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? JSON.parse(raw) : [];
+            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            return Array.isArray(raw) ? raw.filter((id) => typeof id === "string") : [];
         } catch {
             return [];
         }
@@ -142,15 +205,54 @@
         }
     }
 
+    function loadAvulsos() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(AVULSOS_KEY) || "[]");
+            return Array.isArray(raw) ? raw.filter((id) => typeof id === "string") : [];
+        } catch {
+            return [];
+        }
+    }
+
     function saveSelection() {
+        // Avulso so vale enquanto o programa esta na selecao.
+        [...state.avulsos].forEach((id) => { if (!state.selected.has(id)) state.avulsos.delete(id); });
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.selected]));
+            localStorage.setItem(AVULSOS_KEY, JSON.stringify([...state.avulsos]));
             localStorage.setItem(EXTRAS_KEY, JSON.stringify([...state.extras.values()]
                 .filter((a) => state.selected.has(a.id))
                 .map((a) => [a.id, a.name, "", a.pub, a.posicao, a.icone ? 1 : 0])));
         } catch {
             /* localStorage indisponível, ignora */
         }
+    }
+
+    // Tira da selecao o id que nao existe (app que saiu da lista, extra sem os
+    // dados em winget-toolkit-extras, lixo no localStorage). Devolve se mudou.
+    function podarSelecao() {
+        const validos = new Set(APPS.map((a) => a.id));
+        let mudou = false;
+        [...state.selected].forEach((id) => {
+            if (typeof id !== "string" || (!validos.has(id) && !state.extras.has(id))) {
+                state.selected.delete(id);
+                mudou = true;
+            }
+        });
+        return mudou;
+    }
+
+    // Outra aba (ou a pagina de um programa) mudou a selecao, ou o navegador
+    // devolveu esta pagina do cache ao voltar: o que vale e o que esta gravado.
+    // Sem isso, a proxima marcacao aqui regravava a lista velha por cima.
+    function recarregarSelecao(gravarPoda) {
+        state.selected = new Set(loadSelection());
+        state.extras = new Map(loadExtras());
+        state.avulsos = new Set(loadAvulsos());
+        // Pela aba vizinha a lista chega antes dos extras (dois eventos): poda
+        // so na memoria; quem gravar depois ja grava a lista completa.
+        if (podarSelecao() && gravarPoda) saveSelection();
+        aposMudarSelecao(false);
     }
 
     function systemPrefersDark() {
@@ -209,6 +311,14 @@
             });
             el.tabs.appendChild(btn);
         });
+        // A aba ativa fica visivel na faixa rolavel (no celular, /pacotes/ abria
+        // com "Pacotes" fora da tela). So rola a faixa, nunca a pagina.
+        const ativaEl = el.tabs.querySelector(".tab.active");
+        if (ativaEl && el.tabs.scrollWidth > el.tabs.clientWidth) {
+            const esq = ativaEl.getBoundingClientRect().left - el.tabs.getBoundingClientRect().left + el.tabs.scrollLeft;
+            const fora = esq < el.tabs.scrollLeft || esq + ativaEl.offsetWidth > el.tabs.scrollLeft + el.tabs.clientWidth;
+            if (fora) el.tabs.scrollLeft = Math.max(0, esq - (el.tabs.clientWidth - ativaEl.offsetWidth) / 2);
+        }
         marcarAbasCortadas();
     }
 
@@ -242,6 +352,7 @@
     }
 
     function registrarEndereco() {
+        if (ignorarPopstate > 0) { depoisDoVoltar.push(registrarEndereco); return; }
         const [tipo, item] = paginaDoEstado();
         document.title = tituloDe(tipo, item);
         const url = enderecoDe(tipo, item);
@@ -268,6 +379,7 @@
     }
 
     function irPara(categoria) {
+        if (!el.panel.hidden) desmarcarPainelNoHistorico();
         state.category = categoria;
         state.pack = null;
         state.query = "";
@@ -277,12 +389,14 @@
         renderVista();
         updateCount();
         registrarEndereco();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        rolarTopo();
+        focar(tituloDaVista());
     }
 
     // A home e a grade sao mutuamente exclusivas: busca ou categoria mostram a
     // grade; "Inicio" sem busca mostra os destaques.
     function renderVista() {
+        fecharFaixasDoLink();
         const buscando = state.query.trim().length > 0;
         const noPacote = Boolean(state.pack) && !buscando;
         const naHome = state.category === "home" && !buscando && !noPacote;
@@ -292,6 +406,7 @@
         el.packDetail.hidden = !noPacote;
         el.grid.hidden = naHome || nosPacotes || noPacote;
         el.gridHead.hidden = el.grid.hidden;
+        if (el.grid.hidden || !buscando) blocoPacotesBusca().hidden = true;
         if (el.grid.hidden || !buscando) {
             buscaWingetVez++;
             el.wingetCompleto.hidden = true;
@@ -350,9 +465,9 @@
 
     const PACK_PREVIA = 5;
 
-    function renderPacks(alvo = el.packGrid) {
+    function renderPacks(alvo = el.packGrid, lista = PACKS) {
         alvo.innerHTML = "";
-        PACKS.forEach((pack) => {
+        lista.forEach((pack) => {
             const apps = appsPorId(pack.apps);
             const todosMarcados = apps.length > 0 && apps.every((a) => state.selected.has(a.id));
             const resto = apps.length - PACK_PREVIA;
@@ -390,11 +505,17 @@
 
             card.querySelector("button").addEventListener("click", (e) => {
                 e.stopPropagation();
-                marcarPacote(apps, !todosMarcados);
+                marcarPacote(apps, !todosMarcados, pack);
             });
             // Clicar no resto do card (ou no titulo, que e link) abre o pacote.
             card.addEventListener("click", (e) => {
                 e.preventDefault();
+                // Vindo da busca (bloco "Pacotes"), o termo sai: senao a
+                // busca continuaria na frente do pacote aberto.
+                if (state.query) {
+                    state.query = "";
+                    el.search.value = "";
+                }
                 abrirPacote(pack.key);
             });
 
@@ -402,12 +523,49 @@
         });
     }
 
-    function marcarPacote(apps, marcar) {
+    // Remover um pacote (B7) nao tira o programa que a pessoa tambem quer por
+    // outro caminho: o que esta em OUTRO pacote ainda todo marcado e o que foi
+    // marcado um a um (state.avulsos). Assim, tirar "Trabalho e escritorio" nao
+    // leva junto o AnyDesk do "Essencial de TI", que continua todo marcado.
+    function protegidosAoRemover(pack) {
+        const fica = new Set(state.avulsos);
+        PACKS.forEach((outro) => {
+            if (pack && outro.key === pack.key) return;
+            const ids = appsPorId(outro.apps).map((a) => a.id);
+            if (ids.length && ids.every((id) => state.selected.has(id))) ids.forEach((id) => fica.add(id));
+        });
+        return fica;
+    }
+
+    function marcarPacote(apps, marcar, pack) {
+        const nome = pack ? `do pacote ${pack.label}` : "do pacote";
+        if (marcar) {
+            const novos = apps.filter((a) => !state.selected.has(a.id)).length;
+            apps.forEach((a) => state.selected.add(a.id));
+            aposMudarSelecao();
+            anunciar(`${novos === 1 ? "1 programa" : `${novos} programas`} ${nome} ${novos === 1 ? "adicionado" : "adicionados"}. ${textoTotal()}`);
+            return;
+        }
+        let fica = protegidosAoRemover(pack);
+        // Tudo protegido (ex.: todos marcados um a um): o pedido explicito vale e
+        // o pacote sai inteiro, senao o botao "Remover" nao faria nada.
+        if (apps.every((a) => !state.selected.has(a.id) || fica.has(a.id))) fica = new Set();
+        let saiu = 0, ficou = 0;
         apps.forEach((a) => {
-            if (marcar) state.selected.add(a.id);
-            else state.selected.delete(a.id);
+            if (!state.selected.has(a.id)) return;
+            if (fica.has(a.id)) { ficou++; return; }
+            state.selected.delete(a.id);
+            saiu++;
         });
         aposMudarSelecao();
+        anunciar(`${saiu === 1 ? "1 programa" : `${saiu} programas`} ${nome} ${saiu === 1 ? "removido" : "removidos"}.` +
+            (ficou ? ` ${ficou === 1 ? "1 ficou" : `${ficou} ficaram`} porque também ${ficou === 1 ? "está" : "estão"} em outro pacote marcado ou ${ficou === 1 ? "foi marcado" : "foram marcados"} um a um.` : "") +
+            ` ${textoTotal()}`);
+    }
+
+    function textoTotal() {
+        const n = appsSelecionados().length;
+        return n === 0 ? "Nenhum selecionado." : n === 1 ? "1 selecionado." : `${n} selecionados.`;
     }
 
     // --- Pagina do pacote ---------------------------------------------------
@@ -418,19 +576,24 @@
     }
 
     function abrirPacote(chave) {
+        if (!el.panel.hidden) desmarcarPainelNoHistorico();
         state.pack = chave;
         el.panel.hidden = true;
         renderTabs();
         renderVista();
         updateCount();
         registrarEndereco();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        rolarTopo();
+        focar(el.packDetailTitle);
     }
 
     // "Voltar": se o pacote foi aberto de dentro do site, volta no historico
     // (o navegador restaura a tela anterior pelo popstate); se a pessoa chegou
     // direto no endereco do pacote, vai para a lista de pacotes.
     function fecharPacote() {
+        // O history.back() de fechar o painel ainda nao chegou: espera por ele,
+        // senao os dois voltar se atropelam.
+        if (ignorarPopstate > 0) { depoisDoVoltar.push(fecharPacote); return; }
         if (history.state && history.state.interno) {
             history.back();
             return;
@@ -440,7 +603,8 @@
         renderTabs();
         renderVista();
         registrarEndereco();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        rolarTopo();
+        focar(tituloDaVista());
     }
 
     function renderPacoteAberto() {
@@ -531,11 +695,19 @@
                     aria-label="Selecionar ${escapeHtml(app.name)}">${CHECK_SVG}</button>`;
     }
 
-    function ligarSelecao(card, app) {
-        aplicarEstadoCard(card, state.selected.has(app.id));
+    // alvo: o que o clique marca. No card de um CONHECIDO (duplica ou falha ao
+    // lado de um curado) e o curado; se o pacote em si estiver na selecao (de
+    // uma selecao antiga), o clique tambem o tira.
+    function ligarSelecao(card, app, alvo = app) {
+        aplicarEstadoCard(card, state.selected.has(alvo.id));
         card.addEventListener("click", (e) => {
             if (e.target.closest("a")) return;
-            alternarApp(app.id);
+            if (alvo.id !== app.id && state.selected.has(app.id)) {
+                alternarApp(app.id, false);
+                alternarApp(alvo.id, true);
+                return;
+            }
+            alternarApp(alvo.id);
         });
     }
 
@@ -553,20 +725,28 @@
     // barra, bandeja e a tela de instalacao).
     function alternarApp(id, marcar) {
         const vai = typeof marcar === "boolean" ? marcar : !state.selected.has(id);
+        const app = APPS.find((a) => a.id === id) || state.extras.get(id) || vistosNoWinget.get(id);
         if (vai) state.selected.add(id);
         else state.selected.delete(id);
+        if (vai) state.avulsos.add(id);
+        else state.avulsos.delete(id);
         if (vai && vistosNoWinget.has(id)) state.extras.set(id, vistosNoWinget.get(id));
         if (!vai) state.extras.delete(id);
         aposMudarSelecao();
+        anunciar(`${app ? app.name : id} ${vai ? "adicionado" : "removido"}. ${textoTotal()}`);
     }
 
-    function aposMudarSelecao() {
-        saveSelection();
+    function aposMudarSelecao(salvar = true) {
+        if (salvar) saveSelection();
+        // Outra mudanca depois de "Limpar": o desfazer ficaria velho.
+        if (!mudandoPeloDesfazer) esconderDesfazer();
+        esconderPosDownload();
         document.querySelectorAll("[data-app-id]").forEach((c) => {
             aplicarEstadoCard(c, state.selected.has(c.dataset.appId));
         });
         if (!el.home.hidden) renderPacks();
         if (!el.packsView.hidden) renderPacks(el.packsViewGrid);
+        if (blocoPacotes && !blocoPacotes.hidden) renderPacks(blocoPacotes.querySelector(".pack-grid"), pacotesDaBusca(state.query));
         if (!el.packDetail.hidden) atualizarCabecalhoPacote();
         updateCount();
         if (!el.panel.hidden) preencherPainel();
@@ -588,15 +768,126 @@
             .join("");
     }
 
-    // Busca: varre o catalogo (cada app uma vez, mesmo os que tambem estao na
-    // aba Essencial). Sem busca: os apps da aba, na ordem dela.
-    function appsVisiveis() {
-        const q = state.query.trim().toLowerCase();
-        if (q) {
-            return APPS.filter((app) => app.name.toLowerCase().includes(q) ||
-                app.desc.toLowerCase().includes(q) ||
-                app.id.toLowerCase().includes(q));
+    // --- Busca ---------------------------------------------------------------
+    // Sem acento e sem caixa ("contabil" acha "Contábil"), como o slugDoApp.
+    function normalizar(s) {
+        return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+
+    // Sem espaco nem pontuacao: "7zip" acha "7-Zip", "vs code" acha "vscode".
+    function compactar(s) {
+        return s.replace(/[^a-z0-9]+/g, "");
+    }
+
+    // Algum trecho (palavra) do texto comeca com o termo: "studio" acha "OBS Studio".
+    function comecaPalavra(texto, q) {
+        if (texto.startsWith(q)) return true;
+        let i = texto.indexOf(q);
+        while (i > 0) {
+            if (!/[a-z0-9]/.test(texto[i - 1])) return true;
+            i = texto.indexOf(q, i + 1);
         }
+        return false;
+    }
+
+    // Texto pesquisavel de cada app curado, montado uma vez: nome e apelidos
+    // pesam mais; ID, fabricante, categoria e descricao so contam como "contem".
+    let camposCurados = null;
+    function camposDeBusca() {
+        if (!camposCurados) {
+            const rotulo = new Map(CATEGORIES.map((c) => [c.key, c]));
+            camposCurados = APPS.map((app) => {
+                const cat = rotulo.get(app.category);
+                const nomes = [app.name, ...(app.apelidos || [])].map(normalizar);
+                return {
+                    app,
+                    nomes,
+                    compactos: nomes.map(compactar),
+                    id: normalizar(app.id),
+                    segs: segmentosDoId(app.id),
+                    outros: [app.pub, app.desc].filter(Boolean).map(normalizar),
+                    // Categoria pesa menos que fabricante/descricao: em "jogos", o Steam
+                    // ("Plataforma de jogos") vem antes do VLC (so da categoria Midia & Jogos).
+                    cats: [cat && cat.label, cat && cat.slug].filter(Boolean).map(normalizar),
+                };
+            });
+        }
+        return camposCurados;
+    }
+
+    // Trechos do ID: separados por . - _ e por CamelCase ("Telegram.TelegramDesktop"
+    // -> telegram, telegram, desktop; "GoLang.Go" -> go, lang, go). Um termo no
+    // meio de um trecho ("amd" em TelegramDesktop) nao conta como achado.
+    function segmentosDoId(id) {
+        return normalizar(String(id || "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2"))
+            .split(/[^a-z0-9]+/).filter(Boolean);
+    }
+
+    // Alguma palavra do texto e exatamente o termo ("go" em "go lang", nao em "google").
+    function temPalavra(texto, q) {
+        return texto.split(/[^a-z0-9]+/).includes(q);
+    }
+
+    // Nota de relevancia (menor = melhor): 0 nome/apelido/ID igual ao termo,
+    // 0.5 palavra inteira do nome/apelido ou trecho inteiro do ID, 1 nome/apelido
+    // comeca com ele (ou uma palavra dele) ou trecho do ID comeca com ele,
+    // 2 nome/apelido contem, 3 palavra de fabricante/descricao comeca com ele,
+    // 3.5 palavra da categoria comeca com ele. null = nao casa (termo so no meio do ID ou de uma palavra da descricao).
+    function notaCurado(c, q) {
+        const qc = compactar(q);
+        if (c.nomes.includes(q) || c.id === q || (qc && c.compactos.includes(qc))) return 0;
+        if (c.nomes.some((n) => temPalavra(n, q)) || c.segs.includes(q)) return 0.5;
+        if (c.nomes.some((n) => comecaPalavra(n, q)) || (qc && c.compactos.some((n) => n.startsWith(qc))) ||
+            c.segs.some((g) => g.startsWith(q))) return 1;
+        if (c.nomes.some((n) => n.includes(q))) return 2;
+        if (c.outros.some((t) => comecaPalavra(t, q))) return 3;
+        if (c.cats.some((t) => comecaPalavra(t, q))) return 3.5;
+        return null;
+    }
+
+    function buscarCurados(termo) {
+        const q = normalizar(termo);
+        if (!q) return [];
+        const achados = [];
+        camposDeBusca().forEach((c, i) => {
+            const nota = notaCurado(c, q);
+            if (nota !== null) achados.push([nota, i, c.app]);
+        });
+        // No empate, a ordem do catalogo (estavel).
+        achados.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+        return achados.map((x) => x[2]);
+    }
+
+    // Pacotes que casam com o termo (nome, slug ou sinonimos de apps.js), sem
+    // acento e sem caixa: igual vale sempre; com 3+ letras, comeco de palavra.
+    function pacotesDaBusca(termo) {
+        const q = normalizar(termo);
+        if (q.length < 2) return [];
+        return PACKS.filter((p) => {
+            const textos = [p.label, p.slug.replace(/-/g, " "), ...(p.sinonimos || [])].map(normalizar);
+            return textos.some((t) => t === q || (q.length >= 3 && comecaPalavra(t, q)));
+        });
+    }
+
+    // Bloco "Pacotes" no topo dos resultados (criado aqui: o index.html nao muda).
+    let blocoPacotes = null;
+    function blocoPacotesBusca() {
+        if (!blocoPacotes) {
+            blocoPacotes = document.createElement("section");
+            blocoPacotes.className = "busca-pacotes";
+            blocoPacotes.id = "buscaPacotes";
+            blocoPacotes.hidden = true;
+            blocoPacotes.setAttribute("aria-labelledby", "buscaPacotesTitulo");
+            blocoPacotes.innerHTML = `<h2 id="buscaPacotesTitulo" class="busca-pacotes-titulo">Pacotes</h2><div class="pack-grid"></div>`;
+            el.gridHead.parentNode.insertBefore(blocoPacotes, el.gridHead);
+        }
+        return blocoPacotes;
+    }
+
+    // Busca: varre o catalogo (cada app uma vez, mesmo os que tambem estao na
+    // aba Essencial), do mais relevante ao menos. Sem busca: os apps da aba, na ordem dela.
+    function appsVisiveis() {
+        if (state.query.trim()) return buscarCurados(state.query);
         return appsDaCategoria(state.category);
     }
 
@@ -649,12 +940,17 @@
         const nome = String(p[1] || p[0]).replace(TEXTO_PERIGOSO, "").slice(0, 120) || p[0];
         // [id, nome, apelido, fabricante, posicao, icone]
         const pub = String(p[3] || "").replace(TEXTO_PERIGOSO, "").slice(0, 60);
+        const apelido = normalizar(p[2]);
         return {
             id: p[0], name: nome, extra: true, pub,
             desc: "No catálogo do winget",
-            apelido: String(p[2] || "").toLowerCase(),
+            apelido,
             posicao: Number(p[4]) > 0 ? Number(p[4]) : 0, // 1 = mais usado
             icone: p[5] === 1,
+            // Texto da busca ja sem acento e em minusculas (feito uma vez ao carregar).
+            _nome: normalizar(nome),
+            _id: normalizar(p[0]),
+            _segs: segmentosDoId(p[0]),
         };
     }
 
@@ -712,16 +1008,23 @@
 
     // Nome ou apelido igual ao termo primeiro, depois quem comeca com ele.
     function buscarNoIndice(indice, termo) {
-        const q = termo.toLowerCase();
+        const q = normalizar(termo);
+        // Termo com acento ("café") e palavra inteira: so vale nome/apelido que
+        // comeca com ele ou com uma palavra dele, nao o "contem" ("McAfee").
+        const comAcento = q !== String(termo || "").toLowerCase().trim();
         const achados = [];
         for (const a of indice) {
-            const nome = a.name.toLowerCase();
-            const id = a.id.toLowerCase();
+            const nome = a._nome;
+            const id = a._id;
             let nota;
             if (nome === q || a.apelido === q || id === q) nota = 0;
-            else if (nome.startsWith(q) || a.apelido.startsWith(q) || id.split(".").some((p) => p.startsWith(q))) nota = 1;
+            // palavra inteira do nome ou trecho inteiro do ID ("go" -> GoLang.Go)
+            else if (temPalavra(nome, q) || a._segs.includes(q)) nota = 0.5;
+            // trecho do ID: . - _ e CamelCase ("amd" nao casa com TelegramDesktop)
+            else if (nome.startsWith(q) || a.apelido.startsWith(q) || a._segs.some((p) => p.startsWith(q))) nota = 1;
+            else if (comAcento && (comecaPalavra(nome, q) || comecaPalavra(a.apelido, q))) nota = 2;
             // no ID so vale comeco de trecho ("steam" nao acha "WeasisTeam")
-            else if (nome.includes(q) || a.apelido.includes(q)) nota = 2;
+            else if (!comAcento && (nome.includes(q) || a.apelido.includes(q))) nota = 2;
             else continue;
             achados.push([nota, a]);
         }
@@ -731,24 +1034,72 @@
         const pos = (a) => a.posicao || Infinity;
         const nota = (x) => x[0] - (x[1].posicao ? (x[0] <= 1 ? 1.5 : 0.5) : 0);
         achados.sort((x, y) => nota(x) - nota(y) || pos(x[1]) - pos(y[1]) || x[1].name.length - y[1].name.length);
-        return { total: achados.length, apps: achados.slice(0, BUSCA_WINGET_MAX).map((x) => x[1]) };
+        // Variante so de idioma (Mozilla.Firefox.ko, ...ESR.de) vira um card so,
+        // o da familia: sem isso as 30 vagas iam para Mozilla.Firefox.<idioma> e
+        // ESR, Developer Edition e Nightly sumiam (as variantes tem o mesmo apelido
+        // "firefox"). Quem digita o ID exato ainda acha a variante.
+        const sufixo = typeof SUFIXO_IDIOMA !== "undefined" ? SUFIXO_IDIOMA : /^[a-z]{2,3}(-[A-Za-z]{2,})?$/;
+        const achadosIds = new Set(achados.map((x) => x[1]._id));
+        const baseDe = (a) => {
+            const corte = a.id.lastIndexOf(".");
+            return corte > 0 && sufixo.test(a.id.slice(corte + 1)) ? a._id.slice(0, corte) : null;
+        };
+        const unicos = achados.filter((x) => {
+            const base = x[1]._id !== q && baseDe(x[1]);
+            return !(base && achadosIds.has(base));
+        });
+        return { total: unicos.length, apps: unicos.slice(0, BUSCA_WINGET_MAX).map((x) => x[1]) };
+    }
+
+    // Pacote do catalogo completo com pagina propria (/winget/<id>/): o build
+    // (scripts/paginas.js) gera pagina para todo principal com icone fora da
+    // lista testada, que e exatamente a marca "icone" da linha do indice.
+    function enderecoWinget(app) {
+        return app.extra && app.icone ? `/winget/${app.id.toLowerCase()}/` : null;
     }
 
     function criarCardExtra(app) {
         const card = document.createElement("div");
         card.className = "card card-extra";
         card.dataset.appId = app.id;
+        card.dataset.pacote = app.id;
+        const pagina = enderecoWinget(app);
+        // So o nome e link (como nos curados); o resto do card marca o programa.
+        const nome = pagina
+            ? `<a class="card-name" href="${escapeHtml(pagina)}">${escapeHtml(app.name)}</a>`
+            : `<span class="card-name">${escapeHtml(app.name)}</span>`;
+        // Duplica ou falha ao lado de um curado (CONHECIDOS em apps.js): no
+        // lugar da descricao, o caminho para a versao testada. Clique simples
+        // marca a testada (e desmarca este); Ctrl/meio abre a pagina dela.
+        const conhecido = typeof conhecidoDe === "function" ? conhecidoDe(app.id) : null;
+        const desc = conhecido
+            ? `<span class="card-desc card-conhecido" title="${escapeHtml(conhecido.motivo)}">Use a versão testada: <a class="link-forte" href="${escapeHtml(enderecoDe("app", conhecido.testado))}" data-usar-testada="${escapeHtml(conhecido.testado.id)}" aria-label="Marcar ${escapeHtml(conhecido.testado.name)} da lista testada no lugar deste pacote">${escapeHtml(conhecido.testado.name)}</a></span>`
+            : `<span class="card-desc">${escapeHtml(app.desc)}</span>`;
         card.innerHTML = `
             <span class="card-icon" aria-hidden="true"></span>
             <span class="card-body">
-                <span class="card-name">${escapeHtml(app.name)}</span>
+                ${nome}
                 <span class="card-pub" title="${escapeHtml(app.id)}">${app.pub ? escapeHtml(app.pub) + " · " : ""}<code>${escapeHtml(app.id)}</code></span>
-                <span class="card-desc">${escapeHtml(app.desc)}</span>
+                ${desc}
             </span>
-            ${botaoSelecao(app)}
+            ${botaoSelecao(conhecido ? conhecido.testado : app)}
         `;
         card.querySelector(".card-icon").appendChild(criarIcone(app));
-        ligarSelecao(card, app);
+        if (conhecido) {
+            // O card (e o circulo) marca o curado, como o link: o estado
+            // mostrado e o dele. data-pacote guarda o ID do winget.
+            card.dataset.appId = conhecido.testado.id;
+            card.querySelector(".sel-check").setAttribute("aria-label",
+                `Selecionar ${conhecido.testado.name} da lista testada (no lugar de ${app.id})`);
+            card.classList.add("card-extra-conhecido");
+            card.querySelector("[data-usar-testada]").addEventListener("click", (e) => {
+                if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                if (state.selected.has(app.id)) alternarApp(app.id, false);
+                alternarApp(conhecido.testado.id, true);
+            });
+        }
+        ligarSelecao(card, app, conhecido ? conhecido.testado : app);
         return card;
     }
 
@@ -762,6 +1113,24 @@
     function limparStatusWinget() {
         el.wingetStatus.hidden = true;
         el.wingetRetry.hidden = true;
+    }
+
+    // A busca no catalogo completo (~17 mil pacotes, mais 30 cards) espera a
+    // pessoa parar de digitar; os curados aparecem na hora.
+    const BUSCA_WINGET_ESPERA_MS = 120;
+    let buscaWingetTimer = null;
+
+    function agendarBuscaWinget(termo, curadosAchados) {
+        const vez = ++buscaWingetVez;
+        clearTimeout(buscaWingetTimer);
+        if (termo.length < 2) {
+            el.wingetGrid.innerHTML = "";
+            el.wingetCompleto.hidden = true;
+            return;
+        }
+        buscaWingetTimer = setTimeout(() => {
+            if (vez === buscaWingetVez) renderBuscaWinget(termo, curadosAchados);
+        }, BUSCA_WINGET_ESPERA_MS);
     }
 
     async function renderBuscaWinget(termo, curadosAchados) {
@@ -782,11 +1151,13 @@
             if (vez === buscaWingetVez) {
                 mostrarStatusWinget("Não consegui carregar o catálogo completo do winget. Os programas da lista continuam funcionando.", true);
                 el.emptyState.hidden = true;
+                agendarAnuncioBusca();
             }
             return;
         }
         if (vez !== buscaWingetVez) return;
         limparStatusWinget();
+        agendarAnuncioBusca();
         if (res.total === 0) {
             el.wingetCompleto.hidden = true;
             if (!curadosAchados) el.emptyState.hidden = false;
@@ -800,11 +1171,18 @@
         if (!curadosAchados) el.emptyState.hidden = true;
     }
 
+    let gradeAtual = null; // ids da grade montada, para nao refazer a mesma
+
     function renderGrid() {
         const filtered = appsVisiveis();
-        el.grid.innerHTML = "";
-        el.emptyState.hidden = filtered.length !== 0;
         const termo = state.query.trim();
+        const pacotes = termo ? pacotesDaBusca(termo) : [];
+        const bloco = blocoPacotesBusca();
+        bloco.hidden = pacotes.length === 0;
+        if (pacotes.length) renderPacks(bloco.querySelector(".pack-grid"), pacotes);
+        // Com termo de 2+ letras o catalogo completo ainda vai responder: o
+        // "Nada encontrado" so aparece se ele tambem nao achar nada.
+        el.emptyState.hidden = filtered.length !== 0 || pacotes.length !== 0 || termo.length >= 2;
         el.emptyMsg.textContent = termo ? `Nada encontrado para “${termo}”.` : "Nada encontrado.";
         // Titulo da grade (o h1 visivel desta tela): busca ou categoria.
         const cat = CATEGORIES.find((c) => c.key === state.category);
@@ -812,8 +1190,36 @@
             : (cat && cat.key !== "all" ? cat.label : "Todos os programas");
         el.gridSub.textContent = filtered.length === 1 ? "1 programa" : `${filtered.length} programas`;
         el.gridHead.hidden = filtered.length === 0;
-        filtered.forEach((app) => el.grid.appendChild(criarCardApp(app)));
-        renderBuscaWinget(termo, filtered.length > 0);
+        // Mesma lista da tecla anterior ("visual" -> "visual s"): os cards ficam
+        // (a marcacao deles ja e mantida por aposMudarSelecao).
+        const chave = filtered.map((a) => a.id).join("\n");
+        if (chave !== gradeAtual || el.grid.children.length !== filtered.length) {
+            el.grid.innerHTML = "";
+            filtered.forEach((app) => el.grid.appendChild(criarCardApp(app)));
+            gradeAtual = chave;
+        }
+        agendarBuscaWinget(termo, filtered.length > 0);
+        if (termo) agendarAnuncioBusca();
+    }
+
+    // "14 programas encontrados" (U03), meio segundo depois da ultima tecla
+    // ou da resposta do catalogo completo, para nao falar a cada letra.
+    let anuncioBuscaTimer = null;
+    function agendarAnuncioBusca() {
+        clearTimeout(anuncioBuscaTimer);
+        anuncioBuscaTimer = setTimeout(() => {
+            const termo = state.query.trim();
+            if (!termo || el.grid.hidden) return;
+            if (!el.wingetStatus.hidden) {
+                // Ainda carregando o catalogo completo: o anuncio vem quando ele responder.
+                if (el.wingetRetry.hidden) return;
+                anunciar(el.wingetStatusTexto.textContent);
+                return;
+            }
+            const n = el.grid.querySelectorAll(".card").length +
+                (el.wingetCompleto.hidden ? 0 : el.wingetGrid.querySelectorAll(".card").length);
+            anunciar(n === 0 ? `Nada encontrado para ${termo}.` : n === 1 ? "1 programa encontrado." : `${n} programas encontrados.`);
+        }, 500);
     }
 
     function cssSafe(str) {
@@ -836,7 +1242,9 @@
     // claro; some na tela de instalacao (la ja estao a lista e o "Limpar tudo").
     // Sem nada marcado mostra a dica no lugar da contagem.
     function updateCount() {
-        const n = state.selected.size;
+        // Conta so o que existe (curado ou do catalogo completo com dados): um
+        // id que nao existe mais nao pode habilitar um instalador vazio.
+        const n = appsSelecionados().length;
         el.count.textContent = String(n);
         el.countLabel.textContent = n === 1 ? "selecionado" : "selecionados";
         el.actionBar.hidden = !el.panel.hidden;
@@ -845,8 +1253,15 @@
         el.clearSelBtn.hidden = n === 0;
         document.body.classList.toggle("com-barra", !el.actionBar.hidden);
         el.generateBtn.disabled = n === 0;
+        // M02: o botao diz quantos vao no instalador; vazio, a dica diz o que fazer.
+        el.generateBtn.textContent = n > 0 ? `Gerar instalador (${n})` : "Gerar instalador";
+        el.actionDica.textContent = `${toque() ? "Toque" : "Clique"} nos programas que você quer. Depois, gere o instalador.`;
         el.clearSelBtn.disabled = n === 0;
         el.clearBtn.disabled = n === 0;
+    }
+
+    function toque() {
+        return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
     }
 
     function appsSelecionados() {
@@ -887,7 +1302,7 @@
     function rotinaAgendada(chosen) {
         const flags = flagsWinget().filter((f) => f !== "-e").join(" ");
         const r = [];
-        r.push("$log = Join-Path $env:LOCALAPPDATA 'WinGetToolkit\\atualizacao.log'");
+        r.push("$log = Join-Path $env:ProgramData 'WinGetToolkit\\atualizacao.log'");
         // Tudo em UTF-8: no PowerShell 5.1, ">>" grava UTF-16 e Add-Content
         // grava ANSI, e o log misturaria as duas codificacoes.
         r.push("function Anotar($t) { $t | Out-File -FilePath $log -Append -Encoding utf8 }");
@@ -896,15 +1311,16 @@
         r.push("[Console]::OutputEncoding = [System.Text.Encoding]::UTF8");
         r.push("Anotar (\"`n==== \" + (Get-Date -Format 'yyyy-MM-dd HH:mm') + \" ====\")");
         chosen.forEach((app) => {
-            const loc = app.locale ? ` --locale ${app.locale}` : "";
-            r.push(`Anotar (winget upgrade --id "${escapePs(app.id)}" --source ${app.source || "winget"} -e ${flags}${loc} 2>&1 | Out-String)`);
-            r.push(`Anotar "${escapePs(app.name)}: codigo $LASTEXITCODE"`);
+            const loc = app.locale ? ` --locale ${psLiteral(app.locale)}` : "";
+            const fonte = app.source === "msstore" ? "msstore" : "winget";
+            r.push(`Anotar (winget upgrade --id ${psLiteral(app.id)} --source ${fonte} -e ${flags}${loc} 2>&1 | Out-String)`);
+            r.push(`Anotar (${psLiteral(app.name + ": codigo ")} + $LASTEXITCODE)`);
         });
         return r;
     }
 
     function buildScript() {
-        const chosen = appsSelecionados();
+        const chosen = appsGeraveis();
         const verbo = atualizando() ? "upgrade" : "install";
         const flagsStr = flagsWinget().join(" ");
 
@@ -927,10 +1343,10 @@
         lines.push("");
         lines.push("    $apps = @(");
         chosen.forEach((app) => {
-            const source = app.source || "winget";
+            const source = app.source === "msstore" ? "msstore" : "winget";
             // Locale: so para quem publica instalador por idioma (ex. WinRAR).
-            const loc = app.locale ? `; Locale = "${escapePs(app.locale)}"` : "";
-            lines.push(`        [PSCustomObject]@{ Nome = "${escapePs(app.name)}"; Id = "${escapePs(app.id)}"; Source = "${escapePs(source)}"${loc} }`);
+            const loc = app.locale ? `; Locale = ${psLiteral(app.locale)}` : "";
+            lines.push(`        [PSCustomObject]@{ Nome = ${psLiteral(app.name)}; Id = ${psLiteral(app.id)}; Source = ${psLiteral(source)}${loc} }`);
         });
         lines.push("    )");
         lines.push("");
@@ -992,20 +1408,27 @@
         lines.push("    }");
         lines.push("");
         if (agendar()) {
-            // Tarefa agendada do proprio usuario, elevada, toda semana. A rotina
-            // vai num arquivo .ps1 (UTF-8 com BOM) em %LOCALAPPDATA%\WinGetToolkit,
-            // e cada execucao grava em atualizacao.log na mesma pasta.
-            lines.push("");
+            // Tarefa agendada do proprio usuario, elevada, toda semana. Como ela
+            // roda como Administrador, a rotina NAO pode ficar numa pasta que o
+            // usuario comum grava (antes era %LOCALAPPDATA%: qualquer programa
+            // sem elevacao trocava o arquivo e ganhava Administrador todo domingo).
+            // Fica em %ProgramData%\WinGetToolkit com dono e escrita so de
+            // Administradores e SYSTEM (Usuarios so leem, para abrir o log), com a
+            // ACL aplicada e conferida ANTES de gravar o arquivo. Ver PS_PASTA_PROTEGIDA.
             lines.push("    # Agendamento semanal (Atualizar + Repetir toda semana)");
-            lines.push('    $pasta = Join-Path $env:LOCALAPPDATA "WinGetToolkit"');
-            lines.push("    New-Item -ItemType Directory -Force $pasta | Out-Null");
-            lines.push('    $rotina = Join-Path $pasta "atualizar.ps1"');
+            PS_PASTA_PROTEGIDA.split("\n").forEach((l) => lines.push(`    ${l}`));
             lines.push("    $conteudo = @'");
             rotinaAgendada(chosen).forEach((l) => lines.push(l));
             lines.push("'@");
-            lines.push("    Set-Content -Path $rotina -Value $conteudo -Encoding UTF8");
             lines.push("    try {");
-            lines.push('        $acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument ("-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"" + $rotina + "`"")');
+            lines.push('        $pasta = Preparar-PastaProtegida (Join-Path $env:ProgramData "WinGetToolkit")');
+            lines.push('        $rotina = Join-Path $pasta "atualizar.ps1"');
+            // Arquivo de antes some antes de gravar: o novo herda a ACL da pasta.
+            lines.push("        if (Test-Path -LiteralPath $rotina) { [IO.File]::Delete($rotina) }");
+            lines.push("        Set-Content -Path $rotina -Value $conteudo -Encoding UTF8");
+            // powershell.exe pelo caminho completo: nada de PATH do usuario.
+            lines.push("        $ps = Join-Path $env:SystemRoot 'System32\\WindowsPowerShell\\v1.0\\powershell.exe'");
+            lines.push('        $acao = New-ScheduledTaskAction -Execute $ps -Argument ("-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"" + $rotina + "`"")');
             // Comeca no PROXIMO domingo: com o inicio em "hoje 12h" ja passado, o
             // StartWhenAvailable tratava como execucao perdida e a tarefa rodava
             // na hora (na VM rodou 3 vezes logo apos o agendamento).
@@ -1013,7 +1436,14 @@
             lines.push("        $quando = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At $domingo.AddHours(12)");
             lines.push("        $opcoes = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 4)");
             lines.push("        $quem = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Highest");
+            // -Force recria a tarefa de mesmo nome: quem ja tinha a tarefa antiga
+            // (apontando para %LOCALAPPDATA%) passa a usar a rotina nova.
             lines.push(`        Register-ScheduledTask -TaskName "${TAREFA_AGENDADA}" -Action $acao -Trigger $quando -Settings $opcoes -Principal $quem -Force | Out-Null`);
+            // Migracao: a rotina antiga em %LOCALAPPDATA% sai (o log antigo fica).
+            // Se a pasta antiga for um link, nao segue: apagaria outro arquivo.
+            lines.push("        $velha = Join-Path $env:LOCALAPPDATA 'WinGetToolkit'");
+            lines.push("        $vi = Get-Item -LiteralPath $velha -Force -ErrorAction SilentlyContinue");
+            lines.push("        if ($vi -and $vi.PSIsContainer -and -not ($vi.Attributes -band [IO.FileAttributes]::ReparsePoint)) { Remove-Item -LiteralPath (Join-Path $velha 'atualizar.ps1') -Force -ErrorAction SilentlyContinue }");
             lines.push('        $resultado += [PSCustomObject]@{ Nome = "Agendamento semanal"; Ok = $true; Msg = "domingo 12h; log em $pasta" }');
             lines.push("    } catch {");
             lines.push('        $resultado += [PSCustomObject]@{ Nome = "Agendamento semanal"; Ok = $false; Msg = "nao foi possivel agendar: $($_.Exception.Message)" }');
@@ -1081,50 +1511,103 @@
         return lines.filter((l) => l.trim() !== "").join("\n") + "\n";
     }
 
-    // Dentro de uma string "..." o PowerShell interpreta tres coisas: a propria
-    // aspa (encerra a string), o acento grave (escape) e o cifrao (expande
-    // variavel e, em $(...), EXECUTA codigo). Escapar so a aspa deixaria passar
-    // $(...) — e o script gerado roda elevado. A ordem importa: o acento grave
-    // vem primeiro, senao escaparia os escapes inseridos logo abaixo.
-    function escapePs(str) {
-        return String(str)
-            .replace(/`/g, "``")
-            .replace(/"/g, '""')
-            .replace(/\$/g, "`$");
+    // Texto de fora (nome, ID) vira literal do PowerShell em ASPAS SIMPLES: ali
+    // nada e interpretado (nem $, nem $(...), nem acento grave). So a aspa simples
+    // encerra a string, e o PowerShell aceita como aspa simples tambem ‘ ’ ‚ ‛
+    // (U+2018-U+201B): todas sao dobradas, que e o escape dele. Antes era string
+    // em aspas duplas, e “ ” „ (que o PowerShell tambem trata como aspa dupla)
+    // fechavam a string e deixavam rodar codigo como Administrador.
+    // Controle e quebras de linha saem: nao cabem numa linha do script nem no
+    // here-string da rotina agendada.
+    function psLiteral(str) {
+        const limpo = String(str).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, "");
+        return "'" + limpo.replace(/['\u2018-\u201b]/g, "$&$&") + "'";
     }
 
-    // A tela de instalacao substitui a home/grade.
+    // ID que pode ir para os instaladores. Lista testada: o formato do winget
+    // (com acento: os pacotes da Receita, conferidos na VM). Catalogo completo
+    // (dado de fora): so [A-Za-z0-9._+-], ate 100 caracteres, sem comecar por
+    // simbolo; letra de outro alfabeto (homoglifo, ex. "ο" grego) fica de fora.
+    // Mesmo criterio do stub (idExtraValido em stub/config.go).
+    function idGeravel(app) {
+        if (!app || typeof app.id !== "string") return false;
+        if (!app.extra) return /^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$/u.test(app.id);
+        return /^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$/.test(app.id);
+    }
+
+    function appsGeraveis() {
+        return appsSelecionados().filter(idGeravel);
+    }
+
+    // A tela de instalacao substitui a home/grade. Abrir guarda quem tinha o
+    // foco (para devolver ao fechar) e cria uma entrada no historico: o Voltar
+    // do navegador (ou o gesto de voltar do celular) so fecha a tela (B8).
+    let voltarFoco = null;
+    let ignorarPopstate = 0;
+    const depoisDoVoltar = []; // o que esperou o history.back() do painel
+
     function openPanel() {
+        fecharFaixasDoLink({ paraPainel: true });
+        const ativo = document.activeElement;
+        if (el.panel.hidden) {
+            voltarFoco = ativo && ativo !== document.body && !el.panel.contains(ativo) ? ativo : null;
+        }
         el.home.hidden = true;
         el.packsView.hidden = true;
         el.packDetail.hidden = true;
         el.grid.hidden = true;
         el.emptyState.hidden = true;
         el.gridHead.hidden = true;
+        if (blocoPacotes) blocoPacotes.hidden = true;
         buscaWingetVez++;
         el.wingetCompleto.hidden = true;
         el.panel.hidden = false;
         updateCount();
+        esconderPosDownload();
         preencherPainel();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (el.panel.hidden) return; // nada para instalar: preencherPainel ja fechou
+        if (!(history.state && history.state.painel)) {
+            try { history.pushState({ interno: true, painel: true }, "", location.pathname); } catch { /* file:// */ }
+        }
+        rolarTopo();
+        focar(el.panelTitle);
+    }
+
+    // Fechar pelo X, Esc, "Adicionar mais" ou ao esvaziar: tira a entrada do
+    // historico que o openPanel criou (o popstate dela e ignorado).
+    function sairDoPainelNoHistorico() {
+        if (!(history.state && history.state.painel)) return;
+        ignorarPopstate++;
+        try { history.back(); } catch { ignorarPopstate--; }
+        // Se o popstate nao vier (navegador estranho), nao trava a navegacao.
+        setTimeout(() => {
+            if (ignorarPopstate === 0) return;
+            ignorarPopstate = 0;
+            depoisDoVoltar.splice(0).forEach((fn) => fn());
+        }, 1000);
+    }
+
+    // O painel sumiu por outro caminho (busca, aba, pacote): a entrada dele vira
+    // uma entrada comum, para o proximo Voltar nao achar um painel que nao existe.
+    function desmarcarPainelNoHistorico() {
+        if (!(history.state && history.state.painel)) return;
+        try { history.replaceState({ interno: true }, "", location.pathname); } catch { /* file:// */ }
     }
 
     function preencherPainel() {
-        if (state.selected.size === 0) {
-            closePanel();
+        if (appsSelecionados().length === 0) {
+            // Saiu o ultimo programa: o foco vai para o titulo da tela que voltou.
+            closePanel({ focarTitulo: true });
             return;
         }
         el.scriptOutput.value = buildScript();
         el.jsonOutput.value = buildWingetImport();
         const escolhidos = appsSelecionados();
         el.selAppsTitle.textContent = `Programas selecionados (${escolhidos.length})`;
-        const extras = escolhidos.filter((a) => a.extra);
         const cabe = exePossivel();
-        el.exeAvisoExtras.hidden = extras.length === 0;
-        el.exeAvisoExtras.textContent = cabe
-            ? `${extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`} no .exe${cabeNoNome(extras) ? " pelo nome do arquivo" : " (lista longa: vai dentro do arquivo)"}. Eles não passaram pelos nossos testes: o resumo no fim mostra se cada um instalou.`
-            : `Programas demais do catálogo completo para um .exe (até ${MAX_EXTRAS_ANEXO}). Use o .bat ou o PowerShell.`;
+        atualizarAvisoExtras();
         el.downloadExeBtn.disabled = !cabe;
+        avisarLink(escolhidos);
         el.selApps.innerHTML = "";
         escolhidos.forEach((app) => {
             const card = document.createElement("div");
@@ -1133,14 +1616,61 @@
                 <span class="card-icon sel-app-icon" aria-hidden="true"></span>
                 <span class="sel-app-body">
                     <span class="sel-app-name">${escapeHtml(app.name)}</span>
-                    <span class="sel-app-desc">${escapeHtml(app.desc)}</span>
+                    ${app.extra && typeof conhecidoDe === "function" && conhecidoDe(app.id)
+                        ? `<span class="sel-app-desc"><code>${escapeHtml(app.id)}</code> <span class="selo-nao-testado">não testado</span></span>`
+                        : `<span class="sel-app-desc">${escapeHtml(app.desc)}</span>`}
                 </span>
                 <button type="button" class="sel-tray-x" aria-label="Remover ${escapeHtml(app.name)}">✕</button>
             `;
             card.querySelector(".sel-app-icon").appendChild(criarIcone(app));
-            card.querySelector("button").addEventListener("click", () => alternarApp(app.id, false));
+            card.querySelector("button").addEventListener("click", () => {
+                const i = [...el.selApps.children].indexOf(card);
+                alternarApp(app.id, false);
+                if (el.panel.hidden) return; // era o ultimo: closePanel ja cuidou do foco
+                // A lista foi refeita: o foco vai para o X que ficou no mesmo lugar.
+                const xs = el.selApps.querySelectorAll(".sel-tray-x");
+                focar(xs[Math.min(i, xs.length - 1)] || el.selAppsTitle);
+            });
             el.selApps.appendChild(card);
         });
+    }
+
+    // Aviso dos programas do catalogo completo (nao testados), acima das abas:
+    // vale para todo formato (U08). O que e so do .exe (nome do arquivo, limite)
+    // so aparece com a aba .exe ativa.
+    function atualizarAvisoExtras() {
+        const escolhidos = appsSelecionados();
+        const extras = escolhidos.filter((a) => a.extra && idGeravel(a));
+        // C12: ID do catalogo completo fora de [A-Za-z0-9._+-] nao entra em
+        // nenhum instalador; a tela diz quantos ficaram de fora.
+        const fora = escolhidos.filter((a) => !idGeravel(a));
+        const ativa = el.fmtTabs.querySelector(".fmt-tab.active");
+        const noExe = !ativa || ativa.dataset.fmt === "exe";
+        const linkTexto = textoExtrasForaDoLink(escolhidos);
+        el.exeAvisoExtras.hidden = extras.length === 0 && fora.length === 0 && !linkTexto;
+        const avisoFora = fora.length === 0 ? "" : `${fora.length === 1 ? "1 programa do catálogo completo ficou" : `${fora.length} programas do catálogo completo ficaram`} de fora dos instaladores: o código do pacote tem letra ou símbolo que eles não aceitam. `;
+        const umOuVarios = extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`;
+        const naoPassou = extras.length === 1 ? "Ele não passou" : "Eles não passaram";
+        let texto = "";
+        if (extras.length && noExe) {
+            texto = exePossivel()
+                ? `${umOuVarios} no .exe${cabeNoNome(extras) ? " pelo nome do arquivo" : " (lista longa: vai dentro do arquivo)"}. ${naoPassou} pelos nossos testes: o resumo no fim mostra se ${extras.length === 1 ? "ele" : "cada um"} instalou.`
+                : `Programas demais do catálogo completo para um .exe (até ${MAX_EXTRAS_ANEXO}). Use o .bat ou o PowerShell.`;
+        } else if (extras.length) {
+            texto = `${umOuVarios} neste arquivo. ${naoPassou} pelos nossos testes` +
+                (ativa.dataset.fmt === "json" ? "." : `: o resumo no fim mostra se ${extras.length === 1 ? "ele" : "cada um"} instalou.`);
+        }
+        // x5: um aviso so no painel; o que vale para o link (Compartilhar lista
+        // e Copiar link) vem no fim do mesmo texto.
+        el.exeAvisoExtras.textContent = [avisoFora + texto, linkTexto].map((t) => t.trim()).filter(Boolean).join(" ");
+    }
+
+    // B5: os do catalogo completo nao tem codigo, entao nao vao no link ?s=.
+    function textoExtrasForaDoLink(escolhidos) {
+        const n = escolhidos.filter((a) => a.extra).length;
+        if (n === 0) return "";
+        if (n === escolhidos.length) return "Programas do catálogo completo não vão no link da lista: para levá-los, mande o instalador.";
+        return `${n === 1 ? "1 programa do catálogo completo não vai" : `${n} programas do catálogo completo não vão`} no link da lista (Compartilhar lista e Copiar link).`;
     }
 
     // Instalar x Atualizar. Atualizar usa "winget upgrade" no .bat, no .ps1 e no
@@ -1149,6 +1679,7 @@
         state.modo = modo;
         el.modoToggle.querySelectorAll("[data-modo]").forEach((b) => {
             b.setAttribute("aria-checked", String(b.dataset.modo === modo));
+            b.tabIndex = b.dataset.modo === modo ? 0 : -1; // roving tabindex (U09)
         });
         const soInstalar = ["exe", "json"];
         el.fmtTabs.querySelectorAll(".fmt-tab").forEach((t) => {
@@ -1196,24 +1727,209 @@
         return `${location.origin}/?s=${codificarApps(appsTestados())}`;
     }
 
+    // O link leva so os codigos da lista testada: os do catalogo completo ficam
+    // de fora, e isso tem que estar escrito antes de a pessoa mandar o link.
+    const ROTULO_LINK = "Copiar link da seleção";
+
+    function avisarLink(escolhidos) {
+        const extras = escolhidos.filter((a) => a.extra).length;
+        const soExtras = extras > 0 && extras === escolhidos.length;
+        // O texto do aviso fica em #exeAvisoExtras (atualizarAvisoExtras): um so.
+        el.shareBtn.disabled = soExtras;
+        el.shareBtn.title = soExtras ? "O link só leva programas da nossa lista testada" : "";
+        if (soExtras) el.shareBtn.textContent = ROTULO_LINK;
+        const comp = document.getElementById("compartilharBtn");
+        if (comp) {
+            comp.disabled = soExtras;
+            comp.title = el.shareBtn.title;
+            if (soExtras) { fecharMenuCompartilhar(false); comp.textContent = ROTULO_COMPARTILHAR; }
+        }
+    }
+
     async function copiarLink() {
+        if (appsTestados().length === 0) return;
         const url = linkDaSelecao();
-        const rotulo = "Copiar link da seleção";
+        const rotulo = ROTULO_LINK;
         try {
             await navigator.clipboard.writeText(url);
             el.shareBtn.textContent = "Link copiado!";
+            anunciar("Link da seleção copiado.");
         } catch {
             window.prompt("Copie o link:", url);
         }
         setTimeout(() => (el.shareBtn.textContent = rotulo), 1800);
     }
 
-    function closePanel() {
+    // --- Compartilhar lista (M06/M07) -----------------------------------------
+    // Celular: menu nativo (navigator.share). Sem ele: menu pequeno com Copiar
+    // link e WhatsApp (wa.me com texto pronto). Nada de rastreio no link.
+    const ROTULO_COMPARTILHAR = "Compartilhar lista";
+    const TEXTO_COMPARTILHAR = "Montei uma lista de programas para instalar de uma vez no Windows:";
+
+    function avisoExtrasDoLink() {
+        const extras = appsSelecionados().filter((a) => a.extra).length;
+        if (!extras) return "";
+        return extras === 1
+            ? " 1 programa do catálogo completo não vai no link."
+            : ` ${extras} programas do catálogo completo não vão no link.`;
+    }
+
+    function linkWhatsApp(url) {
+        return `https://wa.me/?text=${encodeURIComponent(`${TEXTO_COMPARTILHAR} ${url}`)}`;
+    }
+
+    function itensMenuCompartilhar() {
+        const menu = document.getElementById("compartilharMenu");
+        return menu ? [...menu.querySelectorAll("[role=menuitem]")] : [];
+    }
+
+    function abrirMenuCompartilhar() {
+        const menu = document.getElementById("compartilharMenu");
+        const btn = document.getElementById("compartilharBtn");
+        const zap = menu.querySelector("[data-compartilhar=whatsapp]");
+        zap.href = linkWhatsApp(linkDaSelecao());
+        menu.hidden = false;
+        btn.setAttribute("aria-expanded", "true");
+        itensMenuCompartilhar()[0].focus();
+    }
+
+    function fecharMenuCompartilhar(devolverFoco) {
+        const menu = document.getElementById("compartilharMenu");
+        const btn = document.getElementById("compartilharBtn");
+        if (!menu || menu.hidden) return;
+        menu.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+        if (devolverFoco) btn.focus();
+    }
+
+    async function compartilharLista() {
+        if (appsTestados().length === 0) return;
+        const menu = document.getElementById("compartilharMenu");
+        if (!menu.hidden) { fecharMenuCompartilhar(true); return; }
+        const url = linkDaSelecao();
+        const dados = { title: "Lista de programas para o Windows", text: TEXTO_COMPARTILHAR, url };
+        if (typeof navigator.share === "function" && (typeof navigator.canShare !== "function" || navigator.canShare(dados))) {
+            try {
+                await navigator.share(dados);
+                anunciar(`Lista compartilhada.${avisoExtrasDoLink()}`);
+                return;
+            } catch (e) {
+                if (e && e.name === "AbortError") return; // a pessoa fechou o menu do sistema
+            }
+        }
+        abrirMenuCompartilhar();
+        anunciar(`Menu de compartilhar aberto: Copiar link ou Enviar pelo WhatsApp.${avisoExtrasDoLink()}`);
+    }
+
+    async function copiarLinkDoMenu() {
+        const url = linkDaSelecao();
+        const btn = document.getElementById("compartilharBtn");
+        fecharMenuCompartilhar(true);
+        try {
+            await navigator.clipboard.writeText(url);
+            btn.textContent = "Link copiado!";
+            anunciar(`Link da seleção copiado.${avisoExtrasDoLink()}`);
+        } catch {
+            window.prompt("Copie o link:", url);
+        }
+        setTimeout(() => (btn.textContent = ROTULO_COMPARTILHAR), 1800);
+    }
+
+    function ligarCompartilhar() {
+        const caixa = document.getElementById("compartilhar");
+        const btn = document.getElementById("compartilharBtn");
+        const menu = document.getElementById("compartilharMenu");
+        if (!caixa || !btn || !menu) return;
+        btn.addEventListener("click", compartilharLista);
+        menu.addEventListener("click", (e) => {
+            const item = e.target.closest("[data-compartilhar]");
+            if (!item) return;
+            if (item.dataset.compartilhar === "copiar") {
+                copiarLinkDoMenu();
+            } else {
+                item.href = linkWhatsApp(linkDaSelecao());
+                fecharMenuCompartilhar(true);
+                anunciar(`Abrindo o WhatsApp com o link da lista.${avisoExtrasDoLink()}`);
+            }
+        });
+        caixa.addEventListener("keydown", (e) => {
+            if (menu.hidden) return;
+            const itens = itensMenuCompartilhar();
+            const i = itens.indexOf(document.activeElement);
+            if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation(); // Esc fecha so o menu, nao o painel
+                fecharMenuCompartilhar(true);
+                anunciar("Menu de compartilhar fechado.");
+            } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                const passo = e.key === "ArrowDown" ? 1 : -1;
+                itens[(i + passo + itens.length) % itens.length].focus();
+            } else if (e.key === "Home" || e.key === "End") {
+                e.preventDefault();
+                itens[e.key === "Home" ? 0 : itens.length - 1].focus();
+            } else if (e.key === "Tab") {
+                fecharMenuCompartilhar(false);
+            } else if (e.key === " " && i >= 0 && itens[i].tagName === "A") {
+                e.preventDefault();
+                itens[i].click();
+            }
+        });
+        document.addEventListener("click", (e) => {
+            if (!menu.hidden && !caixa.contains(e.target)) fecharMenuCompartilhar(false);
+        });
+    }
+
+    // Faixa curta no topo para quem abriu um ?s= (M07/U05). Fechavel.
+    function faixaDoLink(html, rotulo) {
+        const velha = document.querySelector("#faixaCompartilhada");
+        if (velha) velha.remove();
+        const faixa = document.createElement("section");
+        faixa.className = "faixa-link faixa-compartilhada";
+        faixa.id = "faixaCompartilhada";
+        faixa.setAttribute("aria-label", rotulo);
+        faixa.innerHTML = `
+            <p class="faixa-link-texto">${html}</p>
+            <button type="button" class="faixa-fechar" aria-label="Fechar aviso">✕</button>`;
+        faixa.querySelector(".faixa-fechar").addEventListener("click", () => {
+            faixa.remove();
+            focar(el.panel.hidden ? tituloDaVista() : el.panelTitle);
+        });
+        (document.querySelector("main") || document.body).prepend(faixa);
+        return faixa;
+    }
+
+    function avisarListaRecebida(n) {
+        const qtd = n === 1 ? "1 programa já marcado" : `${n} programas já marcados`;
+        // O ?s= abre direto a tela de instalacao (sem o botao Gerar instalador a
+        // vista), entao a faixa aponta para a lista e o botao de baixar.
+        faixaDoLink(`<strong>Lista compartilhada com você:</strong> ${qtd}. Confira a lista abaixo e baixe o instalador.`, "Lista compartilhada");
+        anunciar(`Lista compartilhada com você: ${qtd}.`);
+    }
+
+    function avisarLinkInvalido() {
+        faixaDoLink("<strong>Este link não tem programas que reconhecemos.</strong>", "Link sem programas");
+        anunciar("Este link não tem programas que reconhecemos.");
+    }
+
+    // opcoes.peloHistorico: veio do Voltar do navegador (a entrada ja saiu).
+    // opcoes.focarTitulo: foco no h1 da tela que voltou (ex.: saiu o ultimo item).
+    function closePanel(opcoes = {}) {
+        const estavaAberto = !el.panel.hidden;
+        fecharMenuCompartilhar(false);
         el.panel.hidden = true;
         updateCount();
         el.copyBtn.textContent = "Copiar";
         el.copyJsonBtn.textContent = "Copiar";
         renderVista();
+        if (!estavaAberto) return;
+        if (!opcoes.peloHistorico) sairDoPainelNoHistorico();
+        // Devolve o foco a quem abriu (U02); se ele sumiu, ao Gerar ou ao h1.
+        const destino = opcoes.focarTitulo ? tituloDaVista()
+            : visivel(voltarFoco) ? voltarFoco
+                : visivel(el.generateBtn) ? el.generateBtn : tituloDaVista();
+        voltarFoco = null;
+        focar(destino);
     }
 
     function trocarFormato(fmt) {
@@ -1221,10 +1937,29 @@
             const ativo = t.dataset.fmt === fmt;
             t.classList.toggle("active", ativo);
             t.setAttribute("aria-selected", String(ativo));
+            t.tabIndex = ativo ? 0 : -1; // roving tabindex (U09)
         });
         el.panel.querySelectorAll(".fmt-pane").forEach((p) => {
             p.hidden = p.dataset.pane !== fmt;
         });
+        if (!el.panel.hidden) atualizarAvisoExtras();
+    }
+
+    // Setas do teclado num grupo (abas de formato, Instalar/Atualizar): o item
+    // ativo e o unico na ordem do Tab; ←/→ (e ↑/↓), Home e End trocam e ativam.
+    function teclasDoGrupo(e, seletor, ativar) {
+        const itens = [...e.currentTarget.querySelectorAll(seletor)].filter((b) => !b.hidden);
+        const atual = itens.indexOf(e.target.closest(seletor));
+        if (atual < 0) return;
+        const passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        let prox;
+        if (passo) prox = (atual + passo + itens.length) % itens.length;
+        else if (e.key === "Home") prox = 0;
+        else if (e.key === "End") prox = itens.length - 1;
+        else return;
+        e.preventDefault();
+        ativar(itens[prox]);
+        itens[prox].focus();
     }
 
     async function copiar(texto, botao, textarea) {
@@ -1235,6 +1970,7 @@
             document.execCommand("copy");
         }
         botao.textContent = "Copiado!";
+        anunciar("Copiado para a área de transferência.");
         setTimeout(() => (botao.textContent = "Copiar"), 1800);
     }
 
@@ -1272,7 +2008,64 @@
     function downloadScript() {
         // .bat nao e governado pela politica de execucao do PowerShell: o arquivo
         // baixado funciona de primeira (ver batDoScript).
-        baixarArquivo(batDoScript(el.scriptOutput.value), atualizando() ? "win-atualizar.bat" : "win-auto.bat", "text/plain;charset=utf-8");
+        const nome = atualizando() ? "win-atualizar.bat" : "win-auto.bat";
+        baixarArquivo(batDoScript(el.scriptOutput.value), nome, "text/plain;charset=utf-8");
+        mostrarPosDownload("bat", nome);
+    }
+
+    // --- Depois do download (M01) -------------------------------------------
+    // O aviso do Windows e onde mais se desiste: logo abaixo do botao, so depois
+    // do clique, o que clicar. E a origem, contra arquivo falso com o mesmo nome.
+    const POS_DOWNLOAD = {
+        exe: (nome) => [
+            ["strong", `Pronto! Agora abra o arquivo ${nome} (está na pasta Downloads).`],
+            ["", " Só abra se ele veio de winget.caiomartin.dev. O Windows vai mostrar "],
+            ["strong", "“O Windows protegeu o computador”"],
+            ["", ". O aviso aparece porque o arquivo é novo e não tem certificado pago. Clique em "],
+            ["strong", "Mais informações"], ["", " e depois em "], ["strong", "Executar assim mesmo"],
+            ["", ". Em seguida, clique em "], ["strong", "Sim"], ["", " no pedido de administrador."],
+        ],
+        bat: (nome) => [
+            ["strong", `Pronto! Agora abra o arquivo ${nome} (pasta Downloads).`],
+            ["", " Só abra se ele veio de winget.caiomartin.dev. Se o Windows perguntar "],
+            ["strong", "“O fornecedor não pôde ser verificado”"],
+            ["", ", clique em "], ["strong", "Executar"], ["", ". Depois, "], ["strong", "Sim"],
+            ["", " no pedido de administrador."],
+        ],
+    };
+
+    // O que o leitor de tela ouve ao baixar, por formato: so .exe e .bat sao
+    // executados com dois cliques; o .ps1 roda pelo PowerShell e o .json nao roda.
+    const ANUNCIO_DOWNLOAD = {
+        exe: "Download iniciado. Abra o arquivo na pasta Downloads. Se o Windows avisar, clique em Mais informações e depois em Executar assim mesmo.",
+        bat: "Download iniciado. Abra o arquivo na pasta Downloads. Se o Windows perguntar, clique em Executar.",
+        ps1: "Download iniciado. Na pasta Downloads, clique com o botão direito no arquivo e escolha Executar com o PowerShell.",
+        json: "Download iniciado. O arquivo não é executado: use-o no comando winget import, como mostra esta aba.",
+    };
+
+    function mostrarPosDownload(fmt, nome) {
+        const botao = fmt === "exe" ? el.downloadExeBtn : el.downloadBtn;
+        let caixa = document.getElementById(`posDownload-${fmt}`);
+        if (!caixa) {
+            caixa = document.createElement("div");
+            caixa.className = "pos-download";
+            caixa.id = `posDownload-${fmt}`;
+            botao.after(caixa);
+        }
+        caixa.textContent = "";
+        const p = document.createElement("p");
+        POS_DOWNLOAD[fmt](nome).forEach(([tag, texto]) => {
+            const no = tag ? document.createElement(tag) : document.createTextNode(texto);
+            if (tag) no.textContent = texto;
+            p.appendChild(no);
+        });
+        caixa.appendChild(p);
+        caixa.hidden = false;
+        anunciar(ANUNCIO_DOWNLOAD[fmt]);
+    }
+
+    function esconderPosDownload() {
+        document.querySelectorAll(".pos-download").forEach((c) => { c.hidden = true; });
     }
 
     // --- Formatos de download ------------------------------------------------
@@ -1297,12 +2090,13 @@
         // como ANSI e os acentos das mensagens viram lixo no console.
         baixarArquivo("\ufeff" + el.scriptOutput.value, atualizando() ? "win-atualizar.ps1" : "win-auto.ps1",
                       "text/plain;charset=utf-8");
+        anunciar(ANUNCIO_DOWNLOAD.ps1);
     }
 
     function buildWingetImport() {
         // Formato aceito por "winget import -i arquivo.json".
         // Fontes diferentes (winget x msstore) exigem blocos Sources separados.
-        const chosen = appsSelecionados();
+        const chosen = appsGeraveis();
         const porFonte = new Map();
         chosen.forEach((app) => {
             const fonte = app.source || "winget";
@@ -1334,6 +2128,7 @@
     function downloadWingetImport() {
         baixarArquivo(buildWingetImport(), "winget-packages.json",
                       "application/json;charset=utf-8");
+        anunciar(ANUNCIO_DOWNLOAD.json);
     }
 
     // --- Instalador .exe -------------------------------------------------------
@@ -1393,12 +2188,12 @@
     }
 
     function extrasEscolhidos() {
-        return appsSelecionados().filter((a) => a.extra);
+        return appsGeraveis().filter((a) => a.extra);
     }
 
     // O .exe cabe se o nome do arquivo comporta todos os programas escolhidos.
     function exePossivel() {
-        if (state.selected.size === 0) return false;
+        if (appsGeraveis().length === 0) return false;
         const extras = extrasEscolhidos();
         return extras.length <= MAX_EXTRAS_ANEXO;
     }
@@ -1426,8 +2221,10 @@
             }
             baixarArquivo(conteudo, nome, "application/vnd.microsoft.portable-executable");
             botao.textContent = rotulo;
+            mostrarPosDownload("exe", nome);
         } catch (err) {
             botao.textContent = "Falhou. Use o .bat";
+            anunciar("Não deu para baixar o .exe. Use o .bat.");
             console.warn("instalador .exe indisponivel:", err);
             setTimeout(() => (botao.textContent = rotulo), 3000);
         } finally {
@@ -1435,18 +2232,164 @@
         }
     }
 
+    // "Limpar tudo"/"Limpar selecao" (U04): limpa na hora e deixa desfazer por
+    // 8 s ("Selecao limpa · Desfazer"). O foco vai para o Desfazer, que um
+    // Enter ja resolve; qualquer outra mudanca na selecao descarta o desfazer.
+    const DESFAZER_MS = 8000;
+    let desfazer = null; // { antes, n, timer }
+    let mudandoPeloDesfazer = false;
+
+    function caixaDesfazer() {
+        let caixa = document.getElementById("avisoDesfazer");
+        if (!caixa) {
+            caixa = document.createElement("div");
+            caixa.id = "avisoDesfazer";
+            caixa.className = "aviso-desfazer";
+            caixa.hidden = true;
+            caixa.innerHTML = '<span>Seleção limpa</span><span aria-hidden="true"> · </span><button type="button" class="link-btn" id="desfazerBtn">Desfazer</button>';
+            document.body.appendChild(caixa);
+        }
+        if (!caixa.dataset.pronto) {
+            caixa.dataset.pronto = "1";
+            caixa.querySelector("button").addEventListener("click", desfazerLimpeza);
+        }
+        return caixa;
+    }
+
     function clearSelection() {
+        const n = appsSelecionados().length;
+        if (n === 0) return;
+        const antes = { selected: [...state.selected], extras: [...state.extras], avulsos: [...state.avulsos] };
+        mudandoPeloDesfazer = true;
         state.selected.clear();
         state.extras.clear();
+        state.avulsos.clear();
         aposMudarSelecao();
+        mudandoPeloDesfazer = false;
+        esconderDesfazer();
+        const caixa = caixaDesfazer();
+        caixa.hidden = false;
+        desfazer = { antes, n, timer: setTimeout(esconderDesfazer, DESFAZER_MS) };
+        anunciar(`Seleção limpa: ${n === 1 ? "1 programa saiu" : `${n} programas saíram`}. Para voltar, use Desfazer.`);
+        focar(caixa.querySelector("button"));
+    }
+
+    function esconderDesfazer() {
+        if (!desfazer) return;
+        clearTimeout(desfazer.timer);
+        desfazer = null;
+        const caixa = document.getElementById("avisoDesfazer");
+        const tinhaFoco = caixa && caixa.contains(document.activeElement);
+        if (caixa) caixa.hidden = true;
+        if (tinhaFoco) focar(tituloDaVista());
+    }
+
+    function desfazerLimpeza() {
+        if (!desfazer) return;
+        const { antes, n } = desfazer;
+        state.selected = new Set(antes.selected);
+        state.extras = new Map(antes.extras);
+        state.avulsos = new Set(antes.avulsos);
+        mudandoPeloDesfazer = true;
+        aposMudarSelecao();
+        mudandoPeloDesfazer = false;
+        const caixa = document.getElementById("avisoDesfazer");
+        if (caixa && caixa.contains(document.activeElement)) focar(visivel(el.generateBtn) ? el.generateBtn : tituloDaVista());
+        esconderDesfazer();
+        anunciar(`Seleção de volta: ${n === 1 ? "1 programa" : `${n} programas`}.`);
+    }
+
+    // --- Link de selecao com selecao ja montada (B6) -------------------------
+    // Abrir um ?s= nao apaga mais a lista da pessoa sem perguntar: uma faixa no
+    // topo da pagina oferece Substituir, Juntar ou Manter a minha (sem confirm()).
+    function perguntarLink(compartilhados, atuais) {
+        const faixa = document.createElement("section");
+        faixa.className = "faixa-link";
+        faixa.id = "faixaLink";
+        faixa.setAttribute("aria-label", "Link de seleção");
+        const n = compartilhados.length;
+        faixa.innerHTML = `
+            <p class="faixa-link-texto" tabindex="-1">
+                <strong>Este link traz ${n === 1 ? "1 programa" : `${n} programas`}.</strong>
+                Você já tem ${atuais === 1 ? "1 programa" : `${atuais} programas`} na sua seleção.
+                Substituir fica só com os do link; Juntar soma as duas listas.
+            </p>
+            <div class="faixa-link-acoes">
+                <button type="button" class="btn btn-primary" data-escolha="substituir">Substituir</button>
+                <button type="button" class="btn btn-ghost" data-escolha="juntar">Juntar</button>
+                <button type="button" class="btn btn-ghost" data-escolha="manter">Manter a minha</button>
+            </div>`;
+        faixa.addEventListener("click", (e) => {
+            const b = e.target.closest("[data-escolha]");
+            if (!b) return;
+            const escolha = b.dataset.escolha;
+            faixa.remove();
+            // A entrada da faixa no historico (x5): Manter sai dela; Substituir e
+            // Juntar a reaproveitam como a entrada do painel.
+            const naEntrada = Boolean(history.state && history.state.faixa);
+            if (naEntrada && escolha === "manter") sairDaFaixaNoHistorico();
+            else if (naEntrada) {
+                try { history.replaceState({ interno: true, painel: true }, "", location.pathname); } catch { /* file:// */ }
+            }
+            if (escolha === "manter") {
+                anunciar("Sua seleção ficou como estava.");
+                focar(tituloDaVista());
+                return;
+            }
+            if (escolha === "substituir") {
+                state.selected = new Set();
+                state.extras.clear();
+                state.avulsos.clear();
+            }
+            compartilhados.forEach((a) => state.selected.add(a.id));
+            aposMudarSelecao();
+            openPanel();
+            anunciar(escolha === "substituir" ? `Seleção trocada pela do link. ${textoTotal()}` : `Listas juntadas. ${textoTotal()}`);
+        });
+        (document.querySelector("main") || document.body).prepend(faixa);
+        // x5: Voltar do navegador fecha a faixa (como o painel, B8).
+        try { history.pushState({ interno: true, faixa: true }, "", location.pathname); } catch { /* file:// */ }
+        return faixa;
+    }
+
+    function sairDaFaixaNoHistorico() {
+        if (!(history.state && history.state.faixa)) return;
+        ignorarPopstate++;
+        try { history.back(); } catch { ignorarPopstate--; }
+        setTimeout(() => {
+            if (ignorarPopstate === 0) return;
+            ignorarPopstate = 0;
+            depoisDoVoltar.splice(0).forEach((fn) => fn());
+        }, 1000);
+    }
+
+    // x5: as faixas do ?s= so valem na tela em que apareceram. Trocar de aba,
+    // rota, busca ou abrir/fechar o painel fecha todas (a do B6 vale "Manter").
+    function fecharFaixasDoLink(opcoes = {}) {
+        const faixas = document.querySelectorAll("#faixaLink, #faixaCompartilhada");
+        if (!faixas.length) return false;
+        const tinhaPergunta = Boolean(document.querySelector("#faixaLink"));
+        faixas.forEach((f) => f.remove());
+        if (opcoes.peloHistorico) return tinhaPergunta;
+        if (opcoes.paraPainel && history.state && history.state.faixa) {
+            // O painel abre por cima: a entrada da faixa vira a dele (um back()
+            // aqui levaria junto a entrada que o openPanel cria em seguida).
+            try { history.replaceState({ interno: true, painel: true }, "", location.pathname); } catch { /* file:// */ }
+        } else {
+            sairDaFaixaNoHistorico();
+        }
+        return tinhaPergunta;
     }
 
     function bindEvents() {
         el.search.addEventListener("input", (e) => {
+            const antes = state.query.trim().length > 0;
+            const tinhaPacote = Boolean(state.pack);
             state.query = e.target.value;
             state.pack = null;
-            if (!el.panel.hidden) el.panel.hidden = true;
-            renderTabs();
+            if (!el.panel.hidden) { el.panel.hidden = true; desmarcarPainelNoHistorico(); }
+            // As abas so mudam ao entrar ou sair da busca, nao a cada tecla.
+            if (tinhaPacote || antes !== (state.query.trim().length > 0)) renderTabs();
             renderVista();
         });
         el.clearBtn.addEventListener("click", clearSelection);
@@ -1465,11 +2408,12 @@
         el.generateBtn.addEventListener("click", openPanel);
         el.packVoltar.addEventListener("click", fecharPacote);
         el.packAdicionarBtn.addEventListener("click", () => {
-            const apps = appsPorId(pacoteAberto().apps);
-            marcarPacote(apps, !apps.every((a) => state.selected.has(a.id)));
+            const pack = pacoteAberto();
+            const apps = appsPorId(pack.apps);
+            marcarPacote(apps, !apps.every((a) => state.selected.has(a.id)), pack);
         });
         el.packInstalarBtn.addEventListener("click", () => {
-            marcarPacote(appsPorId(pacoteAberto().apps), true);
+            marcarPacote(appsPorId(pacoteAberto().apps), true, pacoteAberto());
             openPanel();
         });
         el.panelClose.addEventListener("click", closePanel);
@@ -1482,6 +2426,8 @@
             const tab = e.target.closest(".fmt-tab");
             if (tab) trocarFormato(tab.dataset.fmt);
         });
+        el.fmtTabs.addEventListener("keydown", (e) => teclasDoGrupo(e, ".fmt-tab", (t) => trocarFormato(t.dataset.fmt)));
+        el.modoToggle.addEventListener("keydown", (e) => teclasDoGrupo(e, "[data-modo]", (b) => trocarModo(b.dataset.modo)));
         el.copyBtn.addEventListener("click", copyScript);
         el.copyJsonBtn.addEventListener("click", () =>
             copiar(el.jsonOutput.value, el.copyJsonBtn, el.jsonOutput));
@@ -1496,11 +2442,36 @@
             if (!el.panel.hidden) preencherPainel();
         }));
         el.shareBtn.addEventListener("click", copiarLink);
+        ligarCompartilhar();
         el.modoToggle.addEventListener("click", (e) => {
             const b = e.target.closest("[data-modo]");
             if (b) trocarModo(b.dataset.modo);
         });
-        window.addEventListener("popstate", () => aplicarRota(rotaDoEndereco(location.pathname)));
+        window.addEventListener("popstate", () => {
+            // Volta que o proprio site pediu ao fechar o painel: ja tratada.
+            if (ignorarPopstate > 0) {
+                ignorarPopstate--;
+                if (ignorarPopstate === 0) depoisDoVoltar.splice(0).forEach((fn) => fn());
+                return;
+            }
+            // Voltar com o painel aberto so fecha o painel (B8).
+            if (!el.panel.hidden) { closePanel({ peloHistorico: true }); return; }
+            // Voltar com a faixa do ?s= a vista so fecha a faixa (x5).
+            if (fecharFaixasDoLink({ peloHistorico: true })) {
+                anunciar("Aviso do link fechado. Sua seleção ficou como estava.");
+                focar(tituloDaVista());
+                return;
+            }
+            aplicarRota(rotaDoEndereco(location.pathname));
+            focar(tituloDaVista());
+        });
+        // Selecao igual em todas as abas e ao voltar do cache do navegador.
+        window.addEventListener("storage", (e) => {
+            if (e.key === null || e.key === STORAGE_KEY || e.key === EXTRAS_KEY || e.key === AVULSOS_KEY) recarregarSelecao(false);
+        });
+        window.addEventListener("pageshow", (e) => {
+            if (e.persisted) recarregarSelecao(true);
+        });
         el.themeToggle.addEventListener("click", toggleTheme);
     }
 
@@ -1518,10 +2489,11 @@
         const compartilhados = codigos ? decodificarApps(codigos) : [];
         const busca = (p.get("q") || "").slice(0, 80);
         const instalar = p.has("instalar");
+        const veioLink = p.has("s") || p.has("apps");
         if (p.has("s") || p.has("apps") || p.has("q") || instalar) {
             try { history.replaceState(null, "", location.pathname); } catch { /* file:// */ }
         }
-        return { compartilhados, busca, instalar };
+        return { compartilhados, busca, instalar, veioLink };
     }
 
     function init() {
@@ -1531,10 +2503,21 @@
         state.category = r.category;
         state.pack = r.pack;
         document.title = tituloDe(...paginaDoEstado());
-        const { compartilhados, busca, instalar } = lerParametros();
+        const { compartilhados, busca, instalar, veioLink } = lerParametros();
+        if (podarSelecao()) saveSelection();
+        let perguntar = false;
+        let recebida = false; // M07: link aberto sem selecao anterior
         if (compartilhados.length) {
-            state.selected = new Set(compartilhados.map((a) => a.id));
-            saveSelection();
+            recebida = appsSelecionados().length === 0;
+            // So pergunta se o link apagaria algo da selecao atual (B6).
+            const doLink = new Set(compartilhados.map((a) => a.id));
+            const atuais = appsSelecionados();
+            if (atuais.every((a) => doLink.has(a.id))) {
+                state.selected = doLink;
+                saveSelection();
+            } else {
+                perguntar = atuais.length;
+            }
         }
         if (busca) {
             state.query = busca;
@@ -1544,7 +2527,28 @@
         renderVista();
         updateCount();
         bindEvents();
-        if (compartilhados.length || (instalar && state.selected.size)) openPanel();
+        prepararAcessibilidade();
+        if (perguntar) {
+            perguntarLink(compartilhados, perguntar);
+            focar(document.querySelector("#faixaLink .faixa-link-texto"));
+        } else if (compartilhados.length || (instalar && appsSelecionados().length)) {
+            openPanel();
+            if (recebida && !el.panel.hidden) avisarListaRecebida(compartilhados.length);
+        }
+        if (veioLink && !compartilhados.length) avisarLinkInvalido();
+    }
+
+    // Titulos que recebem o foco ao trocar de tela (U02) e o roving tabindex
+    // das abas de formato e do Instalar/Atualizar (U09).
+    function prepararAcessibilidade() {
+        regiaoAnuncio();
+        [el.panelTitle, el.packDetailTitle, el.gridTitle, el.home.querySelector("h1"), el.packsView.querySelector("h1")]
+            .forEach((h) => { if (h) h.setAttribute("tabindex", "-1"); });
+        const ativa = el.fmtTabs.querySelector(".fmt-tab.active");
+        el.fmtTabs.querySelectorAll(".fmt-tab").forEach((t) => { t.tabIndex = t === ativa ? 0 : -1; });
+        el.modoToggle.querySelectorAll("[data-modo]").forEach((b) => {
+            b.tabIndex = b.getAttribute("aria-checked") === "true" ? 0 : -1;
+        });
     }
 
     document.addEventListener("DOMContentLoaded", () => {

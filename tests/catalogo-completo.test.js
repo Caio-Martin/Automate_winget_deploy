@@ -60,7 +60,8 @@ function montarPagina() {
     return window;
 }
 
-const esperar = () => new Promise((r) => setTimeout(r, 20));
+// A busca no catalogo completo espera a pessoa parar de digitar (~120 ms).
+const esperar = () => new Promise((r) => setTimeout(r, 200));
 
 async function buscar(w, termo) {
     const campo = w.document.getElementById("searchInput");
@@ -117,8 +118,8 @@ test("catalogo completo: marcado entra no script, no json e no .exe, mas nao no 
 
     d.getElementById("generateBtn").click();
     const script = d.getElementById("scriptOutput").value;
-    assert.match(script, /Id = "Zzteste\.Editor"/);
-    assert.match(script, /Id = "Google\.Chrome"/);
+    assert.match(script, /Id = 'Zzteste\.Editor'/);
+    assert.match(script, /Id = 'Google\.Chrome'/);
     assert.match(d.getElementById("jsonOutput").value, /"PackageIdentifier": "Zzteste\.Editor"/);
 
     const aviso = d.getElementById("exeAvisoExtras");
@@ -191,15 +192,36 @@ test("catalogo completo: sem programa testado, os codigos viram 0 (regex do stub
     assert.equal(await nomeDoExe(w), `win-auto_1s0_${b32("Zzteste.Player")}.exe`);
 });
 
-test("catalogo completo: id com acento sobrevive ao UTF-8 do nome", SE_TEM_JSDOM, async () => {
+// C12: no catalogo completo (dado de fora) so entra ID com [A-Za-z0-9._+-]. O
+// acento continua valendo para a lista testada (Receita, conferida na VM).
+test("catalogo completo: id com acento ou homoglifo fica de fora dos instaladores", SE_TEM_JSDOM, async () => {
+    for (const id of ["Zzteste.Contábil", "Gοogle.Chrοme"]) {
+        const w = montarPagina();
+        const d = w.document;
+        w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ gerado: "x", total: 2,
+            pacotes: [[id, "Zz Fora"], ["Zzteste.Editor", "Zz Editor"]] }) });
+        await buscar(w, "zz");
+        d.querySelector(`#wingetGrid [data-app-id="${id}"]`).click();
+        d.getElementById("generateBtn").click();
+        assert.doesNotMatch(d.getElementById("scriptOutput").value, /Zz Fora/);
+        assert.doesNotMatch(d.getElementById("jsonOutput").value, new RegExp(id.replace(".", "\\.")));
+        assert.equal(d.getElementById("downloadExeBtn").disabled, true, "sem nenhum ID aceito nao ha .exe");
+        const aviso = d.getElementById("exeAvisoExtras");
+        assert.equal(aviso.hidden, false);
+        assert.match(aviso.textContent, /1 programa do catálogo completo ficou de fora/);
+    }
+});
+
+test("catalogo completo: id ASCII normal com . _ + - continua entrando no .exe", SE_TEM_JSDOM, async () => {
     const w = montarPagina();
     const d = w.document;
     w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ gerado: "x", total: 1,
-        pacotes: [["Zzteste.Contábil", "Zz Contábil"]] }) });
-    await buscar(w, "zz cont");
-    d.querySelector('#wingetGrid [data-app-id="Zzteste.Contábil"]').click();
+        pacotes: [["Zz-teste.App_1+2", "Zz Normal"]] }) });
+    await buscar(w, "zz normal");
+    d.querySelector('#wingetGrid [data-app-id="Zz-teste.App_1+2"]').click();
     d.getElementById("generateBtn").click();
-    assert.equal(await nomeDoExe(w), `win-auto_1s0_${b32("Zzteste.Contábil")}.exe`);
+    assert.match(d.getElementById("scriptOutput").value, /Id = 'Zz-teste\.App_1\+2'/);
+    assert.equal(await nomeDoExe(w), `win-auto_1s0_${b32("Zz-teste.App_1+2")}.exe`);
 });
 
 // Le o ultimo arquivo baixado pelo botao do .exe: devolve { nome, bytes }.

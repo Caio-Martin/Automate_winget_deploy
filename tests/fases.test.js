@@ -276,9 +276,13 @@ test("paginas: uma por programa, pacote e categoria, todas no sitemap", () => {
     const { dir, r, lerPagina } = montarSite();
     try {
         const { GUIAS } = require("../scripts/dados/guias.js");
-        const esperadas = 1 + PACKS.length + CATEGORIES.length + APPS.length + 1 + GUIAS.length;
+        // + 2: hubs /apps/ e /categorias/ (X6).
+        const esperadas = 1 + PACKS.length + CATEGORIES.length + APPS.length + 1 + GUIAS.length + 3;
         assert.equal(r.paginas, esperadas);
-        const sitemap = fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8");
+        // sitemap.xml e o indice; as URLs ficam nas partes (sitemap-*.xml).
+        assert.match(fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8"), /<sitemapindex /);
+        const sitemap = fs.readdirSync(dir).filter((f) => /^sitemap-.+\.xml$/.test(f))
+            .map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
         assert.equal((sitemap.match(/<loc>/g) || []).length, esperadas + 1);
         for (const a of APPS) assert.ok(sitemap.includes(`https://winget.caiomartin.dev/apps/${CAT.slugDoApp(a)}/`), a.id);
         assert.ok(fs.existsSync(path.join(dir, "404.html")));
@@ -330,7 +334,7 @@ test("paginas: programa com comando, sem a secao Detalhes e com JSON-LD Software
         assert.doesNotMatch(zap, /softwareVersion/);
         // CSP: so recurso local; busca e formulario GET para a home
         assert.match(chrome, /form-action 'self'/);
-        assert.doesNotMatch(chrome, /<script(?! type="application\/ld\+json")(?! src="\/src\/js\/pagina\.js")/);
+        assert.doesNotMatch(chrome, /<script(?! type="application\/ld\+json")(?! src="\/src\/js\/(?:pagina|tema)\.js")/);
         assert.doesNotMatch(chrome, /\sstyle="/);
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });

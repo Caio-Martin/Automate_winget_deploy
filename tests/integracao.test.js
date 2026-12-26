@@ -275,7 +275,7 @@ test("integracao: busca sem resultado mostra estado vazio", SE_TEM_JSDOM, async 
     const busca = d.getElementById("searchInput");
     busca.value = "zzzzzznaoexiste";
     busca.dispatchEvent(new w.Event("input"));
-    await new Promise((r) => setTimeout(r, 100)); // indice carregado e sem resultado
+    await new Promise((r) => setTimeout(r, 300)); // espera da busca + indice carregado e sem resultado
     assert.equal(d.getElementById("emptyState").hidden, false);
     assert.equal(d.querySelectorAll("#appGrid .card").length, 0);
 });
@@ -421,8 +421,13 @@ test("integracao: clicar no pacote abre a pagina do pacote", SE_TEM_JSDOM, async
 
     // Voltar sai da pagina (volta no historico: o pacote foi aberto de dentro
     // do site); o botao do card continua so marcando, sem abrir
+    // (x1: fechar a tela de instalacao tira do historico a entrada que ela
+    // criou, com history.back(); por isso pode chegar mais de um popstate.)
     d.getElementById("addMoreBtn").click();
-    const voltou = new Promise((ok) => w.addEventListener("popstate", ok, { once: true }));
+    const voltou = new Promise((ok) => {
+        const ver = () => { if (w.location.pathname === "/") { w.removeEventListener("popstate", ver); ok(); } };
+        w.addEventListener("popstate", ver);
+    });
     d.getElementById("packVoltar").click();
     await voltou;
     assert.equal(pag.hidden, true);

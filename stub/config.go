@@ -77,6 +77,12 @@ var b32 = base32.StdEncoding.WithPadding(base32.NoPadding)
 // Federal tem acento no ID (ReceitaFederaldoBrasil.SpedContábil). Espaco,
 // aspas e simbolos de shell continuam fora.
 var idValido = regexp.MustCompile(`^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$`)
+
+// Programas do catalogo completo (nome do arquivo ou anexo: dado de fora) so com
+// [A-Za-z0-9._+-]: letra de outro alfabeto (homoglifo, ex. "ο" grego num
+// "Gοogle.Chrome") e qualquer simbolo ficam fora. Mesmo criterio de idGeravel()
+// em src/js/app.js. Os IDs com acento da Receita vem do catalogo compilado.
+var idExtraValido = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._+-]*$`)
 var localeValido = regexp.MustCompile(`^[a-z]{2}(-[A-Z]{2})?$`)
 
 const erroNome = "não achei a lista de apps no nome deste arquivo. " +
@@ -177,7 +183,7 @@ func validarExtras(ids []string, ja []App) ([]App, error) {
 		visto[strings.ToLower(a.ID)] = true
 	}
 	for _, id := range ids {
-		if len(id) > maxIDExtra || !idValido.MatchString(id) {
+		if len(id) > maxIDExtra || !idExtraValido.MatchString(id) {
 			return nil, fmt.Errorf("id de pacote inválido no arquivo: %q. Baixe de novo pelo site", id)
 		}
 		if visto[strings.ToLower(id)] {
