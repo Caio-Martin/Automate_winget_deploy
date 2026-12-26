@@ -388,6 +388,7 @@
     // A home e a grade sao mutuamente exclusivas: busca ou categoria mostram a
     // grade; "Inicio" sem busca mostra os destaques.
     function renderVista() {
+        fecharFaixasDoLink();
         const buscando = state.query.trim().length > 0;
         const noPacote = Boolean(state.pack) && !buscando;
         const naHome = state.category === "home" && !buscando && !noPacote;
@@ -1442,6 +1443,7 @@
     const depoisDoVoltar = []; // o que esperou o history.back() do painel
 
     function openPanel() {
+        fecharFaixasDoLink({ paraPainel: true });
         const ativo = document.activeElement;
         if (el.panel.hidden) {
             voltarFoco = ativo && ativo !== document.body && !el.panel.contains(ativo) ? ativo : null;
@@ -1537,7 +1539,8 @@
         const fora = escolhidos.filter((a) => !idGeravel(a));
         const ativa = el.fmtTabs.querySelector(".fmt-tab.active");
         const noExe = !ativa || ativa.dataset.fmt === "exe";
-        el.exeAvisoExtras.hidden = extras.length === 0 && fora.length === 0;
+        const linkTexto = textoExtrasForaDoLink(escolhidos);
+        el.exeAvisoExtras.hidden = extras.length === 0 && fora.length === 0 && !linkTexto;
         const avisoFora = fora.length === 0 ? "" : `${fora.length === 1 ? "1 programa do catálogo completo ficou" : `${fora.length} programas do catálogo completo ficaram`} de fora dos instaladores: o código do pacote tem letra ou símbolo que eles não aceitam. `;
         const umOuVarios = extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`;
         let texto = "";
@@ -1549,7 +1552,17 @@
             texto = `${umOuVarios} neste arquivo. Eles não passaram pelos nossos testes` +
                 (ativa.dataset.fmt === "json" ? "." : ": o resumo no fim mostra se cada um instalou.");
         }
-        el.exeAvisoExtras.textContent = avisoFora + texto;
+        // x5: um aviso so no painel; o que vale para o link (Compartilhar lista
+        // e Copiar link) vem no fim do mesmo texto.
+        el.exeAvisoExtras.textContent = [avisoFora + texto, linkTexto].map((t) => t.trim()).filter(Boolean).join(" ");
+    }
+
+    // B5: os do catalogo completo nao tem codigo, entao nao vao no link ?s=.
+    function textoExtrasForaDoLink(escolhidos) {
+        const n = escolhidos.filter((a) => a.extra).length;
+        if (n === 0) return "";
+        if (n === escolhidos.length) return "Programas do catálogo completo não vão no link da lista: para levá-los, mande o instalador.";
+        return `${n === 1 ? "1 programa do catálogo completo não vai" : `${n} programas do catálogo completo não vão`} no link da lista (Compartilhar lista e Copiar link).`;
     }
 
     // Instalar x Atualizar. Atualizar usa "winget upgrade" no .bat, no .ps1 e no
@@ -1609,24 +1622,20 @@
     // O link leva so os codigos da lista testada: os do catalogo completo ficam
     // de fora, e isso tem que estar escrito antes de a pessoa mandar o link.
     const ROTULO_LINK = "Copiar link da seleção";
-    let shareAviso = null;
 
     function avisarLink(escolhidos) {
         const extras = escolhidos.filter((a) => a.extra).length;
         const soExtras = extras > 0 && extras === escolhidos.length;
-        if (!shareAviso) {
-            shareAviso = document.createElement("p");
-            shareAviso.className = "winget-aviso";
-            shareAviso.id = "shareAviso";
-            el.selApps.before(shareAviso);
-        }
-        shareAviso.hidden = extras === 0;
-        shareAviso.textContent = soExtras
-            ? "Programas do catálogo completo não vão no link da seleção: baixe o instalador para levá-los."
-            : `${extras === 1 ? "1 programa do catálogo completo não vai" : `${extras} programas do catálogo completo não vão`} no link da seleção.`;
+        // O texto do aviso fica em #exeAvisoExtras (atualizarAvisoExtras): um so.
         el.shareBtn.disabled = soExtras;
         el.shareBtn.title = soExtras ? "O link só leva programas da nossa lista testada" : "";
         if (soExtras) el.shareBtn.textContent = ROTULO_LINK;
+        const comp = document.getElementById("compartilharBtn");
+        if (comp) {
+            comp.disabled = soExtras;
+            comp.title = el.shareBtn.title;
+            if (soExtras) { fecharMenuCompartilhar(false); comp.textContent = ROTULO_COMPARTILHAR; }
+        }
     }
 
     async function copiarLink() {
@@ -1643,10 +1652,163 @@
         setTimeout(() => (el.shareBtn.textContent = rotulo), 1800);
     }
 
+    // --- Compartilhar lista (M06/M07) -----------------------------------------
+    // Celular: menu nativo (navigator.share). Sem ele: menu pequeno com Copiar
+    // link e WhatsApp (wa.me com texto pronto). Nada de rastreio no link.
+    const ROTULO_COMPARTILHAR = "Compartilhar lista";
+    const TEXTO_COMPARTILHAR = "Montei uma lista de programas para instalar de uma vez no Windows:";
+
+    function avisoExtrasDoLink() {
+        const extras = appsSelecionados().filter((a) => a.extra).length;
+        if (!extras) return "";
+        return extras === 1
+            ? " 1 programa do catálogo completo não vai no link."
+            : ` ${extras} programas do catálogo completo não vão no link.`;
+    }
+
+    function linkWhatsApp(url) {
+        return `https://wa.me/?text=${encodeURIComponent(`${TEXTO_COMPARTILHAR} ${url}`)}`;
+    }
+
+    function itensMenuCompartilhar() {
+        const menu = document.getElementById("compartilharMenu");
+        return menu ? [...menu.querySelectorAll("[role=menuitem]")] : [];
+    }
+
+    function abrirMenuCompartilhar() {
+        const menu = document.getElementById("compartilharMenu");
+        const btn = document.getElementById("compartilharBtn");
+        const zap = menu.querySelector("[data-compartilhar=whatsapp]");
+        zap.href = linkWhatsApp(linkDaSelecao());
+        menu.hidden = false;
+        btn.setAttribute("aria-expanded", "true");
+        itensMenuCompartilhar()[0].focus();
+    }
+
+    function fecharMenuCompartilhar(devolverFoco) {
+        const menu = document.getElementById("compartilharMenu");
+        const btn = document.getElementById("compartilharBtn");
+        if (!menu || menu.hidden) return;
+        menu.hidden = true;
+        btn.setAttribute("aria-expanded", "false");
+        if (devolverFoco) btn.focus();
+    }
+
+    async function compartilharLista() {
+        if (appsTestados().length === 0) return;
+        const menu = document.getElementById("compartilharMenu");
+        if (!menu.hidden) { fecharMenuCompartilhar(true); return; }
+        const url = linkDaSelecao();
+        const dados = { title: "Lista de programas para o Windows", text: TEXTO_COMPARTILHAR, url };
+        if (typeof navigator.share === "function" && (typeof navigator.canShare !== "function" || navigator.canShare(dados))) {
+            try {
+                await navigator.share(dados);
+                anunciar(`Lista compartilhada.${avisoExtrasDoLink()}`);
+                return;
+            } catch (e) {
+                if (e && e.name === "AbortError") return; // a pessoa fechou o menu do sistema
+            }
+        }
+        abrirMenuCompartilhar();
+        anunciar(`Menu de compartilhar aberto: Copiar link ou Enviar pelo WhatsApp.${avisoExtrasDoLink()}`);
+    }
+
+    async function copiarLinkDoMenu() {
+        const url = linkDaSelecao();
+        const btn = document.getElementById("compartilharBtn");
+        fecharMenuCompartilhar(true);
+        try {
+            await navigator.clipboard.writeText(url);
+            btn.textContent = "Link copiado!";
+            anunciar(`Link da seleção copiado.${avisoExtrasDoLink()}`);
+        } catch {
+            window.prompt("Copie o link:", url);
+        }
+        setTimeout(() => (btn.textContent = ROTULO_COMPARTILHAR), 1800);
+    }
+
+    function ligarCompartilhar() {
+        const caixa = document.getElementById("compartilhar");
+        const btn = document.getElementById("compartilharBtn");
+        const menu = document.getElementById("compartilharMenu");
+        if (!caixa || !btn || !menu) return;
+        btn.addEventListener("click", compartilharLista);
+        menu.addEventListener("click", (e) => {
+            const item = e.target.closest("[data-compartilhar]");
+            if (!item) return;
+            if (item.dataset.compartilhar === "copiar") {
+                copiarLinkDoMenu();
+            } else {
+                item.href = linkWhatsApp(linkDaSelecao());
+                fecharMenuCompartilhar(true);
+                anunciar(`Abrindo o WhatsApp com o link da lista.${avisoExtrasDoLink()}`);
+            }
+        });
+        caixa.addEventListener("keydown", (e) => {
+            if (menu.hidden) return;
+            const itens = itensMenuCompartilhar();
+            const i = itens.indexOf(document.activeElement);
+            if (e.key === "Escape") {
+                e.preventDefault();
+                e.stopPropagation(); // Esc fecha so o menu, nao o painel
+                fecharMenuCompartilhar(true);
+                anunciar("Menu de compartilhar fechado.");
+            } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                e.preventDefault();
+                const passo = e.key === "ArrowDown" ? 1 : -1;
+                itens[(i + passo + itens.length) % itens.length].focus();
+            } else if (e.key === "Home" || e.key === "End") {
+                e.preventDefault();
+                itens[e.key === "Home" ? 0 : itens.length - 1].focus();
+            } else if (e.key === "Tab") {
+                fecharMenuCompartilhar(false);
+            } else if (e.key === " " && i >= 0 && itens[i].tagName === "A") {
+                e.preventDefault();
+                itens[i].click();
+            }
+        });
+        document.addEventListener("click", (e) => {
+            if (!menu.hidden && !caixa.contains(e.target)) fecharMenuCompartilhar(false);
+        });
+    }
+
+    // Faixa curta no topo para quem abriu um ?s= (M07/U05). Fechavel.
+    function faixaDoLink(html, rotulo) {
+        const velha = document.querySelector("#faixaCompartilhada");
+        if (velha) velha.remove();
+        const faixa = document.createElement("section");
+        faixa.className = "faixa-link faixa-compartilhada";
+        faixa.id = "faixaCompartilhada";
+        faixa.setAttribute("aria-label", rotulo);
+        faixa.innerHTML = `
+            <p class="faixa-link-texto">${html}</p>
+            <button type="button" class="faixa-fechar" aria-label="Fechar aviso">✕</button>`;
+        faixa.querySelector(".faixa-fechar").addEventListener("click", () => {
+            faixa.remove();
+            focar(el.panel.hidden ? tituloDaVista() : el.panelTitle);
+        });
+        (document.querySelector("main") || document.body).prepend(faixa);
+        return faixa;
+    }
+
+    function avisarListaRecebida(n) {
+        const qtd = n === 1 ? "1 programa já marcado" : `${n} programas já marcados`;
+        // O ?s= abre direto a tela de instalacao (sem o botao Gerar instalador a
+        // vista), entao a faixa aponta para a lista e o botao de baixar.
+        faixaDoLink(`<strong>Lista compartilhada com você:</strong> ${qtd}. Confira a lista abaixo e baixe o instalador.`, "Lista compartilhada");
+        anunciar(`Lista compartilhada com você: ${qtd}.`);
+    }
+
+    function avisarLinkInvalido() {
+        faixaDoLink("<strong>Este link não tem programas que reconhecemos.</strong>", "Link sem programas");
+        anunciar("Este link não tem programas que reconhecemos.");
+    }
+
     // opcoes.peloHistorico: veio do Voltar do navegador (a entrada ja saiu).
     // opcoes.focarTitulo: foco no h1 da tela que voltou (ex.: saiu o ultimo item).
     function closePanel(opcoes = {}) {
         const estavaAberto = !el.panel.hidden;
+        fecharMenuCompartilhar(false);
         el.panel.hidden = true;
         updateCount();
         el.copyBtn.textContent = "Copiar";
@@ -2045,6 +2207,13 @@
             if (!b) return;
             const escolha = b.dataset.escolha;
             faixa.remove();
+            // A entrada da faixa no historico (x5): Manter sai dela; Substituir e
+            // Juntar a reaproveitam como a entrada do painel.
+            const naEntrada = Boolean(history.state && history.state.faixa);
+            if (naEntrada && escolha === "manter") sairDaFaixaNoHistorico();
+            else if (naEntrada) {
+                try { history.replaceState({ interno: true, painel: true }, "", location.pathname); } catch { /* file:// */ }
+            }
             if (escolha === "manter") {
                 anunciar("Sua seleção ficou como estava.");
                 focar(tituloDaVista());
@@ -2061,7 +2230,38 @@
             anunciar(escolha === "substituir" ? `Seleção trocada pela do link. ${textoTotal()}` : `Listas juntadas. ${textoTotal()}`);
         });
         (document.querySelector("main") || document.body).prepend(faixa);
+        // x5: Voltar do navegador fecha a faixa (como o painel, B8).
+        try { history.pushState({ interno: true, faixa: true }, "", location.pathname); } catch { /* file:// */ }
         return faixa;
+    }
+
+    function sairDaFaixaNoHistorico() {
+        if (!(history.state && history.state.faixa)) return;
+        ignorarPopstate++;
+        try { history.back(); } catch { ignorarPopstate--; }
+        setTimeout(() => {
+            if (ignorarPopstate === 0) return;
+            ignorarPopstate = 0;
+            depoisDoVoltar.splice(0).forEach((fn) => fn());
+        }, 1000);
+    }
+
+    // x5: as faixas do ?s= so valem na tela em que apareceram. Trocar de aba,
+    // rota, busca ou abrir/fechar o painel fecha todas (a do B6 vale "Manter").
+    function fecharFaixasDoLink(opcoes = {}) {
+        const faixas = document.querySelectorAll("#faixaLink, #faixaCompartilhada");
+        if (!faixas.length) return false;
+        const tinhaPergunta = Boolean(document.querySelector("#faixaLink"));
+        faixas.forEach((f) => f.remove());
+        if (opcoes.peloHistorico) return tinhaPergunta;
+        if (opcoes.paraPainel && history.state && history.state.faixa) {
+            // O painel abre por cima: a entrada da faixa vira a dele (um back()
+            // aqui levaria junto a entrada que o openPanel cria em seguida).
+            try { history.replaceState({ interno: true, painel: true }, "", location.pathname); } catch { /* file:// */ }
+        } else {
+            sairDaFaixaNoHistorico();
+        }
+        return tinhaPergunta;
     }
 
     function bindEvents() {
@@ -2125,6 +2325,7 @@
             if (!el.panel.hidden) preencherPainel();
         }));
         el.shareBtn.addEventListener("click", copiarLink);
+        ligarCompartilhar();
         el.modoToggle.addEventListener("click", (e) => {
             const b = e.target.closest("[data-modo]");
             if (b) trocarModo(b.dataset.modo);
@@ -2138,6 +2339,12 @@
             }
             // Voltar com o painel aberto so fecha o painel (B8).
             if (!el.panel.hidden) { closePanel({ peloHistorico: true }); return; }
+            // Voltar com a faixa do ?s= a vista so fecha a faixa (x5).
+            if (fecharFaixasDoLink({ peloHistorico: true })) {
+                anunciar("Aviso do link fechado. Sua seleção ficou como estava.");
+                focar(tituloDaVista());
+                return;
+            }
             aplicarRota(rotaDoEndereco(location.pathname));
             focar(tituloDaVista());
         });
@@ -2165,10 +2372,11 @@
         const compartilhados = codigos ? decodificarApps(codigos) : [];
         const busca = (p.get("q") || "").slice(0, 80);
         const instalar = p.has("instalar");
+        const veioLink = p.has("s") || p.has("apps");
         if (p.has("s") || p.has("apps") || p.has("q") || instalar) {
             try { history.replaceState(null, "", location.pathname); } catch { /* file:// */ }
         }
-        return { compartilhados, busca, instalar };
+        return { compartilhados, busca, instalar, veioLink };
     }
 
     function init() {
@@ -2178,10 +2386,12 @@
         state.category = r.category;
         state.pack = r.pack;
         document.title = tituloDe(...paginaDoEstado());
-        const { compartilhados, busca, instalar } = lerParametros();
+        const { compartilhados, busca, instalar, veioLink } = lerParametros();
         if (podarSelecao()) saveSelection();
         let perguntar = false;
+        let recebida = false; // M07: link aberto sem selecao anterior
         if (compartilhados.length) {
+            recebida = appsSelecionados().length === 0;
             // So pergunta se o link apagaria algo da selecao atual (B6).
             const doLink = new Set(compartilhados.map((a) => a.id));
             const atuais = appsSelecionados();
@@ -2206,7 +2416,9 @@
             focar(document.querySelector("#faixaLink .faixa-link-texto"));
         } else if (compartilhados.length || (instalar && appsSelecionados().length)) {
             openPanel();
+            if (recebida && !el.panel.hidden) avisarListaRecebida(compartilhados.length);
         }
+        if (veioLink && !compartilhados.length) avisarLinkInvalido();
     }
 
     // Titulos que recebem o foco ao trocar de tela (U02) e o roving tabindex
