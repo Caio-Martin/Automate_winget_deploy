@@ -680,11 +680,19 @@
                     aria-label="Selecionar ${escapeHtml(app.name)}">${CHECK_SVG}</button>`;
     }
 
-    function ligarSelecao(card, app) {
-        aplicarEstadoCard(card, state.selected.has(app.id));
+    // alvo: o que o clique marca. No card de um CONHECIDO (duplica ou falha ao
+    // lado de um curado) e o curado; se o pacote em si estiver na selecao (de
+    // uma selecao antiga), o clique tambem o tira.
+    function ligarSelecao(card, app, alvo = app) {
+        aplicarEstadoCard(card, state.selected.has(alvo.id));
         card.addEventListener("click", (e) => {
             if (e.target.closest("a")) return;
-            alternarApp(app.id);
+            if (alvo.id !== app.id && state.selected.has(app.id)) {
+                alternarApp(app.id, false);
+                alternarApp(alvo.id, true);
+                return;
+            }
+            alternarApp(alvo.id);
         });
     }
 
@@ -936,6 +944,9 @@
     // Nome ou apelido igual ao termo primeiro, depois quem comeca com ele.
     function buscarNoIndice(indice, termo) {
         const q = normalizar(termo);
+        // Termo com acento ("café") e palavra inteira: so vale nome/apelido que
+        // comeca com ele ou com uma palavra dele, nao o "contem" ("McAfee").
+        const comAcento = q !== String(termo || "").toLowerCase().trim();
         const achados = [];
         for (const a of indice) {
             const nome = a._nome;
@@ -943,8 +954,9 @@
             let nota;
             if (nome === q || a.apelido === q || id === q) nota = 0;
             else if (nome.startsWith(q) || a.apelido.startsWith(q) || id.split(".").some((p) => p.startsWith(q))) nota = 1;
+            else if (comAcento && (comecaPalavra(nome, q) || comecaPalavra(a.apelido, q))) nota = 2;
             // no ID so vale comeco de trecho ("steam" nao acha "WeasisTeam")
-            else if (nome.includes(q) || a.apelido.includes(q)) nota = 2;
+            else if (!comAcento && (nome.includes(q) || a.apelido.includes(q))) nota = 2;
             else continue;
             achados.push([nota, a]);
         }
@@ -954,7 +966,21 @@
         const pos = (a) => a.posicao || Infinity;
         const nota = (x) => x[0] - (x[1].posicao ? (x[0] <= 1 ? 1.5 : 0.5) : 0);
         achados.sort((x, y) => nota(x) - nota(y) || pos(x[1]) - pos(y[1]) || x[1].name.length - y[1].name.length);
-        return { total: achados.length, apps: achados.slice(0, BUSCA_WINGET_MAX).map((x) => x[1]) };
+        // Variante so de idioma (Mozilla.Firefox.ko, ...ESR.de) vira um card so,
+        // o da familia: sem isso as 30 vagas iam para Mozilla.Firefox.<idioma> e
+        // ESR, Developer Edition e Nightly sumiam (as variantes tem o mesmo apelido
+        // "firefox"). Quem digita o ID exato ainda acha a variante.
+        const sufixo = typeof SUFIXO_IDIOMA !== "undefined" ? SUFIXO_IDIOMA : /^[a-z]{2,3}(-[A-Za-z]{2,})?$/;
+        const achadosIds = new Set(achados.map((x) => x[1]._id));
+        const baseDe = (a) => {
+            const corte = a.id.lastIndexOf(".");
+            return corte > 0 && sufixo.test(a.id.slice(corte + 1)) ? a._id.slice(0, corte) : null;
+        };
+        const unicos = achados.filter((x) => {
+            const base = x[1]._id !== q && baseDe(x[1]);
+            return !(base && achadosIds.has(base));
+        });
+        return { total: unicos.length, apps: unicos.slice(0, BUSCA_WINGET_MAX).map((x) => x[1]) };
     }
 
     // Pacote do catalogo completo com pagina propria (/winget/<id>/): o build
@@ -968,6 +994,7 @@
         const card = document.createElement("div");
         card.className = "card card-extra";
         card.dataset.appId = app.id;
+        card.dataset.pacote = app.id;
         const pagina = enderecoWinget(app);
         // So o nome e link (como nos curados); o resto do card marca o programa.
         const nome = pagina
@@ -987,10 +1014,15 @@
                 <span class="card-pub" title="${escapeHtml(app.id)}">${app.pub ? escapeHtml(app.pub) + " · " : ""}<code>${escapeHtml(app.id)}</code></span>
                 ${desc}
             </span>
-            ${botaoSelecao(app)}
+            ${botaoSelecao(conhecido ? conhecido.testado : app)}
         `;
         card.querySelector(".card-icon").appendChild(criarIcone(app));
         if (conhecido) {
+            // O card (e o circulo) marca o curado, como o link: o estado
+            // mostrado e o dele. data-pacote guarda o ID do winget.
+            card.dataset.appId = conhecido.testado.id;
+            card.querySelector(".sel-check").setAttribute("aria-label",
+                `Selecionar ${conhecido.testado.name} da lista testada (no lugar de ${app.id})`);
             card.classList.add("card-extra-conhecido");
             card.querySelector("[data-usar-testada]").addEventListener("click", (e) => {
                 if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -999,7 +1031,7 @@
                 alternarApp(conhecido.testado.id, true);
             });
         }
-        ligarSelecao(card, app);
+        ligarSelecao(card, app, conhecido ? conhecido.testado : app);
         return card;
     }
 
@@ -1511,7 +1543,9 @@
                 <span class="card-icon sel-app-icon" aria-hidden="true"></span>
                 <span class="sel-app-body">
                     <span class="sel-app-name">${escapeHtml(app.name)}</span>
-                    <span class="sel-app-desc">${escapeHtml(app.desc)}</span>
+                    ${app.extra && typeof conhecidoDe === "function" && conhecidoDe(app.id)
+                        ? `<span class="sel-app-desc"><code>${escapeHtml(app.id)}</code> <span class="selo-nao-testado">não testado</span></span>`
+                        : `<span class="sel-app-desc">${escapeHtml(app.desc)}</span>`}
                 </span>
                 <button type="button" class="sel-tray-x" aria-label="Remover ${escapeHtml(app.name)}">✕</button>
             `;
@@ -1543,14 +1577,15 @@
         el.exeAvisoExtras.hidden = extras.length === 0 && fora.length === 0 && !linkTexto;
         const avisoFora = fora.length === 0 ? "" : `${fora.length === 1 ? "1 programa do catálogo completo ficou" : `${fora.length} programas do catálogo completo ficaram`} de fora dos instaladores: o código do pacote tem letra ou símbolo que eles não aceitam. `;
         const umOuVarios = extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`;
+        const naoPassou = extras.length === 1 ? "Ele não passou" : "Eles não passaram";
         let texto = "";
         if (extras.length && noExe) {
             texto = exePossivel()
-                ? `${umOuVarios} no .exe${cabeNoNome(extras) ? " pelo nome do arquivo" : " (lista longa: vai dentro do arquivo)"}. Eles não passaram pelos nossos testes: o resumo no fim mostra se cada um instalou.`
+                ? `${umOuVarios} no .exe${cabeNoNome(extras) ? " pelo nome do arquivo" : " (lista longa: vai dentro do arquivo)"}. ${naoPassou} pelos nossos testes: o resumo no fim mostra se ${extras.length === 1 ? "ele" : "cada um"} instalou.`
                 : `Programas demais do catálogo completo para um .exe (até ${MAX_EXTRAS_ANEXO}). Use o .bat ou o PowerShell.`;
         } else if (extras.length) {
-            texto = `${umOuVarios} neste arquivo. Eles não passaram pelos nossos testes` +
-                (ativa.dataset.fmt === "json" ? "." : ": o resumo no fim mostra se cada um instalou.");
+            texto = `${umOuVarios} neste arquivo. ${naoPassou} pelos nossos testes` +
+                (ativa.dataset.fmt === "json" ? "." : `: o resumo no fim mostra se ${extras.length === 1 ? "ele" : "cada um"} instalou.`);
         }
         // x5: um aviso so no painel; o que vale para o link (Compartilhar lista
         // e Copiar link) vem no fim do mesmo texto.
@@ -1926,6 +1961,15 @@
         ],
     };
 
+    // O que o leitor de tela ouve ao baixar, por formato: so .exe e .bat sao
+    // executados com dois cliques; o .ps1 roda pelo PowerShell e o .json nao roda.
+    const ANUNCIO_DOWNLOAD = {
+        exe: "Download iniciado. Abra o arquivo na pasta Downloads. Se o Windows avisar, clique em Mais informações e depois em Executar assim mesmo.",
+        bat: "Download iniciado. Abra o arquivo na pasta Downloads. Se o Windows perguntar, clique em Executar.",
+        ps1: "Download iniciado. Na pasta Downloads, clique com o botão direito no arquivo e escolha Executar com o PowerShell.",
+        json: "Download iniciado. O arquivo não é executado: use-o no comando winget import, como mostra esta aba.",
+    };
+
     function mostrarPosDownload(fmt, nome) {
         const botao = fmt === "exe" ? el.downloadExeBtn : el.downloadBtn;
         let caixa = document.getElementById(`posDownload-${fmt}`);
@@ -1944,9 +1988,7 @@
         });
         caixa.appendChild(p);
         caixa.hidden = false;
-        anunciar(fmt === "exe"
-            ? "Download iniciado. Abra o arquivo na pasta Downloads. Se o Windows avisar, clique em Mais informações e depois em Executar assim mesmo."
-            : "Download iniciado. Abra o arquivo na pasta Downloads. Se o Windows perguntar, clique em Executar.");
+        anunciar(ANUNCIO_DOWNLOAD[fmt]);
     }
 
     function esconderPosDownload() {
@@ -1975,6 +2017,7 @@
         // como ANSI e os acentos das mensagens viram lixo no console.
         baixarArquivo("\ufeff" + el.scriptOutput.value, atualizando() ? "win-atualizar.ps1" : "win-auto.ps1",
                       "text/plain;charset=utf-8");
+        anunciar(ANUNCIO_DOWNLOAD.ps1);
     }
 
     function buildWingetImport() {
@@ -2012,6 +2055,7 @@
     function downloadWingetImport() {
         baixarArquivo(buildWingetImport(), "winget-packages.json",
                       "application/json;charset=utf-8");
+        anunciar(ANUNCIO_DOWNLOAD.json);
     }
 
     // --- Instalador .exe -------------------------------------------------------

@@ -162,7 +162,7 @@ test("busca: card conhecido mostra 'Use a versao testada' e marca o curado", { s
     campo.value = "spotify";
     campo.dispatchEvent(new w.Event("input", { bubbles: true }));
     await new Promise((r) => setTimeout(r, 300));
-    const card = w.document.querySelector('#wingetGrid [data-app-id="Spotify.Spotify"]');
+    const card = w.document.querySelector('#wingetGrid [data-pacote="Spotify.Spotify"]');
     assert.ok(card, "Spotify.Spotify nao apareceu no catalogo completo");
     const link = card.querySelector("[data-usar-testada]");
     assert.ok(link, "sem o caminho para a versao testada");
@@ -172,10 +172,12 @@ test("busca: card conhecido mostra 'Use a versao testada' e marca o curado", { s
     // O outro (nao conhecido) segue com a descricao normal.
     const outro = w.document.querySelector('#wingetGrid [data-app-id="Zz.SpotifyCli"]');
     assert.ok(outro && !outro.querySelector("[data-usar-testada]"));
-    // Marca o extra, depois troca pela versao testada.
+    // F1 (bug 3 do QA): o clique no card marca o curado, como o link.
     card.click();
     let sel = JSON.parse(w.localStorage.getItem("winget-toolkit-selection"));
-    assert.ok(sel.includes("Spotify.Spotify"));
+    assert.ok(sel.includes("9NCBCSZSJRSB"), "curado nao foi marcado pelo card");
+    assert.ok(!sel.includes("Spotify.Spotify"), "card conhecido marcou o pacote");
+    card.click();
     link.click();
     sel = JSON.parse(w.localStorage.getItem("winget-toolkit-selection"));
     assert.ok(sel.includes("9NCBCSZSJRSB"), "curado nao foi marcado");

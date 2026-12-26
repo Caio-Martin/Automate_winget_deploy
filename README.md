@@ -92,9 +92,9 @@ O passo a passo completo, com os avisos do Windows em cada formato, está no
 | Formato | Como rodar | Para quem |
 |---|---|---|
 | **Instalador `.exe`** | Dois cliques (não renomeie o arquivo) | Quem quer o caminho mais simples |
-| **Batch `.bat`** | Dois cliques | Quem prefere um aviso do Windows mais simples que o do `.exe` |
+| **Arquivo `.bat`** | Dois cliques | Quem prefere um aviso do Windows mais simples que o do `.exe` |
 | **PowerShell `.ps1`** | Colar no PowerShell, ou botão direito no arquivo > **Executar com o PowerShell** | Quem quer ler ou editar antes |
-| **Winget Import `.json`** | `winget import -i winget-packages.json --ignore-unavailable --accept-package-agreements --accept-source-agreements` | Quem já usa o winget |
+| **winget import (`.json`)** | `winget import -i winget-packages.json --ignore-unavailable --accept-package-agreements --accept-source-agreements` | Quem já usa o winget |
 
 Todos os formatos pedem administrador sozinhos, aceitam os termos do winget e dos pacotes (você já
 escolheu instalar ao marcar o app) e seguem para o próximo app quando um falha. No modo
@@ -126,7 +126,7 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
 - Windows 10 versão 1809 ou mais recente, Windows 11 ou Windows Server 2025.
 - **App Installer** (winget). Se faltar ou estiver quebrado, o .exe, o .bat e o .ps1 baixam a versão oficial
   (release do winget no GitHub, com as dependências da arquitetura) e instalam antes dos programas.
-  O .exe usa o `dism.exe`; os scripts, o `Add-AppxPackage`. O Winget Import precisa do winget já instalado.
+  O .exe usa o `dism.exe`; os scripts, o `Add-AppxPackage`. O winget import precisa do winget já instalado.
 - Permissão para aprovar o pedido de administrador (UAC).
 - Internet no PC de destino: o winget baixa cada instalador do fabricante.
 

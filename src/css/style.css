@@ -316,7 +316,7 @@ html {
 
 .packs-view { padding-top: 28px; }
 .grid-head { padding-top: 22px; }
-.sel-apps-acoes { display: flex; gap: 14px; }
+.sel-apps-acoes { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 /* .link-btn.link-perigo: precisa da mesma especificidade+1 que .link-btn,
    que vem depois no arquivo e deixava o "Limpar tudo" azul. */
 .link-perigo,
@@ -1728,3 +1728,28 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, .faixa-link-texto:focus { outl
     .sel-apps-acoes > .link-btn, .compartilhar > .link-btn { min-height: 36px; }
     .compartilhar-menu { left: 0; right: auto; }
 }
+
+/* f1: correcoes do QA da noite.
+   Bug 7/14: cartoes de "Outros pacotes" e nomes sem quebra (nome longo com
+   diferencial, ID comprido) quebram dentro do cartao em vez de alargar a pagina. */
+.app-vizinhos li,
+.app-vizinhos a { min-width: 0; }
+.app-vizinhos a > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.app-hero-info h1,
+.app-hero-info .app-pub,
+.app-hero-info .app-desc,
+.migalhas { overflow-wrap: anywhere; }
+/* Bug 3: CONHECIDO que ficou na selecao (selecao antiga): ID + selo. */
+.selo-nao-testado {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-weight: 700;
+    color: var(--text);
+}
+.card-extra-conhecido { border-style: dashed; }
+/* Bug 1: a 320 px com toque (.link-btn maior no pointer: coarse) as acoes do
+   painel passavam da tela; agora descem de linha. */
+.sel-apps-head { flex-wrap: wrap; gap: 6px 12px; }

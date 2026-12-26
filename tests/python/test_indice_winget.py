@@ -83,6 +83,41 @@ class FiltroDeTexto(unittest.TestCase):
         self.assertEqual(conta["fabricante"], 1)
 
 
+class FabricanteComEscape(unittest.TestCase):
+    """Bug 2 do QA: o indice traz pub como "u817Eu8BAF..." (escape sem a barra)."""
+
+    CASOS = {
+        "u7F51u6613u516Cu53F8": "\u7f51\u6613\u516c\u53f8",
+        "u817Eu8BAFu79D1u6280(u6DF1u5733)u6709u9650u516Cu53F8": "\u817e\u8baf\u79d1\u6280(\u6df1\u5733)\u6709\u9650\u516c\u53f8",
+        "Rafau0142 Mikrut": "Rafa\u0142 Mikrut",
+        "VxE1clav Jedliu010Dka": "V\u00e1clav Jedli\u010dka",
+        "Capu2019n Proto": "Cap'n Proto",
+        "u042Fu043Du0434u0435u043Au0441 u041Cu0443u0437u044Bu043Au043": "\u042f\u043d\u0434\u0435\u043a\u0441 \u041c\u0443\u0437\u044b\u043a",
+        "uD83DuDE00": "",
+        "u0041u0042": "",
+    }
+    INTACTOS = ["DucFabulous", "Bluebeam, Inc.", "Youda008", "Mozilla", "Igor Pavlov", "Fab\u2019rica"]
+
+    def test_decodifica_ou_zera(self):
+        for cru, esperado in self.CASOS.items():
+            self.assertEqual(iw.limpar_fabricante(cru), esperado, cru)
+
+    def test_nao_mexe_em_nome_normal(self):
+        for pub in self.INTACTOS:
+            self.assertEqual(iw.decodificar_escapes(pub), pub)
+
+    def test_nada_sai_com_escape_cru(self):
+        for cru in self.CASOS:
+            pacotes, _ = iw.filtrar([("Zz.App", "Nome", "")], {"Zz.App": (1, cru, True)})
+            self.assertNotRegex(pacotes[0][3], r"u[0-9A-Fa-f]{4}")
+
+    def test_principais_reais_sem_escape(self):
+        lista = json.load(open(os.path.join(RAIZ, "scripts", "dados", "winget-principais.json"), encoding="utf-8"))["pacotes"]
+        sobra = [p["id"] for p in lista if iw.SO_ESCAPE.match(iw.limpar_fabricante(p.get("pub", "")))
+                 or __import__("re").search(r"(u[0-9A-F]{4}){2,}", iw.limpar_fabricante(p.get("pub", "")))]
+        self.assertEqual(sobra, [])
+
+
 class ScriptInteiro(unittest.TestCase):
     """Roda o script com um source2.msix falso, como o deploy."""
 
