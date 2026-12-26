@@ -3,10 +3,8 @@
 Passo a passo para escolher os programas, baixar o instalador e rodar no Windows. Os prints do
 Windows foram tirados num Windows 11 25H2 real.
 
-> **Prints do site desatualizados.** Os prints da interface (tela inicial, pacotes, busca, painel e
-> celular) são de antes de 26/12/2026: mostram textos e botões antigos ("Monte seu PC novo em um
-> clique", "Gerar script", "Seus apps estão prontos" e os nomes antigos das abas). O texto deste guia descreve a
-> tela atual. Cada print antigo está marcado abaixo.
+Os prints do site (tela inicial, pacotes, busca, painel e celular) são de 26/12/2026, no tema claro,
+com cinco programas marcados.
 
 [Voltar ao README](../README.md)
 
@@ -29,9 +27,7 @@ Windows foram tirados num Windows 11 25H2 real.
 
 ## 1. Tela inicial
 
-![Tela inicial (print desatualizado)](img/home.png)
-
-*Print desatualizado: o título, o subtítulo e o botão "Gerar script" mudaram.*
+![Tela inicial](img/home.png)
 
 - O título é **"Instale todos os programas do PC novo de uma vez"**.
 - **Recomendados**: lista curada dos programas mais comuns num PC novo. O site não tem telemetria,
@@ -63,18 +59,14 @@ O botão **Adicionar à seleção** do card marca o pacote inteiro; com tudo mar
 **Remover da seleção**. Remover um pacote não tira os programas que você marcou um a um nem os que
 fazem parte de outro pacote que continua marcado.
 
-![Aba Pacotes (print desatualizado)](img/pacotes.png)
-
-*Print desatualizado: mostra 8 pacotes.*
+![Aba Pacotes](img/pacotes.png)
 
 Clicar no pacote abre a **página do pacote**: título, descrição, quantidade de programas e os
 programas em grade, cada um com fabricante e ID do winget. **Instalar** marca todos e vai direto para
 a tela de instalação; **Adicionar à seleção** só marca. Dá para desmarcar um programa pelo botão
 redondo do card.
 
-![Página do pacote (print desatualizado)](img/pacote.png)
-
-*Print desatualizado.*
+![Página do pacote](img/pacote.png)
 
 **Busca.** Digite no campo do topo. A busca:
 
@@ -90,11 +82,9 @@ winget** (até 30 resultados), que espera você parar de digitar por um instante
 Se o catálogo não carregar, a tela avisa e mostra **Tentar de novo**. Sem nada encontrado, aparece
 o termo buscado e **Limpar busca**.
 
-![Busca (print desatualizado)](img/busca.png)
+![Busca por "7zip", com o bloco do catálogo completo](img/busca.png)
 
-![Categoria Utilitários (print desatualizado)](img/categoria.png)
-
-*Prints desatualizados.*
+![Categoria Utilitários](img/categoria.png)
 
 **Páginas de programa.** Cada programa testado tem página própria em `/apps/<nome>/`, com o comando
 `winget install` pronto para copiar, os pacotes de que faz parte e os programas relacionados. Os
@@ -172,9 +162,7 @@ Clique em **Gerar instalador**. A tela **"Seu instalador está pronto"** tem, no
 entre **Instalar** e **Atualizar** (seção 11) e quatro abas de formato. As abas e a escolha
 Instalar/Atualizar também mudam pelas setas do teclado.
 
-![Tela de instalação (print desatualizado)](img/tela-instalar.png)
-
-*Print desatualizado: mostra o título antigo, os nomes antigos das abas e não tem Compartilhar lista.*
+![Tela de instalação](img/tela-instalar.png)
 
 | Aba | Quando usar |
 |---|---|
@@ -322,9 +310,7 @@ têm tamanho de toque e, com o celular deitado, o cabeçalho rola junto com a p�
 
 | Tela inicial | Aba Pacotes |
 |---|---|
-| ![Celular (print desatualizado)](img/celular.png) | ![Pacotes no celular (print desatualizado)](img/celular-pacotes.png) |
-
-*Prints desatualizados.*
+| ![Celular](img/celular.png) | ![Pacotes no celular](img/celular-pacotes.png) |
 
 ## 14. Problemas comuns
 
