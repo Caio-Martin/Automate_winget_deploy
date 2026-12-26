@@ -133,8 +133,8 @@
 
     function loadSelection() {
         try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? JSON.parse(raw) : [];
+            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            return Array.isArray(raw) ? raw.filter((id) => typeof id === "string") : [];
         } catch {
             return [];
         }
@@ -158,6 +158,32 @@
         } catch {
             /* localStorage indisponível, ignora */
         }
+    }
+
+    // Tira da selecao o id que nao existe (app que saiu da lista, extra sem os
+    // dados em winget-toolkit-extras, lixo no localStorage). Devolve se mudou.
+    function podarSelecao() {
+        const validos = new Set(APPS.map((a) => a.id));
+        let mudou = false;
+        [...state.selected].forEach((id) => {
+            if (typeof id !== "string" || (!validos.has(id) && !state.extras.has(id))) {
+                state.selected.delete(id);
+                mudou = true;
+            }
+        });
+        return mudou;
+    }
+
+    // Outra aba (ou a pagina de um programa) mudou a selecao, ou o navegador
+    // devolveu esta pagina do cache ao voltar: o que vale e o que esta gravado.
+    // Sem isso, a proxima marcacao aqui regravava a lista velha por cima.
+    function recarregarSelecao(gravarPoda) {
+        state.selected = new Set(loadSelection());
+        state.extras = new Map(loadExtras());
+        // Pela aba vizinha a lista chega antes dos extras (dois eventos): poda
+        // so na memoria; quem gravar depois ja grava a lista completa.
+        if (podarSelecao() && gravarPoda) saveSelection();
+        aposMudarSelecao(false);
     }
 
     function systemPrefersDark() {
@@ -567,8 +593,8 @@
         aposMudarSelecao();
     }
 
-    function aposMudarSelecao() {
-        saveSelection();
+    function aposMudarSelecao(salvar = true) {
+        if (salvar) saveSelection();
         document.querySelectorAll("[data-app-id]").forEach((c) => {
             aplicarEstadoCard(c, state.selected.has(c.dataset.appId));
         });
@@ -595,15 +621,78 @@
             .join("");
     }
 
-    // Busca: varre o catalogo (cada app uma vez, mesmo os que tambem estao na
-    // aba Essencial). Sem busca: os apps da aba, na ordem dela.
-    function appsVisiveis() {
-        const q = state.query.trim().toLowerCase();
-        if (q) {
-            return APPS.filter((app) => app.name.toLowerCase().includes(q) ||
-                app.desc.toLowerCase().includes(q) ||
-                app.id.toLowerCase().includes(q));
+    // --- Busca ---------------------------------------------------------------
+    // Sem acento e sem caixa ("contabil" acha "Contábil"), como o slugDoApp.
+    function normalizar(s) {
+        return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    }
+
+    // Sem espaco nem pontuacao: "7zip" acha "7-Zip", "vs code" acha "vscode".
+    function compactar(s) {
+        return s.replace(/[^a-z0-9]+/g, "");
+    }
+
+    // Algum trecho (palavra) do texto comeca com o termo: "studio" acha "OBS Studio".
+    function comecaPalavra(texto, q) {
+        if (texto.startsWith(q)) return true;
+        let i = texto.indexOf(q);
+        while (i > 0) {
+            if (!/[a-z0-9]/.test(texto[i - 1])) return true;
+            i = texto.indexOf(q, i + 1);
         }
+        return false;
+    }
+
+    // Texto pesquisavel de cada app curado, montado uma vez: nome e apelidos
+    // pesam mais; ID, fabricante, categoria e descricao so contam como "contem".
+    let camposCurados = null;
+    function camposDeBusca() {
+        if (!camposCurados) {
+            const rotulo = new Map(CATEGORIES.map((c) => [c.key, c]));
+            camposCurados = APPS.map((app) => {
+                const cat = rotulo.get(app.category);
+                const nomes = [app.name, ...(app.apelidos || [])].map(normalizar);
+                return {
+                    app,
+                    nomes,
+                    compactos: nomes.map(compactar),
+                    id: normalizar(app.id),
+                    outros: [app.pub, cat && cat.label, cat && cat.slug, app.desc].filter(Boolean).map(normalizar),
+                };
+            });
+        }
+        return camposCurados;
+    }
+
+    // Nota de relevancia (menor = melhor): 0 nome/apelido/ID igual ao termo,
+    // 1 nome/apelido comeca com ele (ou uma palavra dele), 2 nome/apelido/ID
+    // contem, 3 fabricante/categoria/descricao contem. null = nao casa.
+    function notaCurado(c, q) {
+        const qc = compactar(q);
+        if (c.nomes.includes(q) || c.id === q || (qc && c.compactos.includes(qc))) return 0;
+        if (c.nomes.some((n) => comecaPalavra(n, q)) || (qc && c.compactos.some((n) => n.startsWith(qc)))) return 1;
+        if (c.nomes.some((n) => n.includes(q)) || c.id.includes(q)) return 2;
+        if (c.outros.some((t) => t.includes(q))) return 3;
+        return null;
+    }
+
+    function buscarCurados(termo) {
+        const q = normalizar(termo);
+        if (!q) return [];
+        const achados = [];
+        camposDeBusca().forEach((c, i) => {
+            const nota = notaCurado(c, q);
+            if (nota !== null) achados.push([nota, i, c.app]);
+        });
+        // No empate, a ordem do catalogo (estavel).
+        achados.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+        return achados.map((x) => x[2]);
+    }
+
+    // Busca: varre o catalogo (cada app uma vez, mesmo os que tambem estao na
+    // aba Essencial), do mais relevante ao menos. Sem busca: os apps da aba, na ordem dela.
+    function appsVisiveis() {
+        if (state.query.trim()) return buscarCurados(state.query);
         return appsDaCategoria(state.category);
     }
 
@@ -656,12 +745,16 @@
         const nome = String(p[1] || p[0]).replace(TEXTO_PERIGOSO, "").slice(0, 120) || p[0];
         // [id, nome, apelido, fabricante, posicao, icone]
         const pub = String(p[3] || "").replace(TEXTO_PERIGOSO, "").slice(0, 60);
+        const apelido = normalizar(p[2]);
         return {
             id: p[0], name: nome, extra: true, pub,
             desc: "No catálogo do winget",
-            apelido: String(p[2] || "").toLowerCase(),
+            apelido,
             posicao: Number(p[4]) > 0 ? Number(p[4]) : 0, // 1 = mais usado
             icone: p[5] === 1,
+            // Texto da busca ja sem acento e em minusculas (feito uma vez ao carregar).
+            _nome: normalizar(nome),
+            _id: normalizar(p[0]),
         };
     }
 
@@ -719,11 +812,11 @@
 
     // Nome ou apelido igual ao termo primeiro, depois quem comeca com ele.
     function buscarNoIndice(indice, termo) {
-        const q = termo.toLowerCase();
+        const q = normalizar(termo);
         const achados = [];
         for (const a of indice) {
-            const nome = a.name.toLowerCase();
-            const id = a.id.toLowerCase();
+            const nome = a._nome;
+            const id = a._id;
             let nota;
             if (nome === q || a.apelido === q || id === q) nota = 0;
             else if (nome.startsWith(q) || a.apelido.startsWith(q) || id.split(".").some((p) => p.startsWith(q))) nota = 1;
@@ -741,14 +834,26 @@
         return { total: achados.length, apps: achados.slice(0, BUSCA_WINGET_MAX).map((x) => x[1]) };
     }
 
+    // Pacote do catalogo completo com pagina propria (/winget/<id>/): o build
+    // (scripts/paginas.js) gera pagina para todo principal com icone fora da
+    // lista testada, que e exatamente a marca "icone" da linha do indice.
+    function enderecoWinget(app) {
+        return app.extra && app.icone ? `/winget/${app.id.toLowerCase()}/` : null;
+    }
+
     function criarCardExtra(app) {
         const card = document.createElement("div");
         card.className = "card card-extra";
         card.dataset.appId = app.id;
+        const pagina = enderecoWinget(app);
+        // So o nome e link (como nos curados); o resto do card marca o programa.
+        const nome = pagina
+            ? `<a class="card-name" href="${escapeHtml(pagina)}">${escapeHtml(app.name)}</a>`
+            : `<span class="card-name">${escapeHtml(app.name)}</span>`;
         card.innerHTML = `
             <span class="card-icon" aria-hidden="true"></span>
             <span class="card-body">
-                <span class="card-name">${escapeHtml(app.name)}</span>
+                ${nome}
                 <span class="card-pub" title="${escapeHtml(app.id)}">${app.pub ? escapeHtml(app.pub) + " · " : ""}<code>${escapeHtml(app.id)}</code></span>
                 <span class="card-desc">${escapeHtml(app.desc)}</span>
             </span>
@@ -769,6 +874,24 @@
     function limparStatusWinget() {
         el.wingetStatus.hidden = true;
         el.wingetRetry.hidden = true;
+    }
+
+    // A busca no catalogo completo (~17 mil pacotes, mais 30 cards) espera a
+    // pessoa parar de digitar; os curados aparecem na hora.
+    const BUSCA_WINGET_ESPERA_MS = 120;
+    let buscaWingetTimer = null;
+
+    function agendarBuscaWinget(termo, curadosAchados) {
+        const vez = ++buscaWingetVez;
+        clearTimeout(buscaWingetTimer);
+        if (termo.length < 2) {
+            el.wingetGrid.innerHTML = "";
+            el.wingetCompleto.hidden = true;
+            return;
+        }
+        buscaWingetTimer = setTimeout(() => {
+            if (vez === buscaWingetVez) renderBuscaWinget(termo, curadosAchados);
+        }, BUSCA_WINGET_ESPERA_MS);
     }
 
     async function renderBuscaWinget(termo, curadosAchados) {
@@ -807,11 +930,14 @@
         if (!curadosAchados) el.emptyState.hidden = true;
     }
 
+    let gradeAtual = null; // ids da grade montada, para nao refazer a mesma
+
     function renderGrid() {
         const filtered = appsVisiveis();
-        el.grid.innerHTML = "";
-        el.emptyState.hidden = filtered.length !== 0;
         const termo = state.query.trim();
+        // Com termo de 2+ letras o catalogo completo ainda vai responder: o
+        // "Nada encontrado" so aparece se ele tambem nao achar nada.
+        el.emptyState.hidden = filtered.length !== 0 || termo.length >= 2;
         el.emptyMsg.textContent = termo ? `Nada encontrado para “${termo}”.` : "Nada encontrado.";
         // Titulo da grade (o h1 visivel desta tela): busca ou categoria.
         const cat = CATEGORIES.find((c) => c.key === state.category);
@@ -819,8 +945,15 @@
             : (cat && cat.key !== "all" ? cat.label : "Todos os programas");
         el.gridSub.textContent = filtered.length === 1 ? "1 programa" : `${filtered.length} programas`;
         el.gridHead.hidden = filtered.length === 0;
-        filtered.forEach((app) => el.grid.appendChild(criarCardApp(app)));
-        renderBuscaWinget(termo, filtered.length > 0);
+        // Mesma lista da tecla anterior ("visual" -> "visual s"): os cards ficam
+        // (a marcacao deles ja e mantida por aposMudarSelecao).
+        const chave = filtered.map((a) => a.id).join("\n");
+        if (chave !== gradeAtual || el.grid.children.length !== filtered.length) {
+            el.grid.innerHTML = "";
+            filtered.forEach((app) => el.grid.appendChild(criarCardApp(app)));
+            gradeAtual = chave;
+        }
+        agendarBuscaWinget(termo, filtered.length > 0);
     }
 
     function cssSafe(str) {
@@ -843,7 +976,9 @@
     // claro; some na tela de instalacao (la ja estao a lista e o "Limpar tudo").
     // Sem nada marcado mostra a dica no lugar da contagem.
     function updateCount() {
-        const n = state.selected.size;
+        // Conta so o que existe (curado ou do catalogo completo com dados): um
+        // id que nao existe mais nao pode habilitar um instalador vazio.
+        const n = appsSelecionados().length;
         el.count.textContent = String(n);
         el.countLabel.textContent = n === 1 ? "selecionado" : "selecionados";
         el.actionBar.hidden = !el.panel.hidden;
@@ -1134,7 +1269,7 @@
     }
 
     function preencherPainel() {
-        if (state.selected.size === 0) {
+        if (appsSelecionados().length === 0) {
             closePanel();
             return;
         }
@@ -1153,6 +1288,7 @@
             ? `${extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`} no .exe${cabeNoNome(extras) ? " pelo nome do arquivo" : " (lista longa: vai dentro do arquivo)"}. Eles não passaram pelos nossos testes: o resumo no fim mostra se cada um instalou.`
             : `Programas demais do catálogo completo para um .exe (até ${MAX_EXTRAS_ANEXO}). Use o .bat ou o PowerShell.`);
         el.downloadExeBtn.disabled = !cabe;
+        avisarLink(escolhidos);
         el.selApps.innerHTML = "";
         escolhidos.forEach((app) => {
             const card = document.createElement("div");
@@ -1224,9 +1360,33 @@
         return `${location.origin}/?s=${codificarApps(appsTestados())}`;
     }
 
+    // O link leva so os codigos da lista testada: os do catalogo completo ficam
+    // de fora, e isso tem que estar escrito antes de a pessoa mandar o link.
+    const ROTULO_LINK = "Copiar link da seleção";
+    let shareAviso = null;
+
+    function avisarLink(escolhidos) {
+        const extras = escolhidos.filter((a) => a.extra).length;
+        const soExtras = extras > 0 && extras === escolhidos.length;
+        if (!shareAviso) {
+            shareAviso = document.createElement("p");
+            shareAviso.className = "winget-aviso";
+            shareAviso.id = "shareAviso";
+            el.selApps.before(shareAviso);
+        }
+        shareAviso.hidden = extras === 0;
+        shareAviso.textContent = soExtras
+            ? "Programas do catálogo completo não vão no link da seleção: baixe o instalador para levá-los."
+            : `${extras === 1 ? "1 programa do catálogo completo não vai" : `${extras} programas do catálogo completo não vão`} no link da seleção.`;
+        el.shareBtn.disabled = soExtras;
+        el.shareBtn.title = soExtras ? "O link só leva programas da nossa lista testada" : "";
+        if (soExtras) el.shareBtn.textContent = ROTULO_LINK;
+    }
+
     async function copiarLink() {
+        if (appsTestados().length === 0) return;
         const url = linkDaSelecao();
-        const rotulo = "Copiar link da seleção";
+        const rotulo = ROTULO_LINK;
         try {
             await navigator.clipboard.writeText(url);
             el.shareBtn.textContent = "Link copiado!";
@@ -1426,7 +1586,7 @@
 
     // O .exe cabe se o nome do arquivo comporta todos os programas escolhidos.
     function exePossivel() {
-        if (state.selected.size === 0 || appsGeraveis().length === 0) return false;
+        if (appsGeraveis().length === 0) return false;
         const extras = extrasEscolhidos();
         return extras.length <= MAX_EXTRAS_ANEXO;
     }
@@ -1471,10 +1631,13 @@
 
     function bindEvents() {
         el.search.addEventListener("input", (e) => {
+            const antes = state.query.trim().length > 0;
+            const tinhaPacote = Boolean(state.pack);
             state.query = e.target.value;
             state.pack = null;
             if (!el.panel.hidden) el.panel.hidden = true;
-            renderTabs();
+            // As abas so mudam ao entrar ou sair da busca, nao a cada tecla.
+            if (tinhaPacote || antes !== (state.query.trim().length > 0)) renderTabs();
             renderVista();
         });
         el.clearBtn.addEventListener("click", clearSelection);
@@ -1529,6 +1692,13 @@
             if (b) trocarModo(b.dataset.modo);
         });
         window.addEventListener("popstate", () => aplicarRota(rotaDoEndereco(location.pathname)));
+        // Selecao igual em todas as abas e ao voltar do cache do navegador.
+        window.addEventListener("storage", (e) => {
+            if (e.key === null || e.key === STORAGE_KEY || e.key === EXTRAS_KEY) recarregarSelecao(false);
+        });
+        window.addEventListener("pageshow", (e) => {
+            if (e.persisted) recarregarSelecao(true);
+        });
         el.themeToggle.addEventListener("click", toggleTheme);
     }
 
@@ -1560,6 +1730,7 @@
         state.pack = r.pack;
         document.title = tituloDe(...paginaDoEstado());
         const { compartilhados, busca, instalar } = lerParametros();
+        if (podarSelecao()) saveSelection();
         if (compartilhados.length) {
             state.selected = new Set(compartilhados.map((a) => a.id));
             saveSelection();
@@ -1572,7 +1743,7 @@
         renderVista();
         updateCount();
         bindEvents();
-        if (compartilhados.length || (instalar && state.selected.size)) openPanel();
+        if (compartilhados.length || (instalar && appsSelecionados().length)) openPanel();
     }
 
     document.addEventListener("DOMContentLoaded", () => {

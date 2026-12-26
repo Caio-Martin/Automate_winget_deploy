@@ -1558,6 +1558,10 @@ form.search-box { margin: 0; }
    de linhas do w3 (1, 3 e 5 colunas); depois de desenhado, guarda a real (auto). */
 .app-vizinhos.winget-lista.winget-bloco { margin-top: 0; }
 .app-vizinhos.winget-lista.winget-bloco:first-of-type { margin-top: 18px; }
-.winget-bloco { content-visibility: auto; contain-intrinsic-size: auto ALT1px; }
-@media (min-width: 640px) { .winget-bloco { contain-intrinsic-size: auto ALT2px; } }
-@media (min-width: 1000px) { .winget-bloco { contain-intrinsic-size: auto ALT3px; } }
+.winget-bloco { content-visibility: auto; contain-intrinsic-size: auto 8250px; }
+@media (min-width: 640px) { .winget-bloco { contain-intrinsic-size: auto 2772px; } }
+@media (min-width: 1000px) { .winget-bloco { contain-intrinsic-size: auto 2079px; } }
+@media (pointer: coarse) and (max-width: 639px) { .winget-bloco { contain-intrinsic-size: auto 10750px; } }
+
+/* w2: "Copiar link da seleção" desativado (só programas do catálogo completo) */
+.link-btn:disabled { color: var(--text-muted); cursor: not-allowed; text-decoration: none; }

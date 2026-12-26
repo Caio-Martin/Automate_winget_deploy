@@ -275,7 +275,7 @@ test("integracao: busca sem resultado mostra estado vazio", SE_TEM_JSDOM, async 
     const busca = d.getElementById("searchInput");
     busca.value = "zzzzzznaoexiste";
     busca.dispatchEvent(new w.Event("input"));
-    await new Promise((r) => setTimeout(r, 100)); // indice carregado e sem resultado
+    await new Promise((r) => setTimeout(r, 300)); // espera da busca + indice carregado e sem resultado
     assert.equal(d.getElementById("emptyState").hidden, false);
     assert.equal(d.querySelectorAll("#appGrid .card").length, 0);
 });
