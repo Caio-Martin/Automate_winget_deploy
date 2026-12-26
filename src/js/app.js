@@ -805,7 +805,10 @@
                     compactos: nomes.map(compactar),
                     id: normalizar(app.id),
                     segs: segmentosDoId(app.id),
-                    outros: [app.pub, cat && cat.label, cat && cat.slug, app.desc].filter(Boolean).map(normalizar),
+                    outros: [app.pub, app.desc].filter(Boolean).map(normalizar),
+                    // Categoria pesa menos que fabricante/descricao: em "jogos", o Steam
+                    // ("Plataforma de jogos") vem antes do VLC (so da categoria Midia & Jogos).
+                    cats: [cat && cat.label, cat && cat.slug].filter(Boolean).map(normalizar),
                 };
             });
         }
@@ -828,8 +831,8 @@
     // Nota de relevancia (menor = melhor): 0 nome/apelido/ID igual ao termo,
     // 0.5 palavra inteira do nome/apelido ou trecho inteiro do ID, 1 nome/apelido
     // comeca com ele (ou uma palavra dele) ou trecho do ID comeca com ele,
-    // 2 nome/apelido contem, 3 palavra de fabricante/categoria/descricao comeca
-    // com ele. null = nao casa (termo so no meio do ID ou de uma palavra da descricao).
+    // 2 nome/apelido contem, 3 palavra de fabricante/descricao comeca com ele,
+    // 3.5 palavra da categoria comeca com ele. null = nao casa (termo so no meio do ID ou de uma palavra da descricao).
     function notaCurado(c, q) {
         const qc = compactar(q);
         if (c.nomes.includes(q) || c.id === q || (qc && c.compactos.includes(qc))) return 0;
@@ -838,6 +841,7 @@
             c.segs.some((g) => g.startsWith(q))) return 1;
         if (c.nomes.some((n) => n.includes(q))) return 2;
         if (c.outros.some((t) => comecaPalavra(t, q))) return 3;
+        if (c.cats.some((t) => comecaPalavra(t, q))) return 3.5;
         return null;
     }
 
