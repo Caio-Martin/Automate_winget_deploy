@@ -392,7 +392,9 @@ function pagina404(cat, m) {
 // pagina em /winget/<id em minusculas>/. Nome e fabricante vem do indice do
 // winget gerado no build (src/dados/winget-indice.json); sem o indice, nada e
 // gerado (os testes locais rodam sem ele).
-const MAX_PAGINAS_WINGET = 1000;
+// Sem limite: todos os principais com icone (fora os curados) ganham pagina.
+const MAX_PAGINAS_WINGET = Infinity;
+const milhar = (n) => n.toLocaleString("pt-BR");
 const enderecoWinget = (id) => `/winget/${id.toLowerCase()}/`;
 const cssSafe = (s) => s.replace(/[^a-zA-Z0-9]/g, "-");
 
@@ -474,7 +476,7 @@ function paginaWinget(pk, i, todos, cat, m) {
             <ul class="app-vizinhos">
                 ${vizinhos.map((v) => `<li><a href="${enderecoWinget(v.id)}"><span class="card-icon" aria-hidden="true">${icone(v)}</span><span>${esc(v.name)}</span></a></li>`).join("\n                ")}
             </ul>
-            <p><a class="link-forte" href="/winget/">Ver os ${todos.length} pacotes →</a></p>
+            <p><a class="link-forte" href="/winget/">Ver os ${milhar(todos.length)} pacotes →</a></p>
         </section>
     </main>`;
     return { url, html: documento({ titulo, descricao, url, ld, corpo, m }) };
@@ -488,7 +490,7 @@ function indiceWinget(todos, cat, m) {
         <nav class="migalhas" aria-label="Você está em">
             <a href="/">Início</a> <span aria-hidden="true">›</span> <span aria-current="page">Catálogo do winget</span>
         </nav>
-        <h1>Os ${todos.length} pacotes mais usados do winget</h1>
+        <h1>Os ${milhar(todos.length)} pacotes mais usados do winget</h1>
         <p class="guia-resumo">Do mais para o menos usado. Abra um pacote para copiar o comando ou juntar com outros programas num instalador só.</p>
         <ul class="app-vizinhos winget-lista">
             ${todos.map((v) => `<li><a href="${enderecoWinget(v.id)}"><span>${esc(v.name)}</span></a></li>`).join("\n            ")}
@@ -497,8 +499,8 @@ function indiceWinget(todos, cat, m) {
     return {
         url,
         html: documento({
-            titulo: `Os ${todos.length} pacotes mais usados do winget | WinGet Toolkit`,
-            descricao: `Lista dos ${todos.length} pacotes mais usados do catálogo oficial do winget, com o comando de instalação de cada um e instalador junto com outros programas.`,
+            titulo: `Os ${milhar(todos.length)} pacotes mais usados do winget | WinGet Toolkit`,
+            descricao: `Lista dos ${milhar(todos.length)} pacotes mais usados do catálogo oficial do winget, com o comando de instalação de cada um e instalador junto com outros programas.`,
             url, ld: [migalhas([["Início", "/"], ["Catálogo do winget", url]])], corpo, m,
         }),
     };
