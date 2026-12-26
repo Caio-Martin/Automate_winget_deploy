@@ -26,7 +26,7 @@ do instalador antes de executar.
 Gratuito e sem cadastro. **Nada é enviado para servidor nenhum**: a lista, o script e o `.exe` são
 montados no seu navegador.
 
-![Tela inicial](docs/img/home.png)
+![Tela inicial (print anterior a 26/12/2026, desatualizado)](docs/img/home.png)
 
 ## Sumário
 
@@ -47,31 +47,37 @@ montados no seu navegador.
   descrição. Todos foram instalados numa máquina Windows 11 de teste, inclusive os da **Receita
   Federal** (IRPF e SPED).
 - **Catálogo completo do winget na busca**: o que não está na lista testada aparece num bloco à
-  parte, vindo do índice oficial do winget, e pode entrar no script (não no `.exe`).
+  parte, vindo do índice oficial do winget, com o selo "não testado", e entra no `.exe` e nos
+  scripts (não no link da lista). Quando um pacote repete um programa testado, o card indica
+  "Use a versão testada".
 - **Em português**: Firefox do pacote pt-BR e WinRAR com o instalador pt-BR.
-- **Pacotes prontos** que marcam vários programas de uma vez: Essencial do Windows, Trabalho e
-  escritório, Essencial de Dev, Essencial de TI, Essencial de IA, Receita Federal, Jogos e
-  Mídia & Criação.
+- **11 pacotes prontos** que marcam vários programas de uma vez: Essencial do Windows, Jogos,
+  Trabalho e escritório, PC da família, Estudante, Essencial de TI, Formatação de cliente,
+  Essencial de Dev, Essencial de IA, Receita Federal e Mídia & Criação.
 - **Recomendados**: lista curada na tela inicial, e **perguntas frequentes**.
 - **Uma página para cada programa testado** (`/apps/<nome>/`), com o comando pronto para copiar, e
   **endereço próprio** para cada pacote e categoria, com o "voltar" do navegador funcionando.
 - **Páginas dos pacotes mais usados do winget**: 11.915 páginas em `/winget/<id>/`, com a lista
   completa em [`/winget/`](https://winget.caiomartin.dev/winget/).
-- **Busca** por nome, descrição ou ID do winget.
+- **Busca** sem acento, por nome, apelido ("vscode", "zap", "7zip"), fabricante, categoria,
+  descrição ou ID do winget.
 - **Instalar ou atualizar**: no modo Atualizar, o `.bat` e o PowerShell rodam `winget upgrade` nos
   programas selecionados e podem **repetir toda semana** numa tarefa agendada do Windows.
-- **Guia** do que instalar depois de formatar o PC.
+- **Guias**: o que instalar depois de formatar, como usar o winget, atualizar todos os programas,
+  "winget não é reconhecido" e passar os programas para outro PC.
 - **Quatro formatos**: instalador `.exe`, `.bat`, PowerShell (`.ps1`) e `winget import` (`.json`).
 - **Instala o winget se faltar**: o `.exe`, o `.bat` e o PowerShell baixam a versão oficial da
   Microsoft antes dos programas.
-- **Link da seleção**: copie um endereço que abre a mesma lista em outro computador, sem conta.
+- **Compartilhar a lista**: copie o link ou mande pelo WhatsApp (no celular, pelo menu do sistema).
+  Quem abre já tem a seleção anterior protegida: escolhe Substituir, Juntar ou Manter a minha.
+- **Desfazer** depois de limpar a seleção.
 - **Resumo no fim** de cada instalação, app por app, com o motivo de cada falha.
 - **Tema claro e escuro**, layout para celular e seleção salva no navegador.
 - **Pronto para buscadores**: `sitemap.xml`, `robots.txt`, dados estruturados e imagem de compartilhamento.
 
 | Aba Pacotes | Tema claro |
 |---|---|
-| ![Aba Pacotes](docs/img/pacotes.png) | ![Tema claro](docs/img/tema-claro.png) |
+| ![Aba Pacotes (print desatualizado)](docs/img/pacotes.png) | ![Tema claro (print desatualizado)](docs/img/tema-claro.png) |
 
 ## Como usar
 
@@ -82,7 +88,7 @@ montados no seu navegador.
    Para atualizar programas que já estão instalados, escolha **Atualizar** no topo da tela.
 5. Rode o arquivo no PC de destino e aceite o pedido de administrador. No fim aparece o resumo.
 
-![Tela de instalação](docs/img/tela-instalar.png)
+![Tela de instalação (print anterior a 26/12/2026, desatualizado)](docs/img/tela-instalar.png)
 
 O passo a passo completo, com os avisos do Windows em cada formato, está no
 **[Guia de uso](docs/guia-de-uso.md)**.
@@ -136,7 +142,9 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
 - A seleção fica só no `localStorage` do seu navegador.
 - Política de segurança (CSP) restrita: nenhum script de terceiros; o site só busca arquivos dele
   mesmo.
-- Nomes e IDs que entram no script são escapados contra injeção, porque o script roda como administrador.
+- Nomes e IDs entram no script como texto entre aspas simples, que o PowerShell não executa, porque
+  o script roda como administrador. IDs do catálogo completo com acento ou símbolo ficam de fora.
+- A rotina semanal fica em `%ProgramData%\WinGetToolkit`, numa pasta que só Administradores alteram.
 - O winget confere o **hash** de cada instalador antes de executar.
 - Achou uma falha de segurança? Veja como relatar em [SECURITY.md](SECURITY.md).
 
@@ -165,13 +173,16 @@ python3 -m http.server # abre o site em http://localhost:8000
 index.html                  página (ponto de entrada)
 src/js/apps.js              catálogo, pacotes prontos e mais usados
 src/js/app.js               interface e geração dos instaladores
+src/js/tema.js              aplica o tema salvo antes da primeira pintura
+src/js/pagina.js            interação das páginas geradas (/apps/, /winget/)
 src/css/style.css           estilos (tema claro e escuro, responsivo)
 src/assets/                 logo, ícones dos apps, fonte e imagem de compartilhamento
 stub/                       fonte do instalador .exe em Go (o binário é compilado no CI)
-scripts/seo.js              gera sitemap.xml e a lista estática dos apps no deploy
+scripts/seo.js              gera as páginas, os sitemaps e a lista estática dos apps no deploy
+scripts/indice-winget.py    gera o índice do catálogo completo (com filtro de IDs e textos)
 scripts/catalogo-stub.js    gera stub/catalogo.go (códigos dos apps) a partir de apps.js
 scripts/build-stub.sh       compila o .exe com ícone e dados de versão
-tests/                      testes de dados, interface (jsdom) e SEO
+tests/                      testes de dados, interface (jsdom), SEO, pwsh/, python/ e navegador/
 docs/                       documentação e prints
 .github/workflows/          testes em todo PR e publicação no GitHub Pages
 .github/dependabot.yml      atualização semanal de npm, actions e Go
