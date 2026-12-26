@@ -7,6 +7,9 @@
     // quando ela busca.
     const EXTRAS_KEY = "winget-toolkit-extras";
     const THEME_KEY = "winget-toolkit-theme";
+    // Programas marcados um a um (card, pagina do programa), e nao por pacote:
+    // "Remover da selecao" de um pacote nao tira esses (B7).
+    const AVULSOS_KEY = "winget-toolkit-avulsos";
 
     // --- Origem dos icones ---------------------------------------------------
     // WebP de 96 px servidos do proprio site (gerados por scripts/icones.py a
@@ -59,6 +62,7 @@
     const state = {
         selected: new Set(loadSelection()),
         extras: new Map(loadExtras()), // id -> app do catalogo completo
+        avulsos: new Set(loadAvulsos()), // ids marcados um a um (ver AVULSOS_KEY)
         category: "home",
         query: "",
         pack: null, // chave do pacote aberto (pagina do pacote) ou null
@@ -131,6 +135,58 @@
 
     const CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
 
+    // --- Acessibilidade: anuncios, foco e movimento (x1) ----------------------
+    // Uma regiao viva so (#anuncio, invisivel) para o leitor de tela ouvir o que
+    // mudou: contador, copia, download, resultados da busca (WCAG 4.1.3).
+    function regiaoAnuncio() {
+        let r = document.getElementById("anuncio");
+        if (!r) {
+            r = document.createElement("p");
+            r.id = "anuncio";
+            r.className = "sr-only";
+            r.setAttribute("aria-live", "polite");
+            r.setAttribute("aria-atomic", "true");
+            document.body.appendChild(r);
+        }
+        return r;
+    }
+
+    function anunciar(texto) {
+        const r = regiaoAnuncio();
+        // Mesmo texto duas vezes seguidas nao e relido: muda um espaco invisivel.
+        r.textContent = r.textContent === texto ? texto + "\u00a0" : texto;
+    }
+
+    function menosMovimento() {
+        return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+
+    // scrollTo do JS nao obedece ao CSS de reduced-motion (U13).
+    function rolarTopo() {
+        window.scrollTo({ top: 0, behavior: menosMovimento() ? "auto" : "smooth" });
+    }
+
+    function focar(alvo) {
+        if (!alvo) return;
+        if (!alvo.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(alvo.tagName)) {
+            alvo.setAttribute("tabindex", "-1");
+        }
+        try { alvo.focus({ preventScroll: true }); } catch { alvo.focus(); }
+    }
+
+    function visivel(no) {
+        return Boolean(no && no.isConnected && !no.closest("[hidden]") && !no.disabled);
+    }
+
+    // h1 da tela que esta a vista (home, pacotes, pacote aberto ou grade).
+    function tituloDaVista() {
+        if (!el.packDetail.hidden) return el.packDetailTitle;
+        if (!el.packsView.hidden) return el.packsView.querySelector("h1");
+        if (!el.home.hidden) return el.home.querySelector("h1");
+        if (!el.gridHead.hidden) return el.gridTitle;
+        return el.search;
+    }
+
     function loadSelection() {
         try {
             const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -149,9 +205,21 @@
         }
     }
 
+    function loadAvulsos() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(AVULSOS_KEY) || "[]");
+            return Array.isArray(raw) ? raw.filter((id) => typeof id === "string") : [];
+        } catch {
+            return [];
+        }
+    }
+
     function saveSelection() {
+        // Avulso so vale enquanto o programa esta na selecao.
+        [...state.avulsos].forEach((id) => { if (!state.selected.has(id)) state.avulsos.delete(id); });
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.selected]));
+            localStorage.setItem(AVULSOS_KEY, JSON.stringify([...state.avulsos]));
             localStorage.setItem(EXTRAS_KEY, JSON.stringify([...state.extras.values()]
                 .filter((a) => state.selected.has(a.id))
                 .map((a) => [a.id, a.name, "", a.pub, a.posicao, a.icone ? 1 : 0])));
@@ -180,6 +248,7 @@
     function recarregarSelecao(gravarPoda) {
         state.selected = new Set(loadSelection());
         state.extras = new Map(loadExtras());
+        state.avulsos = new Set(loadAvulsos());
         // Pela aba vizinha a lista chega antes dos extras (dois eventos): poda
         // so na memoria; quem gravar depois ja grava a lista completa.
         if (podarSelecao() && gravarPoda) saveSelection();
@@ -275,6 +344,7 @@
     }
 
     function registrarEndereco() {
+        if (ignorarPopstate > 0) { depoisDoVoltar.push(registrarEndereco); return; }
         const [tipo, item] = paginaDoEstado();
         document.title = tituloDe(tipo, item);
         const url = enderecoDe(tipo, item);
@@ -301,6 +371,7 @@
     }
 
     function irPara(categoria) {
+        if (!el.panel.hidden) desmarcarPainelNoHistorico();
         state.category = categoria;
         state.pack = null;
         state.query = "";
@@ -310,7 +381,8 @@
         renderVista();
         updateCount();
         registrarEndereco();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        rolarTopo();
+        focar(tituloDaVista());
     }
 
     // A home e a grade sao mutuamente exclusivas: busca ou categoria mostram a
@@ -423,7 +495,7 @@
 
             card.querySelector("button").addEventListener("click", (e) => {
                 e.stopPropagation();
-                marcarPacote(apps, !todosMarcados);
+                marcarPacote(apps, !todosMarcados, pack);
             });
             // Clicar no resto do card (ou no titulo, que e link) abre o pacote.
             card.addEventListener("click", (e) => {
@@ -435,12 +507,49 @@
         });
     }
 
-    function marcarPacote(apps, marcar) {
+    // Remover um pacote (B7) nao tira o programa que a pessoa tambem quer por
+    // outro caminho: o que esta em OUTRO pacote ainda todo marcado e o que foi
+    // marcado um a um (state.avulsos). Assim, tirar "Trabalho e escritorio" nao
+    // leva junto o AnyDesk do "Essencial de TI", que continua todo marcado.
+    function protegidosAoRemover(pack) {
+        const fica = new Set(state.avulsos);
+        PACKS.forEach((outro) => {
+            if (pack && outro.key === pack.key) return;
+            const ids = appsPorId(outro.apps).map((a) => a.id);
+            if (ids.length && ids.every((id) => state.selected.has(id))) ids.forEach((id) => fica.add(id));
+        });
+        return fica;
+    }
+
+    function marcarPacote(apps, marcar, pack) {
+        const nome = pack ? `do pacote ${pack.label}` : "do pacote";
+        if (marcar) {
+            const novos = apps.filter((a) => !state.selected.has(a.id)).length;
+            apps.forEach((a) => state.selected.add(a.id));
+            aposMudarSelecao();
+            anunciar(`${novos === 1 ? "1 programa" : `${novos} programas`} ${nome} ${novos === 1 ? "adicionado" : "adicionados"}. ${textoTotal()}`);
+            return;
+        }
+        let fica = protegidosAoRemover(pack);
+        // Tudo protegido (ex.: todos marcados um a um): o pedido explicito vale e
+        // o pacote sai inteiro, senao o botao "Remover" nao faria nada.
+        if (apps.every((a) => !state.selected.has(a.id) || fica.has(a.id))) fica = new Set();
+        let saiu = 0, ficou = 0;
         apps.forEach((a) => {
-            if (marcar) state.selected.add(a.id);
-            else state.selected.delete(a.id);
+            if (!state.selected.has(a.id)) return;
+            if (fica.has(a.id)) { ficou++; return; }
+            state.selected.delete(a.id);
+            saiu++;
         });
         aposMudarSelecao();
+        anunciar(`${saiu === 1 ? "1 programa" : `${saiu} programas`} ${nome} ${saiu === 1 ? "removido" : "removidos"}.` +
+            (ficou ? ` ${ficou === 1 ? "1 ficou" : `${ficou} ficaram`} porque também ${ficou === 1 ? "está" : "estão"} em outro pacote marcado ou ${ficou === 1 ? "foi marcado" : "foram marcados"} um a um.` : "") +
+            ` ${textoTotal()}`);
+    }
+
+    function textoTotal() {
+        const n = appsSelecionados().length;
+        return n === 0 ? "Nenhum selecionado." : n === 1 ? "1 selecionado." : `${n} selecionados.`;
     }
 
     // --- Pagina do pacote ---------------------------------------------------
@@ -451,19 +560,24 @@
     }
 
     function abrirPacote(chave) {
+        if (!el.panel.hidden) desmarcarPainelNoHistorico();
         state.pack = chave;
         el.panel.hidden = true;
         renderTabs();
         renderVista();
         updateCount();
         registrarEndereco();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        rolarTopo();
+        focar(el.packDetailTitle);
     }
 
     // "Voltar": se o pacote foi aberto de dentro do site, volta no historico
     // (o navegador restaura a tela anterior pelo popstate); se a pessoa chegou
     // direto no endereco do pacote, vai para a lista de pacotes.
     function fecharPacote() {
+        // O history.back() de fechar o painel ainda nao chegou: espera por ele,
+        // senao os dois voltar se atropelam.
+        if (ignorarPopstate > 0) { depoisDoVoltar.push(fecharPacote); return; }
         if (history.state && history.state.interno) {
             history.back();
             return;
@@ -473,7 +587,8 @@
         renderTabs();
         renderVista();
         registrarEndereco();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        rolarTopo();
+        focar(tituloDaVista());
     }
 
     function renderPacoteAberto() {
@@ -586,15 +701,22 @@
     // barra, bandeja e a tela de instalacao).
     function alternarApp(id, marcar) {
         const vai = typeof marcar === "boolean" ? marcar : !state.selected.has(id);
+        const app = APPS.find((a) => a.id === id) || state.extras.get(id) || vistosNoWinget.get(id);
         if (vai) state.selected.add(id);
         else state.selected.delete(id);
+        if (vai) state.avulsos.add(id);
+        else state.avulsos.delete(id);
         if (vai && vistosNoWinget.has(id)) state.extras.set(id, vistosNoWinget.get(id));
         if (!vai) state.extras.delete(id);
         aposMudarSelecao();
+        anunciar(`${app ? app.name : id} ${vai ? "adicionado" : "removido"}. ${textoTotal()}`);
     }
 
     function aposMudarSelecao(salvar = true) {
         if (salvar) saveSelection();
+        // Outra mudanca depois de "Limpar": o desfazer ficaria velho.
+        if (!mudandoPeloDesfazer) esconderDesfazer();
+        esconderPosDownload();
         document.querySelectorAll("[data-app-id]").forEach((c) => {
             aplicarEstadoCard(c, state.selected.has(c.dataset.appId));
         });
@@ -912,11 +1034,13 @@
             if (vez === buscaWingetVez) {
                 mostrarStatusWinget("Não consegui carregar o catálogo completo do winget. Os programas da lista continuam funcionando.", true);
                 el.emptyState.hidden = true;
+                agendarAnuncioBusca();
             }
             return;
         }
         if (vez !== buscaWingetVez) return;
         limparStatusWinget();
+        agendarAnuncioBusca();
         if (res.total === 0) {
             el.wingetCompleto.hidden = true;
             if (!curadosAchados) el.emptyState.hidden = false;
@@ -954,6 +1078,27 @@
             gradeAtual = chave;
         }
         agendarBuscaWinget(termo, filtered.length > 0);
+        if (termo) agendarAnuncioBusca();
+    }
+
+    // "14 programas encontrados" (U03), meio segundo depois da ultima tecla
+    // ou da resposta do catalogo completo, para nao falar a cada letra.
+    let anuncioBuscaTimer = null;
+    function agendarAnuncioBusca() {
+        clearTimeout(anuncioBuscaTimer);
+        anuncioBuscaTimer = setTimeout(() => {
+            const termo = state.query.trim();
+            if (!termo || el.grid.hidden) return;
+            if (!el.wingetStatus.hidden) {
+                // Ainda carregando o catalogo completo: o anuncio vem quando ele responder.
+                if (el.wingetRetry.hidden) return;
+                anunciar(el.wingetStatusTexto.textContent);
+                return;
+            }
+            const n = el.grid.querySelectorAll(".card").length +
+                (el.wingetCompleto.hidden ? 0 : el.wingetGrid.querySelectorAll(".card").length);
+            anunciar(n === 0 ? `Nada encontrado para ${termo}.` : n === 1 ? "1 programa encontrado." : `${n} programas encontrados.`);
+        }, 500);
     }
 
     function cssSafe(str) {
@@ -987,8 +1132,15 @@
         el.clearSelBtn.hidden = n === 0;
         document.body.classList.toggle("com-barra", !el.actionBar.hidden);
         el.generateBtn.disabled = n === 0;
+        // M02: o botao diz quantos vao no instalador; vazio, a dica diz o que fazer.
+        el.generateBtn.textContent = n > 0 ? `Gerar instalador (${n})` : "Gerar instalador";
+        el.actionDica.textContent = `${toque() ? "Toque" : "Clique"} nos programas que você quer. Depois, gere o instalador.`;
         el.clearSelBtn.disabled = n === 0;
         el.clearBtn.disabled = n === 0;
+    }
+
+    function toque() {
+        return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
     }
 
     function appsSelecionados() {
@@ -1252,8 +1404,18 @@
         return appsSelecionados().filter(idGeravel);
     }
 
-    // A tela de instalacao substitui a home/grade.
+    // A tela de instalacao substitui a home/grade. Abrir guarda quem tinha o
+    // foco (para devolver ao fechar) e cria uma entrada no historico: o Voltar
+    // do navegador (ou o gesto de voltar do celular) so fecha a tela (B8).
+    let voltarFoco = null;
+    let ignorarPopstate = 0;
+    const depoisDoVoltar = []; // o que esperou o history.back() do painel
+
     function openPanel() {
+        const ativo = document.activeElement;
+        if (el.panel.hidden) {
+            voltarFoco = ativo && ativo !== document.body && !el.panel.contains(ativo) ? ativo : null;
+        }
         el.home.hidden = true;
         el.packsView.hidden = true;
         el.packDetail.hidden = true;
@@ -1264,29 +1426,49 @@
         el.wingetCompleto.hidden = true;
         el.panel.hidden = false;
         updateCount();
+        esconderPosDownload();
         preencherPainel();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (el.panel.hidden) return; // nada para instalar: preencherPainel ja fechou
+        if (!(history.state && history.state.painel)) {
+            try { history.pushState({ interno: true, painel: true }, "", location.pathname); } catch { /* file:// */ }
+        }
+        rolarTopo();
+        focar(el.panelTitle);
+    }
+
+    // Fechar pelo X, Esc, "Adicionar mais" ou ao esvaziar: tira a entrada do
+    // historico que o openPanel criou (o popstate dela e ignorado).
+    function sairDoPainelNoHistorico() {
+        if (!(history.state && history.state.painel)) return;
+        ignorarPopstate++;
+        try { history.back(); } catch { ignorarPopstate--; }
+        // Se o popstate nao vier (navegador estranho), nao trava a navegacao.
+        setTimeout(() => {
+            if (ignorarPopstate === 0) return;
+            ignorarPopstate = 0;
+            depoisDoVoltar.splice(0).forEach((fn) => fn());
+        }, 1000);
+    }
+
+    // O painel sumiu por outro caminho (busca, aba, pacote): a entrada dele vira
+    // uma entrada comum, para o proximo Voltar nao achar um painel que nao existe.
+    function desmarcarPainelNoHistorico() {
+        if (!(history.state && history.state.painel)) return;
+        try { history.replaceState({ interno: true }, "", location.pathname); } catch { /* file:// */ }
     }
 
     function preencherPainel() {
         if (appsSelecionados().length === 0) {
-            closePanel();
+            // Saiu o ultimo programa: o foco vai para o titulo da tela que voltou.
+            closePanel({ focarTitulo: true });
             return;
         }
         el.scriptOutput.value = buildScript();
         el.jsonOutput.value = buildWingetImport();
         const escolhidos = appsSelecionados();
         el.selAppsTitle.textContent = `Programas selecionados (${escolhidos.length})`;
-        const extras = escolhidos.filter((a) => a.extra && idGeravel(a));
-        // C12: ID do catalogo completo fora de [A-Za-z0-9._+-] nao entra em
-        // nenhum instalador; a tela diz quantos ficaram de fora.
-        const fora = escolhidos.filter((a) => !idGeravel(a));
         const cabe = exePossivel();
-        el.exeAvisoExtras.hidden = extras.length === 0 && fora.length === 0;
-        const avisoFora = fora.length === 0 ? "" : `${fora.length === 1 ? "1 programa do catálogo completo ficou" : `${fora.length} programas do catálogo completo ficaram`} de fora dos instaladores: o código do pacote tem letra ou símbolo que eles não aceitam. `;
-        el.exeAvisoExtras.textContent = avisoFora + (extras.length === 0 ? "" : cabe
-            ? `${extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`} no .exe${cabeNoNome(extras) ? " pelo nome do arquivo" : " (lista longa: vai dentro do arquivo)"}. Eles não passaram pelos nossos testes: o resumo no fim mostra se cada um instalou.`
-            : `Programas demais do catálogo completo para um .exe (até ${MAX_EXTRAS_ANEXO}). Use o .bat ou o PowerShell.`);
+        atualizarAvisoExtras();
         el.downloadExeBtn.disabled = !cabe;
         avisarLink(escolhidos);
         el.selApps.innerHTML = "";
@@ -1302,9 +1484,42 @@
                 <button type="button" class="sel-tray-x" aria-label="Remover ${escapeHtml(app.name)}">✕</button>
             `;
             card.querySelector(".sel-app-icon").appendChild(criarIcone(app));
-            card.querySelector("button").addEventListener("click", () => alternarApp(app.id, false));
+            card.querySelector("button").addEventListener("click", () => {
+                const i = [...el.selApps.children].indexOf(card);
+                alternarApp(app.id, false);
+                if (el.panel.hidden) return; // era o ultimo: closePanel ja cuidou do foco
+                // A lista foi refeita: o foco vai para o X que ficou no mesmo lugar.
+                const xs = el.selApps.querySelectorAll(".sel-tray-x");
+                focar(xs[Math.min(i, xs.length - 1)] || el.selAppsTitle);
+            });
             el.selApps.appendChild(card);
         });
+    }
+
+    // Aviso dos programas do catalogo completo (nao testados), acima das abas:
+    // vale para todo formato (U08). O que e so do .exe (nome do arquivo, limite)
+    // so aparece com a aba .exe ativa.
+    function atualizarAvisoExtras() {
+        const escolhidos = appsSelecionados();
+        const extras = escolhidos.filter((a) => a.extra && idGeravel(a));
+        // C12: ID do catalogo completo fora de [A-Za-z0-9._+-] nao entra em
+        // nenhum instalador; a tela diz quantos ficaram de fora.
+        const fora = escolhidos.filter((a) => !idGeravel(a));
+        const ativa = el.fmtTabs.querySelector(".fmt-tab.active");
+        const noExe = !ativa || ativa.dataset.fmt === "exe";
+        el.exeAvisoExtras.hidden = extras.length === 0 && fora.length === 0;
+        const avisoFora = fora.length === 0 ? "" : `${fora.length === 1 ? "1 programa do catálogo completo ficou" : `${fora.length} programas do catálogo completo ficaram`} de fora dos instaladores: o código do pacote tem letra ou símbolo que eles não aceitam. `;
+        const umOuVarios = extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`;
+        let texto = "";
+        if (extras.length && noExe) {
+            texto = exePossivel()
+                ? `${umOuVarios} no .exe${cabeNoNome(extras) ? " pelo nome do arquivo" : " (lista longa: vai dentro do arquivo)"}. Eles não passaram pelos nossos testes: o resumo no fim mostra se cada um instalou.`
+                : `Programas demais do catálogo completo para um .exe (até ${MAX_EXTRAS_ANEXO}). Use o .bat ou o PowerShell.`;
+        } else if (extras.length) {
+            texto = `${umOuVarios} neste arquivo. Eles não passaram pelos nossos testes` +
+                (ativa.dataset.fmt === "json" ? "." : ": o resumo no fim mostra se cada um instalou.");
+        }
+        el.exeAvisoExtras.textContent = avisoFora + texto;
     }
 
     // Instalar x Atualizar. Atualizar usa "winget upgrade" no .bat, no .ps1 e no
@@ -1313,6 +1528,7 @@
         state.modo = modo;
         el.modoToggle.querySelectorAll("[data-modo]").forEach((b) => {
             b.setAttribute("aria-checked", String(b.dataset.modo === modo));
+            b.tabIndex = b.dataset.modo === modo ? 0 : -1; // roving tabindex (U09)
         });
         const soInstalar = ["exe", "json"];
         el.fmtTabs.querySelectorAll(".fmt-tab").forEach((t) => {
@@ -1390,18 +1606,30 @@
         try {
             await navigator.clipboard.writeText(url);
             el.shareBtn.textContent = "Link copiado!";
+            anunciar("Link da seleção copiado.");
         } catch {
             window.prompt("Copie o link:", url);
         }
         setTimeout(() => (el.shareBtn.textContent = rotulo), 1800);
     }
 
-    function closePanel() {
+    // opcoes.peloHistorico: veio do Voltar do navegador (a entrada ja saiu).
+    // opcoes.focarTitulo: foco no h1 da tela que voltou (ex.: saiu o ultimo item).
+    function closePanel(opcoes = {}) {
+        const estavaAberto = !el.panel.hidden;
         el.panel.hidden = true;
         updateCount();
         el.copyBtn.textContent = "Copiar";
         el.copyJsonBtn.textContent = "Copiar";
         renderVista();
+        if (!estavaAberto) return;
+        if (!opcoes.peloHistorico) sairDoPainelNoHistorico();
+        // Devolve o foco a quem abriu (U02); se ele sumiu, ao Gerar ou ao h1.
+        const destino = opcoes.focarTitulo ? tituloDaVista()
+            : visivel(voltarFoco) ? voltarFoco
+                : visivel(el.generateBtn) ? el.generateBtn : tituloDaVista();
+        voltarFoco = null;
+        focar(destino);
     }
 
     function trocarFormato(fmt) {
@@ -1409,10 +1637,29 @@
             const ativo = t.dataset.fmt === fmt;
             t.classList.toggle("active", ativo);
             t.setAttribute("aria-selected", String(ativo));
+            t.tabIndex = ativo ? 0 : -1; // roving tabindex (U09)
         });
         el.panel.querySelectorAll(".fmt-pane").forEach((p) => {
             p.hidden = p.dataset.pane !== fmt;
         });
+        if (!el.panel.hidden) atualizarAvisoExtras();
+    }
+
+    // Setas do teclado num grupo (abas de formato, Instalar/Atualizar): o item
+    // ativo e o unico na ordem do Tab; ←/→ (e ↑/↓), Home e End trocam e ativam.
+    function teclasDoGrupo(e, seletor, ativar) {
+        const itens = [...e.currentTarget.querySelectorAll(seletor)].filter((b) => !b.hidden);
+        const atual = itens.indexOf(e.target.closest(seletor));
+        if (atual < 0) return;
+        const passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        let prox;
+        if (passo) prox = (atual + passo + itens.length) % itens.length;
+        else if (e.key === "Home") prox = 0;
+        else if (e.key === "End") prox = itens.length - 1;
+        else return;
+        e.preventDefault();
+        ativar(itens[prox]);
+        itens[prox].focus();
     }
 
     async function copiar(texto, botao, textarea) {
@@ -1423,6 +1670,7 @@
             document.execCommand("copy");
         }
         botao.textContent = "Copiado!";
+        anunciar("Copiado para a área de transferência.");
         setTimeout(() => (botao.textContent = "Copiar"), 1800);
     }
 
@@ -1460,7 +1708,57 @@
     function downloadScript() {
         // .bat nao e governado pela politica de execucao do PowerShell: o arquivo
         // baixado funciona de primeira (ver batDoScript).
-        baixarArquivo(batDoScript(el.scriptOutput.value), atualizando() ? "win-atualizar.bat" : "win-auto.bat", "text/plain;charset=utf-8");
+        const nome = atualizando() ? "win-atualizar.bat" : "win-auto.bat";
+        baixarArquivo(batDoScript(el.scriptOutput.value), nome, "text/plain;charset=utf-8");
+        mostrarPosDownload("bat", nome);
+    }
+
+    // --- Depois do download (M01) -------------------------------------------
+    // O aviso do Windows e onde mais se desiste: logo abaixo do botao, so depois
+    // do clique, o que clicar. E a origem, contra arquivo falso com o mesmo nome.
+    const POS_DOWNLOAD = {
+        exe: (nome) => [
+            ["strong", `Pronto! Agora abra o arquivo ${nome} (está na pasta Downloads).`],
+            ["", " Só abra se ele veio de winget.caiomartin.dev. O Windows vai mostrar "],
+            ["strong", "“O Windows protegeu o computador”"],
+            ["", ". O aviso aparece porque o arquivo é novo e não tem certificado pago. Clique em "],
+            ["strong", "Mais informações"], ["", " e depois em "], ["strong", "Executar assim mesmo"],
+            ["", ". Em seguida, clique em "], ["strong", "Sim"], ["", " no pedido de administrador."],
+        ],
+        bat: (nome) => [
+            ["strong", `Pronto! Agora abra o arquivo ${nome} (pasta Downloads).`],
+            ["", " Só abra se ele veio de winget.caiomartin.dev. Se o Windows perguntar "],
+            ["strong", "“O fornecedor não pôde ser verificado”"],
+            ["", ", clique em "], ["strong", "Executar"], ["", ". Depois, "], ["strong", "Sim"],
+            ["", " no pedido de administrador."],
+        ],
+    };
+
+    function mostrarPosDownload(fmt, nome) {
+        const botao = fmt === "exe" ? el.downloadExeBtn : el.downloadBtn;
+        let caixa = document.getElementById(`posDownload-${fmt}`);
+        if (!caixa) {
+            caixa = document.createElement("div");
+            caixa.className = "pos-download";
+            caixa.id = `posDownload-${fmt}`;
+            botao.after(caixa);
+        }
+        caixa.textContent = "";
+        const p = document.createElement("p");
+        POS_DOWNLOAD[fmt](nome).forEach(([tag, texto]) => {
+            const no = tag ? document.createElement(tag) : document.createTextNode(texto);
+            if (tag) no.textContent = texto;
+            p.appendChild(no);
+        });
+        caixa.appendChild(p);
+        caixa.hidden = false;
+        anunciar(fmt === "exe"
+            ? "Download iniciado. Abra o arquivo na pasta Downloads. Se o Windows avisar, clique em Mais informações e depois em Executar assim mesmo."
+            : "Download iniciado. Abra o arquivo na pasta Downloads. Se o Windows perguntar, clique em Executar.");
+    }
+
+    function esconderPosDownload() {
+        document.querySelectorAll(".pos-download").forEach((c) => { c.hidden = true; });
     }
 
     // --- Formatos de download ------------------------------------------------
@@ -1614,8 +1912,10 @@
             }
             baixarArquivo(conteudo, nome, "application/vnd.microsoft.portable-executable");
             botao.textContent = rotulo;
+            mostrarPosDownload("exe", nome);
         } catch (err) {
             botao.textContent = "Falhou. Use o .bat";
+            anunciar("Não deu para baixar o .exe. Use o .bat.");
             console.warn("instalador .exe indisponivel:", err);
             setTimeout(() => (botao.textContent = rotulo), 3000);
         } finally {
@@ -1623,10 +1923,115 @@
         }
     }
 
+    // "Limpar tudo"/"Limpar selecao" (U04): limpa na hora e deixa desfazer por
+    // 8 s ("Selecao limpa · Desfazer"). O foco vai para o Desfazer, que um
+    // Enter ja resolve; qualquer outra mudanca na selecao descarta o desfazer.
+    const DESFAZER_MS = 8000;
+    let desfazer = null; // { antes, n, timer }
+    let mudandoPeloDesfazer = false;
+
+    function caixaDesfazer() {
+        let caixa = document.getElementById("avisoDesfazer");
+        if (!caixa) {
+            caixa = document.createElement("div");
+            caixa.id = "avisoDesfazer";
+            caixa.className = "aviso-desfazer";
+            caixa.hidden = true;
+            caixa.innerHTML = '<span>Seleção limpa</span><span aria-hidden="true"> · </span><button type="button" class="link-btn" id="desfazerBtn">Desfazer</button>';
+            document.body.appendChild(caixa);
+        }
+        if (!caixa.dataset.pronto) {
+            caixa.dataset.pronto = "1";
+            caixa.querySelector("button").addEventListener("click", desfazerLimpeza);
+        }
+        return caixa;
+    }
+
     function clearSelection() {
+        const n = appsSelecionados().length;
+        if (n === 0) return;
+        const antes = { selected: [...state.selected], extras: [...state.extras], avulsos: [...state.avulsos] };
+        mudandoPeloDesfazer = true;
         state.selected.clear();
         state.extras.clear();
+        state.avulsos.clear();
         aposMudarSelecao();
+        mudandoPeloDesfazer = false;
+        esconderDesfazer();
+        const caixa = caixaDesfazer();
+        caixa.hidden = false;
+        desfazer = { antes, n, timer: setTimeout(esconderDesfazer, DESFAZER_MS) };
+        anunciar(`Seleção limpa: ${n === 1 ? "1 programa saiu" : `${n} programas saíram`}. Para voltar, use Desfazer.`);
+        focar(caixa.querySelector("button"));
+    }
+
+    function esconderDesfazer() {
+        if (!desfazer) return;
+        clearTimeout(desfazer.timer);
+        desfazer = null;
+        const caixa = document.getElementById("avisoDesfazer");
+        const tinhaFoco = caixa && caixa.contains(document.activeElement);
+        if (caixa) caixa.hidden = true;
+        if (tinhaFoco) focar(tituloDaVista());
+    }
+
+    function desfazerLimpeza() {
+        if (!desfazer) return;
+        const { antes, n } = desfazer;
+        state.selected = new Set(antes.selected);
+        state.extras = new Map(antes.extras);
+        state.avulsos = new Set(antes.avulsos);
+        mudandoPeloDesfazer = true;
+        aposMudarSelecao();
+        mudandoPeloDesfazer = false;
+        const caixa = document.getElementById("avisoDesfazer");
+        if (caixa && caixa.contains(document.activeElement)) focar(visivel(el.generateBtn) ? el.generateBtn : tituloDaVista());
+        esconderDesfazer();
+        anunciar(`Seleção de volta: ${n === 1 ? "1 programa" : `${n} programas`}.`);
+    }
+
+    // --- Link de selecao com selecao ja montada (B6) -------------------------
+    // Abrir um ?s= nao apaga mais a lista da pessoa sem perguntar: uma faixa no
+    // topo da pagina oferece Substituir, Juntar ou Manter a minha (sem confirm()).
+    function perguntarLink(compartilhados, atuais) {
+        const faixa = document.createElement("section");
+        faixa.className = "faixa-link";
+        faixa.id = "faixaLink";
+        faixa.setAttribute("aria-label", "Link de seleção");
+        const n = compartilhados.length;
+        faixa.innerHTML = `
+            <p class="faixa-link-texto" tabindex="-1">
+                <strong>Este link traz ${n === 1 ? "1 programa" : `${n} programas`}.</strong>
+                Você já tem ${atuais === 1 ? "1 programa" : `${atuais} programas`} na sua seleção.
+                Substituir fica só com os do link; Juntar soma as duas listas.
+            </p>
+            <div class="faixa-link-acoes">
+                <button type="button" class="btn btn-primary" data-escolha="substituir">Substituir</button>
+                <button type="button" class="btn btn-ghost" data-escolha="juntar">Juntar</button>
+                <button type="button" class="btn btn-ghost" data-escolha="manter">Manter a minha</button>
+            </div>`;
+        faixa.addEventListener("click", (e) => {
+            const b = e.target.closest("[data-escolha]");
+            if (!b) return;
+            const escolha = b.dataset.escolha;
+            faixa.remove();
+            if (escolha === "manter") {
+                anunciar("Sua seleção ficou como estava.");
+                focar(tituloDaVista());
+                return;
+            }
+            if (escolha === "substituir") {
+                state.selected = new Set();
+                state.extras.clear();
+                state.avulsos.clear();
+            }
+            compartilhados.forEach((a) => state.selected.add(a.id));
+            aposMudarSelecao();
+            openPanel();
+            anunciar(escolha === "substituir" ? `Seleção trocada pela do link. ${textoTotal()}` : `Listas juntadas. ${textoTotal()}`);
+        });
+        (document.querySelector("main") || document.body).prepend(faixa);
+        return faixa;
     }
 
     function bindEvents() {
@@ -1635,7 +2040,7 @@
             const tinhaPacote = Boolean(state.pack);
             state.query = e.target.value;
             state.pack = null;
-            if (!el.panel.hidden) el.panel.hidden = true;
+            if (!el.panel.hidden) { el.panel.hidden = true; desmarcarPainelNoHistorico(); }
             // As abas so mudam ao entrar ou sair da busca, nao a cada tecla.
             if (tinhaPacote || antes !== (state.query.trim().length > 0)) renderTabs();
             renderVista();
@@ -1656,11 +2061,12 @@
         el.generateBtn.addEventListener("click", openPanel);
         el.packVoltar.addEventListener("click", fecharPacote);
         el.packAdicionarBtn.addEventListener("click", () => {
-            const apps = appsPorId(pacoteAberto().apps);
-            marcarPacote(apps, !apps.every((a) => state.selected.has(a.id)));
+            const pack = pacoteAberto();
+            const apps = appsPorId(pack.apps);
+            marcarPacote(apps, !apps.every((a) => state.selected.has(a.id)), pack);
         });
         el.packInstalarBtn.addEventListener("click", () => {
-            marcarPacote(appsPorId(pacoteAberto().apps), true);
+            marcarPacote(appsPorId(pacoteAberto().apps), true, pacoteAberto());
             openPanel();
         });
         el.panelClose.addEventListener("click", closePanel);
@@ -1673,6 +2079,8 @@
             const tab = e.target.closest(".fmt-tab");
             if (tab) trocarFormato(tab.dataset.fmt);
         });
+        el.fmtTabs.addEventListener("keydown", (e) => teclasDoGrupo(e, ".fmt-tab", (t) => trocarFormato(t.dataset.fmt)));
+        el.modoToggle.addEventListener("keydown", (e) => teclasDoGrupo(e, "[data-modo]", (b) => trocarModo(b.dataset.modo)));
         el.copyBtn.addEventListener("click", copyScript);
         el.copyJsonBtn.addEventListener("click", () =>
             copiar(el.jsonOutput.value, el.copyJsonBtn, el.jsonOutput));
@@ -1691,10 +2099,21 @@
             const b = e.target.closest("[data-modo]");
             if (b) trocarModo(b.dataset.modo);
         });
-        window.addEventListener("popstate", () => aplicarRota(rotaDoEndereco(location.pathname)));
+        window.addEventListener("popstate", () => {
+            // Volta que o proprio site pediu ao fechar o painel: ja tratada.
+            if (ignorarPopstate > 0) {
+                ignorarPopstate--;
+                if (ignorarPopstate === 0) depoisDoVoltar.splice(0).forEach((fn) => fn());
+                return;
+            }
+            // Voltar com o painel aberto so fecha o painel (B8).
+            if (!el.panel.hidden) { closePanel({ peloHistorico: true }); return; }
+            aplicarRota(rotaDoEndereco(location.pathname));
+            focar(tituloDaVista());
+        });
         // Selecao igual em todas as abas e ao voltar do cache do navegador.
         window.addEventListener("storage", (e) => {
-            if (e.key === null || e.key === STORAGE_KEY || e.key === EXTRAS_KEY) recarregarSelecao(false);
+            if (e.key === null || e.key === STORAGE_KEY || e.key === EXTRAS_KEY || e.key === AVULSOS_KEY) recarregarSelecao(false);
         });
         window.addEventListener("pageshow", (e) => {
             if (e.persisted) recarregarSelecao(true);
@@ -1731,9 +2150,17 @@
         document.title = tituloDe(...paginaDoEstado());
         const { compartilhados, busca, instalar } = lerParametros();
         if (podarSelecao()) saveSelection();
+        let perguntar = false;
         if (compartilhados.length) {
-            state.selected = new Set(compartilhados.map((a) => a.id));
-            saveSelection();
+            // So pergunta se o link apagaria algo da selecao atual (B6).
+            const doLink = new Set(compartilhados.map((a) => a.id));
+            const atuais = appsSelecionados();
+            if (atuais.every((a) => doLink.has(a.id))) {
+                state.selected = doLink;
+                saveSelection();
+            } else {
+                perguntar = atuais.length;
+            }
         }
         if (busca) {
             state.query = busca;
@@ -1743,7 +2170,26 @@
         renderVista();
         updateCount();
         bindEvents();
-        if (compartilhados.length || (instalar && appsSelecionados().length)) openPanel();
+        prepararAcessibilidade();
+        if (perguntar) {
+            perguntarLink(compartilhados, perguntar);
+            focar(document.querySelector("#faixaLink .faixa-link-texto"));
+        } else if (compartilhados.length || (instalar && appsSelecionados().length)) {
+            openPanel();
+        }
+    }
+
+    // Titulos que recebem o foco ao trocar de tela (U02) e o roving tabindex
+    // das abas de formato e do Instalar/Atualizar (U09).
+    function prepararAcessibilidade() {
+        regiaoAnuncio();
+        [el.panelTitle, el.packDetailTitle, el.gridTitle, el.home.querySelector("h1"), el.packsView.querySelector("h1")]
+            .forEach((h) => { if (h) h.setAttribute("tabindex", "-1"); });
+        const ativa = el.fmtTabs.querySelector(".fmt-tab.active");
+        el.fmtTabs.querySelectorAll(".fmt-tab").forEach((t) => { t.tabIndex = t === ativa ? 0 : -1; });
+        el.modoToggle.querySelectorAll("[data-modo]").forEach((b) => {
+            b.tabIndex = b.getAttribute("aria-checked") === "true" ? 0 : -1;
+        });
     }
 
     document.addEventListener("DOMContentLoaded", () => {

@@ -421,8 +421,13 @@ test("integracao: clicar no pacote abre a pagina do pacote", SE_TEM_JSDOM, async
 
     // Voltar sai da pagina (volta no historico: o pacote foi aberto de dentro
     // do site); o botao do card continua so marcando, sem abrir
+    // (x1: fechar a tela de instalacao tira do historico a entrada que ela
+    // criou, com history.back(); por isso pode chegar mais de um popstate.)
     d.getElementById("addMoreBtn").click();
-    const voltou = new Promise((ok) => w.addEventListener("popstate", ok, { once: true }));
+    const voltou = new Promise((ok) => {
+        const ver = () => { if (w.location.pathname === "/") { w.removeEventListener("popstate", ver); ok(); } };
+        w.addEventListener("popstate", ver);
+    });
     d.getElementById("packVoltar").click();
     await voltou;
     assert.equal(pag.hidden, true);
