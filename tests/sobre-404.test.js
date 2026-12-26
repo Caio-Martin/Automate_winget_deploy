@@ -76,8 +76,9 @@ test("x7 /sobre/: conteudo pedido, com numeros do catalogo e links certos", () =
     assert.ok(fs.existsSync(path.join(RAIZ, "SECURITY.md")));
     assert.match(tx, /SmartScreen/);
     assert.match(tx, /não tem assinatura digital/);
-    // sem o indice, nao promete numero nem link do /winget/
-    assert.ok(!/href="\/winget\/"/.test(m));
+    // sem o indice, nao promete numero nem link do /winget/; com ele, o link aponta para a lista gerada
+    const temIndice = fs.existsSync(path.join(site.dir, "winget", "index.html"));
+    assert.equal(/href="\/winget\/"/.test(m), temIndice);
     // links internos existem
     for (const [, u] of m.matchAll(/href="(\/[^"#?]*)"/g)) {
         if (u.startsWith("/.well-known/")) continue;
