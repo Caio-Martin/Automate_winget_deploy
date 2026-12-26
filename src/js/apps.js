@@ -422,14 +422,21 @@ function enderecoDe(tipo, item) {
     return "/";
 }
 
+// O Google corta o titulo perto de 60 caracteres: a marca so entra se couber
+// (o nome do site ja aparece no resultado). Paginas de programa: paginas.js.
+const TITULO_MAX = 60;
+function comMarca(t) {
+    return t.length + SUFIXO_TITULO.length <= TITULO_MAX ? t + SUFIXO_TITULO : t;
+}
+
 function tituloDe(tipo, item) {
-    if (tipo === "app") return `${item.name}: instalar pelo winget no Windows${SUFIXO_TITULO}`;
-    if (tipo === "pacote") return `Pacote ${item.label}: ${item.apps.length} programas de uma vez${SUFIXO_TITULO}`;
-    if (tipo === "pacotes") return `Pacotes prontos de programas para o Windows${SUFIXO_TITULO}`;
+    if (tipo === "app") return comMarca(`Instalar ${item.name} no Windows pelo winget`);
+    if (tipo === "pacote") return comMarca(`Pacote ${item.label}: ${item.apps.length} programas de uma vez`);
+    if (tipo === "pacotes") return comMarca("Pacotes prontos de programas para o Windows");
     if (tipo === "categoria") {
-        return item.key === "all"
-            ? `Todos os programas para instalar no Windows${SUFIXO_TITULO}`
-            : `${item.label}: programas para instalar no Windows${SUFIXO_TITULO}`;
+        return comMarca(item.key === "all"
+            ? "Todos os programas para instalar no Windows"
+            : `${item.label}: programas para instalar no Windows`);
     }
     return "WinGet Toolkit: instale vários programas de uma vez no Windows";
 }

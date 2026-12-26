@@ -1469,3 +1469,10 @@ form.search-box { margin: 0; }
 /* Lista de /winget/: so nomes, em colunas. */
 .winget-lista { columns: 3 220px; column-gap: 24px; }
 .winget-lista li { break-inside: avoid; }
+
+/* w4: a lista /winget/ (~12 mil itens) sai em blocos de 250; o navegador so
+   desenha os blocos perto da tela (S06). A altura reservada e a medida com 1, 3
+   e 5 colunas; depois de desenhado, o bloco guarda a altura real (auto). */
+.winget-bloco { content-visibility: auto; contain-intrinsic-size: auto 12260px; margin-bottom: 8px; }
+@media (min-width: 640px) { .winget-bloco { contain-intrinsic-size: auto 4400px; } }
+@media (min-width: 1000px) { .winget-bloco { contain-intrinsic-size: auto 2820px; } }

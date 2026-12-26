@@ -43,7 +43,8 @@ test("winget: pagina para todos os principais com icone, mais a lista, todas no 
         assert.ok(esperados.length > 11000, `so ${esperados.length} esperados`);
         const pastas = fs.readdirSync(path.join(dir, "winget")).filter((f) => f !== "index.html");
         assert.equal(pastas.length, esperados.length);
-        const sitemap = fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8");
+        const sitemap = fs.readdirSync(dir).filter((f) => /^sitemap-.+\.xml$/.test(f))
+            .map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
         assert.match(sitemap, /<loc>https:\/\/winget\.caiomartin\.dev\/winget\/<\/loc>/);
         for (const p of esperados.slice(0, 50)) {
             const u = enderecoWinget(p.id);

@@ -160,7 +160,7 @@ test("guias: paginas geradas, com links validos, Article e no sitemap", () => {
     const { GUIAS } = require("../scripts/dados/guias.js");
     const dir = montarSite();
     try {
-        const sitemap = fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8");
+        const sitemap = fs.readFileSync(path.join(dir, "sitemap-site.xml"), "utf8");
         assert.ok(sitemap.includes("https://winget.caiomartin.dev/guias/"));
         for (const g of GUIAS) {
             const h = fs.readFileSync(path.join(dir, "guias", g.slug, "index.html"), "utf8");

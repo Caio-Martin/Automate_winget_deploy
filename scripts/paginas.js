@@ -27,9 +27,150 @@ function esc(s) {
         .replace(/"/g, "&quot;");
 }
 
-// JSON-LD dentro de <script>: "</" fecharia a tag antes da hora.
+// JSON-LD dentro de <script>: "</" fecharia a tag antes da hora, e "<!--" ou
+// "<script" mudam o jeito do navegador ler o bloco. \u003c e o mesmo "<" em JSON.
 function jsonLd(obj) {
-    return `<script type="application/ld+json">\n${JSON.stringify(obj, null, 1).replace(/<\//g, "<\\/")}\n</script>`;
+    return `<script type="application/ld+json">\n${JSON.stringify(obj, null, 1).replace(/</g, "\\u003c")}\n</script>`;
+}
+
+// --- Titulos e descricoes ----------------------------------------------------
+// O Google corta o titulo perto de 60 caracteres e a description perto de 155.
+const TITULO_MAX = 60;
+const DESCRICAO_MAX = 155;
+const MARCA = " | WinGet Toolkit";
+
+// Corta em palavra, com reticencias.
+function cortarPalavra(s, max) {
+    if (s.length <= max) return s;
+    let t = s.slice(0, max - 1);
+    const espaco = t.lastIndexOf(" ");
+    if (espaco > max / 2) t = t.slice(0, espaco);
+    return `${t.replace(/[\s,;:.(–—-]+$/, "")}…`;
+}
+
+// Frases inteiras enquanto couberem; se nem a primeira cabe, corta em palavra.
+function caber(texto, max = DESCRICAO_MAX) {
+    if (texto.length <= max) return texto;
+    let out = "";
+    for (const frase of texto.split(/(?<=[.!?])\s+/)) {
+        const prox = out ? `${out} ${frase}` : frase;
+        if (prox.length > max) break;
+        out = prox;
+    }
+    return out || cortarPalavra(texto, max);
+}
+
+// Primeira opcao que cabe; a ultima e cortada se precisar.
+function primeiraQueCabe(opcoes, max) {
+    return opcoes.find((o) => o.length <= max) || cortarPalavra(opcoes[opcoes.length - 1], max);
+}
+
+// Nome comprido: o trecho antes do primeiro " - ", ": ", " (" etc. Se esse
+// trecho nao tem o fim do ID e outro tem ("Kubernetes - Minikube - A Local..."
+// com ID Kubernetes.minikube), junta os dois: "Kubernetes Minikube".
+const SEPARADOR_NOME = / [-–—|] |: | \(|\) |, /;
+const soLetras = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+function nomeCurto(nome, id = "") {
+    const partes = nome.split(SEPARADOR_NOME).map((p) => p.replace(/\)$/, "").trim()).filter(Boolean);
+    if (partes.length < 2 || partes[0].length < 3) return nome;
+    const fim = soLetras(id.split(".").pop() || "");
+    if (fim.length >= 3 && !soLetras(partes[0]).includes(fim)) {
+        const outra = partes.slice(1).find((p) => soLetras(p).includes(fim) && p.length <= 30);
+        if (outra) return `${partes[0]} ${outra}`;
+    }
+    return partes[0];
+}
+
+// "Instalar X no Windows pelo winget", com a marca so se couber. X = nome +
+// diferencial (" 3", " (beta)", " (Teradata)").
+function tituloPrograma(nome, dif = "", id = "") {
+    const modelos = (x) => [`Instalar ${x} no Windows pelo winget${MARCA}`, `Instalar ${x} no Windows pelo winget`, `Instalar ${x} pelo winget`];
+    const curto = nomeCurto(nome, id);
+    const t = [...modelos(nome + dif), ...modelos(curto + dif)].find((o) => o.length <= TITULO_MAX);
+    if (t) return t;
+    // Nao cabe nem curto: corta o nome (e o diferencial, se for longo), mas o
+    // diferencial continua inteiro entre parenteses.
+    const ini = "Instalar ", fim = " pelo winget";
+    const espaco = TITULO_MAX - ini.length - fim.length;
+    let n = curto, d = dif;
+    if (n.length + d.length > espaco) {
+        const maxDif = Math.max(14, espaco - Math.min(n.length, 20));
+        if (d.length > maxDif) d = ` (${cortarPalavra(d.replace(/^ \(?|\)$/g, ""), maxDif - 3)})`;
+        n = cortarPalavra(n, espaco - d.length);
+    }
+    return `${ini}${n}${d}${fim}`;
+}
+
+const chaveNome = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+
+// Programas com o mesmo nome (curados + /winget/) ganham um diferencial tirado
+// do ID: o pedaco que sobra depois do comum ("GIMP 3", "OpenTofu (beta)") ou o
+// fabricante quando o ID e de outro dono ("Loom (Teradata)"). O curado fica com
+// o nome puro. itens: [{ id, name, pub, curado }] na ordem de uso.
+function diferenciais(itens) {
+    const grupos = new Map();
+    for (const it of itens) {
+        const k = chaveNome(it.name);
+        if (!grupos.has(k)) grupos.set(k, []);
+        grupos.get(k).push(it);
+    }
+    const dif = new Map();
+    const formatar = (segs) => {
+        let s = "";
+        segs.forEach((g, i) => { s += i === 0 ? g : (/^\d+$/.test(segs[i - 1]) && /^\d+$/.test(g) ? "." : " ") + g; });
+        return /^\d/.test(s) ? ` ${s}` : ` (${s})`;
+    };
+    for (const g of grupos.values()) {
+        if (g.length < 2) continue;
+        const segs = g.map((it) => it.id.split("."));
+        const donos = new Set(segs.map((s) => s[0].toLowerCase()));
+        let comum = 0;
+        // Numero de versao fica inteiro no diferencial ("9.5", nao "5").
+        while (segs.every((s) => s.length > comum && s[comum].toLowerCase() === segs[0][comum].toLowerCase()) && !/^\d+$/.test(segs[0][comum])) comum++;
+        const pubs = new Set(g.map((it) => chaveNome(it.pub || "")));
+        let puroUsado = g.some((it) => it.curado);
+        for (const [i, it] of g.entries()) {
+            if (it.curado) { dif.set(it.id, ""); continue; }
+            const resto = segs[i].slice(comum);
+            if (donos.size === 1 && resto.length) dif.set(it.id, formatar(resto));
+            else if (donos.size === 1 && !puroUsado) { dif.set(it.id, ""); puroUsado = true; }
+            else if (donos.size > 1 && it.pub && pubs.size === g.length && chaveNome(it.pub) !== chaveNome(it.name)) dif.set(it.id, ` (${it.pub})`);
+            else dif.set(it.id, ` (${it.id})`);
+        }
+    }
+    // Sobrou repetido (ex.: "GIMP 3" ja e o nome de outro): usa o ID.
+    const vistos = new Map();
+    for (const it of itens) {
+        const k = chaveNome(it.name + (dif.get(it.id) || ""));
+        if (vistos.has(k) && !it.curado) dif.set(it.id, ` (${it.id})`);
+        else vistos.set(k, it.id);
+    }
+    return dif;
+}
+
+// Variacao estavel por ID: as descriptions nao saem todas com o mesmo miolo.
+function hashTexto(s) {
+    let h = 2166136261;
+    for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0;
+    return h;
+}
+
+function descricaoWinget(pk) {
+    // Fabricante so se ainda nao estiver no nome ("Loom (Loomd)").
+    const quem = pk.pub && !chaveNome(pk.rotulo).includes(chaveNome(pk.pub)) ? ` (${pk.pub})` : "";
+    const cmd = `winget install -e --id ${pk.id}`;
+    const modelos = [
+        (n, q) => `Instalar ${n}${q} no Windows: copie ${cmd} ou junte com outros programas num instalador só.`,
+        (n, q) => `Comando do winget para instalar ${n}${q}: ${cmd}. Também dá para juntar com outros programas.`,
+        (n, q) => `Como instalar ${n}${q} pelo winget: o ID do pacote é ${pk.id}. Copie o comando ou gere um instalador .exe com outros programas.`,
+        (n, q) => `${n}${q} no Windows 10 e 11: ${cmd}, pronto para copiar, ou num instalador com vários programas.`,
+    ];
+    const m = modelos[hashTexto(pk.id) % modelos.length];
+    const curto = nomeCurto(pk.name, pk.id) + pk.rotulo.slice(pk.name.length);
+    const nomes = curto === pk.rotulo ? [pk.rotulo] : [pk.rotulo, curto];
+    return primeiraQueCabe([...nomes.flatMap((n) => [m(n, quem), m(n, "")]), ...modelos.flatMap((f) => [f(curto, quem), f(curto, "")]),
+        `Instalar ${curto} no Windows pelo winget: ${cmd}. Também num instalador com outros programas.`,
+        `Instalar ${curto} no Windows pelo winget: ${cmd}.`], DESCRICAO_MAX);
 }
 
 function carregarCatalogo(arquivo) {
@@ -111,18 +252,26 @@ function paginaSpa(indexHtml, cat, tipo, item) {
     if (tipo === "pacote") {
         const porId = new Map(cat.APPS.map((a) => [a.id, a]));
         apps = item.apps.map((id) => porId.get(id));
-        descricao = `${item.desc} Inclui ${nomesResumidos(apps)}. Baixe um instalador único para o Windows, grátis e sem cadastro.`;
+        descricao = primeiraQueCabe([5, 4, 3, 2].flatMap((n) => [
+            `${item.desc} Inclui ${nomesResumidos(apps, n)}. Baixe um instalador único para o Windows, grátis e sem cadastro.`,
+            `${item.desc} Inclui ${nomesResumidos(apps, n)}. Um instalador só, grátis.`,
+        ]).concat([caber(item.desc)]), DESCRICAO_MAX);
         trilha = [["Início", "/"], ["Pacotes", "/pacotes/"], [item.label, url]];
         nomeLista = `Programas do pacote ${item.label}`;
     } else if (tipo === "pacotes") {
         apps = [];
-        descricao = `Pacotes prontos de programas para o Windows: ${cat.PACKS.map((p) => p.label).join(", ")}. Instale cada pacote de uma vez, grátis e sem cadastro.`;
+        descricao = primeiraQueCabe([cat.PACKS.length, 6, 5, 4].map((n) => {
+            const nomes = cat.PACKS.slice(0, n).map((p) => p.label);
+            const lista = n < cat.PACKS.length ? `${nomes.join(", ")} e outros` : nomes.join(", ").replace(/, ([^,]*)$/, " e $1");
+            return `Pacotes prontos de programas para o Windows: ${lista}. Instale cada pacote de uma vez, grátis e sem cadastro.`;
+        }), DESCRICAO_MAX);
         trilha = [["Início", "/"], ["Pacotes", url]];
     } else {
         apps = cat.appsDaCategoria(item.key);
         descricao = item.key === "all"
             ? `Os ${apps.length} programas do WinGet Toolkit, testados no Windows 11. Marque os que quiser e instale tudo de uma vez pelo winget.`
-            : `${apps.length} programas de ${item.label.toLowerCase()} para instalar no Windows de uma vez: ${nomesResumidos(apps)}. Grátis e sem cadastro.`;
+            : primeiraQueCabe([5, 4, 3, 2].map((n) =>
+                `${apps.length} programas de ${item.label.toLowerCase()} para instalar no Windows de uma vez: ${nomesResumidos(apps, n)}. Grátis e sem cadastro.`), DESCRICAO_MAX);
         trilha = [["Início", "/"], [item.label, url]];
         nomeLista = `${item.label}: programas`;
     }
@@ -177,8 +326,10 @@ function cabecalhoSimples(m, cat, categoriaAtiva) {
 
 // CSP das paginas fora do app: a busca e um formulario GET para a home.
 const CSP_PAGINA = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'";
+// A imagem e a mesma da home (og-image.jpg, 1200x630); o texto alternativo tambem.
+const OG_ALT = "WinGet Toolkit: escolha os programas e instale tudo de uma vez no Windows";
 
-function documento({ titulo, descricao, url, ld, corpo, m, indexar = true }) {
+function documento({ titulo, descricao, url, ld, corpo, m, indexar = true, tipoOg = "website" }) {
     return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -191,14 +342,20 @@ function documento({ titulo, descricao, url, ld, corpo, m, indexar = true }) {
     <meta name="robots" content="${indexar ? "index, follow, max-image-preview:large" : "noindex"}" />
     <meta name="theme-color" content="#0b0e14" />
 ${url ? `    <link rel="canonical" href="${SITE}${url}" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="${tipoOg}" />
     <meta property="og:site_name" content="WinGet Toolkit" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:title" content="${esc(titulo)}" />
     <meta property="og:description" content="${esc(descricao)}" />
     <meta property="og:url" content="${SITE}${url}" />
     <meta property="og:image" content="${SITE}/src/assets/brand/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${OG_ALT}" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${esc(titulo)}" />
+    <meta name="twitter:description" content="${esc(descricao)}" />
+    <meta name="twitter:image" content="${SITE}/src/assets/brand/og-image.jpg" />
 ` : ""}    ${(ld || []).map(jsonLd).join("\n    ")}
 ${m.icones}
     <link rel="stylesheet" href="/src/css/style.css" />
@@ -212,7 +369,13 @@ ${m.icones}
 `;
 }
 
-function paginaApp(app, cat, detalhes, coletadoEm, m) {
+// Categoria do schema.org pela categoria do catalogo (as que tem equivalente).
+const CATEGORIA_LD = { dev: "DeveloperApplication", media: "MultimediaApplication", browsers: "BrowserApplication", comm: "CommunicationApplication", gov: "FinanceApplication" };
+
+// Licencas que o winget informa e que sao, de fato, gratuitas.
+const LICENCA_LIVRE = /^(freeware|free|mit|apache|gpl|lgpl|agpl|bsd|mpl|isc|unlicense|zlib|cc0|epl|0bsd)\b/i;
+
+function paginaApp(app, cat, detalhes, coletadoEm, m, extra = {}) {
     const url = cat.enderecoDe("app", app);
     const categoria = cat.CATEGORIES.find((c) => c.key === app.category);
     const d = detalhes[app.id] || {};
@@ -222,9 +385,19 @@ function paginaApp(app, cat, detalhes, coletadoEm, m) {
     const cmdAtualizar = `winget upgrade -e --id ${app.id}${sufixoFonte}`;
     const pacotes = cat.PACKS.filter((p) => p.apps.includes(app.id));
     const vizinhos = cat.APPS.filter((a) => a.category === app.category && a.id !== app.id).slice(0, 8);
-    const titulo = cat.tituloDe("app", app);
-    const descricao = `Instale o ${app.name}${app.pub ? ` (${app.pub})` : ""} no Windows pelo winget: comando pronto ou instalador junto com outros programas. ${app.desc}. Grátis e sem cadastro.`;
+    const titulo = extra.titulo || cat.tituloDe("app", app);
+    const relacionados = extra.relacionados || [];
+    // A descricao do app primeiro: e o que muda de uma pagina para outra.
+    const quem = app.pub && chaveNome(app.pub) !== chaveNome(app.name) ? ` (${app.pub})` : "";
+    const descricao = primeiraQueCabe([
+        `${app.desc}. Instale ${app.name}${quem} no Windows pelo winget: comando pronto ou instalador junto com outros programas.`,
+        `${app.desc}. Instale ${app.name} no Windows pelo winget: comando pronto ou instalador junto com outros programas.`,
+        `${app.desc}. Instale ${app.name} no Windows pelo winget, sozinho ou junto com outros programas.`,
+        `${app.desc}. Instale pelo winget, sozinho ou junto com outros programas.`,
+        `${app.desc}.`,
+    ], DESCRICAO_MAX);
     const site = d.site || d.siteFabricante;
+    const licencaUrl = /^https:\/\//.test(d.urlLicenca || "") ? d.urlLicenca : null;
     const icone = (a) => `<img src="/src/assets/icones/${nomeArquivoIcone(a)}.webp" alt="" width="96" height="96" loading="lazy" decoding="async" />`;
     const ld = [
         migalhas([["Início", "/"], [categoria.label, cat.enderecoDe("categoria", categoria)], [app.name, url]]),
@@ -234,10 +407,13 @@ function paginaApp(app, cat, detalhes, coletadoEm, m) {
             name: app.name,
             description: app.desc,
             operatingSystem: "Windows 10, Windows 11",
-            applicationCategory: app.category === "dev" ? "DeveloperApplication" : app.category === "media" ? "MultimediaApplication" : "UtilitiesApplication",
+            applicationCategory: CATEGORIA_LD[app.category] || "UtilitiesApplication",
             url: SITE + url,
             image: `${SITE}/src/assets/icones/${nomeArquivoIcone(app)}.webp`,
             ...(d.versao ? { softwareVersion: d.versao } : {}),
+            ...(licencaUrl ? { license: licencaUrl } : {}),
+            // Preco so quando a licenca do winget diz que e gratuito.
+            ...(LICENCA_LIVRE.test(d.licenca || "") ? { isAccessibleForFree: true, offers: { "@type": "Offer", price: "0", priceCurrency: "BRL" } } : {}),
             ...(app.pub ? { publisher: { "@type": "Organization", name: d.fabricante || app.pub } } : {}),
             ...(site ? { sameAs: [site] } : {}),
         },
@@ -283,6 +459,14 @@ ${pacotes.length ? `
                 ${pacotes.map((p) => `<li><a href="${cat.enderecoDe("pacote", p)}">${esc(p.label)}</a> <span>${p.apps.length} programas</span></li>`).join("\n                ")}
             </ul>
         </section>
+` : ""}${relacionados.length ? `
+        <section class="app-secao">
+            <h2>No catálogo completo do winget</h2>
+            <p class="app-secao-sub">Outros pacotes do winget com este programa. Eles não estão na nossa lista testada.</p>
+            <ul class="app-vizinhos">
+                ${relacionados.map((v) => `<li><a href="${enderecoWinget(v.id)}"><span class="card-icon" aria-hidden="true"><img src="/src/assets/icones-winget/${cssSafe(v.id)}.webp" alt="" width="96" height="96" loading="lazy" decoding="async" /></span><span>${esc(v.rotulo)}</span></a></li>`).join("\n                ")}
+            </ul>
+        </section>
 ` : ""}
         <section class="app-secao">
             <h2>Mais em ${esc(categoria.label)}</h2>
@@ -308,7 +492,7 @@ function resolverLinks(html, cat, onde) {
 
 function paginaGuia(g, cat, m, publicado) {
     const url = `/guias/${g.slug}/`;
-    const titulo = `${g.tituloPagina} | WinGet Toolkit`;
+    const titulo = g.tituloPagina.length + MARCA.length <= TITULO_MAX ? `${g.tituloPagina}${MARCA}` : cortarPalavra(g.tituloPagina, TITULO_MAX);
     const secoes = g.secoes.map((s) => {
         const partes = [`<h2>${esc(s.h2)}</h2>`];
         if (s.lista) partes.push(`<ul>${s.lista.map((l) => `<li>${l}</li>`).join("")}</ul>`);
@@ -342,7 +526,7 @@ function paginaGuia(g, cat, m, publicado) {
         ${resolverLinks(secoes, cat, url)}
         <p class="guia-acao"><a class="btn btn-primary" href="/">Escolher os programas</a></p>
     </main>`;
-    return { url, html: documento({ titulo, descricao: g.descricao, url, ld, corpo, m }) };
+    return { url, html: documento({ titulo, descricao: caber(g.descricao), url, ld, corpo, m, tipoOg: "article" }) };
 }
 
 function indiceGuias(guias, cat, m) {
@@ -361,7 +545,7 @@ function indiceGuias(guias, cat, m) {
     return {
         url,
         html: documento({
-            titulo: "Guias: formatar o PC e instalar programas no Windows | WinGet Toolkit",
+            titulo: "Guias: formatar o PC e instalar programas no Windows",
             descricao: "Guias em português para preparar um PC com Windows: o que instalar depois de formatar e como manter tudo atualizado.",
             url, ld: [migalhas([["Início", "/"], ["Guias", url]])], corpo, m,
         }),
@@ -415,20 +599,32 @@ function pacotesWinget(dirSite, raizRepo, cat) {
     return out;
 }
 
+// Categoria do schema.org pelo ID/nome, so com palavra inequivoca; o resto
+// fica como utilitario (o indice do winget nao traz tags).
+function categoriaWinget(pk) {
+    const t = ` ${`${pk.id} ${pk.name}`.toLowerCase().replace(/[^a-z0-9]+/g, " ")} `;
+    if (/ (sdk|jdk|jre|ide|compiler|python|nodejs|node js|golang|rust|rustup|cmake|git|github cli|devtools|visual studio|vscode|android studio|dotnet sdk) /.test(t)) return "DeveloperApplication";
+    if (/ (browser|navegador) /.test(t)) return "BrowserApplication";
+    if (/ (game|games|minecraft|steam) /.test(t)) return "GameApplication";
+    if (/ (video player|media player|music player|audio player|mp3|video editor|audio editor) /.test(t)) return "MultimediaApplication";
+    return "UtilitiesApplication";
+}
+
 function paginaWinget(pk, i, todos, cat, m) {
     const url = enderecoWinget(pk.id);
-    const titulo = `${pk.name}: instalar pelo winget no Windows | WinGet Toolkit`;
-    const descricao = `Instale o ${pk.name}${pk.pub ? ` (${pk.pub})` : ""} no Windows pelo winget: comando pronto ou instalador junto com outros programas. Grátis e sem cadastro.`;
+    const titulo = pk.titulo || tituloPrograma(pk.rotulo);
+    const descricao = descricaoWinget(pk);
     const icone = (p, lazy = true) => `<img src="/src/assets/icones-winget/${cssSafe(p.id)}.webp" alt="" width="96" height="96"${lazy ? ' loading="lazy"' : ""} decoding="async" />`;
     const vizinhos = todos.slice(Math.max(0, i - 4), i).concat(todos.slice(i + 1, i + 5));
+    const curados = pk.curados || [];
     const ld = [
-        migalhas([["Início", "/"], ["Catálogo do winget", "/winget/"], [pk.name, url]]),
+        migalhas([["Início", "/"], ["Catálogo do winget", "/winget/"], [pk.rotulo, url]]),
         {
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
             name: pk.name,
             operatingSystem: "Windows 10, Windows 11",
-            applicationCategory: "UtilitiesApplication",
+            applicationCategory: categoriaWinget(pk),
             url: SITE + url,
             image: `${SITE}/src/assets/icones-winget/${cssSafe(pk.id)}.webp`,
             ...(pk.pub ? { publisher: { "@type": "Organization", name: pk.pub } } : {}),
@@ -448,15 +644,16 @@ function paginaWinget(pk, i, todos, cat, m) {
         <nav class="migalhas" aria-label="Você está em">
             <a href="/">Início</a> <span aria-hidden="true">›</span>
             <a href="/winget/">Catálogo do winget</a> <span aria-hidden="true">›</span>
-            <span aria-current="page">${esc(pk.name)}</span>
+            <span aria-current="page">${esc(pk.rotulo)}</span>
         </nav>
 
         <section class="app-hero">
             <span class="card-icon app-hero-icon" aria-hidden="true">${icone(pk, false)}</span>
             <div class="app-hero-info">
-                <h1>${esc(pk.name)}</h1>
+                <h1>${esc(pk.rotulo)}</h1>
                 ${pk.pub ? `<p class="app-pub">${esc(pk.pub)}</p>` : ""}
                 <p class="app-desc">Pacote <code>${esc(pk.id)}</code> do repositório oficial do winget. Ele não está na nossa lista testada: o instalador mostra no fim se ele instalou.</p>
+                ${curados.length ? `<p class="app-desc">Na nossa lista testada: ${curados.map((a) => `<a class="link-forte" href="${cat.enderecoDe("app", a)}">${esc(a.name)}</a>`).join(", ")}.</p>` : ""}
             </div>
             <div class="app-hero-acoes">
                 <button class="btn btn-primary" id="appSelBtn" type="button" data-app-id="${esc(pk.id)}" data-extra="${esc(extra)}">Adicionar à seleção</button>
@@ -474,12 +671,26 @@ function paginaWinget(pk, i, todos, cat, m) {
         <section class="app-secao">
             <h2>Outros pacotes muito usados</h2>
             <ul class="app-vizinhos">
-                ${vizinhos.map((v) => `<li><a href="${enderecoWinget(v.id)}"><span class="card-icon" aria-hidden="true">${icone(v)}</span><span>${esc(v.name)}</span></a></li>`).join("\n                ")}
+                ${vizinhos.map((v) => `<li><a href="${enderecoWinget(v.id)}"><span class="card-icon" aria-hidden="true">${icone(v)}</span><span>${esc(v.rotulo || v.name)}</span></a></li>`).join("\n                ")}
             </ul>
             <p><a class="link-forte" href="/winget/">Ver os ${milhar(todos.length)} pacotes →</a></p>
         </section>
     </main>`;
     return { url, html: documento({ titulo, descricao, url, ld, corpo, m }) };
+}
+
+// A lista vai em blocos de ITENS_POR_BLOCO: o CSS marca cada bloco com
+// content-visibility e o navegador so desenha os que estao perto da tela. Com
+// content-visibility em cada <li> (12 mil) a pagina ficava ~7x mais lenta.
+const ITENS_POR_BLOCO = 250;
+function blocosWinget(todos) {
+    const blocos = [];
+    for (let i = 0; i < todos.length; i += ITENS_POR_BLOCO) {
+        blocos.push(`<ul class="app-vizinhos winget-lista winget-bloco">
+            ${todos.slice(i, i + ITENS_POR_BLOCO).map((v) => `<li><a href="${enderecoWinget(v.id)}"><span>${esc(v.rotulo || v.name)}</span></a></li>`).join("\n            ")}
+        </ul>`);
+    }
+    return blocos.join("\n        ");
 }
 
 function indiceWinget(todos, cat, m) {
@@ -492,9 +703,7 @@ function indiceWinget(todos, cat, m) {
         </nav>
         <h1>Os ${milhar(todos.length)} pacotes mais usados do winget</h1>
         <p class="guia-resumo">Do mais para o menos usado. Abra um pacote para copiar o comando ou juntar com outros programas num instalador só.</p>
-        <ul class="app-vizinhos winget-lista">
-            ${todos.map((v) => `<li><a href="${enderecoWinget(v.id)}"><span>${esc(v.name)}</span></a></li>`).join("\n            ")}
-        </ul>
+        ${blocosWinget(todos)}
     </main>`;
     return {
         url,
@@ -506,21 +715,81 @@ function indiceWinget(todos, cat, m) {
     };
 }
 
+// Sem as paginas /winget/ (build sem indice), o link do rodape daria 404.
+const LINK_WINGET_RODAPE = /\n?\s*<li><a href="\/winget\/">[^<]*<\/a><\/li>/;
+function semLinkWinget(html) {
+    return html.replace(LINK_WINGET_RODAPE, "");
+}
+
+// Liga curados e /winget/ do mesmo programa: mesmo nome, ou um ID e o comeco
+// do outro (Mozilla.Firefox x Mozilla.Firefox.pt-BR, VS Code x VS Code Insiders).
+function relacionarCurados(winget, cat) {
+    const porNome = new Map();
+    const porId = new Map();
+    for (const a of cat.APPS) {
+        const k = chaveNome(a.name);
+        if (!porNome.has(k)) porNome.set(k, []);
+        porNome.get(k).push(a);
+        porId.set(a.id.toLowerCase(), a);
+    }
+    const prefixos = new Map();
+    for (const a of cat.APPS) {
+        const segs = a.id.toLowerCase().split(".");
+        for (let n = 2; n < segs.length; n++) {
+            const p = segs.slice(0, n).join(".");
+            if (!prefixos.has(p)) prefixos.set(p, []);
+            prefixos.get(p).push(a);
+        }
+    }
+    const doCurado = new Map(cat.APPS.map((a) => [a.id, []]));
+    for (const pk of winget) {
+        const achados = new Set(porNome.get(chaveNome(pk.name)) || []);
+        const segs = pk.id.toLowerCase().split(".");
+        for (let n = 2; n < segs.length; n++) { const a = porId.get(segs.slice(0, n).join(".")); if (a) achados.add(a); }
+        for (const a of prefixos.get(pk.id.toLowerCase()) || []) achados.add(a);
+        pk.curados = [...achados];
+        for (const a of achados) doCurado.get(a.id).push(pk);
+    }
+    return doCurado;
+}
+
 // Gera tudo dentro de dirSite. indexHtml = index.html ainda com o marcador
 // SEO:CATALOGO. Devolve os enderecos gerados (para o sitemap).
 function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, "..")) {
     const cat = carregarCatalogo(path.join(raizRepo, "src/js/apps.js"));
     const { coletadoEm, pacotes: detalhes } = JSON.parse(fs.readFileSync(path.join(raizRepo, "scripts/dados/winget.json"), "utf8"));
+    const winget = pacotesWinget(dirSite, raizRepo, cat);
+    // Sem as paginas /winget/ (build sem indice), o rodape nao linka a lista.
+    if (!winget.length) indexHtml = semLinkWinget(indexHtml);
     const m = moldura(indexHtml);
+
+    // Nomes e titulos unicos em todo o site (curados + /winget/).
+    const dif = diferenciais([...cat.APPS.map((a) => ({ id: a.id, name: a.name, pub: a.pub, curado: true })), ...winget]);
+    for (const pk of winget) pk.rotulo = pk.name + (dif.get(pk.id) || "");
+    const titulosFixos = new Set([
+        cat.tituloDe("pacotes", null), ...cat.PACKS.map((p) => cat.tituloDe("pacote", p)),
+        ...cat.CATEGORIES.map((c) => cat.tituloDe("categoria", c)),
+    ].map(chaveNome));
+    const usados = new Set(titulosFixos);
+    const tituloApp = new Map();
+    for (const a of cat.APPS) { const t = tituloPrograma(a.name); tituloApp.set(a.id, t); usados.add(chaveNome(t)); }
+    for (const pk of winget) {
+        let t = tituloPrograma(pk.name, dif.get(pk.id) || "", pk.id);
+        if (usados.has(chaveNome(t))) t = tituloPrograma(nomeCurto(pk.name, pk.id), ` (${pk.id})`);
+        if (usados.has(chaveNome(t))) t = `Instalar ${cortarPalavra(pk.id, TITULO_MAX - 21)} pelo winget`;
+        pk.titulo = t;
+        usados.add(chaveNome(t));
+    }
+    const doCurado = relacionarCurados(winget, cat);
+
     const paginas = [
         paginaSpa(indexHtml, cat, "pacotes", null),
         ...cat.PACKS.map((p) => paginaSpa(indexHtml, cat, "pacote", p)),
         ...cat.CATEGORIES.map((c) => paginaSpa(indexHtml, cat, "categoria", c)),
-        ...cat.APPS.map((a) => paginaApp(a, cat, detalhes, coletadoEm, m)),
+        ...cat.APPS.map((a) => paginaApp(a, cat, detalhes, coletadoEm, m, { titulo: tituloApp.get(a.id), relacionados: doCurado.get(a.id).slice(0, 6) })),
     ];
     const { GUIAS, PUBLICADO } = require(path.join(raizRepo, "scripts/dados/guias.js"));
     paginas.push(indiceGuias(GUIAS, cat, m), ...GUIAS.map((g) => paginaGuia(g, cat, m, PUBLICADO)));
-    const winget = pacotesWinget(dirSite, raizRepo, cat);
     if (winget.length) paginas.push(indiceWinget(winget, cat, m), ...winget.map((pk, i) => paginaWinget(pk, i, winget, cat, m)));
     const vistos = new Set();
     for (const p of paginas) {
@@ -534,4 +803,4 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
     return paginas.map((p) => p.url);
 }
 
-module.exports = { gerarPaginas, carregarCatalogo, trocarCabecalho, SITE, CSP_PAGINA, MAX_PAGINAS_WINGET, enderecoWinget };
+module.exports = { gerarPaginas, carregarCatalogo, trocarCabecalho, SITE, CSP_PAGINA, MAX_PAGINAS_WINGET, enderecoWinget, semLinkWinget, tituloPrograma, diferenciais, caber, TITULO_MAX, DESCRICAO_MAX };

@@ -278,7 +278,10 @@ test("paginas: uma por programa, pacote e categoria, todas no sitemap", () => {
         const { GUIAS } = require("../scripts/dados/guias.js");
         const esperadas = 1 + PACKS.length + CATEGORIES.length + APPS.length + 1 + GUIAS.length;
         assert.equal(r.paginas, esperadas);
-        const sitemap = fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8");
+        // sitemap.xml e o indice; as URLs ficam nas partes (sitemap-*.xml).
+        assert.match(fs.readFileSync(path.join(dir, "sitemap.xml"), "utf8"), /<sitemapindex /);
+        const sitemap = fs.readdirSync(dir).filter((f) => /^sitemap-.+\.xml$/.test(f))
+            .map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
         assert.equal((sitemap.match(/<loc>/g) || []).length, esperadas + 1);
         for (const a of APPS) assert.ok(sitemap.includes(`https://winget.caiomartin.dev/apps/${CAT.slugDoApp(a)}/`), a.id);
         assert.ok(fs.existsSync(path.join(dir, "404.html")));
