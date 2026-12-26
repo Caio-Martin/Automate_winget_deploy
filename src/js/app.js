@@ -406,6 +406,7 @@
         el.packDetail.hidden = !noPacote;
         el.grid.hidden = naHome || nosPacotes || noPacote;
         el.gridHead.hidden = el.grid.hidden;
+        if (el.grid.hidden || !buscando) blocoPacotesBusca().hidden = true;
         if (el.grid.hidden || !buscando) {
             buscaWingetVez++;
             el.wingetCompleto.hidden = true;
@@ -464,9 +465,9 @@
 
     const PACK_PREVIA = 5;
 
-    function renderPacks(alvo = el.packGrid) {
+    function renderPacks(alvo = el.packGrid, lista = PACKS) {
         alvo.innerHTML = "";
-        PACKS.forEach((pack) => {
+        lista.forEach((pack) => {
             const apps = appsPorId(pack.apps);
             const todosMarcados = apps.length > 0 && apps.every((a) => state.selected.has(a.id));
             const resto = apps.length - PACK_PREVIA;
@@ -509,6 +510,12 @@
             // Clicar no resto do card (ou no titulo, que e link) abre o pacote.
             card.addEventListener("click", (e) => {
                 e.preventDefault();
+                // Vindo da busca (bloco "Pacotes"), o termo sai: senao a
+                // busca continuaria na frente do pacote aberto.
+                if (state.query) {
+                    state.query = "";
+                    el.search.value = "";
+                }
                 abrirPacote(pack.key);
             });
 
@@ -739,6 +746,7 @@
         });
         if (!el.home.hidden) renderPacks();
         if (!el.packsView.hidden) renderPacks(el.packsViewGrid);
+        if (blocoPacotes && !blocoPacotes.hidden) renderPacks(blocoPacotes.querySelector(".pack-grid"), pacotesDaBusca(state.query));
         if (!el.packDetail.hidden) atualizarCabecalhoPacote();
         updateCount();
         if (!el.panel.hidden) preencherPainel();
@@ -796,6 +804,7 @@
                     nomes,
                     compactos: nomes.map(compactar),
                     id: normalizar(app.id),
+                    segs: segmentosDoId(app.id),
                     outros: [app.pub, cat && cat.label, cat && cat.slug, app.desc].filter(Boolean).map(normalizar),
                 };
             });
@@ -803,15 +812,32 @@
         return camposCurados;
     }
 
+    // Trechos do ID: separados por . - _ e por CamelCase ("Telegram.TelegramDesktop"
+    // -> telegram, telegram, desktop; "GoLang.Go" -> go, lang, go). Um termo no
+    // meio de um trecho ("amd" em TelegramDesktop) nao conta como achado.
+    function segmentosDoId(id) {
+        return normalizar(String(id || "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2"))
+            .split(/[^a-z0-9]+/).filter(Boolean);
+    }
+
+    // Alguma palavra do texto e exatamente o termo ("go" em "go lang", nao em "google").
+    function temPalavra(texto, q) {
+        return texto.split(/[^a-z0-9]+/).includes(q);
+    }
+
     // Nota de relevancia (menor = melhor): 0 nome/apelido/ID igual ao termo,
-    // 1 nome/apelido comeca com ele (ou uma palavra dele), 2 nome/apelido/ID
-    // contem, 3 fabricante/categoria/descricao contem. null = nao casa.
+    // 0.5 palavra inteira do nome/apelido ou trecho inteiro do ID, 1 nome/apelido
+    // comeca com ele (ou uma palavra dele) ou trecho do ID comeca com ele,
+    // 2 nome/apelido contem, 3 palavra de fabricante/categoria/descricao comeca
+    // com ele. null = nao casa (termo so no meio do ID ou de uma palavra da descricao).
     function notaCurado(c, q) {
         const qc = compactar(q);
         if (c.nomes.includes(q) || c.id === q || (qc && c.compactos.includes(qc))) return 0;
-        if (c.nomes.some((n) => comecaPalavra(n, q)) || (qc && c.compactos.some((n) => n.startsWith(qc)))) return 1;
-        if (c.nomes.some((n) => n.includes(q)) || c.id.includes(q)) return 2;
-        if (c.outros.some((t) => t.includes(q))) return 3;
+        if (c.nomes.some((n) => temPalavra(n, q)) || c.segs.includes(q)) return 0.5;
+        if (c.nomes.some((n) => comecaPalavra(n, q)) || (qc && c.compactos.some((n) => n.startsWith(qc))) ||
+            c.segs.some((g) => g.startsWith(q))) return 1;
+        if (c.nomes.some((n) => n.includes(q))) return 2;
+        if (c.outros.some((t) => comecaPalavra(t, q))) return 3;
         return null;
     }
 
@@ -826,6 +852,32 @@
         // No empate, a ordem do catalogo (estavel).
         achados.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
         return achados.map((x) => x[2]);
+    }
+
+    // Pacotes que casam com o termo (nome, slug ou sinonimos de apps.js), sem
+    // acento e sem caixa: igual vale sempre; com 3+ letras, comeco de palavra.
+    function pacotesDaBusca(termo) {
+        const q = normalizar(termo);
+        if (q.length < 2) return [];
+        return PACKS.filter((p) => {
+            const textos = [p.label, p.slug.replace(/-/g, " "), ...(p.sinonimos || [])].map(normalizar);
+            return textos.some((t) => t === q || (q.length >= 3 && comecaPalavra(t, q)));
+        });
+    }
+
+    // Bloco "Pacotes" no topo dos resultados (criado aqui: o index.html nao muda).
+    let blocoPacotes = null;
+    function blocoPacotesBusca() {
+        if (!blocoPacotes) {
+            blocoPacotes = document.createElement("section");
+            blocoPacotes.className = "busca-pacotes";
+            blocoPacotes.id = "buscaPacotes";
+            blocoPacotes.hidden = true;
+            blocoPacotes.setAttribute("aria-labelledby", "buscaPacotesTitulo");
+            blocoPacotes.innerHTML = `<h2 id="buscaPacotesTitulo" class="busca-pacotes-titulo">Pacotes</h2><div class="pack-grid"></div>`;
+            el.gridHead.parentNode.insertBefore(blocoPacotes, el.gridHead);
+        }
+        return blocoPacotes;
     }
 
     // Busca: varre o catalogo (cada app uma vez, mesmo os que tambem estao na
@@ -894,6 +946,7 @@
             // Texto da busca ja sem acento e em minusculas (feito uma vez ao carregar).
             _nome: normalizar(nome),
             _id: normalizar(p[0]),
+            _segs: segmentosDoId(p[0]),
         };
     }
 
@@ -961,7 +1014,10 @@
             const id = a._id;
             let nota;
             if (nome === q || a.apelido === q || id === q) nota = 0;
-            else if (nome.startsWith(q) || a.apelido.startsWith(q) || id.split(".").some((p) => p.startsWith(q))) nota = 1;
+            // palavra inteira do nome ou trecho inteiro do ID ("go" -> GoLang.Go)
+            else if (temPalavra(nome, q) || a._segs.includes(q)) nota = 0.5;
+            // trecho do ID: . - _ e CamelCase ("amd" nao casa com TelegramDesktop)
+            else if (nome.startsWith(q) || a.apelido.startsWith(q) || a._segs.some((p) => p.startsWith(q))) nota = 1;
             else if (comAcento && (comecaPalavra(nome, q) || comecaPalavra(a.apelido, q))) nota = 2;
             // no ID so vale comeco de trecho ("steam" nao acha "WeasisTeam")
             else if (!comAcento && (nome.includes(q) || a.apelido.includes(q))) nota = 2;
@@ -1116,9 +1172,13 @@
     function renderGrid() {
         const filtered = appsVisiveis();
         const termo = state.query.trim();
+        const pacotes = termo ? pacotesDaBusca(termo) : [];
+        const bloco = blocoPacotesBusca();
+        bloco.hidden = pacotes.length === 0;
+        if (pacotes.length) renderPacks(bloco.querySelector(".pack-grid"), pacotes);
         // Com termo de 2+ letras o catalogo completo ainda vai responder: o
         // "Nada encontrado" so aparece se ele tambem nao achar nada.
-        el.emptyState.hidden = filtered.length !== 0 || termo.length >= 2;
+        el.emptyState.hidden = filtered.length !== 0 || pacotes.length !== 0 || termo.length >= 2;
         el.emptyMsg.textContent = termo ? `Nada encontrado para “${termo}”.` : "Nada encontrado.";
         // Titulo da grade (o h1 visivel desta tela): busca ou categoria.
         const cat = CATEGORIES.find((c) => c.key === state.category);
@@ -1494,6 +1554,7 @@
         el.grid.hidden = true;
         el.emptyState.hidden = true;
         el.gridHead.hidden = true;
+        if (blocoPacotes) blocoPacotes.hidden = true;
         buscaWingetVez++;
         el.wingetCompleto.hidden = true;
         el.panel.hidden = false;

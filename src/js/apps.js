@@ -323,6 +323,7 @@ const PACKS = [
         key: "windows-essentials",
         slug: "essencial-do-windows",
         label: "Essencial do Windows",
+        sinonimos: ["basico", "essencial", "pc novo", "formatar", "formatei"],
         desc: "O que quase todo PC novo precisa: navegador, WhatsApp, compactador em português, PDF, vídeo, Office, Java, música, acesso remoto e IA.",
         icon: "star",
         apps: [
@@ -344,6 +345,7 @@ const PACKS = [
         key: "gaming",
         slug: "jogos",
         label: "Jogos",
+        sinonimos: ["jogos", "jogo", "games", "game", "gamer", "steam"],
         desc: "Lojas de jogos, Discord para conversar e OBS para gravar ou transmitir.",
         icon: "film",
         apps: [
@@ -358,6 +360,7 @@ const PACKS = [
         key: "work",
         slug: "trabalho-e-escritorio",
         label: "Trabalho e escritório",
+        sinonimos: ["trabalho", "escritorio", "empresa"],
         desc: "Office, reuniões, PDF, arquivos na nuvem, senhas e suporte remoto para quem trabalha no PC.",
         icon: "doc",
         apps: [
@@ -375,6 +378,7 @@ const PACKS = [
         key: "family",
         slug: "pc-da-familia",
         label: "PC da família",
+        sinonimos: ["familia", "casa", "mae", "pai", "avo", "pc de casa"],
         desc: "Para o PC de casa: navegador, WhatsApp, vídeo, PDF, música, videochamada e acesso remoto para quem dá suporte à família.",
         icon: "home",
         apps: [
@@ -393,6 +397,7 @@ const PACKS = [
         key: "student",
         slug: "estudante",
         label: "Estudante",
+        sinonimos: ["estudante", "escola", "faculdade", "estudo", "estudar", "aluno", "universidade"],
         desc: "Para estudar: Office, PDF, arquivos na nuvem, aulas online, anotações e música.",
         icon: "doc",
         apps: [
@@ -411,6 +416,7 @@ const PACKS = [
         key: "it-admin",
         slug: "essencial-de-ti",
         label: "Essencial de TI",
+        sinonimos: ["ti", "suporte", "administrador", "admin", "rede", "sysadmin"],
         desc: "Suporte e manutenção: acesso remoto, SSH, saúde do disco, pendrive de boot, Java livre e Visual Studio.",
         icon: "tool",
         apps: [
@@ -433,6 +439,7 @@ const PACKS = [
         key: "client-format",
         slug: "formatacao-de-cliente",
         label: "Formatação de cliente",
+        sinonimos: ["tecnico", "cliente", "formatacao", "formatar", "assistencia"],
         desc: "O kit que o técnico instala depois de formatar o PC do cliente, com Java livre para uso comercial e acesso remoto para o suporte.",
         icon: "tool",
         apps: [
@@ -451,6 +458,7 @@ const PACKS = [
         key: "dev-essentials",
         slug: "essencial-de-dev",
         label: "Essencial de Dev",
+        sinonimos: ["dev", "programacao", "programar", "desenvolvedor", "desenvolvimento"],
         desc: "Editor, Git, Node.js, Python, terminal e Docker para começar a programar.",
         icon: "code",
         apps: [
@@ -468,6 +476,7 @@ const PACKS = [
         key: "ia-essentials",
         slug: "essencial-de-ia",
         label: "Essencial de IA",
+        sinonimos: ["ia", "inteligencia artificial", "ai", "chatbot"],
         desc: "Assistentes de IA e editores com agentes para programar.",
         icon: "chat",
         apps: ["Anthropic.Claude", "OpenAI.ChatGPT", "OpenAI.Codex", "Google.Antigravity", "Microsoft.VisualStudioCode"],
@@ -476,6 +485,7 @@ const PACKS = [
         key: "receita-federal",
         slug: "receita-federal",
         label: "Receita Federal",
+        sinonimos: ["receita", "imposto", "irpf", "contador", "contabilidade"],
         desc: "Imposto de Renda e os programas do SPED para quem faz contabilidade.",
         icon: "doc",
         apps: [
@@ -490,6 +500,7 @@ const PACKS = [
         key: "media-creator",
         slug: "midia-e-criacao",
         label: "Mídia & Criação",
+        sinonimos: ["criacao", "edicao", "editar", "design", "video", "audio", "criador"],
         desc: "Edição de imagem, vetores e áudio, e gravação de tela.",
         icon: "film",
         apps: [

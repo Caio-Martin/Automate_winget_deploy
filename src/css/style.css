@@ -1816,3 +1816,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, .faixa-link-texto:focus { outl
 /* x7 */
 .sobre .guia-secao a { overflow-wrap: anywhere; }
 .sobre .guia-acao { margin-top: 8px; }
+
+/* x8: bloco "Pacotes" no topo dos resultados da busca */
+.busca-pacotes { margin: 0 0 24px; }
+.busca-pacotes-titulo { font-size: 1.1rem; margin: 0 0 12px; }
