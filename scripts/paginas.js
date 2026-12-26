@@ -423,7 +423,7 @@ function paginaApp(app, cat, detalhes, coletadoEm, m, extra = {}) {
     const licencaUrl = /^https:\/\//.test(d.urlLicenca || "") ? d.urlLicenca : null;
     const icone = (a) => `<img src="/src/assets/icones/${nomeArquivoIcone(a)}.webp" alt="" width="96" height="96" loading="lazy" decoding="async" />`;
     const ld = [
-        migalhas([["Início", "/"], [categoria.label, cat.enderecoDe("categoria", categoria)], [app.name, url]]),
+        migalhas([["Início", "/"], [HUB_APPS.nome, HUB_APPS.url], [categoria.label, cat.enderecoDe("categoria", categoria)], [app.name, url]]),
         {
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
@@ -452,6 +452,7 @@ function paginaApp(app, cat, detalhes, coletadoEm, m, extra = {}) {
     <main class="app-page">
         <nav class="migalhas" aria-label="Você está em">
             <a href="/">Início</a> <span aria-hidden="true">›</span>
+            <a href="${HUB_APPS.url}">${HUB_APPS.nome}</a> <span aria-hidden="true">›</span>
             <a href="${cat.enderecoDe("categoria", categoria)}">${esc(categoria.label)}</a> <span aria-hidden="true">›</span>
             <span aria-current="page">${esc(app.name)}</span>
         </nav>
@@ -575,21 +576,121 @@ function indiceGuias(guias, cat, m) {
     };
 }
 
-function pagina404(cat, m) {
+// --- Hubs: /apps/ (os curados por categoria) e /categorias/ -------------------
+const HUB_APPS = { url: "/apps/", nome: "Programas testados" };
+const HUB_CATEGORIAS = { url: "/categorias/", nome: "Categorias" };
+// Categorias de verdade dos curados (Essencial e Todos sao selecoes, nao grupos).
+const gruposDeApps = (cat) => cat.CATEGORIES.filter((c) => c.key !== "all" && c.key !== "essential")
+    .map((c) => ({ c, apps: cat.APPS.filter((a) => a.category === c.key) })).filter((g) => g.apps.length);
+
+function paginaCatalogo({ url, nome, itens }) {
+    return {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: nome,
+        url: SITE + url,
+        inLanguage: "pt-BR",
+        isPartOf: { "@type": "WebSite", name: "WinGet Toolkit", url: SITE + "/" },
+        mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: itens.length,
+            itemListElement: itens.map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, url: SITE + u })),
+        },
+    };
+}
+
+function indiceApps(cat, m, totalWinget) {
+    const url = HUB_APPS.url;
+    const grupos = gruposDeApps(cat);
+    const todos = grupos.flatMap((g) => g.apps);
+    const icone = (a) => `<img src="/src/assets/icones/${nomeArquivoIcone(a)}.webp" alt="" width="96" height="96" loading="lazy" decoding="async" />`;
+    const secoes = grupos.map(({ c, apps }) => `
+        <section class="app-secao hub-grupo" aria-labelledby="hub-${c.slug}">
+            <h2 id="hub-${c.slug}">${esc(c.label)} <span class="hub-conta">${apps.length}</span></h2>
+            <ul class="hub-apps">
+                ${apps.map((a) => `<li><a href="${cat.enderecoDe("app", a)}"><span class="card-icon" aria-hidden="true">${icone(a)}</span><span class="hub-app-texto"><strong>${esc(a.name)}</strong><span>${esc(a.desc)}</span></span></a></li>`).join("\n                ")}
+            </ul>
+            <p><a class="link-forte" href="${cat.enderecoDe("categoria", c)}">Escolher em ${esc(c.label)} →</a></p>
+        </section>`).join("\n");
+    const corpo = `${cabecalhoSimples(m, cat, null)}
+
+    <main class="app-page hub">
+        <nav class="migalhas" aria-label="Você está em">
+            <a href="/">Início</a> <span aria-hidden="true">›</span> <span aria-current="page">${HUB_APPS.nome}</span>
+        </nav>
+        <h1>${HUB_APPS.nome}</h1>
+        <p class="guia-resumo">Os ${todos.length} programas da lista do WinGet Toolkit, instalados e conferidos num Windows 11. Abra um para ver o comando do winget, ou marque vários no início e baixe um instalador só.</p>
+${secoes}
+${totalWinget ? `
+        <p class="hub-mais">Não achou? <a class="link-forte" href="/winget/">Veja os ${milhar(totalWinget)} pacotes do catálogo completo do winget</a>.</p>` : ""}
+    </main>`;
+    const nomesCat = grupos.map((g) => (g.c.key === "gov" ? g.c.label : g.c.label.toLowerCase()));
+    const descricao = primeiraQueCabe([
+        `Os ${todos.length} programas testados pelo WinGet Toolkit no Windows 11, por categoria: ${nomesCat.join(", ").replace(/, ([^,]*)$/, " e $1")}. Instale de uma vez.`,
+        `Os ${todos.length} programas testados pelo WinGet Toolkit no Windows 11, separados por categoria. Veja o comando de cada um ou instale todos de uma vez.`,
+    ], DESCRICAO_MAX);
+    return {
+        url,
+        html: documento({
+            titulo: `${todos.length} programas testados no Windows 11${MARCA}`,
+            descricao, url, corpo, m,
+            ld: [migalhas([["Início", "/"], [HUB_APPS.nome, url]]),
+                paginaCatalogo({ url, nome: HUB_APPS.nome, itens: todos.map((a) => [a.name, cat.enderecoDe("app", a)]) })],
+        }),
+    };
+}
+
+function indiceCategorias(cat, m) {
+    const url = HUB_CATEGORIAS.url;
+    const cats = cat.CATEGORIES.filter((c) => c.key !== "all");
+    const corpo = `${cabecalhoSimples(m, cat, null)}
+
+    <main class="app-page hub">
+        <nav class="migalhas" aria-label="Você está em">
+            <a href="/">Início</a> <span aria-hidden="true">›</span> <span aria-current="page">${HUB_CATEGORIAS.nome}</span>
+        </nav>
+        <h1>Categorias de programas</h1>
+        <p class="guia-resumo">Escolha uma categoria para ver os programas testados dela e marcar os que quiser instalar. O Essencial junta os mais usados das outras categorias.</p>
+        <ul class="app-links hub-categorias">
+            ${cats.map((c) => `<li><a href="${cat.enderecoDe("categoria", c)}">${esc(c.label)}</a> <span>${cat.appsDaCategoria(c.key).length} programas</span></li>`).join("\n            ")}
+        </ul>
+        <p class="hub-mais"><a class="link-forte" href="${HUB_APPS.url}">Ver os ${cat.APPS.length} programas testados numa página só →</a></p>
+    </main>`;
+    return {
+        url,
+        html: documento({
+            titulo: `Categorias de programas para o Windows${MARCA}`,
+            descricao: caber(`Programas testados para o Windows por categoria: ${cats.map((c) => (c.key === "gov" ? c.label : c.label.toLowerCase())).join(", ").replace(/, ([^,]*)$/, " e $1")}. Grátis e sem cadastro.`),
+            url, corpo, m,
+            ld: [migalhas([["Início", "/"], [HUB_CATEGORIAS.nome, url]]),
+                paginaCatalogo({ url, nome: "Categorias de programas", itens: cats.map((c) => [c.label, cat.enderecoDe("categoria", c)]) })],
+        }),
+    };
+}
+
+// Sem script inline (CSP): a busca e um formulario GET para a home, que le ?q=.
+function pagina404(cat, m, temWinget) {
+    const links = [
+        [HUB_APPS.url, HUB_APPS.nome],
+        ["/pacotes/", "Pacotes prontos"],
+        ["/guias/", "Guias"],
+        ...(temWinget ? [["/winget/", "Catálogo completo do winget"]] : []),
+        ["/", "Início"],
+    ];
     const corpo = `${cabecalhoSimples(m, cat, null)}
 
     <main class="app-page pagina-404">
         <h1>Página não encontrada</h1>
-        <p>O endereço pode ter mudado ou ter sido digitado errado. Busque o programa ou volte para o início.</p>
+        <p>O endereço mudou ou foi digitado errado. Busque o programa:</p>
         <form class="busca-404" action="/" method="get" role="search">
-            <input type="search" name="q" placeholder="Nome do programa" aria-label="Nome do programa" />
+            <input type="search" name="q" placeholder="Nome do programa" aria-label="Nome do programa" maxlength="80" required />
             <button class="btn btn-primary" type="submit">Buscar</button>
         </form>
-        <ul class="app-links">
-            <li><a href="/">Início</a></li>
-            <li><a href="/pacotes/">Pacotes prontos</a></li>
-            <li><a href="${cat.enderecoDe("categoria", cat.CATEGORIES.find((c) => c.key === "all"))}">Todos os programas</a></li>
-        </ul>
+        <nav aria-label="Páginas do site">
+            <ul class="app-links">
+                ${links.map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join("\n                ")}
+            </ul>
+        </nav>
     </main>`;
     return documento({ titulo: "Página não encontrada | WinGet Toolkit", descricao: "Página não encontrada no WinGet Toolkit.", url: null, ld: [], corpo, m, indexar: false });
 }
@@ -854,6 +955,7 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
         ...cat.APPS.map((a) => paginaApp(a, cat, detalhes, coletadoEm, m, { titulo: tituloApp.get(a.id), relacionados: doCurado.get(a.id).slice(0, 6) })),
     ];
     const { GUIAS, PUBLICADO } = require(path.join(raizRepo, "scripts/dados/guias.js"));
+    paginas.push(indiceApps(cat, m, winget.length), indiceCategorias(cat, m));
     paginas.push(indiceGuias(GUIAS, cat, m), ...GUIAS.map((g) => paginaGuia(g, cat, m, PUBLICADO)));
     if (winget.length) paginas.push(indiceWinget(winget, cat, m), ...winget.map((pk, i) => paginaWinget(pk, i, winget, cat, m)));
     const vistos = new Set();
@@ -864,9 +966,9 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
         fs.mkdirSync(path.dirname(destino), { recursive: true });
         fs.writeFileSync(destino, p.html);
     }
-    fs.writeFileSync(path.join(dirSite, "404.html"), pagina404(cat, m));
+    fs.writeFileSync(path.join(dirSite, "404.html"), pagina404(cat, m, winget.length > 0));
     // Variante com canonical para outra pagina nao vai para o sitemap.
     return paginas.filter((p) => !p.noSitemap).map((p) => p.url);
 }
 
-module.exports = { gerarPaginas, decodificarFabricante, carregarCatalogo, marcarVariantesDeIdioma, MIN_IDIOMAS_FAMILIA, trocarCabecalho, SITE, CSP_PAGINA, MAX_PAGINAS_WINGET, enderecoWinget, semLinkWinget, tituloPrograma, diferenciais, caber, TITULO_MAX, DESCRICAO_MAX };
+module.exports = { gerarPaginas, decodificarFabricante, carregarCatalogo, marcarVariantesDeIdioma, MIN_IDIOMAS_FAMILIA, trocarCabecalho, SITE, CSP_PAGINA, MAX_PAGINAS_WINGET, enderecoWinget, semLinkWinget, tituloPrograma, diferenciais, caber, TITULO_MAX, DESCRICAO_MAX, HUB_APPS, HUB_CATEGORIAS };
