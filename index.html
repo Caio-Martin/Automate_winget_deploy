@@ -309,14 +309,17 @@
             <!-- Instalar ou atualizar (winget upgrade) o que esta selecionado. -->
             <div class="modo-toggle" id="modoToggle" role="radiogroup" aria-label="O que fazer com os programas">
                 <button type="button" role="radio" data-modo="instalar" aria-checked="true">Instalar</button>
-                <button type="button" role="radio" data-modo="atualizar" aria-checked="false">Atualizar</button>
+                <button type="button" role="radio" data-modo="atualizar" aria-checked="false" tabindex="-1">Atualizar</button>
             </div>
 
-            <div class="fmt-tabs" role="tablist" id="fmtTabs">
-                <button class="fmt-tab active" type="button" role="tab" data-fmt="exe" aria-selected="true">Instalador (.exe)</button>
-                <button class="fmt-tab" type="button" role="tab" data-fmt="bat" aria-selected="false">Arquivo .bat</button>
-                <button class="fmt-tab" type="button" role="tab" data-fmt="ps1" aria-selected="false">PowerShell</button>
-                <button class="fmt-tab" type="button" role="tab" data-fmt="json" aria-selected="false">winget import</button>
+            <!-- Programas do catalogo completo (nao testados): vale para todo formato. -->
+            <p class="winget-aviso" id="exeAvisoExtras" hidden></p>
+
+            <div class="fmt-tabs" role="tablist" id="fmtTabs" aria-label="Formato do arquivo">
+                <button class="fmt-tab active" type="button" role="tab" id="aba-exe" aria-controls="pane-exe" data-fmt="exe" aria-selected="true">Instalador (.exe)</button>
+                <button class="fmt-tab" type="button" role="tab" id="aba-bat" aria-controls="pane-bat" data-fmt="bat" aria-selected="false" tabindex="-1">Arquivo .bat</button>
+                <button class="fmt-tab" type="button" role="tab" id="aba-ps1" aria-controls="pane-ps1" data-fmt="ps1" aria-selected="false" tabindex="-1">PowerShell</button>
+                <button class="fmt-tab" type="button" role="tab" id="aba-json" aria-controls="pane-json" data-fmt="json" aria-selected="false" tabindex="-1">winget import</button>
             </div>
 
             <label class="script-options">
@@ -336,7 +339,7 @@
                 </p>
             </div>
 
-            <div class="fmt-pane" data-pane="exe">
+            <div class="fmt-pane" data-pane="exe" id="pane-exe" role="tabpanel" aria-labelledby="aba-exe">
                 <p class="script-hint">
                     Baixe e dê dois cliques. O instalador pede permissão de administrador e mostra uma
                     janela com a barra de progresso de cada programa, sem tela preta. No fim, um resumo.
@@ -348,7 +351,6 @@
                     <li>Lista testada no Windows 11</li>
                     <li><a href="https://github.com/Caio-Martin/Automate_winget_deploy" target="_blank" rel="noopener">Código aberto</a></li>
                 </ul>
-                <p class="winget-aviso" id="exeAvisoExtras" hidden></p>
                 <details class="tutorial-video">
                     <summary>Ver o vídeo: como usar o .exe</summary>
                     <video controls preload="none" playsinline width="960" height="600" poster="/src/assets/tutoriais/exe.webp">
@@ -366,7 +368,7 @@
                 </p>
             </div>
 
-            <div class="fmt-pane" data-pane="bat" hidden>
+            <div class="fmt-pane" data-pane="bat" id="pane-bat" role="tabpanel" aria-labelledby="aba-bat" hidden>
                 <p class="script-hint">
                     Baixe e dê dois cliques. O próprio arquivo pede permissão de administrador, cuida de
                     um programa por vez e mostra um resumo no fim, sem colar nada no PowerShell.
@@ -391,7 +393,7 @@
                 </details>
             </div>
 
-            <div class="fmt-pane" data-pane="ps1" hidden>
+            <div class="fmt-pane" data-pane="ps1" id="pane-ps1" role="tabpanel" aria-labelledby="aba-ps1" hidden>
                 <p class="script-hint">
                     Abra o <strong>PowerShell</strong>, cole e pressione Enter. Não precisa abrir como
                     administrador: o script pede permissão de administrador sozinho.
@@ -415,7 +417,7 @@
                 </details>
             </div>
 
-            <div class="fmt-pane" data-pane="json" hidden>
+            <div class="fmt-pane" data-pane="json" id="pane-json" role="tabpanel" aria-labelledby="aba-json" hidden>
                 <p class="script-hint">
                     Para quem já usa o winget:
                     <code>winget import -i winget-packages.json --ignore-unavailable --accept-package-agreements --accept-source-agreements</code>
@@ -508,6 +510,13 @@
             <button class="btn btn-ghost" id="clearSelBtn" type="button">Limpar seleção</button>
             <button class="btn btn-primary" id="generateBtn" type="button" disabled>Gerar instalador</button>
         </div>
+    </div>
+
+    <!-- x1: avisos para leitor de tela (contador, copia, download, busca). -->
+    <p class="sr-only" id="anuncio" aria-live="polite" aria-atomic="true"></p>
+    <!-- x1: "Selecao limpa · Desfazer" por 8 s depois de Limpar. -->
+    <div class="aviso-desfazer" id="avisoDesfazer" hidden>
+        <span>Seleção limpa</span><span aria-hidden="true"> · </span><button type="button" class="link-btn" id="desfazerBtn">Desfazer</button>
     </div>
 
     <script src="/src/js/apps.js"></script>
