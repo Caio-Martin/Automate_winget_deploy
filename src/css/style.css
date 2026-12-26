@@ -1669,7 +1669,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, .faixa-link-texto:focus { outl
 .pos-download p { margin: 0; }
 
 /* x5: Compartilhar lista (menu sem navigator.share) e faixas do ?s= (M06/M07/U05). */
-.sel-apps-acoes { flex-wrap: wrap; row-gap: 8px; }
+.sel-apps-acoes { flex-wrap: wrap; }
 .compartilhar { position: relative; display: inline-flex; }
 .compartilhar-menu {
     position: absolute;

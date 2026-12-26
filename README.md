@@ -26,7 +26,7 @@ do instalador antes de executar.
 Gratuito e sem cadastro. **Nada é enviado para servidor nenhum**: a lista, o script e o `.exe` são
 montados no seu navegador.
 
-![Tela inicial (print anterior a 26/12/2026, desatualizado)](docs/img/home.png)
+![Tela inicial](docs/img/home.png)
 
 ## Sumário
 
@@ -88,7 +88,7 @@ montados no seu navegador.
    Para atualizar programas que já estão instalados, escolha **Atualizar** no topo da tela.
 5. Rode o arquivo no PC de destino e aceite o pedido de administrador. No fim aparece o resumo.
 
-![Tela de instalação (print anterior a 26/12/2026, desatualizado)](docs/img/tela-instalar.png)
+![Tela de instalação](docs/img/tela-instalar.png)
 
 O passo a passo completo, com os avisos do Windows em cada formato, está no
 **[Guia de uso](docs/guia-de-uso.md)**.
