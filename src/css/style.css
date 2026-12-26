@@ -1812,3 +1812,7 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, .faixa-link-texto:focus { outl
 .hub-mais { margin-top: 8px; }
 .pagina-404 nav { margin-top: 22px; }
 .pagina-404 .busca-404 input { min-width: 0; }
+
+/* x7 */
+.sobre .guia-secao a { overflow-wrap: anywhere; }
+.sobre .guia-acao { margin-top: 8px; }

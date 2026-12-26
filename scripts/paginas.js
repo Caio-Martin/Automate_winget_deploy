@@ -668,7 +668,76 @@ function indiceCategorias(cat, m) {
     };
 }
 
+// --- /sobre/ (M12) --------------------------------------------------------------
+// Quem faz, como funciona, privacidade, seguranca e limites. Os numeros saem do
+// catalogo e do indice do build, para nao ficarem velhos.
+const REPO = "https://github.com/Caio-Martin/Automate_winget_deploy";
+const SOBRE = { url: "/sobre/", nome: "Sobre" };
+
+function paginaSobre(cat, m, totalWinget) {
+    const url = SOBRE.url;
+    const testados = cat.APPS.length;
+    const catalogo = totalWinget
+        ? `Na busca também aparecem os pacotes do <a href="/winget/">catálogo completo do winget</a> (${milhar(totalWinget)} com página própria neste site). Eles vêm do índice oficial do winget e não passaram pela máquina de teste: o site avisa quando um deles está na sua lista.`
+        : "Na busca também aparecem os pacotes do catálogo completo do winget. Eles vêm do índice oficial do winget e não passaram pela máquina de teste: o site avisa quando um deles está na sua lista.";
+    const secoes = [
+        ["O que é", [
+            "O WinGet Toolkit é um site grátis para instalar vários programas no Windows de uma vez. Você marca os programas, baixa um arquivo só e ele instala tudo, sem passar de site em site atrás de cada instalador.",
+        ]],
+        ["Quem faz", [
+            `É um projeto pessoal de <a href="https://caiomartin.dev" target="_blank" rel="noopener">Caio Martin</a>, feito para formatar PCs com menos trabalho.`,
+        ]],
+        ["Como funciona", [
+            "O arquivo (.exe, .bat, PowerShell ou a lista do winget import) é montado no seu navegador. Quem instala é o winget, o gerenciador de pacotes oficial da Microsoft. Cada programa vem do fabricante ou da Microsoft Store, não deste site.",
+            `Os ${testados} <a href="${HUB_APPS.url}">programas da lista testada</a> foram instalados de verdade numa máquina de teste com Windows 11 antes de entrar no site.`,
+            catalogo,
+        ]],
+        ["Privacidade", [
+            "Não tem cadastro e o site não usa cookies. A lista de programas é montada no seu navegador e não é enviada a nenhum servidor. Ela fica guardada só no seu navegador, para você não perder o que marcou.",
+            "Se você usar o link de compartilhar, os códigos dos programas vão no próprio endereço do link, como em qualquer link que você manda para alguém.",
+        ]],
+        ["Segurança", [
+            `O código do site e do instalador .exe é aberto e fica no <a href="${REPO}" target="_blank" rel="noopener">GitHub</a>, com licença MIT.`,
+            `Achou uma falha de segurança? Veja como relatar no <a href="${REPO}/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a> ou no <a href="/.well-known/security.txt">security.txt</a>. Para outros problemas ou sugestões, <a href="${REPO}/issues" target="_blank" rel="noopener">abra uma issue</a>.`,
+        ]],
+        ["Limitações", [
+            "O .exe não tem assinatura digital. Por isso o Windows pode mostrar o aviso do SmartScreen (\"O Windows protegeu o computador\"). Para seguir, clique em \"Mais informações\" e depois em \"Executar assim mesmo\". Se preferir não rodar o .exe, baixe o .bat ou o script do PowerShell, que você pode abrir e ler antes.",
+            "O instalador precisa de permissão de administrador e de internet. Ele funciona no Windows 10 versão 1809 ou mais recente, no Windows 11 e no Windows Server 2025.",
+        ]],
+    ];
+    const html = secoes.map(([h2, ps]) => `<section class="guia-secao sobre-secao">
+            <h2>${h2}</h2>
+            ${ps.map((p) => `<p>${p}</p>`).join("\n            ")}
+        </section>`).join("\n        ");
+    const descricao = `Quem faz o WinGet Toolkit, como ele instala os programas pelo winget da Microsoft, o que fica no seu navegador e como relatar um problema.`;
+    const corpo = `${cabecalhoSimples(m, cat, null)}
+
+    <main class="app-page guia sobre">
+        <nav class="migalhas" aria-label="Você está em">
+            <a href="/">Início</a> <span aria-hidden="true">›</span> <span aria-current="page">${SOBRE.nome}</span>
+        </nav>
+        <h1>Sobre o WinGet Toolkit</h1>
+        ${html}
+        <p class="guia-acao"><a class="btn btn-primary" href="/">Escolher os programas</a></p>
+    </main>`;
+    const ld = [
+        migalhas([["Início", "/"], [SOBRE.nome, url]]),
+        {
+            "@context": "https://schema.org",
+            "@type": "AboutPage",
+            name: "Sobre o WinGet Toolkit",
+            description: descricao,
+            url: SITE + url,
+            inLanguage: "pt-BR",
+            isPartOf: { "@type": "WebSite", name: "WinGet Toolkit", url: SITE + "/" },
+            author: { "@type": "Person", name: "Caio Martin do Nascimento", url: "https://caiomartin.dev" },
+        },
+    ];
+    return { url, html: documento({ titulo: `Sobre: quem faz e como funciona${MARCA}`, descricao: caber(descricao), url, ld, corpo, m }) };
+}
+
 // Sem script inline (CSP): a busca e um formulario GET para a home, que le ?q=.
+// S14: o pagina.js tenta a versao em minusculas de /winget/<id>/ e /apps/<slug>/.
 function pagina404(cat, m, temWinget) {
     const links = [
         [HUB_APPS.url, HUB_APPS.nome],
@@ -955,7 +1024,7 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
         ...cat.APPS.map((a) => paginaApp(a, cat, detalhes, coletadoEm, m, { titulo: tituloApp.get(a.id), relacionados: doCurado.get(a.id).slice(0, 6) })),
     ];
     const { GUIAS, PUBLICADO } = require(path.join(raizRepo, "scripts/dados/guias.js"));
-    paginas.push(indiceApps(cat, m, winget.length), indiceCategorias(cat, m));
+    paginas.push(indiceApps(cat, m, winget.length), indiceCategorias(cat, m), paginaSobre(cat, m, winget.length));
     paginas.push(indiceGuias(GUIAS, cat, m), ...GUIAS.map((g) => paginaGuia(g, cat, m, PUBLICADO)));
     if (winget.length) paginas.push(indiceWinget(winget, cat, m), ...winget.map((pk, i) => paginaWinget(pk, i, winget, cat, m)));
     const vistos = new Set();
@@ -971,4 +1040,4 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
     return paginas.filter((p) => !p.noSitemap).map((p) => p.url);
 }
 
-module.exports = { gerarPaginas, decodificarFabricante, carregarCatalogo, marcarVariantesDeIdioma, MIN_IDIOMAS_FAMILIA, trocarCabecalho, SITE, CSP_PAGINA, MAX_PAGINAS_WINGET, enderecoWinget, semLinkWinget, tituloPrograma, diferenciais, caber, TITULO_MAX, DESCRICAO_MAX, HUB_APPS, HUB_CATEGORIAS };
+module.exports = { gerarPaginas, decodificarFabricante, carregarCatalogo, marcarVariantesDeIdioma, MIN_IDIOMAS_FAMILIA, trocarCabecalho, SITE, CSP_PAGINA, MAX_PAGINAS_WINGET, enderecoWinget, semLinkWinget, tituloPrograma, diferenciais, caber, TITULO_MAX, DESCRICAO_MAX, HUB_APPS, HUB_CATEGORIAS, SOBRE };
