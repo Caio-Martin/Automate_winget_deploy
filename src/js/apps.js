@@ -2,7 +2,8 @@
  * Catalogo de aplicativos disponiveis para instalacao via winget.
  * Cada item: id (winget package id), n (codigo fixo do .exe), name (nome
  * exibido), pub (fabricante, conferido com "winget show" na VM de teste),
- * category (chave), desc (descricao curta), source (so quando nao e winget) e
+ * category (chave), desc (descricao curta), apelidos (opcional: como as pessoas
+ * chamam o programa na busca, ex. "vscode"; nao muda n nem slug), source (so quando nao e winget) e
  * locale (so quando o fabricante publica instalador por idioma: o winget usa
  * --locale como filtro, sem cair para outro idioma; conferido na VM, so o
  * WinRAR tem pt-BR entre os 71 apps do winget). O Firefox em portugues e um
@@ -113,24 +114,24 @@ const APPS = [
     // ESSENCIAIS, abaixo). Assim o Chrome aparece em Navegadores e em Essencial,
     // mas so uma vez na busca e em "Todos".
     { id: "Google.Chrome", n: 1, name: "Google Chrome", pub: "Google", category: "browsers", desc: "Navegador web do Google" },
-    { id: "Microsoft.Office", n: 2, name: "Microsoft 365 (Office)", pub: "Microsoft", category: "utilities", desc: "Word, Excel, PowerPoint e Outlook" },
-    { id: "9NKSQGP7F2NH", n: 3, name: "WhatsApp", pub: "WhatsApp", category: "comm", desc: "Mensageiro instantâneo", source: "msstore" },
+    { id: "Microsoft.Office", n: 2, name: "Microsoft 365 (Office)", pub: "Microsoft", apelidos: ["office", "word", "excel", "powerpoint", "outlook"], category: "utilities", desc: "Word, Excel, PowerPoint e Outlook" },
+    { id: "9NKSQGP7F2NH", n: 3, name: "WhatsApp", pub: "WhatsApp", apelidos: ["zap", "whats"], category: "comm", desc: "Mensageiro instantâneo", source: "msstore" },
     { id: "RARLab.WinRAR", n: 4, name: "WinRAR", pub: "win.rar", category: "utilities", desc: "Compactador de arquivos, em português", locale: "pt-BR" },
-    { id: "Oracle.JavaRuntimeEnvironment", n: 5, name: "Java 8 (Oracle)", pub: "Oracle", category: "utilities", desc: "Grátis só para uso pessoal e desenvolvimento; empresas precisam de licença" },
-    { id: "EclipseAdoptium.Temurin.8.JRE", n: 79, name: "Java 8 (Temurin)", pub: "Eclipse Adoptium", category: "utilities", desc: "Java 8 livre, também para uso em empresas" },
+    { id: "Oracle.JavaRuntimeEnvironment", n: 5, name: "Java 8 (Oracle)", pub: "Oracle", apelidos: ["java", "jre"], category: "utilities", desc: "Grátis só para uso pessoal e desenvolvimento; empresas precisam de licença" },
+    { id: "EclipseAdoptium.Temurin.8.JRE", n: 79, name: "Java 8 (Temurin)", pub: "Eclipse Adoptium", apelidos: ["temurin", "java", "jre"], category: "utilities", desc: "Java 8 livre, também para uso em empresas" },
 
     // Navegadores
-    { id: "Mozilla.Firefox.pt-BR", n: 6, name: "Mozilla Firefox", pub: "Mozilla", category: "browsers", desc: "Navegador open source, em português" },
+    { id: "Mozilla.Firefox.pt-BR", n: 6, name: "Mozilla Firefox", pub: "Mozilla", apelidos: ["firefox"], category: "browsers", desc: "Navegador open source, em português" },
     { id: "Brave.Brave", n: 7, name: "Brave", pub: "Brave Software", category: "browsers", desc: "Navegador focado em privacidade" },
     { id: "Opera.Opera", n: 8, name: "Opera", pub: "Opera Software", category: "browsers", desc: "Navegador com VPN integrada" },
     { id: "Opera.OperaGX", n: 9, name: "Opera GX", pub: "Opera Software", category: "browsers", desc: "Navegador para gamers" },
     { id: "Vivaldi.Vivaldi", n: 10, name: "Vivaldi", pub: "Vivaldi Technologies", category: "browsers", desc: "Navegador altamente customizável" },
 
     // Utilitarios (sistema, nuvem, documentos e seguranca)
-    { id: "7zip.7zip", n: 11, name: "7-Zip", pub: "Igor Pavlov", category: "utilities", desc: "Compactador de arquivos" },
+    { id: "7zip.7zip", n: 11, name: "7-Zip", pub: "Igor Pavlov", apelidos: ["7zip", "7z"], category: "utilities", desc: "Compactador de arquivos" },
     { id: "voidtools.Everything", n: 12, name: "Everything", pub: "voidtools", category: "utilities", desc: "Busca instantânea de arquivos" },
     { id: "Microsoft.PowerToys", n: 13, name: "PowerToys", pub: "Microsoft", category: "utilities", desc: "Utilitários extras da Microsoft" },
-    { id: "Notepad++.Notepad++", n: 14, name: "Notepad++", pub: "Notepad++ Team", category: "utilities", desc: "Editor de texto leve" },
+    { id: "Notepad++.Notepad++", n: 14, name: "Notepad++", pub: "Notepad++ Team", apelidos: ["notepad"], category: "utilities", desc: "Editor de texto leve" },
     { id: "Rufus.Rufus", n: 15, name: "Rufus", pub: "Pete Batard", category: "utilities", desc: "Criação de pendrives bootáveis" },
     { id: "RevoUninstaller.RevoUninstaller", n: 16, name: "Revo Uninstaller", pub: "VS Revo Group", category: "utilities", desc: "Remoção completa de programas" },
     { id: "JAMSoftware.TreeSize.Free", n: 17, name: "TreeSize Free", pub: "JAM Software", category: "utilities", desc: "Análise de uso de disco" },
@@ -138,7 +139,7 @@ const APPS = [
     { id: "Microsoft.WindowsTerminal", n: 19, name: "Windows Terminal", pub: "Microsoft", category: "utilities", desc: "Terminal moderno da Microsoft" },
     { id: "Google.GoogleDrive", n: 20, name: "Google Drive", pub: "Google", category: "utilities", desc: "Armazenamento em nuvem" },
     { id: "Dropbox.Dropbox", n: 21, name: "Dropbox", pub: "Dropbox", category: "utilities", desc: "Armazenamento em nuvem" },
-    { id: "Adobe.Acrobat.Reader.64-bit", n: 22, name: "Adobe Acrobat Reader", pub: "Adobe", category: "utilities", desc: "Leitor de PDF" },
+    { id: "Adobe.Acrobat.Reader.64-bit", n: 22, name: "Adobe Acrobat Reader", pub: "Adobe", apelidos: ["acrobat", "adobe reader"], category: "utilities", desc: "Leitor de PDF" },
     { id: "Foxit.FoxitReader", n: 25, name: "Foxit PDF Reader", pub: "Foxit Software", category: "utilities", desc: "Leitor de PDF" },
     { id: "Malwarebytes.Malwarebytes", n: 26, name: "Malwarebytes", pub: "Malwarebytes", category: "utilities", desc: "Anti-malware" },
     { id: "Bitwarden.Bitwarden", n: 27, name: "Bitwarden", pub: "Bitwarden", category: "utilities", desc: "Gerenciador de senhas" },
@@ -147,7 +148,7 @@ const APPS = [
     { id: "Microsoft.PowerBI", n: 30, name: "Power BI Desktop", pub: "Microsoft", category: "utilities", desc: "Relatórios e dashboards de dados" },
     { id: "CrystalDewWorld.CrystalDiskInfo", n: 31, name: "CrystalDiskInfo", pub: "Crystal Dew World", category: "utilities", desc: "Saúde dos discos via S.M.A.R.T." },
     { id: "Ubiquiti.WiFimanDesktop", n: 32, name: "WiFiman Desktop", pub: "Ubiquiti", category: "utilities", desc: "Análise de redes Wi-Fi da Ubiquiti" },
-    { id: "Cloudflare.Warp", n: 33, name: "Cloudflare WARP", pub: "Cloudflare", category: "utilities", desc: "VPN e DNS seguro da Cloudflare" },
+    { id: "Cloudflare.Warp", n: 33, name: "Cloudflare WARP", pub: "Cloudflare", apelidos: ["warp", "1.1.1.1"], category: "utilities", desc: "VPN e DNS seguro da Cloudflare" },
     { id: "OpenVPNTechnologies.OpenVPNConnect", n: 34, name: "OpenVPN Connect", pub: "OpenVPN", category: "utilities", desc: "Cliente VPN oficial (perfis .ovpn e Access Server)" },
     { id: "OpenVPNTechnologies.OpenVPN", n: 35, name: "OpenVPN", pub: "OpenVPN", category: "utilities", desc: "Cliente VPN comunitário (OpenVPN GUI)" },
     { id: "AnyDesk.AnyDesk", n: 36, name: "AnyDesk", pub: "AnyDesk Software", category: "utilities", desc: "Acesso remoto e suporte a distância" },
@@ -156,22 +157,22 @@ const APPS = [
     { id: "9WZDNCRFJ4MV", n: 39, name: "Lenovo Vantage", pub: "Lenovo", category: "utilities", desc: "Diagnóstico e drivers para PCs Lenovo", source: "msstore" },
 
     // Desenvolvimento
-    { id: "Microsoft.VisualStudioCode", n: 40, name: "Visual Studio Code", pub: "Microsoft", category: "dev", desc: "Editor de código" },
+    { id: "Microsoft.VisualStudioCode", n: 40, name: "Visual Studio Code", pub: "Microsoft", apelidos: ["vscode", "vs code", "code"], category: "dev", desc: "Editor de código" },
     { id: "Git.Git", n: 41, name: "Git", pub: "Comunidade Git", category: "dev", desc: "Controle de versão" },
-    { id: "OpenJS.NodeJS.LTS", n: 42, name: "Node.js LTS", pub: "OpenJS Foundation", category: "dev", desc: "Runtime JavaScript" },
-    { id: "Python.Python.3.12", n: 43, name: "Python 3.12", pub: "Python Software Foundation", category: "dev", desc: "Linguagem de programação" },
+    { id: "OpenJS.NodeJS.LTS", n: 42, name: "Node.js LTS", pub: "OpenJS Foundation", apelidos: ["node", "nodejs"], category: "dev", desc: "Runtime JavaScript" },
+    { id: "Python.Python.3.12", n: 43, name: "Python 3.12", pub: "Python Software Foundation", apelidos: ["python"], category: "dev", desc: "Linguagem de programação" },
     { id: "Docker.DockerDesktop", n: 44, name: "Docker Desktop", pub: "Docker", category: "dev", desc: "Containers no Windows" },
     { id: "Postman.Postman", n: 45, name: "Postman", pub: "Postman", category: "dev", desc: "Testes de API" },
     { id: "GitHub.GitHubDesktop", n: 46, name: "GitHub Desktop", pub: "GitHub", category: "dev", desc: "Cliente gráfico do Git" },
     { id: "PuTTY.PuTTY", n: 47, name: "PuTTY", pub: "Simon Tatham", category: "dev", desc: "Cliente SSH/Telnet" },
     { id: "DBeaver.DBeaver.Community", n: 48, name: "DBeaver", pub: "DBeaver", category: "dev", desc: "Cliente universal de banco de dados" },
-    { id: "Microsoft.VisualStudio.2022.Community", n: 49, name: "Visual Studio 2022", pub: "Microsoft", category: "dev", desc: "IDE completa da Microsoft (Community)" },
-    { id: "Microsoft.PowerShell", n: 50, name: "PowerShell 7", pub: "Microsoft", category: "dev", desc: "Shell e linguagem de script multiplataforma" },
+    { id: "Microsoft.VisualStudio.2022.Community", n: 49, name: "Visual Studio 2022", pub: "Microsoft", apelidos: ["vs 2022", "vs2022"], category: "dev", desc: "IDE completa da Microsoft (Community)" },
+    { id: "Microsoft.PowerShell", n: 50, name: "PowerShell 7", pub: "Microsoft", apelidos: ["pwsh"], category: "dev", desc: "Shell e linguagem de script multiplataforma" },
     { id: "Microsoft.PowerShell.Preview", n: 51, name: "PowerShell Preview", pub: "Microsoft", category: "dev", desc: "Versão de testes do PowerShell 7" },
-    { id: "Microsoft.WSL", n: 52, name: "WSL", pub: "Microsoft", category: "dev", desc: "Subsistema do Windows para Linux" },
+    { id: "Microsoft.WSL", n: 52, name: "WSL", pub: "Microsoft", apelidos: ["linux"], category: "dev", desc: "Subsistema do Windows para Linux" },
     { id: "Insomnia.Insomnia", n: 53, name: "Insomnia", pub: "Kong", category: "dev", desc: "Testes de API REST e GraphQL" },
     { id: "mRemoteNG.mRemoteNG", n: 54, name: "mRemoteNG", pub: "mRemoteNG", category: "dev", desc: "Gerenciador de conexões RDP, SSH e VNC" },
-    { id: "Microsoft.WindowsApp", n: 55, name: "Windows App", pub: "Microsoft", category: "dev", desc: "Área de trabalho remota da Microsoft" },
+    { id: "Microsoft.WindowsApp", n: 55, name: "Windows App", pub: "Microsoft", apelidos: ["rdp", "área de trabalho remota"], category: "dev", desc: "Área de trabalho remota da Microsoft" },
     { id: "Anthropic.Claude", n: 56, name: "Claude", pub: "Anthropic", category: "dev", desc: "Assistente de IA da Anthropic" },
     { id: "Google.Antigravity", n: 57, name: "Antigravity", pub: "Google", category: "dev", desc: "IDE com agentes de IA do Google" },
     { id: "OpenAI.ChatGPT", n: 77, name: "ChatGPT", pub: "OpenAI", category: "dev", desc: "Assistente de IA da OpenAI" },
@@ -185,23 +186,23 @@ const APPS = [
     { id: "Telegram.TelegramDesktop", n: 62, name: "Telegram", pub: "Telegram", category: "comm", desc: "Mensageiro instantâneo" },
 
     // Midia, criacao e jogos
-    { id: "VideoLAN.VLC", n: 63, name: "VLC Media Player", pub: "VideoLAN", category: "media", desc: "Player de vídeo universal" },
+    { id: "VideoLAN.VLC", n: 63, name: "VLC Media Player", pub: "VideoLAN", apelidos: ["vlc"], category: "media", desc: "Player de vídeo universal" },
     { id: "9NCBCSZSJRSB", n: 64, name: "Spotify", pub: "Spotify", category: "media", desc: "Streaming de música", source: "msstore" },
-    { id: "OBSProject.OBSStudio", n: 65, name: "OBS Studio", pub: "OBS Project", category: "media", desc: "Gravação e transmissão de vídeo" },
+    { id: "OBSProject.OBSStudio", n: 65, name: "OBS Studio", pub: "OBS Project", apelidos: ["obs"], category: "media", desc: "Gravação e transmissão de vídeo" },
     { id: "HandBrake.HandBrake", n: 66, name: "HandBrake", pub: "The HandBrake Team", category: "media", desc: "Conversor de vídeo" },
     { id: "Audacity.Audacity", n: 67, name: "Audacity", pub: "Audacity", category: "media", desc: "Edição de áudio" },
-    { id: "CodecGuide.K-LiteCodecPack.Standard", n: 68, name: "K-Lite Codec Pack", pub: "Codec Guide", category: "media", desc: "Pacote de codecs de vídeo" },
+    { id: "CodecGuide.K-LiteCodecPack.Standard", n: 68, name: "K-Lite Codec Pack", pub: "Codec Guide", apelidos: ["codec", "klite"], category: "media", desc: "Pacote de codecs de vídeo" },
     { id: "GIMP.GIMP", n: 69, name: "GIMP", pub: "The GIMP Team", category: "media", desc: "Edição de imagens" },
     { id: "dotPDN.PaintDotNet", n: 70, name: "Paint.NET", pub: "dotPDN", category: "media", desc: "Editor de imagens simples" },
     { id: "Inkscape.Inkscape", n: 71, name: "Inkscape", pub: "Inkscape", category: "media", desc: "Edição de vetores" },
     { id: "IrfanSkiljan.IrfanView", n: 72, name: "IrfanView", pub: "Irfan Skiljan", category: "media", desc: "Visualizador de imagens" },
     { id: "ShareX.ShareX", n: 73, name: "ShareX", pub: "ShareX Team", category: "media", desc: "Captura de tela e anotações" },
     { id: "Valve.Steam", n: 74, name: "Steam", pub: "Valve", category: "media", desc: "Plataforma de jogos" },
-    { id: "EpicGames.EpicGamesLauncher", n: 75, name: "Epic Games Launcher", pub: "Epic Games", category: "media", desc: "Plataforma de jogos" },
+    { id: "EpicGames.EpicGamesLauncher", n: 75, name: "Epic Games Launcher", pub: "Epic Games", apelidos: ["epic"], category: "media", desc: "Plataforma de jogos" },
 
     // Receita Federal - declaracoes e escrituracoes oficiais (IDs com acento
     // sao os do repositorio do winget; o .exe e os scripts aceitam Unicode)
-    { id: "ReceitaFederaldoBrasil.IRPF2026", n: 80, name: "IRPF 2026", pub: "Receita Federal", category: "gov", desc: "Declaração do Imposto de Renda Pessoa Física" },
+    { id: "ReceitaFederaldoBrasil.IRPF2026", n: 80, name: "IRPF 2026", pub: "Receita Federal", apelidos: ["imposto de renda", "ir 2026", "irpf"], category: "gov", desc: "Declaração do Imposto de Renda Pessoa Física" },
     // n 81 reservado para o Receitanet BX (ReceitaFederaldoBrasil.ReceitanetBX):
     // na VM o winget recusou o instalador (hash do manifesto 91D2BA9E..., o
     // arquivo servido pela Receita em 08/12/2026 e E23EF763...). Volta quando o

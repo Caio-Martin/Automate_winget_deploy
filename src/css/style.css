@@ -1469,3 +1469,6 @@ form.search-box { margin: 0; }
 /* Lista de /winget/: so nomes, em colunas. */
 .winget-lista { columns: 3 220px; column-gap: 24px; }
 .winget-lista li { break-inside: avoid; }
+
+/* w2: "Copiar link da seleção" desativado (só programas do catálogo completo) */
+.link-btn:disabled { color: var(--text-muted); cursor: not-allowed; text-decoration: none; }

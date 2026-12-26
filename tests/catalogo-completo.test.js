@@ -60,7 +60,8 @@ function montarPagina() {
     return window;
 }
 
-const esperar = () => new Promise((r) => setTimeout(r, 20));
+// A busca no catalogo completo espera a pessoa parar de digitar (~120 ms).
+const esperar = () => new Promise((r) => setTimeout(r, 200));
 
 async function buscar(w, termo) {
     const campo = w.document.getElementById("searchInput");
