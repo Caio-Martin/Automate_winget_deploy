@@ -1045,7 +1045,7 @@
     function rotinaAgendada(chosen) {
         const flags = flagsWinget().filter((f) => f !== "-e").join(" ");
         const r = [];
-        r.push("$log = Join-Path $env:LOCALAPPDATA 'WinGetToolkit\\atualizacao.log'");
+        r.push("$log = Join-Path $env:ProgramData 'WinGetToolkit\\atualizacao.log'");
         // Tudo em UTF-8: no PowerShell 5.1, ">>" grava UTF-16 e Add-Content
         // grava ANSI, e o log misturaria as duas codificacoes.
         r.push("function Anotar($t) { $t | Out-File -FilePath $log -Append -Encoding utf8 }");
@@ -1151,20 +1151,27 @@
         lines.push("    }");
         lines.push("");
         if (agendar()) {
-            // Tarefa agendada do proprio usuario, elevada, toda semana. A rotina
-            // vai num arquivo .ps1 (UTF-8 com BOM) em %LOCALAPPDATA%\WinGetToolkit,
-            // e cada execucao grava em atualizacao.log na mesma pasta.
-            lines.push("");
+            // Tarefa agendada do proprio usuario, elevada, toda semana. Como ela
+            // roda como Administrador, a rotina NAO pode ficar numa pasta que o
+            // usuario comum grava (antes era %LOCALAPPDATA%: qualquer programa
+            // sem elevacao trocava o arquivo e ganhava Administrador todo domingo).
+            // Fica em %ProgramData%\WinGetToolkit com dono e escrita so de
+            // Administradores e SYSTEM (Usuarios so leem, para abrir o log), com a
+            // ACL aplicada e conferida ANTES de gravar o arquivo. Ver PS_PASTA_PROTEGIDA.
             lines.push("    # Agendamento semanal (Atualizar + Repetir toda semana)");
-            lines.push('    $pasta = Join-Path $env:LOCALAPPDATA "WinGetToolkit"');
-            lines.push("    New-Item -ItemType Directory -Force $pasta | Out-Null");
-            lines.push('    $rotina = Join-Path $pasta "atualizar.ps1"');
+            PS_PASTA_PROTEGIDA.split("\n").forEach((l) => lines.push(`    ${l}`));
             lines.push("    $conteudo = @'");
             rotinaAgendada(chosen).forEach((l) => lines.push(l));
             lines.push("'@");
-            lines.push("    Set-Content -Path $rotina -Value $conteudo -Encoding UTF8");
             lines.push("    try {");
-            lines.push('        $acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument ("-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"" + $rotina + "`"")');
+            lines.push('        $pasta = Preparar-PastaProtegida (Join-Path $env:ProgramData "WinGetToolkit")');
+            lines.push('        $rotina = Join-Path $pasta "atualizar.ps1"');
+            // Arquivo de antes some antes de gravar: o novo herda a ACL da pasta.
+            lines.push("        if (Test-Path -LiteralPath $rotina) { [IO.File]::Delete($rotina) }");
+            lines.push("        Set-Content -Path $rotina -Value $conteudo -Encoding UTF8");
+            // powershell.exe pelo caminho completo: nada de PATH do usuario.
+            lines.push("        $ps = Join-Path $env:SystemRoot 'System32\\WindowsPowerShell\\v1.0\\powershell.exe'");
+            lines.push('        $acao = New-ScheduledTaskAction -Execute $ps -Argument ("-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"" + $rotina + "`"")');
             // Comeca no PROXIMO domingo: com o inicio em "hoje 12h" ja passado, o
             // StartWhenAvailable tratava como execucao perdida e a tarefa rodava
             // na hora (na VM rodou 3 vezes logo apos o agendamento).
@@ -1172,7 +1179,14 @@
             lines.push("        $quando = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At $domingo.AddHours(12)");
             lines.push("        $opcoes = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 4)");
             lines.push("        $quem = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Highest");
+            // -Force recria a tarefa de mesmo nome: quem ja tinha a tarefa antiga
+            // (apontando para %LOCALAPPDATA%) passa a usar a rotina nova.
             lines.push(`        Register-ScheduledTask -TaskName "${TAREFA_AGENDADA}" -Action $acao -Trigger $quando -Settings $opcoes -Principal $quem -Force | Out-Null`);
+            // Migracao: a rotina antiga em %LOCALAPPDATA% sai (o log antigo fica).
+            // Se a pasta antiga for um link, nao segue: apagaria outro arquivo.
+            lines.push("        $velha = Join-Path $env:LOCALAPPDATA 'WinGetToolkit'");
+            lines.push("        $vi = Get-Item -LiteralPath $velha -Force -ErrorAction SilentlyContinue");
+            lines.push("        if ($vi -and $vi.PSIsContainer -and -not ($vi.Attributes -band [IO.FileAttributes]::ReparsePoint)) { Remove-Item -LiteralPath (Join-Path $velha 'atualizar.ps1') -Force -ErrorAction SilentlyContinue }");
             lines.push('        $resultado += [PSCustomObject]@{ Nome = "Agendamento semanal"; Ok = $true; Msg = "domingo 12h; log em $pasta" }');
             lines.push("    } catch {");
             lines.push('        $resultado += [PSCustomObject]@{ Nome = "Agendamento semanal"; Ok = $false; Msg = "nao foi possivel agendar: $($_.Exception.Message)" }');

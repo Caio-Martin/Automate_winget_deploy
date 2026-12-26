@@ -37,7 +37,11 @@ const CODIGOS_APOSENTADOS = [23, 24, 76];
 // pacote tem programa com janela (nome do atalho: o nome do app; sem nome amigavel,
 // o ProductName do executavel) e, quando e so linha de comando, devolve o
 // aviso de como usar. Devolve "" se o pacote nao for portatil/nao achar nada.
-// O mesmo texto vai para o .bat, o .ps1 e o stub (stub/atalho_gen.go).
+// O atalho vai para o menu Iniciar de TODOS os usuarios so quando o programa
+// esta em %ProgramFiles% (so Administrador altera). Portatil em %LOCALAPPDATA%
+// (o normal do winget) ganha atalho so no menu do usuario atual: no menu de
+// todos, outra conta abriria um .exe que este usuario pode trocar.
+// O stub faz o mesmo em Go (stub/atalho.go, pastaDoMenu).
 const PS_ATALHO_PORTATIL = String.raw`function Criar-AtalhoPortatil($id, $nome) {
     $raizes = @("$env:LOCALAPPDATA\Microsoft\WinGet\Packages", "$env:ProgramFiles\WinGet\Packages")
     $pasta = $raizes | ForEach-Object { Get-ChildItem $_ -Directory -ErrorAction SilentlyContinue } | Where-Object { $_.Name -like ($id + '_*') } | Select-Object -First 1
@@ -47,7 +51,8 @@ const PS_ATALHO_PORTATIL = String.raw`function Criar-AtalhoPortatil($id, $nome) 
     $janela = @($exes | Where-Object { try { $f = [IO.File]::OpenRead($_.FullName); $r = New-Object IO.BinaryReader($f); $f.Position = 60; $pe = $r.ReadInt32(); $f.Position = $pe + 92; $sub = $r.ReadUInt16(); $r.Close(); $f.Close(); $sub -eq 2 } catch { $false } })
     if ($janela.Count -eq 0) { return ('programa de linha de comando: abra um terminal novo e digite ' + [IO.Path]::GetFileNameWithoutExtension($exes[0].Name)) }
     $alvo = $janela | Sort-Object { $_.FullName.Split('\').Count }, { -$_.Length } | Select-Object -First 1
-    $menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'
+    $menu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+    if ($env:ProgramFiles -and $alvo.FullName.StartsWith($env:ProgramFiles.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { $menu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs' }
     $limpo = ''
     if ($nome -and $nome -ne $id) { $limpo = ($nome -replace '[\\/:*?"<>|]', '').Trim() }
     if (-not $limpo) { $limpo = ($alvo.VersionInfo.ProductName -replace '[\\/:*?"<>|]', '').Trim() }
@@ -57,6 +62,48 @@ const PS_ATALHO_PORTATIL = String.raw`function Criar-AtalhoPortatil($id, $nome) 
     $atalho.WorkingDirectory = $alvo.DirectoryName
     $atalho.Save()
     return 'programa portatil: atalho criado no menu Iniciar'
+}`;
+
+// Pasta da rotina semanal (modo Atualizar + agendar). A tarefa roda como
+// Administrador, entao a rotina fica numa pasta que so Administradores e SYSTEM
+// alteram: %ProgramData%\WinGetToolkit, dono Administradores, sem heranca,
+// controle total para Administradores (S-1-5-32-544) e SYSTEM (S-1-5-18) e so
+// leitura para Usuarios (S-1-5-32-545), para abrir o log sem elevar.
+// - Pasta que ja existe e nao passa na conferencia (outro dono, alguem com
+//   escrita, link/juncao, arquivo no lugar): e renomeada para .antiga-<data>,
+//   sem abrir nem apagar nada dentro (apagar seguiria um link plantado).
+// - Pasta nova: nasce herdando o %ProgramData% (Usuarios criam arquivos), entao,
+//   depois do icacls, ela tem de estar VAZIA; se alguem plantou um arquivo no
+//   intervalo, aborta. So depois disso a rotina e gravada.
+// Sem acento e sem linha em branco: roda colado em console.
+const PS_PASTA_PROTEGIDA = String.raw`function Pasta-Protegida($p) {
+    $i = Get-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue
+    if (-not $i -or -not $i.PSIsContainer -or ($i.Attributes -band [IO.FileAttributes]::ReparsePoint)) { return $false }
+    $acl = Get-Acl -LiteralPath $p
+    $adm = @('S-1-5-32-544', 'S-1-5-18')
+    if ($adm -notcontains $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value) { return $false }
+    foreach ($r in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+        # escrita, apagar, trocar permissao/dono ou GENERIC_WRITE/ALL para quem nao e admin
+        if ($r.AccessControlType -eq 'Allow' -and $adm -notcontains $r.IdentityReference.Value -and ([int]$r.FileSystemRights -band 0x500D0156)) { return $false }
+    }
+    return $true
+}
+function Preparar-PastaProtegida($p) {
+    $i = Get-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue
+    if ($i -and -not (Pasta-Protegida $p)) {
+        $parada = $p + '.antiga-' + (Get-Date -Format 'yyyyMMddHHmmss')
+        if ($i.PSIsContainer) { [IO.Directory]::Move($p, $parada) } else { [IO.File]::Move($p, $parada) }
+        $i = $null
+    }
+    $nova = -not $i
+    if ($nova) { New-Item -ItemType Directory -Path $p -ErrorAction Stop | Out-Null }
+    & icacls.exe $p /setowner '*S-1-5-32-544' /Q | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw ('icacls /setowner falhou (codigo ' + $LASTEXITCODE + ')') }
+    & icacls.exe $p /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' /Q | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw ('icacls /grant falhou (codigo ' + $LASTEXITCODE + ')') }
+    if (-not (Pasta-Protegida $p)) { throw ('a pasta ' + $p + ' nao ficou protegida') }
+    if ($nova -and @(Get-ChildItem -LiteralPath $p -Force).Count -gt 0) { throw ('apareceu arquivo em ' + $p + ' antes da protecao') }
+    return $p
 }`;
 
 // Garante um winget que FUNCIONA antes de instalar. "Get-Command winget" nao

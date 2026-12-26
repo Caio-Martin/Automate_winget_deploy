@@ -26,8 +26,20 @@ import urllib.request
 import zipfile
 
 URL = "https://cdn.winget.microsoft.com/cache/source2.msix"
-# Mesmo formato aceito pelo site (app.js): letras, numeros, . + _ e -.
-ID_VALIDO = re.compile(r"^[^\W_][\w.+-]*$")
+# ID que entra no indice: o mesmo criterio do site para o catalogo completo
+# (idGeravel em app.js) e do stub (idExtraValido): so ASCII [A-Za-z0-9._+-], ate
+# 100 caracteres, sem comecar por simbolo. Fica de fora & , ! (quebram cmd e
+# PowerShell), acento e letra de outro alfabeto (homoglifo: "Gοogle" com o
+# grego). Os pacotes da Receita com acento no ID continuam na lista testada.
+ID_VALIDO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$")
+# Sai de nome, apelido e fabricante: controle (U+0000-U+001F, U+007F-U+009F,
+# inclusive U+0085), aspas tipograficas U+2018-U+201F (o PowerShell le " " como
+# aspa dupla e ' ' como simples), U+2028/U+2029 (quebra de linha) e invisiveis de
+# largura zero/direcao do texto (U+200B-U+200F, U+202A-U+202E, U+2060-U+206F,
+# U+FEFF). Mesma faixa nao ASCII do TEXTO_PERIGOSO do app.js; os ASCII < > " '
+# ` $ \ ficam (nomes reais como "Programmer's Notepad"): o site tira na carga,
+# os scripts usam literal em aspas simples e as paginas escapam o HTML.
+TEXTO_PERIGOSO = re.compile("[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2018-\u201f\u2028-\u202e\u2060-\u206f\ufeff]")
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PRINCIPAIS = os.path.join(RAIZ, "scripts", "dados", "winget-principais.json")
 ICONES = os.path.join(RAIZ, "src", "assets", "icones-winget")
@@ -35,6 +47,35 @@ ICONES = os.path.join(RAIZ, "src", "assets", "icones-winget")
 
 def css_safe(s):
     return "".join(c if c.isascii() and c.isalnum() else "-" for c in s)
+
+
+def limpar(texto):
+    return TEXTO_PERIGOSO.sub("", texto or "").strip()
+
+
+def filtrar(linhas, principais):
+    """Linhas (id, nome, apelido) do index.db -> (pacotes do indice, contagem).
+
+    contagem: {"id": IDs fora do formato, "nome": nomes limpos, "apelido": ...,
+    "fabricante": ...} para o log do deploy."""
+    conta = {"id": 0, "nome": 0, "apelido": 0, "fabricante": 0}
+    pacotes = []
+    for i, n, m in linhas:
+        if not isinstance(i, str) or not ID_VALIDO.match(i):
+            conta["id"] += 1
+            continue
+        nome, apelido = limpar(n), limpar(m)
+        conta["nome"] += nome != (n or "").strip()
+        conta["apelido"] += apelido != (m or "").strip()
+        nome = nome or i
+        if i in principais:
+            pos, pub, icone = principais[i]
+            pub_limpo = limpar(pub)
+            conta["fabricante"] += pub_limpo != (pub or "").strip()
+            pacotes.append([i, nome, apelido, pub_limpo, pos, 1 if icone else 0])
+        else:
+            pacotes.append([i, nome, apelido] if apelido else [i, nome])
+    return pacotes, conta
 
 
 def ler_principais():
@@ -66,15 +107,7 @@ def main():
         ).fetchall()
         con.close()
     principais = ler_principais()
-    pacotes = []
-    for i, n, m in linhas:
-        if not ID_VALIDO.match(i):
-            continue  # & , ! no ID quebrariam o comando no cmd/PowerShell
-        if i in principais:
-            pos, pub, icone = principais[i]
-            pacotes.append([i, n, m, pub, pos, 1 if icone else 0])
-        else:
-            pacotes.append([i, n, m] if m else [i, n])
+    pacotes, conta = filtrar(linhas, principais)
     os.makedirs(os.path.dirname(os.path.abspath(saida)), exist_ok=True)
     with open(saida, "w", encoding="utf-8") as f:
         json.dump({
@@ -84,7 +117,8 @@ def main():
         }, f, ensure_ascii=False, separators=(",", ":"))
     com_icone = sum(1 for p in pacotes if len(p) > 5 and p[5])
     print(f"{saida}: {len(pacotes)} pacotes ({len(principais)} principais, {com_icone} com icone), "
-          f"{os.path.getsize(saida) // 1024} KB")
+          f"{os.path.getsize(saida) // 1024} KB; fora por ID: {conta['id']}, "
+          f"limpos: {conta['nome']} nome(s), {conta['apelido']} apelido(s), {conta['fabricante']} fabricante(s)")
 
 
 if __name__ == "__main__":
