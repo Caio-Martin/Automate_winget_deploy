@@ -328,33 +328,6 @@ header.topbar {
     color: var(--text-muted);
 }
 
-/* Passo a passo do hero: o proximo passo fica claro antes de marcar algo. */
-.passos {
-    list-style: none;
-    margin: 14px 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 22px;
-    font-size: 14px;
-    color: var(--text);
-}
-
-.passos li { display: flex; align-items: center; gap: 8px; }
-
-.passo-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 800;
-}
-
 /* Espaco no fim da pagina para a barra nao cobrir o rodape. */
 body.com-barra { padding-bottom: 76px; }
 
@@ -613,12 +586,6 @@ a.card-name:hover { color: var(--accent); text-decoration: underline; }
     margin: 0;
 }
 
-.script-sub {
-    margin: 2px 0 0;
-    font-size: 13.5px;
-    color: var(--text-muted);
-}
-
 /* Abas de formato: pilulas, a ativa preenchida. */
 .fmt-tabs {
     display: flex;
@@ -862,25 +829,10 @@ a.card-name:hover { color: var(--accent); text-decoration: underline; }
 }
 
 .hero h1 {
-    margin: 0 0 4px;
+    margin: 0;
     font-size: 22px;
     font-weight: 800;
     line-height: 1.2;
-}
-
-.hero p {
-    margin: 0;
-    font-size: 14px;
-    color: var(--text-muted);
-}
-
-.hero code {
-    font-family: var(--font-mono);
-    font-size: 13px;
-    padding: 1px 6px;
-    border-radius: 6px;
-    background: var(--surface);
-    border: 1px solid var(--border);
 }
 
 .home-section { margin-bottom: 30px; }
@@ -1477,6 +1429,8 @@ form.search-box { margin: 0; }
 
 /* Busca no catalogo completo do winget: secao abaixo dos resultados testados. */
 .winget-completo { margin-top: 32px; }
+/* So o titulo no cabecalho (sem contagem nem aviso): um respiro antes dos cards. */
+.winget-completo .home-section-head { margin-bottom: 16px; }
 .winget-status {
     display: flex;
     flex-wrap: wrap;

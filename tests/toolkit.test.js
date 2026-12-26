@@ -579,7 +579,7 @@ test("css: toda classe nova usada pelo JS/HTML existe na folha de estilo", () =>
                         "search-icon", "action-bar", "action-bar-inner", "action-count", "pack-detail", "pack-voltar", "pack-detail-head", "pack-detail-info", "pack-badges", "pack-badge", "pack-detail-acoes", "pack-detail-grid", "pack-app", "pack-app-top", "pack-app-meta", "packs-view", "sel-apps-acoes", "link-perigo", "footer-inner", "footer-brand",
                         "footer-cols", "footer-col", "footer-bottom", "footer-bottom-inner",
                         "footer-copy",
-                        "link-btn", "card-pub", "script-sub"];
+                        "link-btn", "card-pub"];
     const ausentes = essenciais.filter((c) => !new RegExp(`\\.${c}[\\s,{:.]`).test(CSS));
     assert.deepEqual(ausentes, [], "classe usada sem estilo definido");
 });

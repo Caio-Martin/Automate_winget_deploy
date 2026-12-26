@@ -141,12 +141,6 @@
         <section class="home" id="homeView">
             <div class="hero">
                 <h1>Instale todos os programas do PC novo de uma vez</h1>
-                <p>Marque os programas e baixe um instalador pronto. Tudo roda no seu navegador, sem cadastro.</p>
-                <ol class="passos" aria-label="Como funciona">
-                    <li><span class="passo-num" aria-hidden="true">1</span>Marque os programas</li>
-                    <li><span class="passo-num" aria-hidden="true">2</span>Clique em <strong>Gerar instalador</strong></li>
-                    <li><span class="passo-num" aria-hidden="true">3</span>Execute o arquivo no PC</li>
-                </ol>
             </div>
 
             <section class="home-section">
@@ -230,15 +224,10 @@
         <section class="winget-completo" id="wingetCompleto" hidden aria-labelledby="wingetTitulo">
             <div class="home-section-head grid-head">
                 <h2 id="wingetTitulo">No catálogo completo do winget</h2>
-                <p id="wingetSub"></p>
             </div>
             <p class="winget-status" id="wingetStatus" role="status" hidden>
                 <span id="wingetStatusTexto"></span>
                 <button class="btn btn-ghost" id="wingetRetry" type="button" hidden>Tentar de novo</button>
-            </p>
-            <p class="winget-aviso" id="wingetAviso">
-                Estes não passaram pelos nossos testes. Instalam pelo winget normalmente no .bat, no
-                PowerShell, no comando e no .json, mas não entram no .exe nem no link da seleção.
             </p>
             <div class="grid" id="wingetGrid"></div>
         </section>
@@ -252,11 +241,7 @@
              do que foi selecionado. -->
         <section class="script-panel" id="scriptPanel" hidden>
             <div class="script-panel-header">
-                <div>
-                    <h2 id="panelTitle">Seu instalador está pronto</h2>
-                    <p class="script-sub">Sem o winget (App Installer)? O .exe, o .bat e o PowerShell instalam ele antes
-                        dos programas. Só o Winget Import precisa dele já instalado.</p>
-                </div>
+                <h2 id="panelTitle">Seu instalador está pronto</h2>
                 <button class="icon-btn" id="panelClose" type="button" aria-label="Fechar">✕</button>
             </div>
 

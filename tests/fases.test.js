@@ -181,7 +181,7 @@ test("busca vazia: mostra o termo e o botao limpa a busca", SE_TEM_JSDOM, async 
 
 // ===== Painel e modo Atualizar ==============================================
 
-test("painel: sem a aba Comando e sem o link da Microsoft Store no aviso do winget", SE_TEM_JSDOM, () => {
+test("painel: sem a aba Comando e sem o aviso do App Installer no cabecalho", SE_TEM_JSDOM, () => {
     const w = montarPagina("http://localhost/", { selecao: ["Google.Chrome", "9NKSQGP7F2NH"] });
     const d = w.document;
     d.getElementById("generateBtn").click();
@@ -189,14 +189,28 @@ test("painel: sem a aba Comando e sem o link da Microsoft Store no aviso do wing
     assert.deepEqual([...d.querySelectorAll(".fmt-tab")].map((t) => t.dataset.fmt), ["exe", "bat", "ps1", "json"]);
     assert.equal(d.querySelector('.fmt-pane[data-pane="cmd"]'), null);
     assert.equal(d.getElementById("cmdOutput"), null);
-    const aviso = d.querySelector("#scriptPanel .script-sub");
-    // sem winget, o .exe, o .bat e o .ps1 instalam o App Installer sozinhos
-    assert.match(aviso.textContent, /O \.exe, o \.bat e o PowerShell instalam ele antes/);
-    assert.doesNotMatch(aviso.innerHTML, /Microsoft Store|apps\.microsoft\.com|Não tem/);
+    // o aviso do App Installer saiu do cabecalho do painel a pedido do Caio (os scripts seguem instalando ele)
+    assert.equal(d.querySelector("#scriptPanel .script-sub"), null);
+    const cab = d.querySelector("#scriptPanel .script-panel-header");
+    assert.equal(cab.querySelector("h2").textContent, "Seu instalador está pronto");
+    assert.doesNotMatch(cab.textContent, /App Installer|Microsoft Store|apps\.microsoft\.com|Não tem/);
     // a instalacao silenciosa continua mudando o script
     d.getElementById("silentToggle").checked = false;
     d.getElementById("silentToggle").dispatchEvent(new w.Event("change"));
     assert.doesNotMatch(d.getElementById("scriptOutput").value, /"--silent"/);
+});
+
+test("home e busca: sem subtitulo e passos no topo, sem contagem e aviso no catalogo completo", () => {
+    const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+    const hero = html.match(/<div class="hero">([\s\S]*?)<\/div>/)[1];
+    // o h1 fica (SEO); subtitulo e os 3 passos sairam a pedido do Caio
+    assert.match(hero, /<h1>Instale todos os programas do PC novo de uma vez<\/h1>/);
+    assert.doesNotMatch(hero, /<p[\s>]|class="passos"|Marque os programas/);
+    const completo = html.match(/<section class="winget-completo"[\s\S]*?<\/section>/)[0];
+    assert.match(completo, /No catálogo completo do winget/);
+    assert.doesNotMatch(completo, /wingetSub|wingetAviso|não passaram pelos nossos testes/);
+    const js = fs.readFileSync(path.join(__dirname, "..", "src/js/app.js"), "utf8");
+    assert.doesNotMatch(js, /mais próximos|Refine a busca|wingetSub|wingetAviso/);
 });
 
 test("atualizar: troca install por upgrade e esconde .exe e .json", SE_TEM_JSDOM, () => {
