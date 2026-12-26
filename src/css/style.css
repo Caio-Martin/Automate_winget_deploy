@@ -1552,3 +1552,12 @@ form.search-box { margin: 0; }
         scroll-behavior: auto !important;
     }
 }
+
+/* w4: a lista /winget/ (~12 mil itens) sai em blocos de 250; o navegador so
+   desenha os blocos perto da tela (S06). Altura reservada medida com a grade
+   de linhas do w3 (1, 3 e 5 colunas); depois de desenhado, guarda a real (auto). */
+.app-vizinhos.winget-lista.winget-bloco { margin-top: 0; }
+.app-vizinhos.winget-lista.winget-bloco:first-of-type { margin-top: 18px; }
+.winget-bloco { content-visibility: auto; contain-intrinsic-size: auto ALT1px; }
+@media (min-width: 640px) { .winget-bloco { contain-intrinsic-size: auto ALT2px; } }
+@media (min-width: 1000px) { .winget-bloco { contain-intrinsic-size: auto ALT3px; } }

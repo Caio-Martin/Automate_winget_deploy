@@ -1,6 +1,7 @@
 # WinGet Toolkit — https://winget.caiomartin.dev/
-# Site de uma pagina so. CSS e JS ficam liberados: o Google precisa deles para
-# renderizar a pagina. So o binario do instalador fica fora do indice.
+# CSS e JS ficam liberados: o Google precisa deles para renderizar as paginas.
+# So o binario do instalador fica fora do indice. O sitemap.xml e um indice
+# que aponta para sitemap-site.xml e sitemap-winget-N.xml.
 User-agent: *
 Allow: /
 Disallow: /src/assets/bin/
