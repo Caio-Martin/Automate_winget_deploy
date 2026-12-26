@@ -217,31 +217,36 @@ test("selecao: voltar do cache do navegador (pageshow persisted) relê a selecao
 
 const EXTRA_FAMOSO = [["Zzteste.Famoso", "Zz Famoso", "", "Zz Corp", 3, 1]];
 
+// x5: um aviso so no painel (#exeAvisoExtras) diz tambem o que fica fora do link.
 test("link da selecao: avisa quantos do catalogo completo ficam de fora", SE_TEM_JSDOM, () => {
     const w = montarPagina({ selecao: ["Google.Chrome", "Zzteste.Famoso"], extras: EXTRA_FAMOSO });
     const d = w.document;
     d.getElementById("generateBtn").click();
-    const aviso = d.getElementById("shareAviso");
-    assert.ok(aviso, "sem aviso do link");
+    assert.equal(d.getElementById("shareAviso"), null, "segundo aviso no painel");
+    const aviso = d.getElementById("exeAvisoExtras");
     assert.equal(aviso.hidden, false);
-    assert.match(aviso.textContent, /1 programa do catálogo completo não vai no link/);
+    assert.match(aviso.textContent, /1 programa do catálogo completo não vai no link da lista/);
     assert.equal(d.getElementById("shareBtn").disabled, false);
+    assert.equal(d.getElementById("compartilharBtn").disabled, false);
 });
 
 test("link da selecao: so com extras o botao fica desativado", SE_TEM_JSDOM, () => {
     const w = montarPagina({ selecao: ["Zzteste.Famoso"], extras: EXTRA_FAMOSO });
     const d = w.document;
     d.getElementById("generateBtn").click();
-    assert.equal(d.getElementById("shareBtn").disabled, true);
-    assert.ok(d.getElementById("shareBtn").title.length > 0, "botao desativado sem explicar o motivo");
-    assert.equal(d.getElementById("shareAviso").hidden, false);
+    for (const id of ["shareBtn", "compartilharBtn"]) {
+        assert.equal(d.getElementById(id).disabled, true, id);
+        assert.ok(d.getElementById(id).title.length > 0, `${id} desativado sem explicar o motivo`);
+    }
+    assert.equal(d.getElementById("exeAvisoExtras").hidden, false);
+    assert.match(d.getElementById("exeAvisoExtras").textContent, /não vão no link da lista/);
 });
 
 test("link da selecao: sem extras, sem aviso", SE_TEM_JSDOM, () => {
     const w = montarPagina({ selecao: ["Google.Chrome"] });
     const d = w.document;
     d.getElementById("generateBtn").click();
-    assert.equal(d.getElementById("shareAviso").hidden, true);
+    assert.equal(d.getElementById("exeAvisoExtras").hidden, true);
     assert.equal(d.getElementById("shareBtn").disabled, false);
 });
 

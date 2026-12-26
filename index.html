@@ -440,6 +440,13 @@
                 <h3 id="selAppsTitle">Programas selecionados</h3>
                 <span class="sel-apps-acoes">
                     <button class="link-btn" id="shareBtn" type="button">Copiar link da seleção</button>
+                    <span class="compartilhar" id="compartilhar">
+                        <button class="link-btn" id="compartilharBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="compartilharMenu">Compartilhar lista</button>
+                        <span class="compartilhar-menu" id="compartilharMenu" role="menu" aria-labelledby="compartilharBtn" hidden>
+                            <button type="button" role="menuitem" tabindex="-1" data-compartilhar="copiar">Copiar link</button>
+                            <a role="menuitem" tabindex="-1" data-compartilhar="whatsapp" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+                        </span>
+                    </span>
                     <button class="link-btn" id="addMoreBtn" type="button">Adicionar mais</button>
                     <button class="link-btn link-perigo" id="clearBtn" type="button">Limpar tudo</button>
                 </span>
