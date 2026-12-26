@@ -201,6 +201,7 @@ ${url ? `    <link rel="canonical" href="${SITE}${url}" />
     <meta name="twitter:card" content="summary_large_image" />
 ` : ""}    ${(ld || []).map(jsonLd).join("\n    ")}
 ${m.icones}
+    <script src="/src/js/tema.js"></script>
     <link rel="stylesheet" href="/src/css/style.css" />
 </head>
 <body>
