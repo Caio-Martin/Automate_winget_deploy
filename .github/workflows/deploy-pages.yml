@@ -93,7 +93,10 @@ jobs:
           // outra coisa (aspas, cifrao, acento grave, sinal de maior) seria dado
           // hostil tentando sair da string PowerShell ou do HTML.
           const ID_VALIDO = /^[\p{L}\p{N}][\p{L}\p{N}.+_-]*$/u;
-          const PERIGOSO = /[<>"'`$\\\r\n]/;
+          // Alem do ASCII: controle, aspas tipograficas (o PowerShell le “ ” como
+          // aspa dupla e ‘ ’ como simples), quebra U+2028/U+2029 e invisiveis de
+          // largura zero/direcao. Mesma faixa do TEXTO_PERIGOSO do app.js.
+          const PERIGOSO = /[<>"'`$\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2018-\u201f\u2028-\u202e\u2060-\u206f\ufeff]/;
 
           const ids = APPS.map((a) => a.id);
           ids.filter((x, i) => ids.indexOf(x) !== i).forEach((x) => erros.push(`id duplicado: ${x}`));
@@ -141,9 +144,25 @@ jobs:
       # Indice do catalogo completo do winget (busca alem da lista testada),
       # tirado do mesmo indice que o winget baixa. Sem ele a busca so mostra a
       # lista testada; nao derruba a publicacao.
+      # O indice e dado de fora (manifestos de terceiros): o script ja tira ID
+      # fora de [A-Za-z0-9._+-] e controle/aspas tipograficas/invisiveis do
+      # texto. A conferencia abaixo repete o criterio; se algo passar, o indice
+      # e APAGADO (o site sai so com a lista testada) em vez de publicar.
       - name: Gerar o indice do catalogo completo do winget
         continue-on-error: true
-        run: python3 scripts/indice-winget.py _site/src/dados/winget-indice.json
+        run: |
+          python3 scripts/indice-winget.py _site/src/dados/winget-indice.json
+          node - <<'JS' || { rm -f _site/src/dados/winget-indice.json; echo "::error::indice do winget com ID ou texto perigoso: nao publicado"; exit 1; }
+          const fs = require("node:fs");
+          const ID_INDICE = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$/;
+          const PERIGOSO_INDICE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2018-\u201f\u2028-\u202e\u2060-\u206f\ufeff]/;
+          const { pacotes, total } = JSON.parse(fs.readFileSync("_site/src/dados/winget-indice.json", "utf8"));
+          const ruins = pacotes.filter((p) => !Array.isArray(p) || typeof p[0] !== "string" || !ID_INDICE.test(p[0]) ||
+              p.slice(1, 4).some((c) => typeof c === "string" && PERIGOSO_INDICE.test(c)));
+          ruins.slice(0, 20).forEach((p) => console.error("  - " + JSON.stringify(p)));
+          if (ruins.length || total !== pacotes.length) process.exit(1);
+          console.log(`Indice ok: ${pacotes.length} pacotes, nenhum ID ou texto perigoso.`);
+          JS
 
       # sitemap.xml (data do commit) + lista estatica dos apps no HTML.
       - name: Gerar SEO (sitemap e catalogo estatico)

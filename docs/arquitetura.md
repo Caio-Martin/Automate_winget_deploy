@@ -69,9 +69,18 @@ Tudo o que o usuário baixa é gerado no navegador.
   winget trata `--locale` como filtro, sem cair para outro idioma: em app sem instalador pt-BR o
   comando falha. Por isso o script passa `--locale` app por app, e o comando de uma linha põe esses
   apps numa linha própria. O Firefox em português é outro pacote (`Mozilla.Firefox.pt-BR`).
-- **Agendar** (modo Atualizar): "repetir toda semana" atualiza os programas selecionados e grava a rotina em `%LOCALAPPDATA%\WinGetToolkit\atualizar.ps1` e registra a
+- **Agendar** (modo Atualizar): "repetir toda semana" atualiza os programas selecionados e grava a rotina em `%ProgramData%\WinGetToolkit\atualizar.ps1` e registra a
   tarefa `WinGetToolkit-Atualizar` (usuário atual, elevada, domingo 12h, `StartWhenAvailable`).
-  Cada execução grava `atualizacao.log` na mesma pasta.
+  Cada execução grava `atualizacao.log` na mesma pasta. Como a tarefa roda como Administrador, a pasta
+  tem dono Administradores e só Administradores e SYSTEM escrevem (Usuários só leem); a ACL é aplicada
+  e conferida antes de gravar a rotina (`PS_PASTA_PROTEGIDA` em `apps.js`). Pasta que não passa na
+  conferência (outro dono, escrita de terceiros, link) é renomeada para `.antiga-<data>`. Quem tinha a
+  versão antiga (rotina em `%LOCALAPPDATA%`) tem a tarefa recriada e a rotina antiga apagada.
+- **Atalho de programa portátil**: no menu Iniciar de todos os usuários só se o programa estiver em
+  `%ProgramFiles%`; o portátil em `%LOCALAPPDATA%` ganha atalho no menu do usuário atual.
+- **Índice do catálogo completo** (`scripts/indice-winget.py`): só entram IDs `[A-Za-z0-9._+-]` (até 100
+  caracteres) e nomes/apelidos/fabricantes saem sem controle, aspas tipográficas e invisíveis; o deploy
+  confere de novo e não publica o índice se algo passar.
 - **Ícones dos apps**: WebP de 96 px em `src/assets/icones/`, servidos pelo próprio site e gerados
   por `scripts/icones.py` a partir dos PNG originais em `src/assets/apps/`. Se um ícone não carregar,
   o card mostra as iniciais do nome. No deploy as URLs recebem `?v=<commit>`.

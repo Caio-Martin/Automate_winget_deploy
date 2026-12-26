@@ -98,3 +98,33 @@ func TestNomeDoAtalho(t *testing.T) {
 		}
 	}
 }
+
+func TestAtalhoDePortatilDoUsuarioFicaNoMenuDoUsuario(t *testing.T) {
+	sep := string(filepath.Separator)
+	raiz := t.TempDir()
+	pf := filepath.Join(raiz, "Program Files")
+	pd := filepath.Join(raiz, "ProgramData")
+	ad := filepath.Join(raiz, "Users", "ana", "AppData", "Roaming")
+	la := filepath.Join(raiz, "Users", "ana", "AppData", "Local")
+	menu := filepath.Join("Microsoft", "Windows", "Start Menu", "Programs")
+	casos := []struct {
+		alvo, quer string
+	}{
+		{filepath.Join(la, "Microsoft", "WinGet", "Packages", "Mikrotik.Winbox_x", "WinBox.exe"), filepath.Join(ad, menu)},
+		{filepath.Join(pf, "WinGet", "Packages", "Mikrotik.Winbox_x", "WinBox.exe"), filepath.Join(pd, menu)},
+		{strings.ToUpper(filepath.Join(pf, "WinGet", "x.exe")), filepath.Join(pd, menu)}, // Windows nao liga para maiuscula
+		{filepath.Join(raiz, "Program Files Evil", "x.exe"), filepath.Join(ad, menu)},    // prefixo sem separador nao conta
+		{filepath.Join(pf, "..", "Users", "x.exe"), filepath.Join(ad, menu)},             // ".." sai do Program Files
+	}
+	for _, c := range casos {
+		if got := pastaDoMenu(c.alvo, pf+sep, pd, ad); got != c.quer {
+			t.Errorf("%s: menu %q, queria %q", c.alvo, got, c.quer)
+		}
+	}
+	if got := pastaDoMenu(filepath.Join(la, "x.exe"), pf, pd, ""); got != "" {
+		t.Errorf("sem APPDATA devolveu %q", got)
+	}
+	if got := pastaDoMenu(filepath.Join(pf, "x.exe"), "", pd, ad); got != filepath.Join(ad, menu) {
+		t.Errorf("sem ProgramFiles devolveu %q", got)
+	}
+}

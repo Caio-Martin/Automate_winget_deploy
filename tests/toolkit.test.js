@@ -32,10 +32,10 @@ const lerTexto = (p) => fs.readFileSync(path.join(RAIZ, p), "utf8");
 // avalia no realm do teste e devolve objetos comparaveis.
 function carregarCatalogo() {
     const src = lerTexto("src/js/apps.js");
-    return new Function(src + "\n;return { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL, PS_GARANTIR_WINGET };")();
+    return new Function(src + "\n;return { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL, PS_GARANTIR_WINGET, PS_PASTA_PROTEGIDA };")();
 }
 
-const { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL, PS_GARANTIR_WINGET } = carregarCatalogo();
+const { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL, PS_GARANTIR_WINGET, PS_PASTA_PROTEGIDA } = carregarCatalogo();
 const APP_JS = lerTexto("src/js/app.js");
 const HTML = lerTexto("index.html");
 const CSS = lerTexto("src/css/style.css");
@@ -66,6 +66,7 @@ function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", age
         APPS,
         PS_ATALHO_PORTATIL,
         PS_GARANTIR_WINGET,
+        PS_PASTA_PROTEGIDA,
         // extras: apps do catalogo completo do winget (fora da lista testada)
         state: { selected: new Set([...idsSelecionados, ...extras.map((a) => a.id)]), modo,
                  extras: new Map(extras.map((a) => [a.id, { extra: true, desc: "", ...a }])) },
@@ -400,6 +401,116 @@ test("script (pwsh): AST e execucao com nomes hostis nao rodam codigo injetado",
     assert.deepEqual(out.nomes, esperados, "o PowerShell leu outro nome");
     for (const n of esperados) assert.ok(out.anotado.some((a) => a.startsWith(`${n}: codigo `)), `rotina: ${JSON.stringify(n)}`);
     fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+// C13: a tarefa semanal roda como Administrador. A rotina nao pode ficar numa
+// pasta que o usuario comum grava (%LOCALAPPDATA%): vai para %ProgramData%,
+// com a ACL aplicada e conferida antes de gravar o arquivo.
+test("agendar (C13): rotina em %ProgramData% protegida antes de gravar, e migra a antiga", () => {
+    const s = montarAmbiente(["7zip.7zip", "RARLab.WinRAR"], { modo: "atualizar", agendar: true }).buildScript();
+    const i = (t) => { const k = s.indexOf(t); assert.ok(k >= 0, `falta: ${t}`); return k; };
+    // nada da rotina nem do log em pasta do usuario (so a limpeza da antiga)
+    const comLocal = s.split("\n").filter((l) => /LOCALAPPDATA/.test(l) && !/Criar-AtalhoPortatil|raizes|Achar-Winget|WindowsApps/.test(l));
+    assert.deepEqual(comLocal.map((l) => l.trim()), [
+        "$velha = Join-Path $env:LOCALAPPDATA 'WinGetToolkit'",
+    ]);
+    assert.match(s, /\$log = Join-Path \$env:ProgramData 'WinGetToolkit\\atualizacao\.log'/);
+    // ordem: protege a pasta -> apaga o arquivo velho -> grava -> registra -> limpa a antiga
+    const ordem = [
+        i('$pasta = Preparar-PastaProtegida (Join-Path $env:ProgramData "WinGetToolkit")'),
+        i("if (Test-Path -LiteralPath $rotina) { [IO.File]::Delete($rotina) }"),
+        i("Set-Content -Path $rotina -Value $conteudo -Encoding UTF8"),
+        i('Register-ScheduledTask -TaskName "WinGetToolkit-Atualizar"'),
+        i("Remove-Item -LiteralPath (Join-Path $velha 'atualizar.ps1')"),
+    ];
+    assert.deepEqual([...ordem].sort((a, b) => a - b), ordem, "fora de ordem");
+    // tudo isso dentro do try: falha na ACL vira [FALHA] no resumo, sem gravar nada
+    assert.ok(i("    try {\n        $pasta = Preparar-PastaProtegida") < ordem[0] + 10);
+    // ACL: so Administradores e SYSTEM escrevem; Usuarios so leem (log)
+    assert.match(PS_PASTA_PROTEGIDA, /icacls\.exe \$p \/setowner '\*S-1-5-32-544'/);
+    assert.match(PS_PASTA_PROTEGIDA, /\/inheritance:r \/grant:r '\*S-1-5-32-544:\(OI\)\(CI\)F' '\*S-1-5-18:\(OI\)\(CI\)F' '\*S-1-5-32-545:\(OI\)\(CI\)RX'/);
+    assert.match(PS_PASTA_PROTEGIDA, /ReparsePoint/);
+    assert.doesNotMatch(PS_PASTA_PROTEGIDA, /Remove-Item|-Recurse/, "nunca apagar dentro de pasta suspeita (seguiria link)");
+    assert.doesNotMatch(PS_PASTA_PROTEGIDA, /[^\x00-\x7f]/, "sem acento: roda colado no console");
+    assert.ok(!PS_PASTA_PROTEGIDA.split("\n").some((l) => l.trim() === ""), "sem linha em branco");
+    // powershell.exe pelo caminho completo (sem depender do PATH do usuario)
+    assert.match(s, /\$ps = Join-Path \$env:SystemRoot 'System32\\WindowsPowerShell\\v1\.0\\powershell\.exe'/);
+    assert.match(s, /New-ScheduledTaskAction -Execute \$ps /);
+    // instalar nao agenda nem mexe na pasta
+    const inst = montarAmbiente(["7zip.7zip"]).buildScript();
+    assert.doesNotMatch(inst, /Preparar-PastaProtegida|Register-ScheduledTask/);
+});
+
+// C11: atalho de portatil no menu de TODOS os usuarios so para programa em
+// %ProgramFiles%; o de %LOCALAPPDATA% vai para o menu do usuario atual.
+test("atalho portatil (C11): menu de todos so para %ProgramFiles%", () => {
+    assert.match(PS_ATALHO_PORTATIL, /\$menu = Join-Path \$env:APPDATA 'Microsoft\\Windows\\Start Menu\\Programs'\n/);
+    assert.match(PS_ATALHO_PORTATIL, /if \(\$env:ProgramFiles -and \$alvo\.FullName\.StartsWith\(\$env:ProgramFiles\.TrimEnd\('\\'\) \+ '\\', \[StringComparison\]::OrdinalIgnoreCase\)\) \{ \$menu = Join-Path \$env:ProgramData/);
+    const linhas = PS_ATALHO_PORTATIL.split("\n");
+    const kMenu = linhas.findIndex((l) => /\$menu = Join-Path \$env:APPDATA/.test(l));
+    const kAlvo = linhas.findIndex((l) => /^\s*\$alvo = /.test(l));
+    assert.ok(kAlvo >= 0 && kAlvo < kMenu, "decide o menu depois de achar o alvo");
+});
+
+test("agendar (pwsh): migracao, pasta plantada, link, corrida e ACL errada", { skip: PWSH ? false : "sem pwsh" }, () => {
+    const { spawnSync } = require("node:child_process");
+    const os = require("node:os");
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "wgtk-agenda-"));
+    const script = montarAmbiente(["7zip.7zip"], { modo: "atualizar", agendar: true }).buildScript();
+    fs.writeFileSync(path.join(tmp, "s.ps1"), "\ufeff" + script);
+    const r = spawnSync(PWSH, ["-NoProfile", "-NonInteractive", "-File", path.join(__dirname, "pwsh", "checar-agendamento.ps1"), tmp],
+                        { encoding: "utf8", env: { ...process.env, DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: "1" } });
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    const out = JSON.parse(r.stdout.trim().split("\n").pop());
+    assert.equal(out.erros, 0, "erro de parse no bloco do agendamento");
+    const c = Object.fromEntries(out.cenarios.map((x) => [x.cenario, x]));
+    const ok = (x) => x.resultado.length === 1 && x.resultado[0].Ok === true;
+    // 1. migracao: tarefa recriada apontando para %ProgramData%, rotina antiga some, log antigo fica
+    const m = c.migracao;
+    assert.ok(ok(m), JSON.stringify(m.resultado));
+    assert.equal(m.rotina, true);
+    assert.equal(m.rotinaLog, "$log = Join-Path $env:ProgramData 'WinGetToolkit\\atualizacao.log'");
+    assert.equal(m.icaclsAntesDaRotina, true, "ACL depois de gravar a rotina");
+    const pasta = path.join("<raiz>", "ProgramData", "WinGetToolkit");
+    assert.deepEqual(m.icacls, [
+        `${pasta} /setowner *S-1-5-32-544 /Q`,
+        `${pasta} /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F *S-1-5-32-545:(OI)(CI)RX /Q`,
+    ]);
+    assert.equal(m.tarefa.Nome, "WinGetToolkit-Atualizar");
+    assert.match(m.tarefa.Execute, /System32.WindowsPowerShell.v1\.0.powershell\.exe$/);
+    assert.match(m.tarefa.Argument, /-File "<raiz>.ProgramData.WinGetToolkit.atualizar\.ps1"$/);
+    assert.equal(m.antigaRotina, false, "rotina antiga continuou em %LOCALAPPDATA%");
+    assert.equal(m.antigoLog, true, "o log antigo fica");
+    // 2. pasta plantada: vai para .antiga-<data> com o arquivo dentro; a nova nasce so com a rotina
+    assert.ok(ok(c.plantada));
+    assert.deepEqual(c.plantada.deLado, ["atualizacao.log"]);
+    assert.deepEqual(c.plantada.conteudoNovo, ["atualizar.ps1"]);
+    // 3. link no lugar da pasta: so o link sai do caminho, o destino fica intacto
+    assert.ok(ok(c.link));
+    assert.equal(c.link.alvoIntacto, true);
+    assert.deepEqual(c.link.conteudoNovo, ["atualizar.ps1"]);
+    // 4. pasta ja protegida: reaproveitada, rotina trocada, log mantido
+    assert.ok(ok(c.protegida));
+    assert.deepEqual(c.protegida.deLado, []);
+    assert.deepEqual([...c.protegida.conteudoNovo].sort(), ["atualizacao.log", "atualizar.ps1"]);
+    // 5 e 6: aborta antes de gravar e antes de registrar a tarefa
+    for (const k of ["corrida", "acl-errada"]) {
+        assert.equal(c[k].resultado[0].Ok, false, k);
+        assert.match(c[k].resultado[0].Msg, /nao foi possivel agendar/, k);
+        assert.equal(c[k].rotina, false, `${k}: gravou a rotina`);
+        assert.equal(c[k].tarefa, null, `${k}: registrou a tarefa`);
+    }
+    assert.match(c.corrida.resultado[0].Msg, /apareceu arquivo/);
+    assert.match(c["acl-errada"].resultado[0].Msg, /nao ficou protegida/);
+    fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+// Filtro na origem do indice (scripts/indice-winget.py): testes em Python.
+test("indice-winget.py: testes do filtro na origem (python3 -m unittest)", () => {
+    const { spawnSync } = require("node:child_process");
+    const r = spawnSync("python3", ["-m", "unittest", "discover", "-s", path.join(RAIZ, "tests", "python")], { encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /Ran \d+ tests[\s\S]*OK/);
 });
 
 // ----- Regressoes achadas rodando os arquivos num Windows 11 real -----------
