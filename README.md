@@ -14,7 +14,7 @@
 <p align="center">
   <img alt="versão" src="https://img.shields.io/badge/vers%C3%A3o-1.2.0-1769ff" />
   <img alt="licença" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1769ff" />
-  <img alt="testes" src="https://img.shields.io/badge/testes-92%20JS%20%2B%2010%20Go-2ea043" />
+  <img alt="testes" src="https://img.shields.io/badge/testes-JS%20%2B%20Go-2ea043" />
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%201809%2B%20%7C%2011-0078d4" />
 </p>
 
@@ -43,21 +43,27 @@ montados no seu navegador.
 
 ## Funcionalidades
 
-- **81 programas em 7 categorias**, com ícone, fabricante real e descrição, todos instalados numa
-  máquina Windows 11 de teste, inclusive os da **Receita Federal** (IRPF e SPED).
+- **81 programas testados**, em 6 categorias mais a Receita Federal, com ícone, fabricante real e
+  descrição. Todos foram instalados numa máquina Windows 11 de teste, inclusive os da **Receita
+  Federal** (IRPF e SPED).
+- **Catálogo completo do winget na busca**: o que não está na lista testada aparece num bloco à
+  parte, vindo do índice oficial do winget, e pode entrar no script (não no `.exe`).
 - **Em português**: Firefox do pacote pt-BR e WinRAR com o instalador pt-BR.
-- **Pacotes prontos** que marcam vários programas de uma vez: Essencial do Windows, Essencial de
-  Dev, Essencial de TI, Essencial de IA, Receita Federal, Jogos e Mídia & Criação.
+- **Pacotes prontos** que marcam vários programas de uma vez: Essencial do Windows, Trabalho e
+  escritório, Essencial de Dev, Essencial de TI, Essencial de IA, Receita Federal, Jogos e
+  Mídia & Criação.
 - **Recomendados**: lista curada na tela inicial, e **perguntas frequentes**.
-- **Uma página para cada programa** (`/apps/<nome>/`), com o comando pronto para copiar, versão,
-  licença e site oficial; **endereço próprio** para cada pacote e categoria, com o "voltar" do
-  navegador funcionando.
-- **Busca** por nome, fabricante, descrição ou categoria.
-- **Instalar ou atualizar**: os scripts e o comando também servem para `winget upgrade`, só dos
-  selecionados ou de tudo, e podem **repetir toda semana** numa tarefa agendada do Windows.
+- **Uma página para cada programa testado** (`/apps/<nome>/`), com o comando pronto para copiar, e
+  **endereço próprio** para cada pacote e categoria, com o "voltar" do navegador funcionando.
+- **Páginas dos pacotes mais usados do winget**: 11.915 páginas em `/winget/<id>/`, com a lista
+  completa em [`/winget/`](https://winget.caiomartin.dev/winget/).
+- **Busca** por nome, descrição ou ID do winget.
+- **Instalar ou atualizar**: no modo Atualizar, o `.bat` e o PowerShell rodam `winget upgrade` nos
+  programas selecionados e podem **repetir toda semana** numa tarefa agendada do Windows.
 - **Guia** do que instalar depois de formatar o PC.
-- **Cinco formatos**: instalador `.exe`, `.bat`, PowerShell (`.ps1`), `winget import` (`.json`) e
-  um comando de uma linha para colar no terminal.
+- **Quatro formatos**: instalador `.exe`, `.bat`, PowerShell (`.ps1`) e `winget import` (`.json`).
+- **Instala o winget se faltar**: o `.exe`, o `.bat` e o PowerShell baixam a versão oficial da
+  Microsoft antes dos programas.
 - **Link da seleção**: copie um endereço que abre a mesma lista em outro computador, sem conta.
 - **Resumo no fim** de cada instalação, app por app, com o motivo de cada falha.
 - **Tema claro e escuro**, layout para celular e seleção salva no navegador.
@@ -89,10 +95,13 @@ O passo a passo completo, com os avisos do Windows em cada formato, está no
 | **Batch `.bat`** | Dois cliques | Quem prefere um aviso do Windows mais simples que o do `.exe` |
 | **PowerShell `.ps1`** | Colar no PowerShell, ou botão direito no arquivo > **Executar com o PowerShell** | Quem quer ler ou editar antes |
 | **Winget Import `.json`** | `winget import -i winget-packages.json --ignore-unavailable --accept-package-agreements --accept-source-agreements` | Quem já usa o winget |
-| **Comando** | Colar no PowerShell ou no Prompt de Comando (`winget install -e ... <IDs>`) | Quem só quer o terminal, sem baixar nada |
 
 Todos os formatos pedem administrador sozinhos, aceitam os termos do winget e dos pacotes (você já
-escolheu instalar ao marcar o app) e seguem para o próximo app quando um falha.
+escolheu instalar ao marcar o app) e seguem para o próximo app quando um falha. No modo
+**Atualizar** só aparecem o `.bat` e o PowerShell.
+
+Quem prefere o terminal acha o comando `winget install` pronto para copiar na página de cada
+programa e de cada pacote.
 
 ## Avisos do Windows
 
@@ -129,6 +138,7 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
   mesmo.
 - Nomes e IDs que entram no script são escapados contra injeção, porque o script roda como administrador.
 - O winget confere o **hash** de cada instalador antes de executar.
+- Achou uma falha de segurança? Veja como relatar em [SECURITY.md](SECURITY.md).
 
 ## Documentação completa
 
@@ -139,13 +149,14 @@ Prints tirados num Windows 11 25H2 real durante a bateria de testes
 | [Desenvolvimento](docs/desenvolvimento.md) | Rodar local, testes, adicionar app, publicar e versionar a documentação |
 | [Testes](docs/testes.md) | Bateria automática e relatório da bateria em Windows 11 real |
 | [Versões](CHANGELOG.md) | O que mudou em cada versão |
+| [Segurança](SECURITY.md) | Como relatar uma falha de segurança e o que está no escopo |
 
 ## Para desenvolvedores
 
 ```bash
-npm install            # jsdom, só para os testes (o site não tem dependência)
-npm test               # 92 testes em JS
-npm run test:stub      # 10 testes do instalador .exe (Go)
+npm ci --ignore-scripts # jsdom, só para testes e pre-render (o site não tem dependência)
+npm test               # bateria em JS (catálogo, scripts, páginas, SEO)
+npm run test:stub      # testes do instalador .exe (Go)
 npm run build:stub     # compila o .exe (ícone e versão) em src/assets/bin/
 python3 -m http.server # abre o site em http://localhost:8000
 ```
@@ -163,6 +174,8 @@ scripts/build-stub.sh       compila o .exe com ícone e dados de versão
 tests/                      testes de dados, interface (jsdom) e SEO
 docs/                       documentação e prints
 .github/workflows/          testes em todo PR e publicação no GitHub Pages
+.github/dependabot.yml      atualização semanal de npm, actions e Go
+.well-known/security.txt    contato de segurança publicado no site
 ```
 
 Detalhes em [Desenvolvimento](docs/desenvolvimento.md) e [Arquitetura](docs/arquitetura.md).

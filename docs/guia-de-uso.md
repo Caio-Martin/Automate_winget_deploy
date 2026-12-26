@@ -45,7 +45,8 @@ instalação; **Adicionar à seleção** só marca. Dá para desmarcar um app pe
 
 ![Página do pacote](img/pacote.png)
 
-**Busca.** Procura por nome, fabricante, descrição ou categoria. Ex.: "vpn", "pdf", "remoto".
+**Busca.** Procura por nome, descrição ou ID do winget. O que não está na lista testada aparece
+num bloco à parte, do catálogo completo do winget. Ex.: "vpn", "pdf", "remoto".
 
 ![Busca](img/busca.png)
 
@@ -177,7 +178,7 @@ no cabeçalho; as abas viram uma linha com rolagem lateral.
 
 | Sintoma | Causa e solução |
 |---|---|
-| "winget não encontrado" | Atualize o **Instalador de Aplicativo** (App Installer) pela Microsoft Store |
+| "winget não encontrado" | O `.exe`, o `.bat` e o PowerShell instalam o winget sozinhos; rode de novo com internet. Só o `winget import` precisa dele já instalado |
 | "não achei a lista de apps no nome deste arquivo" | O `.exe` foi renomeado. Baixe de novo pelo site e mantenha o nome |
 | "A permissão de administrador foi recusada" | O pedido de administrador foi negado. Rode de novo e clique em Sim |
 | Um app falhou com "outro instalador em andamento" | Espere o Windows Update terminar e rode de novo; o que já foi instalado aparece como "já instalado" |

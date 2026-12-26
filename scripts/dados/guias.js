@@ -19,7 +19,7 @@ const GUIAS = [
             {
                 h2: "Antes de começar",
                 html: [
-                    "Rode o Windows Update até não aparecer mais nada e reinicie. Depois confira se o winget está instalado: abra o PowerShell e digite <code>winget --version</code>. Se o comando não existir, instale o App Installer pela Microsoft Store.",
+                    "Rode o Windows Update até não aparecer mais nada e reinicie. Não precisa instalar o winget antes: se ele faltar, o instalador .exe, o .bat e o PowerShell baixam a versão oficial da Microsoft sozinhos. Só o winget import precisa dele já instalado.",
                     "O winget funciona no Windows 10 versão 1809 ou mais recente, no Windows 11 e no Windows Server 2025.",
                 ],
             },
