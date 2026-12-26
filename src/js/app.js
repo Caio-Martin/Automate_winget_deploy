@@ -116,11 +116,9 @@
         panelTitle: document.getElementById("panelTitle"),
         wingetCompleto: document.getElementById("wingetCompleto"),
         wingetGrid: document.getElementById("wingetGrid"),
-        wingetSub: document.getElementById("wingetSub"),
         wingetStatus: document.getElementById("wingetStatus"),
         wingetStatusTexto: document.getElementById("wingetStatusTexto"),
         wingetRetry: document.getElementById("wingetRetry"),
-        wingetAviso: document.getElementById("wingetAviso"),
         exeAvisoExtras: document.getElementById("exeAvisoExtras"),
     };
 
@@ -758,15 +756,12 @@
         el.wingetStatusTexto.textContent = texto;
         el.wingetRetry.hidden = !comRetry;
         el.wingetStatus.hidden = false;
-        el.wingetAviso.hidden = true;
-        el.wingetSub.textContent = "";
         el.wingetCompleto.hidden = false;
     }
 
     function limparStatusWinget() {
         el.wingetStatus.hidden = true;
         el.wingetRetry.hidden = true;
-        el.wingetAviso.hidden = false;
     }
 
     async function renderBuscaWinget(termo, curadosAchados) {
@@ -801,9 +796,6 @@
             vistosNoWinget.set(a.id, a);
             el.wingetGrid.appendChild(criarCardExtra(a));
         });
-        el.wingetSub.textContent = res.total > res.apps.length
-            ? `${res.total} pacotes; mostrando os ${res.apps.length} mais próximos. Refine a busca para ver outros.`
-            : (res.total === 1 ? "1 pacote" : `${res.total} pacotes`);
         el.wingetCompleto.hidden = false;
         if (!curadosAchados) el.emptyState.hidden = true;
     }

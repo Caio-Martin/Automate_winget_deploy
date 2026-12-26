@@ -5,6 +5,14 @@ documentação de cada versão também fica arquivada no servidor de arquivos in
 
 ## Próxima versão (em desenvolvimento)
 
+- **Páginas de 7.000 pacotes do winget** (eram 1000): os 7.000 primeiros principais com ícone, fora da lista
+  testada, ganham página em `/winget/<id>/`. A lista `/winget/` continua numa página só (cerca de 640 KB de HTML)
+  e tudo segue no sitemap (cerca de 7.100 endereços). Os 1000 primeiros não mudam de endereço.
+- **Telas mais enxutas**: saíram o subtítulo e os 3 passos do topo da home (o título fica), a contagem e o aviso
+  do bloco "No catálogo completo do winget" na busca (o limite de 30 resultados continua) e o aviso do App
+  Installer da tela "Seu instalador está pronto" (o .exe, o .bat e o PowerShell seguem instalando o winget
+  quando falta).
+
 - **+1000 ícones no catálogo completo**: a busca passa a mostrar o logo oficial de 2998 pacotes (eram 1998).
   Os novos entram no fim da lista dos mais usados, então as páginas `/winget/` não mudam de endereço.
 
