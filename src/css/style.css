@@ -1749,7 +1749,25 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, .faixa-link-texto:focus { outl
     font-weight: 700;
     color: var(--text);
 }
-.card-extra-conhecido { border-style: dashed; }
+.card-extra-conhecido { border-style: dashed; border-color: var(--border); }
+.card-extra-conhecido.selected { border-style: solid; border-color: var(--accent); }
 /* Bug 1: a 320 px com toque (.link-btn maior no pointer: coarse) as acoes do
    painel passavam da tela; agora descem de linha. */
 .sel-apps-head { flex-wrap: wrap; gap: 6px 12px; }
+@media (max-width: 640px) { .sel-apps-head { gap: 10px; } }
+
+/* noite: menu do Compartilhar preso a tela em telas estreitas (QA2 N1). */
+.compartilhar-menu { max-width: calc(100vw - 32px); }
+@media (max-width: 420px) {
+    /* O menu ancora na faixa de acoes (logo abaixo do botao), com a largura da tela. */
+    .sel-apps-head { position: relative; }
+    .compartilhar { position: static; }
+    .compartilhar-menu {
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        min-width: 0;
+        max-width: none;
+        border-color: var(--accent);
+    }
+}
