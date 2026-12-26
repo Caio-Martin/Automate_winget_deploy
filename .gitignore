@@ -25,3 +25,7 @@ stub/*.syso
 
 # Indice do catalogo completo do winget: gerado no deploy (scripts/indice-winget.py)
 src/dados/winget-indice.json
+
+# Cache do Python (npm test roda python3 -m unittest)
+__pycache__/
+*.pyc

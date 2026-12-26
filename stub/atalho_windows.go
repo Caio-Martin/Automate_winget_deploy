@@ -27,7 +27,10 @@ func atalhoPortatil(app App) string {
 	if d.Atalho == "" {
 		return d.Aviso
 	}
-	menu := filepath.Join(os.Getenv("ProgramData"), "Microsoft", "Windows", "Start Menu", "Programs")
+	menu := pastaDoMenu(d.Atalho, os.Getenv("ProgramFiles"), os.Getenv("ProgramData"), os.Getenv("APPDATA"))
+	if menu == "" {
+		return ""
+	}
 	lnk := filepath.Join(menu, nomeDoAtalho(app.Name, app.ID, "", d.Atalho)+".lnk")
 	if err := gravarAtalho(lnk, d.Atalho, filepath.Dir(d.Atalho)); err != nil {
 		return ""

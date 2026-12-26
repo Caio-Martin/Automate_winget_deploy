@@ -207,11 +207,40 @@ func TestSoCatalogoCompletoSemAppTestado(t *testing.T) {
 	}
 }
 
-func TestExtraComAcentoEMaiusculaPreservaOId(t *testing.T) {
-	id := "ReceitaFederaldoBrasil.SpedContábil"
+func TestExtraEmMaiusculaPreservaOId(t *testing.T) {
+	id := "Zz.MixedCase-App_1+2"
 	cfg, err := configDoNome("WIN-AUTO_1S0_"+strings.ToUpper(b32id(id))+" (1).EXE", catTeste)
 	if err != nil || ids(cfg)[0] != id {
 		t.Fatalf("id mudou: %v %v", err, ids(cfg))
+	}
+}
+
+// C12: extra (dado de fora) so com [A-Za-z0-9._+-]. Homoglifo grego/cirilico,
+// acento, aspas tipograficas, controle e simbolos de shell sao recusados; os IDs
+// com acento da Receita continuam passando pelo catalogo compilado
+// (TestIDComAcentoEIdioma).
+func TestExtraForaDoASCIIEBarrado(t *testing.T) {
+	ruins := []string{
+		"Gοogle.Chrome",                       // omicron grego
+		"Gооgle.Chrome",                       // o cirilico
+		"ReceitaFederaldoBrasil.SpedContábil", // acento: so pelo catalogo
+		"Zz.Teste\u201dx", "Zz.Teste\u2019x", "Zz.Teste\u200bx", "Zz.Teste\u00a0x",
+		"Zz.Teste\nx", "Zz.Teste\x00x", "Zz.Teste&calc", "Zz.Teste|x", "Zz.Teste^x",
+		"Zz.Teste%PATH%", "Zz.Teste$(x)", "Zz.Teste`x", "_Zz.Teste", ".Zz",
+	}
+	for _, id := range ruins {
+		_, err := configDoNome("win-auto_1s0_"+b32id(id)+".exe", catTeste)
+		if err == nil || !strings.Contains(err.Error(), "inválido") {
+			t.Errorf("extra %q passou: %v", id, err)
+		}
+		if _, err := configDe("win-auto_1s0.exe", catTeste, []string{id}); err == nil {
+			t.Errorf("extra %q passou pelo anexo", id)
+		}
+	}
+	for _, id := range []string{"Zz.Teste-1_2+3", "9NKSQGP7F2NX", "a.b.c"} {
+		if _, err := configDe("win-auto_1s0.exe", catTeste, []string{id}); err != nil {
+			t.Errorf("extra normal %q recusado: %v", id, err)
+		}
 	}
 }
 
