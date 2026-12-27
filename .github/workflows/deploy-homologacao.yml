@@ -1,0 +1,146 @@
+name: Deploy em homologacao (Cloudflare Pages)
+
+# Todo push na branch dev (merge de branch de trabalho em dev) publica o site em
+# homologacao: https://homologacao.winget.caiomartin.dev, protegido por
+# Cloudflare Access (so o e-mail do Caio). A producao continua sendo o
+# deploy-pages.yml (push na main -> GitHub Pages); este fluxo nao toca nele.
+# workflow_dispatch republica a dev (ou a branch escolhida) na mao.
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homologacao
+  cancel-in-progress: true
+
+env:
+  PROJETO: winget-homologacao
+  HOST_HOMOLOGACAO: homologacao.winget.caiomartin.dev
+  # Cloudflare Pages Free: ate 20.000 arquivos por deploy e 25 MiB por arquivo.
+  # Com todas as paginas /winget/ o site tem ~24 mil arquivos; na homologacao
+  # so as 7.500 primeiras sao geradas (os icones ficam todos). Producao nao
+  # define esta variavel e segue com todas.
+  WGTK_MAX_PAGINAS_WINGET: "7500"
+  LIMITE_ARQUIVOS: "19990"
+
+jobs:
+  homologacao:
+    name: Montar e publicar em homologacao
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Instalar dependencias de teste
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Rodar a bateria de testes
+        run: npm test
+
+      # O .exe e compilado aqui (nenhum binario e versionado), como na producao.
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: stub/go.mod
+          cache-dependency-path: stub/go.sum
+
+      - name: Testar e compilar o stub do .exe
+        run: |
+          npm run test:stub
+          npm run build:stub
+          test -s src/assets/bin/winget-toolkit-stub.exe
+
+      - name: Montar o site
+        run: |
+          mkdir -p _site
+          cp index.html robots.txt favicon.ico site.webmanifest _site/
+          cp -r src .well-known _site/
+
+      - name: Gerar o indice do catalogo completo do winget
+        run: python3 scripts/indice-winget.py _site/src/dados/winget-indice.json
+
+      - name: Gerar SEO (sitemap e catalogo estatico)
+        run: node scripts/seo.js _site "$(git log -1 --format=%cs)"
+
+      - name: Versionar arquivos e pre-renderizar a home
+        run: node scripts/publicar.js _site "${GITHUB_SHA}"
+
+      # So o artefato de homologacao: nada de indexacao e um versao.txt para
+      # conferir qual commit esta no ar. Producao nao muda.
+      - name: Marcar como homologacao (noindex e versao)
+        run: |
+          printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
+          printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > _site/_headers
+          printf 'commit=%s\nbranch=%s\nrun=%s\n' "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > _site/versao.txt
+          N=$(find _site -type f | wc -l)
+          echo "Arquivos no deploy: $N (limite do Pages Free: 20000)"
+          if [ "$N" -gt "$LIMITE_ARQUIVOS" ]; then
+            echo "::error::$N arquivos passam do limite do Cloudflare Pages Free; reduza WGTK_MAX_PAGINAS_WINGET"
+            exit 1
+          fi
+          if find _site -type f -size +25M | grep -q .; then
+            echo "::error::arquivo acima de 25 MiB (limite do Pages Free)"
+            exit 1
+          fi
+
+      - name: Publicar no Cloudflare Pages
+        id: pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PAGES }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::faltam os segredos CLOUDFLARE_API_TOKEN_PAGES e/ou CLOUDFLARE_ACCOUNT_ID no repositorio"
+            exit 1
+          fi
+          # O deploy vai direto para a API da Cloudflare (nao passa pelo
+          # hostname), entao o Cloudflare Access nao interfere.
+          npx --yes wrangler@4 pages deploy _site --project-name="$PROJETO" --branch=main \
+            --commit-hash="$GITHUB_SHA" --commit-message="homologacao ${GITHUB_REF_NAME} ${GITHUB_SHA::7}" 2>&1 | tee deploy.log
+          URL=$(grep -oE 'https://[a-z0-9]+\.'"$PROJETO"'\.pages\.dev' deploy.log | tail -1)
+          if [ -z "$URL" ]; then echo "::error::URL do deployment nao encontrada na saida do wrangler"; exit 1; fi
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      # O Access protege tudo (inclusive o pages.dev), entao sem login a
+      # resposta certa e 302 para cloudflareaccess.com: prova que continua
+      # fechado. O conteudo foi conferido pela API do Pages (deployment com
+      # sucesso e o commit publicado).
+      - name: Conferir deployment e protecao
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PAGES }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          URL_DEPLOY: ${{ steps.pages.outputs.url }}
+        run: |
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJETO/deployments"
+          ID=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API?per_page=1" | python3 -c 'import sys,json; print(json.load(sys.stdin)["result"][0]["id"])')
+          for i in $(seq 1 20); do
+            R=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API/$ID" | python3 -c '
+          import sys,json
+          r=json.load(sys.stdin)["result"]
+          print(r["latest_stage"]["name"], r["latest_stage"]["status"], r["deployment_trigger"]["metadata"].get("commit_hash",""), r.get("environment",""))')
+            echo "tentativa $i: $R"
+            case "$R" in "deploy success $GITHUB_SHA production") OK=1; break;; esac
+            sleep 6
+          done
+          [ "${OK:-}" = 1 ] || { echo "::error::deployment nao chegou a success com o commit $GITHUB_SHA em production"; exit 1; }
+          for u in "$URL_DEPLOY/" "https://$HOST_HOMOLOGACAO/"; do
+            R=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "$u")
+            echo "$u -> $R"
+            case "$R" in "302 https://"*.cloudflareaccess.com/*) ;; *) echo "::error::$u nao esta protegido pelo Access"; exit 1;; esac
+          done
+          {
+            echo "### Homologacao publicada"
+            echo "- Commit: \`$GITHUB_SHA\` (branch \`$GITHUB_REF_NAME\`)"
+            echo "- Hostname: https://$HOST_HOMOLOGACAO (Cloudflare Access, login por e-mail)"
+            echo "- Deployment: $URL_DEPLOY"
+            echo "- Conferir a versao depois do login: https://$HOST_HOMOLOGACAO/versao.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Deployment: $URL_DEPLOY"
+          echo "Homologacao: https://$HOST_HOMOLOGACAO"
