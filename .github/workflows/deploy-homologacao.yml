@@ -23,8 +23,8 @@ env:
   # Cloudflare Pages Free: ate 20.000 arquivos por deploy e 25 MiB por arquivo.
   # Com todas as paginas /winget/ o site tem ~24 mil arquivos; na homologacao
   # so as 7.500 primeiras sao geradas (os icones ficam todos). Producao nao
-  # define esta variavel e segue com todas.
-  WGTK_MAX_PAGINAS_WINGET: "7500"
+  # define esta variavel e segue com todas. Fica so no passo do SEO: no
+  # npm test ela derrubaria os testes que contam as paginas.
   LIMITE_ARQUIVOS: "19990"
 
 jobs:
@@ -67,9 +67,13 @@ jobs:
         run: python3 scripts/indice-winget.py _site/src/dados/winget-indice.json
 
       - name: Gerar SEO (sitemap e catalogo estatico)
+        env:
+          WGTK_MAX_PAGINAS_WINGET: "7500"
         run: node scripts/seo.js _site "$(git log -1 --format=%cs)"
 
       - name: Versionar arquivos e pre-renderizar a home
+        env:
+          WGTK_MAX_PAGINAS_WINGET: "7500"
         run: node scripts/publicar.js _site "${GITHUB_SHA}"
 
       # So o artefato de homologacao: nada de indexacao e um versao.txt para
