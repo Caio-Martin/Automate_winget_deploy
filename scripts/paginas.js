@@ -770,7 +770,9 @@ function pagina404(cat, m, temWinget) {
 // winget gerado no build (src/dados/winget-indice.json); sem o indice, nada e
 // gerado (os testes locais rodam sem ele).
 // Sem limite: todos os principais com icone (fora os curados) ganham pagina.
-const MAX_PAGINAS_WINGET = Infinity;
+// So o build de homologacao (Cloudflare Pages Free, 20 mil arquivos por deploy)
+// usa WGTK_MAX_PAGINAS_WINGET para gerar menos paginas; a producao nao define.
+const MAX_PAGINAS_WINGET = Number(process.env.WGTK_MAX_PAGINAS_WINGET) > 0 ? Number(process.env.WGTK_MAX_PAGINAS_WINGET) : Infinity;
 const milhar = (n) => n.toLocaleString("pt-BR");
 const enderecoWinget = (id) => `/winget/${id.toLowerCase()}/`;
 const cssSafe = (s) => s.replace(/[^a-zA-Z0-9]/g, "-");
