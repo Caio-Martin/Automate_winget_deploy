@@ -134,10 +134,17 @@ jobs:
             sleep 6
           done
           [ "${OK:-}" = 1 ] || { echo "::error::deployment nao chegou a success com o commit $GITHUB_SHA em production"; exit 1; }
+          # pages.dev: so o Access (302 para o login). Hostname: a regra WAF do homelab
+          # (so IPs de casa) barra o runner antes do Access, com 403 da Cloudflare;
+          # os dois provam que nao esta aberto. 200 ou outro codigo = falha.
           for u in "$URL_DEPLOY/" "https://$HOST_HOMOLOGACAO/"; do
             R=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "$u")
             echo "$u -> $R"
-            case "$R" in "302 https://"*.cloudflareaccess.com/*) ;; *) echo "::error::$u nao esta protegido pelo Access"; exit 1;; esac
+            case "$R" in
+              "302 https://"*.cloudflareaccess.com/*) ;;
+              "403 "*) [ "$u" = "https://$HOST_HOMOLOGACAO/" ] || { echo "::error::$u respondeu 403 sem passar pelo Access"; exit 1; } ;;
+              *) echo "::error::$u nao esta protegido pelo Access"; exit 1;;
+            esac
           done
           {
             echo "### Homologacao publicada"
