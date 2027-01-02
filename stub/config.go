@@ -51,6 +51,8 @@ type App struct {
 	// Locale: so para apps com instalador por idioma (ex. WinRAR, "pt-BR").
 	// O winget usa --locale como filtro, sem cair para outro idioma.
 	Locale string
+	// Opc: opcoes do programa (anexo WGTKOPT1, ver opcoes.go). Vazio = sem opcoes.
+	Opc Opcoes
 }
 
 type Config struct {

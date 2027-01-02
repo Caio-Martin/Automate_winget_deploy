@@ -10,6 +10,10 @@
     // Programas marcados um a um (card, pagina do programa), e nao por pacote:
     // "Remover da selecao" de um pacote nao tira esses (B7).
     const AVULSOS_KEY = "winget-toolkit-avulsos";
+    // Opcoes por programa no modo Instalar (escopo, pasta, forcar, interativo,
+    // versao): { id: { escopo, local, forcar, interativo, versao } }. So vale
+    // enquanto o programa esta na selecao. Validacao: normalizarOpcoes (apps.js).
+    const OPCOES_KEY = "winget-toolkit-opcoes";
 
     // --- Origem dos icones ---------------------------------------------------
     // WebP de 96 px servidos do proprio site (gerados por scripts/icones.py a
@@ -63,6 +67,8 @@
         selected: new Set(loadSelection()),
         extras: new Map(loadExtras()), // id -> app do catalogo completo
         avulsos: new Set(loadAvulsos()), // ids marcados um a um (ver AVULSOS_KEY)
+        opcoes: new Map(loadOpcoes()), // id -> opcoes do programa (ver OPCOES_KEY)
+        opcoesAbertas: new Set(), // ids com o bloco de opcoes aberto no painel
         category: "home",
         query: "",
         pack: null, // chave do pacote aberto (pagina do pacote) ou null
@@ -214,10 +220,26 @@
         }
     }
 
+    function loadOpcoes() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(OPCOES_KEY) || "{}");
+            if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
+            return Object.keys(raw).slice(0, 2000)
+                .map((id) => [id, normalizarOpcoes(raw[id])])
+                .filter(([, o]) => !opcoesVazias(o));
+        } catch {
+            return [];
+        }
+    }
+
     function saveSelection() {
         // Avulso so vale enquanto o programa esta na selecao.
         [...state.avulsos].forEach((id) => { if (!state.selected.has(id)) state.avulsos.delete(id); });
+        [...state.opcoes.keys()].forEach((id) => {
+            if (!state.selected.has(id) || opcoesVazias(state.opcoes.get(id))) state.opcoes.delete(id);
+        });
         try {
+            localStorage.setItem(OPCOES_KEY, JSON.stringify(Object.fromEntries(state.opcoes)));
             localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.selected]));
             localStorage.setItem(AVULSOS_KEY, JSON.stringify([...state.avulsos]));
             localStorage.setItem(EXTRAS_KEY, JSON.stringify([...state.extras.values()]
@@ -249,6 +271,7 @@
         state.selected = new Set(loadSelection());
         state.extras = new Map(loadExtras());
         state.avulsos = new Set(loadAvulsos());
+        state.opcoes = new Map(loadOpcoes());
         // Pela aba vizinha a lista chega antes dos extras (dois eventos): poda
         // so na memoria; quem gravar depois ja grava a lista completa.
         if (podarSelecao() && gravarPoda) saveSelection();
@@ -994,6 +1017,14 @@
             })()
                 .then((j) => {
                     indiceCarregado = true;
+                    // Versao mais nova de cada pacote (sugestao do campo Versao); lista paralela a "pacotes".
+                    if (Array.isArray(j.versoes)) {
+                        j.pacotes.forEach((p, i) => {
+                            if (Array.isArray(p) && typeof p[0] === "string" && versaoValida(j.versoes[i])) {
+                                versoesDoIndice.set(p[0].toLowerCase(), j.versoes[i]);
+                            }
+                        });
+                    }
                     const curados = new Set(APPS.map((a) => a.id.toLowerCase()));
                     return (j.pacotes || []).map(appDoIndice)
                         .filter((a) => a && !curados.has(a.id.toLowerCase()));
@@ -1291,6 +1322,18 @@
         return state.modo === "atualizar";
     }
 
+    // Opcoes do programa que valem AGORA: so no modo Instalar e so se nao estao
+    // vazias. Sempre normalizadas (campo invalido some).
+    function opcoesAtivas(app) {
+        if (atualizando() || !app || !state.opcoes) return null;
+        const o = state.opcoes.get(app.id);
+        return o && !opcoesVazias(o) ? normalizarOpcoes(o) : null;
+    }
+
+    function algumaOpcaoAtiva(apps) {
+        return apps.some((a) => opcoesAtivas(a));
+    }
+
     const TAREFA_AGENDADA = "WinGetToolkit-Atualizar";
 
     function agendar() {
@@ -1322,7 +1365,13 @@
     function buildScript() {
         const chosen = appsGeraveis();
         const verbo = atualizando() ? "upgrade" : "install";
-        const flagsStr = flagsWinget().join(" ");
+        const comOpcoes = algumaOpcaoAtiva(chosen);
+        // Sem opcoes, a linha do winget e a de sempre. Com opcoes, as flags de
+        // modo (@modo) e o resto (@extra, @escopo) vem por programa.
+        const flagsStr = comOpcoes
+            ? flagsWinget().filter((f) => f !== "--disable-interactivity" && f !== "--silent").join(" ") + " @modo"
+            : flagsWinget().join(" ");
+        const sufixoOpc = comOpcoes ? " @extra @escopo" : "";
 
         const now = new Date();
         const stamp = now.toLocaleString("pt-BR");
@@ -1346,7 +1395,16 @@
             const source = app.source === "msstore" ? "msstore" : "winget";
             // Locale: so para quem publica instalador por idioma (ex. WinRAR).
             const loc = app.locale ? `; Locale = ${psLiteral(app.locale)}` : "";
-            lines.push(`        [PSCustomObject]@{ Nome = ${psLiteral(app.name)}; Id = ${psLiteral(app.id)}; Source = ${psLiteral(source)}${loc} }`);
+            // Opcoes do programa (modo Instalar): so entram os campos usados.
+            const o = opcoesAtivas(app);
+            const opc = o ? [
+                o.versao ? `; Versao = ${psLiteral(o.versao)}` : "",
+                o.escopo ? `; Escopo = ${psLiteral(o.escopo)}` : "",
+                o.local ? `; Local = ${psLiteral(o.local)}` : "",
+                o.forcar ? "; Forcar = $true" : "",
+                o.interativo ? "; Interativo = $true" : "",
+            ].join("") : "";
+            lines.push(`        [PSCustomObject]@{ Nome = ${psLiteral(app.name)}; Id = ${psLiteral(app.id)}; Source = ${psLiteral(source)}${loc}${opc} }`);
         });
         lines.push("    )");
         lines.push("");
@@ -1387,20 +1445,39 @@
         lines.push("    foreach ($app in $apps) {");
         lines.push(`        Write-Host "\`n>> ${atualizando() ? "Atualizando" : "Instalando"} $($app.Nome) ($($app.Id))..." -ForegroundColor Yellow`);
         lines.push("        $idioma = @(); if ($app.Locale) { $idioma = @(\"--locale\", $app.Locale) }");
-        lines.push(`        winget ${verbo} --id $($app.Id) --source $($app.Source) ${flagsStr} @idioma`);
+        if (comOpcoes) {
+            // Por programa: interativo troca --silent/--disable-interactivity por
+            // --interactive; versao, pasta e forcar vao em @extra; o escopo escolhido
+            // em @escopo (a nova tentativa abaixo so usa --scope machine se a pessoa
+            // nao escolheu um).
+            const modoPadrao = el.silentToggle.checked ? "'--disable-interactivity', '--silent'" : "'--disable-interactivity'";
+            lines.push(`        if ($app.Interativo) { $modo = @('--interactive') } else { $modo = @(${modoPadrao}) }`);
+            lines.push("        $extra = @()");
+            lines.push("        if ($app.Versao) { $extra += @('--version', $app.Versao) }");
+            lines.push("        if ($app.Local) { $extra += @('--location', $app.Local) }");
+            lines.push("        if ($app.Forcar) { $extra += '--force' }");
+            lines.push("        $escopo = @(); if ($app.Escopo) { $escopo = @('--scope', $app.Escopo) }");
+        }
+        lines.push(`        winget ${verbo} --id $($app.Id) --source $($app.Source) ${flagsStr} @idioma${sufixoOpc}`);
         lines.push("        $rc = $LASTEXITCODE");
         if (!atualizando()) {
             // winget 1.30+: pacote de escopo de usuario (ex. portatil) e recusado como
             // Administrador (-1978335107); para todos os usuarios ele instala.
-            lines.push("        if ($rc -eq -1978335107) {");
+            // Escopo escolhido pela pessoa vale: so tenta "todos os usuarios" quando ela nao escolheu.
+            const condicao = comOpcoes ? "$rc -eq -1978335107 -and -not $app.Escopo" : "$rc -eq -1978335107";
+            lines.push(`        if (${condicao}) {`);
             lines.push('            Write-Host "   Pacote so de usuario recusado como Administrador; tentando para todos os usuarios..." -ForegroundColor DarkYellow');
-            lines.push(`            winget ${verbo} --id $($app.Id) --source $($app.Source) ${flagsStr} @idioma --scope machine`);
+            lines.push(`            winget ${verbo} --id $($app.Id) --source $($app.Source) ${flagsStr} @idioma${comOpcoes ? " @extra" : ""} --scope machine`);
             lines.push("            $rc = $LASTEXITCODE");
             lines.push("        }");
         }
         lines.push(`        if ($rc -eq 0) { $msg = "${atualizando() ? "atualizado" : "instalado"}" }`);
         lines.push("        elseif ($motivos.ContainsKey($rc)) { $msg = $motivos[$rc] }");
         lines.push('        else { $msg = "falhou (codigo $rc)" }');
+        if (comOpcoes) {
+            // Quem escolheu "so este usuario" precisa saber por que o winget recusou como Administrador.
+            lines.push('        if ($rc -eq -1978335107 -and $app.Escopo -eq \'user\') { $msg = "o winget recusou instalar so para o usuario como Administrador; escolha Padrao ou Todos os usuarios" }');
+        }
         if (!atualizando()) {
             lines.push("        if ($contaComoOk -contains $rc) { $aviso = Criar-AtalhoPortatil $app.Id $app.Nome; if ($aviso) { $msg = \"$msg ($aviso)\" } }");
         }
@@ -1600,16 +1677,11 @@
             closePanel({ focarTitulo: true });
             return;
         }
-        el.scriptOutput.value = buildScript();
-        el.jsonOutput.value = buildWingetImport();
         const escolhidos = appsSelecionados();
         el.selAppsTitle.textContent = `Programas selecionados (${escolhidos.length})`;
-        const cabe = exePossivel();
-        atualizarAvisoExtras();
-        el.downloadExeBtn.disabled = !cabe;
-        avisarLink(escolhidos);
+        atualizarSaidas();
         el.selApps.innerHTML = "";
-        escolhidos.forEach((app) => {
+        escolhidos.forEach((app, posicao) => {
             const card = document.createElement("div");
             card.className = "sel-app";
             card.innerHTML = `
@@ -1620,10 +1692,13 @@
                         ? `<span class="sel-app-desc"><code>${escapeHtml(app.id)}</code> <span class="selo-nao-testado">não testado</span></span>`
                         : `<span class="sel-app-desc">${escapeHtml(app.desc)}</span>`}
                 </span>
+                <button type="button" class="sel-opc-btn" aria-expanded="false" data-opc-abrir></button>
                 <button type="button" class="sel-tray-x" aria-label="Remover ${escapeHtml(app.name)}">✕</button>
             `;
             card.querySelector(".sel-app-icon").appendChild(criarIcone(app));
-            card.querySelector("button").addEventListener("click", () => {
+            card.appendChild(criarBlocoOpcoes(app, posicao));
+            atualizarBotaoOpcoes(card, app);
+            card.querySelector(".sel-tray-x").addEventListener("click", () => {
                 const i = [...el.selApps.children].indexOf(card);
                 alternarApp(app.id, false);
                 if (el.panel.hidden) return; // era o ultimo: closePanel ja cuidou do foco
@@ -1633,6 +1708,174 @@
             });
             el.selApps.appendChild(card);
         });
+    }
+
+    // Tudo que depende da selecao e das opcoes e nao mexe na lista (digitar numa
+    // opcao nao pode refazer a lista, senao o campo perderia o foco).
+    function atualizarSaidas() {
+        el.scriptOutput.value = buildScript();
+        el.jsonOutput.value = buildWingetImport();
+        atualizarAvisoExtras();
+        el.downloadExeBtn.disabled = !exePossivel();
+        avisarLink(appsSelecionados());
+    }
+
+    // --- Opcoes por programa (engrenagem na lista de selecionados) ---------------
+    // Escopo, pasta, forcar, interativo e versao, so no modo Instalar. Os valores
+    // digitados passam por normalizarOpcoes (apps.js): invalido nao vira argumento.
+    const versoesDoIndice = new Map(); // id em minusculas -> versao mais nova
+
+    function versaoSugerida(app) {
+        return versoesDoIndice.get(String(app.id).toLowerCase()) || "";
+    }
+
+    function textoSugestao(app) {
+        const v = versaoSugerida(app);
+        return v ? `Mais nova: ${v}` : "Ex.: 1.2.3";
+    }
+
+    function atualizarSugestoes() {
+        el.selApps.querySelectorAll("[data-opc=versao]").forEach((campo) => {
+            const app = appsSelecionados().find((a) => a.id === campo.dataset.appId);
+            if (!app) return;
+            campo.placeholder = textoSugestao(app);
+            const dica = campo.closest(".opc-bloco").querySelector("[data-versao-dica]");
+            if (dica) dica.textContent = versaoSugerida(app) ? `Vazio instala a mais nova (hoje ${versaoSugerida(app)}).` : "Vazio instala a mais nova.";
+        });
+    }
+
+    function criarBlocoOpcoes(app, posicao) {
+        const o = normalizarOpcoes(state.opcoes.get(app.id));
+        const sem = atualizando();
+        const bloco = document.createElement("div");
+        bloco.className = "opc-bloco";
+        bloco.id = `opc-bloco-${posicao}`;
+        bloco.setAttribute("role", "group");
+        bloco.setAttribute("aria-label", `Opções de ${app.name}`);
+        bloco.dataset.appId = app.id;
+        bloco.hidden = !state.opcoesAbertas.has(app.id);
+        const n = `opc-${posicao}`;
+        const dis = sem ? " disabled" : "";
+        const exemploPasta = "C:\\Programas\\" + (app.name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim() || "Programa");
+        bloco.innerHTML = `
+            ${sem ? '<p class="opc-aviso">No modo Atualizar estas opções não se aplicam: o winget atualiza para a versão mais nova do jeito padrão.</p>' : ""}
+            <fieldset class="opc-escopo"${dis}>
+                <legend>Instalar para</legend>
+                <label><input type="radio" name="${n}-escopo" value="" data-opc="escopo"${o.escopo === "" ? " checked" : ""}${dis}> Padrão</label>
+                <label><input type="radio" name="${n}-escopo" value="user" data-opc="escopo"${o.escopo === "user" ? " checked" : ""}${dis}> Só este usuário</label>
+                <label><input type="radio" name="${n}-escopo" value="machine" data-opc="escopo"${o.escopo === "machine" ? " checked" : ""}${dis}> Todos os usuários</label>
+            </fieldset>
+            <div class="opc-campo">
+                <label for="${n}-versao">Versão</label>
+                <input type="text" id="${n}-versao" data-opc="versao" data-app-id="${escapeHtml(app.id)}" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" value="${escapeHtml(o.versao)}" placeholder="${escapeHtml(textoSugestao(app))}"${dis}>
+                <small data-versao-dica></small>
+            </div>
+            <div class="opc-campo">
+                <label for="${n}-local">Pasta de instalação</label>
+                <input type="text" id="${n}-local" data-opc="local" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" value="${escapeHtml(o.local)}" placeholder="${escapeHtml(exemploPasta)}"${dis}>
+                <small>Só letras, números, espaço, ponto, hífen, sublinhado, parênteses e +. Nem todo instalador aceita escolher a pasta.</small>
+            </div>
+            <label class="opc-marca"><input type="checkbox" data-opc="forcar"${o.forcar ? " checked" : ""}${dis}> Forçar a instalação: <code>--force</code></label>
+            <label class="opc-marca"><input type="checkbox" data-opc="interativo"${o.interativo ? " checked" : ""}${dis}> Modo interativo, com as telas do instalador: <code>--interactive</code></label>
+            <p class="opc-erro" role="alert" data-opc-erro hidden></p>
+            <button type="button" class="link-btn" data-opc-limpar${dis}>Voltar ao padrão</button>`;
+        // Dica da versao (texto fixo no HTML acima nao leva dado de fora).
+        const dica = bloco.querySelector("[data-versao-dica]");
+        dica.textContent = versaoSugerida(app) ? `Vazio instala a mais nova (hoje ${versaoSugerida(app)}).` : "Vazio instala a mais nova.";
+        return bloco;
+    }
+
+    function opcoesEmUso(app) {
+        const o = state.opcoes.get(app.id);
+        return Boolean(o && !opcoesVazias(o));
+    }
+
+    function atualizarBotaoOpcoes(card, app) {
+        const b = card.querySelector("[data-opc-abrir]");
+        if (!b) return;
+        const bloco = card.querySelector(".opc-bloco");
+        const emUso = opcoesEmUso(app);
+        b.classList.toggle("tem-opcoes", emUso);
+        b.setAttribute("aria-label", `Opções de ${app.name}${emUso ? " (em uso)" : ""}`);
+        b.title = emUso ? "Opções em uso" : "Opções do programa";
+        b.setAttribute("aria-expanded", String(Boolean(bloco && !bloco.hidden)));
+        if (bloco) b.setAttribute("aria-controls", bloco.id);
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>' + (emUso ? '<span class="opc-ponto" aria-hidden="true"></span>' : "");
+    }
+
+    // Le os campos do bloco, valida e grava. Campo invalido fica de fora (e a
+    // tela avisa): nunca chega ao script.
+    function gravarOpcoesDoBloco(bloco, app) {
+        const v = (nome) => bloco.querySelector(`[data-opc=${nome}]`);
+        const escopo = bloco.querySelector("[data-opc=escopo]:checked");
+        const versaoTxt = v("versao").value.trim();
+        const localTxt = v("local").value.trim();
+        const erros = [];
+        const versao = versaoTxt && !versaoValida(versaoTxt) ? "" : versaoTxt;
+        if (versaoTxt && !versao) erros.push("Versão inválida: use só letras, números, ponto, sublinhado, mais e hífen (até 40 caracteres, começando por letra ou número). Ela não será usada.");
+        const local = normalizarLocal(localTxt);
+        if (localTxt && !local) erros.push("Pasta inválida: use um caminho como C:\\Programas\\App, só com letras, números, espaço, ponto, hífen, sublinhado, parênteses e +. Ela não será usada.");
+        v("versao").setAttribute("aria-invalid", String(Boolean(versaoTxt && !versao)));
+        v("local").setAttribute("aria-invalid", String(Boolean(localTxt && !local)));
+        const caixa = bloco.querySelector("[data-opc-erro]");
+        caixa.textContent = erros.join(" ");
+        caixa.hidden = erros.length === 0;
+        const novo = normalizarOpcoes({
+            escopo: escopo ? escopo.value : "", local, versao,
+            forcar: v("forcar").checked, interativo: v("interativo").checked,
+        });
+        if (opcoesVazias(novo)) state.opcoes.delete(app.id);
+        else state.opcoes.set(app.id, novo);
+        saveSelection();
+        atualizarSaidas();
+        atualizarBotaoOpcoes(bloco.closest(".sel-app"), app);
+    }
+
+    function ligarOpcoesDoPainel() {
+        const appDe = (no) => {
+            const bloco = no.closest(".opc-bloco");
+            return bloco ? appsSelecionados().find((a) => a.id === bloco.dataset.appId) : null;
+        };
+        el.selApps.addEventListener("click", (e) => {
+            const abrir = e.target.closest("[data-opc-abrir]");
+            if (abrir) {
+                const card = abrir.closest(".sel-app");
+                const bloco = card.querySelector(".opc-bloco");
+                bloco.hidden = !bloco.hidden;
+                if (bloco.hidden) state.opcoesAbertas.delete(bloco.dataset.appId);
+                else {
+                    state.opcoesAbertas.add(bloco.dataset.appId);
+                    if (typeof fetch === "function") carregarIndice().then(atualizarSugestoes).catch(() => {});
+                }
+                abrir.setAttribute("aria-expanded", String(!bloco.hidden));
+                return;
+            }
+            const limpar = e.target.closest("[data-opc-limpar]");
+            if (limpar) {
+                const bloco = limpar.closest(".opc-bloco");
+                const app = appDe(bloco);
+                if (!app) return;
+                bloco.querySelectorAll("[data-opc=escopo]").forEach((r) => { r.checked = r.value === ""; });
+                bloco.querySelector("[data-opc=versao]").value = "";
+                bloco.querySelector("[data-opc=local]").value = "";
+                bloco.querySelector("[data-opc=forcar]").checked = false;
+                bloco.querySelector("[data-opc=interativo]").checked = false;
+                gravarOpcoesDoBloco(bloco, app);
+                anunciar(`Opções de ${app.name} de volta ao padrão.`);
+            }
+        });
+        const aoMudar = (e) => {
+            const campo = e.target.closest("[data-opc]");
+            if (!campo) return;
+            const app = appDe(campo);
+            if (app) gravarOpcoesDoBloco(campo.closest(".opc-bloco"), app);
+            // Ao sair do campo da pasta, mostra o caminho como sera usado (sem "\" no fim).
+            if (e.type === "change" && campo.dataset.opc === "local" && campo.getAttribute("aria-invalid") !== "true") {
+                campo.value = normalizarLocal(campo.value) || campo.value.trim();
+            }
+        };
+        el.selApps.addEventListener("input", aoMudar);
+        el.selApps.addEventListener("change", aoMudar);
     }
 
     // Aviso dos programas do catalogo completo (nao testados), acima das abas:
@@ -1647,7 +1890,8 @@
         const ativa = el.fmtTabs.querySelector(".fmt-tab.active");
         const noExe = !ativa || ativa.dataset.fmt === "exe";
         const linkTexto = textoExtrasForaDoLink(escolhidos);
-        el.exeAvisoExtras.hidden = extras.length === 0 && fora.length === 0 && !linkTexto;
+        const opcTexto = textoOpcoes(escolhidos, ativa ? ativa.dataset.fmt : "exe");
+        el.exeAvisoExtras.hidden = extras.length === 0 && fora.length === 0 && !linkTexto && !opcTexto;
         const avisoFora = fora.length === 0 ? "" : `${fora.length === 1 ? "1 programa do catálogo completo ficou" : `${fora.length} programas do catálogo completo ficaram`} de fora dos instaladores: o código do pacote tem letra ou símbolo que eles não aceitam. `;
         const umOuVarios = extras.length === 1 ? "1 programa do catálogo completo entra" : `${extras.length} programas do catálogo completo entram`;
         const naoPassou = extras.length === 1 ? "Ele não passou" : "Eles não passaram";
@@ -1662,7 +1906,24 @@
         }
         // x5: um aviso so no painel; o que vale para o link (Compartilhar lista
         // e Copiar link) vem no fim do mesmo texto.
-        el.exeAvisoExtras.textContent = [avisoFora + texto, linkTexto].map((t) => t.trim()).filter(Boolean).join(" ");
+        el.exeAvisoExtras.textContent = [avisoFora + texto, linkTexto, opcTexto].map((t) => t.trim()).filter(Boolean).join(" ");
+    }
+
+    // Opcoes por programa que o formato aberto NAO leva: no Atualizar nenhuma vale;
+    // no winget import so a versao (o formato nao tem escopo, pasta, forcar nem interativo).
+    function textoOpcoes(escolhidos, fmt) {
+        const comOpcao = escolhidos.filter(opcoesEmUso);
+        if (comOpcao.length === 0) return "";
+        if (atualizando()) {
+            return "No modo Atualizar as opções dos programas (versão, escopo, pasta, forçar e modo interativo) não se aplicam.";
+        }
+        if (fmt !== "json") return "";
+        const alemDaVersao = comOpcao.filter((a) => {
+            const o = normalizarOpcoes(state.opcoes.get(a.id));
+            return o.escopo || o.local || o.forcar || o.interativo;
+        }).length;
+        if (alemDaVersao === 0) return "";
+        return `${alemDaVersao === 1 ? "1 programa tem opções" : `${alemDaVersao} programas têm opções`} que o winget import não aceita (escopo, pasta, forçar e modo interativo): neste arquivo só vai a versão. Para levar todas, use o .exe, o .bat ou o PowerShell.`;
     }
 
     // B5: os do catalogo completo nao tem codigo, entao nao vao no link ?s=.
@@ -1723,8 +1984,25 @@
         return apps;
     }
 
+    // ?s=<codigos>[&o=<opcoes>]: o "o" e opcional, entao os links antigos (so com
+    // ?s= ou ?apps=) continuam valendo, e quem abre um link novo num site velho
+    // so perde as opcoes. Opcoes so da lista testada (a dos extras nao vai no link).
     function linkDaSelecao() {
-        return `${location.origin}/?s=${codificarApps(appsTestados())}`;
+        const testados = appsTestados();
+        const o = codificarOpcoes(testados.map((a) => [a.n, state.opcoes.get(a.id)]).filter(([, v]) => v));
+        return `${location.origin}/?s=${codificarApps(testados)}${o ? `&o=${encodeURIComponent(o)}` : ""}`;
+    }
+
+    // Opcoes vindas do link (mapa por n) -> por id do programa.
+    function opcoesDoLinkPorId(compartilhados, mapaN) {
+        const porId = new Map();
+        compartilhados.forEach((a) => { if (mapaN.has(a.n)) porId.set(a.id, mapaN.get(a.n)); });
+        return porId;
+    }
+
+    function aplicarOpcoesDoLink(porId) {
+        porId.forEach((o, id) => { if (state.selected.has(id)) state.opcoes.set(id, o); });
+        if (porId.size) saveSelection();
     }
 
     // O link leva so os codigos da lista testada: os do catalogo completo ficam
@@ -2101,7 +2379,11 @@
         chosen.forEach((app) => {
             const fonte = app.source || "winget";
             if (!porFonte.has(fonte)) porFonte.set(fonte, []);
-            porFonte.get(fonte).push({ PackageIdentifier: app.id });
+            const pacote = { PackageIdentifier: app.id };
+            // O winget import so tem a versao por pacote (escopo, pasta e forcar nao existem nele).
+            const o = opcoesAtivas(app);
+            if (o && o.versao) pacote.Version = o.versao;
+            porFonte.get(fonte).push(pacote);
         });
 
         const IDENTIFIER = { winget: "Microsoft.Winget.Source_8wekyb3d8bbwe",
@@ -2183,6 +2465,27 @@
         return saida;
     }
 
+    // Opcoes por programa no fim do .exe (formato espelhado em stub/opcoes.go):
+    // uma linha por programa com opcao, 5 campos separados por TAB:
+    // id, escopo, letras (f forcar, i interativo), versao, pasta; depois o
+    // tamanho (uint32 LE) e "WGTKOPT1". O "1" e a versao do bloco. Vai sempre por
+    // ultimo (depois do anexo de ids) e so existe quando alguma opcao esta em uso.
+    const MAGICO_OPCOES = "WGTKOPT1";
+
+    function linhasDeOpcoes() {
+        return appsGeraveis().map((app) => [app, opcoesAtivas(app)]).filter(([, o]) => o)
+            .map(([app, o]) => [app.id, o.escopo, (o.forcar ? "f" : "") + (o.interativo ? "i" : ""), o.versao, o.local].join("\t"));
+    }
+
+    function montarOpcoes(linhas) {
+        const corpo = new TextEncoder().encode(linhas.join("\n"));
+        const saida = new Uint8Array(corpo.length + 4 + MAGICO_OPCOES.length);
+        saida.set(corpo, 0);
+        new DataView(saida.buffer).setUint32(corpo.length, corpo.length, true);
+        saida.set(new TextEncoder().encode(MAGICO_OPCOES), corpo.length + 4);
+        return saida;
+    }
+
     function cabeNoNome(extras) {
         return nomeExe(appsTestados(), el.silentToggle.checked, extras).length <= MAX_NOME_EXE;
     }
@@ -2218,6 +2521,14 @@
                 conteudo = new Uint8Array(exe.length + anexo.length);
                 conteudo.set(exe, 0);
                 conteudo.set(anexo, exe.length);
+            }
+            const linhasOpc = linhasDeOpcoes();
+            if (linhasOpc.length) {
+                const opc = montarOpcoes(linhasOpc);
+                const junto = new Uint8Array(conteudo.length + opc.length);
+                junto.set(conteudo, 0);
+                junto.set(opc, conteudo.length);
+                conteudo = junto;
             }
             baixarArquivo(conteudo, nome, "application/vnd.microsoft.portable-executable");
             botao.textContent = rotulo;
@@ -2259,7 +2570,7 @@
     function clearSelection() {
         const n = appsSelecionados().length;
         if (n === 0) return;
-        const antes = { selected: [...state.selected], extras: [...state.extras], avulsos: [...state.avulsos] };
+        const antes = { selected: [...state.selected], extras: [...state.extras], avulsos: [...state.avulsos], opcoes: [...state.opcoes] };
         mudandoPeloDesfazer = true;
         state.selected.clear();
         state.extras.clear();
@@ -2290,6 +2601,7 @@
         state.selected = new Set(antes.selected);
         state.extras = new Map(antes.extras);
         state.avulsos = new Set(antes.avulsos);
+        state.opcoes = new Map(antes.opcoes);
         mudandoPeloDesfazer = true;
         aposMudarSelecao();
         mudandoPeloDesfazer = false;
@@ -2302,7 +2614,7 @@
     // --- Link de selecao com selecao ja montada (B6) -------------------------
     // Abrir um ?s= nao apaga mais a lista da pessoa sem perguntar: uma faixa no
     // topo da pagina oferece Substituir, Juntar ou Manter a minha (sem confirm()).
-    function perguntarLink(compartilhados, atuais) {
+    function perguntarLink(compartilhados, atuais, opcoesDoLink = new Map()) {
         const faixa = document.createElement("section");
         faixa.className = "faixa-link";
         faixa.id = "faixaLink";
@@ -2340,8 +2652,10 @@
                 state.selected = new Set();
                 state.extras.clear();
                 state.avulsos.clear();
+                state.opcoes.clear();
             }
             compartilhados.forEach((a) => state.selected.add(a.id));
+            aplicarOpcoesDoLink(opcoesDoLink);
             aposMudarSelecao();
             openPanel();
             anunciar(escolha === "substituir" ? `Seleção trocada pela do link. ${textoTotal()}` : `Listas juntadas. ${textoTotal()}`);
@@ -2442,6 +2756,8 @@
             if (!el.panel.hidden) preencherPainel();
         }));
         el.shareBtn.addEventListener("click", copiarLink);
+        ligarOpcoesDoPainel();
+        ligarImportar();
         ligarCompartilhar();
         el.modoToggle.addEventListener("click", (e) => {
             const b = e.target.closest("[data-modo]");
@@ -2467,7 +2783,7 @@
         });
         // Selecao igual em todas as abas e ao voltar do cache do navegador.
         window.addEventListener("storage", (e) => {
-            if (e.key === null || e.key === STORAGE_KEY || e.key === EXTRAS_KEY || e.key === AVULSOS_KEY) recarregarSelecao(false);
+            if (e.key === null || e.key === STORAGE_KEY || e.key === EXTRAS_KEY || e.key === AVULSOS_KEY || e.key === OPCOES_KEY) recarregarSelecao(false);
         });
         window.addEventListener("pageshow", (e) => {
             if (e.persisted) recarregarSelecao(true);
@@ -2479,6 +2795,7 @@
     // Parametros aceitos no endereco:
     //   ?s=<codigos>     link de selecao compartilhada (?apps= tambem): troca a selecao e abre a
     //                    tela de instalacao
+    //   &o=<opcoes>      opcoes por programa do link (ver codificarOpcoes em apps.js)
     //   ?q=<termo>       busca (formulario das paginas de programa e da 404)
     //   ?instalar=1      abre a tela de instalacao (link "Gerar instalador"
     //                    das paginas de programa)
@@ -2490,10 +2807,11 @@
         const busca = (p.get("q") || "").slice(0, 80);
         const instalar = p.has("instalar");
         const veioLink = p.has("s") || p.has("apps");
+        const opcoes = decodificarOpcoes(p.get("o") || "");
         if (p.has("s") || p.has("apps") || p.has("q") || instalar) {
             try { history.replaceState(null, "", location.pathname); } catch { /* file:// */ }
         }
-        return { compartilhados, busca, instalar, veioLink };
+        return { compartilhados, busca, instalar, veioLink, opcoes };
     }
 
     function init() {
@@ -2503,7 +2821,8 @@
         state.category = r.category;
         state.pack = r.pack;
         document.title = tituloDe(...paginaDoEstado());
-        const { compartilhados, busca, instalar, veioLink } = lerParametros();
+        const { compartilhados, busca, instalar, veioLink, opcoes: opcoesN } = lerParametros();
+        const opcoesDoLink = opcoesDoLinkPorId(compartilhados, opcoesN);
         if (podarSelecao()) saveSelection();
         let perguntar = false;
         let recebida = false; // M07: link aberto sem selecao anterior
@@ -2514,6 +2833,7 @@
             const atuais = appsSelecionados();
             if (atuais.every((a) => doLink.has(a.id))) {
                 state.selected = doLink;
+                aplicarOpcoesDoLink(opcoesDoLink);
                 saveSelection();
             } else {
                 perguntar = atuais.length;
@@ -2529,13 +2849,206 @@
         bindEvents();
         prepararAcessibilidade();
         if (perguntar) {
-            perguntarLink(compartilhados, perguntar);
+            perguntarLink(compartilhados, perguntar, opcoesDoLink);
             focar(document.querySelector("#faixaLink .faixa-link-texto"));
         } else if (compartilhados.length || (instalar && appsSelecionados().length)) {
             openPanel();
             if (recebida && !el.panel.hidden) avisarListaRecebida(compartilhados.length);
         }
         if (veioLink && !compartilhados.length) avisarLinkInvalido();
+    }
+
+    // --- Importar lista ------------------------------------------------------------
+    // Arquivo do "winget export" (.json) ou IDs colados. Cada ID e conferido
+    // com a lista testada (vira selecao normal) e com o catalogo completo (vira
+    // extra, como a busca). Nada sai do navegador. ID com caractere fora do
+    // formato do winget, ou que nao existe, e recusado e listado no resumo.
+    let importarArquivo = null; // { nome, itens } do arquivo escolhido
+    let importarOrigem = null; // quem abriu (o foco volta para ele)
+    const MAX_RESUMO_NAO_ENCONTRADOS = 30;
+
+    function importarEl(id) { return document.getElementById(id); }
+
+    function abrirImportar(origem) {
+        const dlg = importarEl("importarDialog");
+        if (!dlg) return;
+        importarOrigem = origem || null;
+        importarEl("importarResumo").hidden = true;
+        if (typeof dlg.showModal === "function") {
+            if (!dlg.open) dlg.showModal();
+        } else {
+            dlg.setAttribute("open", "");
+        }
+        focar(importarEl("importarEscolher"));
+        if (typeof fetch === "function") carregarIndice().catch(() => {}); // ja deixa o catalogo completo pronto
+    }
+
+    function fecharImportar() {
+        const dlg = importarEl("importarDialog");
+        if (!dlg) return;
+        if (typeof dlg.close === "function") { if (dlg.open) dlg.close(); } else dlg.removeAttribute("open");
+        if (importarOrigem && visivel(importarOrigem)) focar(importarOrigem);
+        importarOrigem = null;
+    }
+
+    function mostrarResumoImportar(partes, erro) {
+        const caixa = importarEl("importarResumo");
+        caixa.hidden = false;
+        caixa.classList.toggle("importar-erro", Boolean(erro));
+        caixa.setAttribute("role", erro ? "alert" : "status");
+        caixa.textContent = "";
+        partes.forEach((p) => {
+            const no = document.createElement("p");
+            no.textContent = p;
+            caixa.appendChild(no);
+        });
+        return caixa;
+    }
+
+    // Nome de ID de fora para mostrar: so texto, sem controle, curto.
+    function idParaMostrar(id) {
+        const limpo = String(id).replace(TEXTO_PERIGOSO, "").trim();
+        return limpo.length > 60 ? limpo.slice(0, 60) + "…" : (limpo || "(vazio)");
+    }
+
+    function idImportavel(id) {
+        return typeof id === "string" && id.length <= 100 && ID_WINGET.test(id) && !/[<>"'`$\\]/.test(id);
+    }
+
+    async function lerArquivoImportar(arquivo) {
+        if (!arquivo) return;
+        if (arquivo.size > MAX_IMPORTAR_BYTES) {
+            mostrarResumoImportar(["O arquivo é grande demais (máximo 2 MB)."], true);
+            return;
+        }
+        const bytes = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(new Uint8Array(r.result));
+            r.onerror = () => reject(r.error);
+            r.readAsArrayBuffer(arquivo);
+        }).catch(() => null);
+        if (!bytes) { mostrarResumoImportar(["Não consegui ler o arquivo."], true); return; }
+        const { itens, erro } = lerImportacao(textoDeBytes(bytes));
+        const info = importarEl("importarArquivoInfo");
+        if (erro || itens.length === 0) {
+            importarArquivo = null;
+            info.hidden = true;
+            mostrarResumoImportar([erro || "Não achei nenhum programa neste arquivo."], true);
+            return;
+        }
+        importarArquivo = { nome: arquivo.name, itens };
+        const comVersao = itens.filter((i) => versaoValida(i.versao) && !/^unknown$/i.test(i.versao)).length;
+        info.hidden = false;
+        info.textContent = `Arquivo ${idParaMostrar(arquivo.name)}: ${itens.length} programa${itens.length === 1 ? "" : "s"}` +
+            (comVersao ? `, ${comVersao} com versão` : "") + ".";
+        importarEl("importarResumo").hidden = true;
+        anunciar(info.textContent);
+    }
+
+    async function executarImportacao() {
+        const itens = [...(importarArquivo ? importarArquivo.itens : []), ...lerImportacao(importarEl("importarTexto").value).itens];
+        if (itens.length === 0) {
+            mostrarResumoImportar(["Escolha um arquivo do winget export ou cole os IDs dos pacotes."], true);
+            return;
+        }
+        const botao = importarEl("importarIr");
+        botao.disabled = true;
+        mostrarResumoImportar(["Conferindo com o catálogo do winget..."], false);
+        let indice = null;
+        let indiceFalhou = false;
+        try {
+            indice = typeof fetch === "function" ? await carregarIndice() : null;
+            indiceFalhou = !indice;
+        } catch { indiceFalhou = true; }
+        botao.disabled = false;
+        const doIndice = new Map((indice || []).map((a) => [a.id.toLowerCase(), a]));
+        const curados = new Map(APPS.map((a) => [a.id.toLowerCase(), a]));
+        const manter = importarEl("importarVersoes").checked;
+        const nao = [];
+        const vistos = new Set();
+        let adicionados = 0, jaTinha = 0, versoes = 0, versoesRecusadas = 0;
+        itens.forEach((item) => {
+            if (!idImportavel(item.id)) { nao.push(`${idParaMostrar(item.id)} (ID inválido)`); return; }
+            const chave = item.id.toLowerCase();
+            if (vistos.has(chave)) return;
+            vistos.add(chave);
+            const app = curados.get(chave) || doIndice.get(chave);
+            if (!app) {
+                nao.push(`${idParaMostrar(item.id)} (${indiceFalhou ? "não está na lista testada e o catálogo completo não carregou" : "não existe no catálogo do winget"})`);
+                return;
+            }
+            if (state.selected.has(app.id)) jaTinha++;
+            else adicionados++;
+            state.selected.add(app.id);
+            state.avulsos.add(app.id);
+            if (app.extra) state.extras.set(app.id, app);
+            // "Unknown" e o que o winget export escreve quando nao sabe a versao instalada.
+            if (manter && item.versao && !/^unknown$/i.test(item.versao)) {
+                if (versaoValida(item.versao)) {
+                    state.opcoes.set(app.id, normalizarOpcoes({ ...normalizarOpcoes(state.opcoes.get(app.id)), versao: item.versao }));
+                    versoes++;
+                } else versoesRecusadas++;
+            }
+        });
+        aposMudarSelecao();
+        const pl = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+        let linha = `${pl(adicionados, "adicionado", "adicionados")}`;
+        if (jaTinha) linha += `, ${pl(jaTinha, "já estava na seleção", "já estavam na seleção")}`;
+        linha += `, ${pl(nao.length, "não encontrado", "não encontrados")}`;
+        if (nao.length) {
+            linha += ": " + nao.slice(0, MAX_RESUMO_NAO_ENCONTRADOS).join(", ");
+            if (nao.length > MAX_RESUMO_NAO_ENCONTRADOS) linha += ` e mais ${nao.length - MAX_RESUMO_NAO_ENCONTRADOS}`;
+        }
+        const partes = [linha + "."];
+        if (manter && versoes) partes.push(`Versões do arquivo mantidas em ${pl(versoes, "programa", "programas")} (dá para mudar em Opções, na lista de selecionados).`);
+        if (versoesRecusadas) partes.push(`${pl(versoesRecusadas, "versão do arquivo ficou de fora", "versões do arquivo ficaram de fora")}: formato não aceito.`);
+        const caixa = mostrarResumoImportar(partes, false);
+        if (adicionados + jaTinha > 0) {
+            const ir = document.createElement("button");
+            ir.type = "button";
+            ir.className = "btn btn-primary";
+            ir.textContent = "Ver o instalador";
+            ir.addEventListener("click", () => { fecharImportar(); openPanel(); });
+            caixa.appendChild(ir);
+        }
+        importarEl("importarTexto").value = "";
+        importarArquivo = null;
+        importarEl("importarArquivoInfo").hidden = true;
+        importarEl("importarArquivo").value = "";
+        anunciar(partes.join(" "));
+    }
+
+    function ligarImportar() {
+        const dlg = importarEl("importarDialog");
+        if (!dlg) return;
+        [importarEl("importarBtn"), importarEl("importarPainelBtn")].forEach((b) => {
+            if (b) b.addEventListener("click", () => abrirImportar(b));
+        });
+        importarEl("importarFechar").addEventListener("click", fecharImportar);
+        importarEl("importarCancelar").addEventListener("click", fecharImportar);
+        importarEl("importarIr").addEventListener("click", executarImportacao);
+        importarEl("importarEscolher").addEventListener("click", () => importarEl("importarArquivo").click());
+        importarEl("importarArquivo").addEventListener("change", (e) => lerArquivoImportar(e.target.files[0]));
+        // Clicar no fundo do dialogo (fora da caixa) fecha; Esc ja fecha sozinho.
+        dlg.addEventListener("click", (e) => { if (e.target === dlg) fecharImportar(); });
+        dlg.addEventListener("close", () => { importarOrigem = null; });
+        // Arrastar o arquivo: na caixa, ou em qualquer lugar da pagina (o navegador
+        // abriria o arquivo no lugar do site).
+        const temArquivo = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files");
+        const solta = importarEl("importarSolta");
+        window.addEventListener("dragover", (e) => {
+            if (!temArquivo(e)) return;
+            e.preventDefault();
+            solta.classList.add("arrastando");
+        });
+        window.addEventListener("dragleave", (e) => { if (!e.relatedTarget) solta.classList.remove("arrastando"); });
+        window.addEventListener("drop", (e) => {
+            if (!temArquivo(e)) return;
+            e.preventDefault();
+            solta.classList.remove("arrastando");
+            if (!dlg.open) abrirImportar(null);
+            lerArquivoImportar(e.dataTransfer.files[0]);
+        });
     }
 
     // Titulos que recebem o foco ao trocar de tela (U02) e o roving tabindex

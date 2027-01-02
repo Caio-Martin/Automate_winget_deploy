@@ -32,10 +32,10 @@ const lerTexto = (p) => fs.readFileSync(path.join(RAIZ, p), "utf8");
 // avalia no realm do teste e devolve objetos comparaveis.
 function carregarCatalogo() {
     const src = lerTexto("src/js/apps.js");
-    return new Function(src + "\n;return { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL, PS_GARANTIR_WINGET, PS_PASTA_PROTEGIDA };")();
+    return new Function(src + "\n;return { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL, PS_GARANTIR_WINGET, PS_PASTA_PROTEGIDA, OPCOES: { normalizarOpcoes, opcoesVazias, normalizarLocal, versaoValida, codificarOpcoes, decodificarOpcoes, argsDasOpcoes, lerImportacao, textoDeBytes } };")();
 }
 
-const { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL, PS_GARANTIR_WINGET, PS_PASTA_PROTEGIDA } = carregarCatalogo();
+const { APPS, CATEGORIES, PACKS, DESTAQUES, PS_ATALHO_PORTATIL, PS_GARANTIR_WINGET, PS_PASTA_PROTEGIDA, OPCOES } = carregarCatalogo();
 const APP_JS = lerTexto("src/js/app.js");
 const HTML = lerTexto("index.html");
 const CSS = lerTexto("src/css/style.css");
@@ -61,15 +61,17 @@ function extrairFuncao(nome) {
 }
 
 // Ambiente minimo para rodar buildScript/buildWingetImport fora do navegador.
-function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", agendar = false, extras = [] } = {}) {
+function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", agendar = false, extras = [], opcoes = {} } = {}) {
     const ctx = {
+        ...OPCOES,
         APPS,
         PS_ATALHO_PORTATIL,
         PS_GARANTIR_WINGET,
         PS_PASTA_PROTEGIDA,
         // extras: apps do catalogo completo do winget (fora da lista testada)
         state: { selected: new Set([...idsSelecionados, ...extras.map((a) => a.id)]), modo,
-                 extras: new Map(extras.map((a) => [a.id, { extra: true, desc: "", ...a }])) },
+                 extras: new Map(extras.map((a) => [a.id, { extra: true, desc: "", ...a }])),
+                 opcoes: new Map(Object.entries(opcoes)) },
         el: { silentToggle: { checked: silent }, agendarToggle: { checked: agendar } },
         console,
         Date,
@@ -84,10 +86,10 @@ function montarAmbiente(idsSelecionados, { silent = true, modo = "instalar", age
     vm.runInContext(
         ["psLiteral", "idGeravel", "appsGeraveis", "buildScript", "buildWingetImport", "toBase64Utf16LE", "flagsWinget", "batDoScript",
          "atualizando", "appsSelecionados", "appsTestados", "codificarApps", "decodificarApps", "nomeExe",
-         "agendar", "rotinaAgendada", "idParaBase32"]
+         "agendar", "rotinaAgendada", "idParaBase32", "opcoesAtivas", "algumaOpcaoAtiva", "linhasDeOpcoes", "montarOpcoes"]
             .map(extrairFuncao).join("\n") + '\nconst ALFABETO_32 = "0123456789abcdefghijklmnopqrstuv";' +
             '\nconst ALFABETO_B32 = "abcdefghijklmnopqrstuvwxyz234567";' +
-            '\nconst TAREFA_AGENDADA = "WinGetToolkit-Atualizar";',
+            '\nconst TAREFA_AGENDADA = "WinGetToolkit-Atualizar";const MAGICO_OPCOES = "WGTKOPT1";',
         ctx);
     return ctx;
 }

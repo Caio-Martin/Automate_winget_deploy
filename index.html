@@ -131,6 +131,10 @@
                     <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><line x1="15.5" y1="15.5" x2="20.5" y2="20.5"></line></svg>
                     <input type="search" id="searchInput" placeholder="Buscar programa ou categoria..." autocomplete="off" aria-label="Buscar programa ou categoria" />
                 </div>
+                <button class="importar-btn" id="importarBtn" type="button" aria-haspopup="dialog" title="Importar uma lista de programas (winget export ou IDs)">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <span>Importar lista</span>
+                </button>
             </div>
         </div>
         <div class="tabs-row">
@@ -376,11 +380,42 @@
                         </span>
                     </span>
                     <button class="link-btn" id="addMoreBtn" type="button">Adicionar mais</button>
+                    <button class="link-btn" id="importarPainelBtn" type="button" aria-haspopup="dialog">Importar lista</button>
                     <button class="link-btn link-perigo" id="clearBtn" type="button">Limpar tudo</button>
                 </span>
             </div>
             <div class="sel-apps" id="selApps"></div>
         </section>
+
+        <!-- Importar lista: arquivo do "winget export" (.json) ou IDs colados. Tudo
+             acontece no navegador; nada e enviado. -->
+        <dialog class="dialogo-importar" id="importarDialog" aria-labelledby="importarTitulo">
+            <div class="dialogo-cab">
+                <h2 id="importarTitulo">Importar lista</h2>
+                <button class="icon-btn" id="importarFechar" type="button" aria-label="Fechar">✕</button>
+            </div>
+            <p class="script-hint">
+                Use o arquivo <code>.json</code> do <code>winget export</code> ou cole os IDs dos pacotes
+                (um por linha, ou separados por espaço ou vírgula). Tudo é lido aqui no seu navegador; nada é enviado.
+            </p>
+            <div class="importar-solta" id="importarSolta">
+                <input type="file" id="importarArquivo" accept=".json,.txt,application/json,text/plain" class="sr-only" aria-label="Arquivo do winget export" />
+                <button class="btn btn-ghost" id="importarEscolher" type="button">Escolher arquivo</button>
+                <span class="importar-solta-dica">ou arraste o arquivo para cá</span>
+                <p class="importar-arquivo" id="importarArquivoInfo" hidden></p>
+            </div>
+            <label class="importar-rotulo" for="importarTexto">IDs dos pacotes</label>
+            <textarea id="importarTexto" rows="5" spellcheck="false" autocomplete="off" placeholder="7zip.7zip&#10;Git.Git&#10;Microsoft.PowerToys"></textarea>
+            <label class="script-options">
+                <input type="checkbox" id="importarVersoes" />
+                Manter as versões do arquivo (instala essa versão, e não a mais nova)
+            </label>
+            <div class="importar-acoes">
+                <button class="btn btn-primary" id="importarIr" type="button">Importar</button>
+                <button class="btn btn-ghost" id="importarCancelar" type="button">Fechar</button>
+            </div>
+            <div class="importar-resumo" id="importarResumo" role="status" aria-live="polite" hidden></div>
+        </dialog>
 
         <!-- Lista estatica dos apps, gerada no deploy (scripts/seo.js) a partir
              de apps.js. Fica em <noscript>: o buscador le, o usuario nao ve. -->

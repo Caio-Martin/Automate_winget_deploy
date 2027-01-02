@@ -33,6 +33,28 @@ IDS_RUINS = [
 IDS_BONS = ["7zip.7zip", "Google.Chrome", "Zz.A_b+c-d.e", "A" * 100, "9NKSQGP7F2NH"]
 
 
+class VersaoMaisNova(unittest.TestCase):
+    """A versao mais nova de cada pacote vai numa lista paralela (sugestao do campo Versao)."""
+
+    def test_versoes_na_mesma_ordem_e_so_o_formato_aceito(self):
+        linhas = [("7zip.7zip", "7-Zip", "7zip", "26.07"), ("Zz.App", "Zz", "", "1.2.3-beta+4"),
+                  ("Zz.Ruim", "Ruim", "", "1 2; calc"), ("Zz.Sem", "Sem", "", ""), ("Zz.Tres", "Tres", "")]
+        versoes = []
+        pacotes, _ = iw.filtrar(linhas, {}, versoes)
+        self.assertEqual([p[0] for p in pacotes], ["7zip.7zip", "Zz.App", "Zz.Ruim", "Zz.Sem", "Zz.Tres"])
+        self.assertEqual(versoes, ["26.07", "1.2.3-beta+4", "", "", ""])
+
+    def test_id_recusado_nao_gera_versao(self):
+        versoes = []
+        pacotes, _ = iw.filtrar([("Zz Ruim", "N", "", "1.0"), ("Zz.Bom", "N", "", "2.0")], {}, versoes)
+        self.assertEqual(len(pacotes), len(versoes))
+        self.assertEqual(versoes, ["2.0"])
+
+    def test_chamada_antiga_sem_versoes_segue_igual(self):
+        pacotes, _ = iw.filtrar([("Zz.Bom", "N", "")], {})
+        self.assertEqual(pacotes, [["Zz.Bom", "N"]])
+
+
 class FiltroDeId(unittest.TestCase):
     def test_ids_ruins_ficam_de_fora(self):
         for i in IDS_RUINS:

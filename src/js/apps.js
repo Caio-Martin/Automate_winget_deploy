@@ -603,3 +603,146 @@ function tituloDe(tipo, item) {
     }
     return "WinGet Toolkit: instale vários programas de uma vez no Windows";
 }
+
+// --- Opcoes por programa, versao e importacao de lista -------------------------
+// Funcoes puras (sem DOM): o app.js as usa e os testes as carregam direto.
+// Tudo que vem de fora (campo digitado, localStorage, link ?s=, arquivo
+// importado) passa por aqui antes de virar argumento de winget.
+
+// Versao do pacote (--version): so [0-9A-Za-z._+-], ate 40, comecando por
+// letra ou numero (um valor iniciado por "-" viraria outra opcao do winget).
+const VERSAO_PACOTE = /^[0-9A-Za-z][0-9A-Za-z._+-]{0,39}$/;
+
+function versaoValida(v) {
+    return typeof v === "string" && VERSAO_PACOTE.test(v);
+}
+
+// Pasta de instalacao (--location): caminho absoluto de disco (C:\Pasta\Sub),
+// sem UNC, sem "..", sem nome reservado do Windows. So letras, numeros, espaco
+// e _ . - ( ) +. Fora: aspas, % ^ & | < > ` $ e tudo que o cmd ou o PowerShell
+// interpretam. Devolve o caminho normalizado (sem "\" final) ou "" se invalido.
+const LOCAL_SEGMENTO = /^[\p{L}\p{N}_()+-]([\p{L}\p{N} _.()+-]*[\p{L}\p{N}_()+-])?$/u;
+const LOCAL_RESERVADO = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$/i;
+
+function normalizarLocal(texto) {
+    if (typeof texto !== "string") return "";
+    let t = texto.trim();
+    if (t.length > 3) t = t.replace(/\\+$/, "");
+    if (t.length > 200 || !/^[A-Za-z]:\\/.test(t) || t.length <= 3) return "";
+    const segmentos = t.slice(3).split("\\");
+    for (const s of segmentos) {
+        if (!LOCAL_SEGMENTO.test(s) || s === "." || s === ".." || LOCAL_RESERVADO.test(s)) return "";
+    }
+    return t;
+}
+
+const ESCOPOS_PACOTE = ["user", "machine"];
+
+// Opcoes de um programa: { escopo: ""|"user"|"machine", local, forcar,
+// interativo, versao }. Campo invalido some (nunca vira argumento).
+function normalizarOpcoes(o) {
+    const r = { escopo: "", local: "", forcar: false, interativo: false, versao: "" };
+    if (!o || typeof o !== "object") return r;
+    if (ESCOPOS_PACOTE.includes(o.escopo)) r.escopo = o.escopo;
+    r.local = normalizarLocal(o.local);
+    r.forcar = o.forcar === true;
+    r.interativo = o.interativo === true;
+    r.versao = versaoValida(o.versao) ? o.versao : "";
+    return r;
+}
+
+function opcoesVazias(o) {
+    const n = normalizarOpcoes(o);
+    return !n.escopo && !n.local && !n.forcar && !n.interativo && !n.versao;
+}
+
+// Link ?s=...&o=<opcoes>: uma entrada por programa da lista testada, separadas
+// por "|"; campos por ";": <n>;<letras>;<versao>;<pasta>. Letras: u (so este
+// usuario), m (todos), f (forcar), i (interativo). Versao e pasta nunca tem "|"
+// nem ";" (validados acima). Links sem "o" (os antigos) seguem valendo.
+const MAX_OPCOES_LINK = 400;
+const MAX_TEXTO_OPCOES_LINK = 24000;
+
+function codificarOpcoes(pares) {
+    return pares.map(([n, o]) => [n, normalizarOpcoes(o)])
+        .filter(([n, o]) => Number.isInteger(n) && !opcoesVazias(o))
+        .map(([n, o]) => [n, (o.escopo === "user" ? "u" : o.escopo === "machine" ? "m" : "") +
+            (o.forcar ? "f" : "") + (o.interativo ? "i" : ""), o.versao, o.local].join(";"))
+        .join("|");
+}
+
+// -> Map n -> opcoes (ja validadas). Entrada ruim e ignorada, nao derruba o link.
+function decodificarOpcoes(texto) {
+    const mapa = new Map();
+    if (typeof texto !== "string" || texto.length > MAX_TEXTO_OPCOES_LINK) return mapa;
+    texto.split("|").slice(0, MAX_OPCOES_LINK).forEach((entrada) => {
+        const [n, letras = "", versao = "", ...resto] = entrada.split(";");
+        const num = /^[0-9]{1,4}$/.test(n) ? Number(n) : 0;
+        if (!num) return;
+        const o = normalizarOpcoes({
+            escopo: letras.includes("u") ? "user" : letras.includes("m") ? "machine" : "",
+            forcar: letras.includes("f"),
+            interativo: letras.includes("i"),
+            versao,
+            local: resto.join(";"),
+        });
+        if (!opcoesVazias(o)) mapa.set(num, o);
+    });
+    return mapa;
+}
+
+// Argumentos do winget que as opcoes acrescentam (modo Instalar). "interativo"
+// tira --silent e --disable-interactivity so deste programa.
+function argsDasOpcoes(o) {
+    const n = normalizarOpcoes(o);
+    const a = [];
+    if (n.versao) a.push("--version", n.versao);
+    if (n.escopo) a.push("--scope", n.escopo);
+    if (n.local) a.push("--location", n.local);
+    if (n.forcar) a.push("--force");
+    if (n.interativo) a.push("--interactive");
+    return a;
+}
+
+// --- Importar lista -----------------------------------------------------------
+const MAX_IMPORTAR_BYTES = 2 * 1024 * 1024;
+const MAX_IMPORTAR_ITENS = 2000;
+
+// Texto de arquivo (bytes): UTF-8 com ou sem BOM, ou UTF-16 (o PowerShell
+// antigo grava assim).
+function textoDeBytes(bytes) {
+    const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    if (b.length >= 2 && b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b.subarray(2));
+    if (b.length >= 2 && b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b.subarray(2));
+    return new TextDecoder("utf-8").decode(b).replace(/^\ufeff/, "");
+}
+
+// Le o .json do "winget export" (Sources[].Packages[].PackageIdentifier e,
+// opcionalmente, Version) ou IDs soltos (um por linha, ou separados por espaco,
+// virgula ou ponto e virgula). -> { itens: [{ id, versao }], erro }. Nada aqui
+// confere o ID no catalogo: quem chama decide o que aceita.
+function lerImportacao(texto) {
+    const t = String(texto == null ? "" : texto).replace(/^\ufeff/, "");
+    if (t.length > MAX_IMPORTAR_BYTES) return { itens: [], erro: "O arquivo é grande demais (máximo 2 MB)." };
+    const itens = [];
+    if (/^\s*[{[]/.test(t)) {
+        let json;
+        try { json = JSON.parse(t); } catch { return { itens: [], erro: "O arquivo não é um JSON válido do winget export." }; }
+        const fontes = Array.isArray(json && json.Sources) ? json.Sources : null;
+        if (!fontes) return { itens: [], erro: "Este JSON não tem a lista Sources do winget export." };
+        for (const f of fontes) {
+            for (const p of (f && Array.isArray(f.Packages) ? f.Packages : [])) {
+                if (!p || typeof p.PackageIdentifier !== "string") continue;
+                itens.push({ id: p.PackageIdentifier, versao: typeof p.Version === "string" ? p.Version : "" });
+                if (itens.length > MAX_IMPORTAR_ITENS) return { itens: [], erro: `Programas demais (máximo ${MAX_IMPORTAR_ITENS}).` };
+            }
+        }
+    } else {
+        for (const id of t.split(/[\s,;]+/)) {
+            if (!id) continue;
+            itens.push({ id, versao: "" });
+            if (itens.length > MAX_IMPORTAR_ITENS) return { itens: [], erro: `Programas demais (máximo ${MAX_IMPORTAR_ITENS}).` };
+        }
+    }
+    return { itens, erro: "" };
+}
