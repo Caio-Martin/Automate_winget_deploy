@@ -68,12 +68,12 @@ jobs:
 
       - name: Gerar SEO (sitemap e catalogo estatico)
         env:
-          WGTK_MAX_PAGINAS_WINGET: "7500"
+          WGTK_SO_ESSENCIAIS: "1"
         run: node scripts/seo.js _site "$(git log -1 --format=%cs)"
 
       - name: Versionar arquivos e pre-renderizar a home
         env:
-          WGTK_MAX_PAGINAS_WINGET: "7500"
+          WGTK_SO_ESSENCIAIS: "1"
         run: node scripts/publicar.js _site "${GITHUB_SHA}"
 
       # So o artefato de homologacao: nada de indexacao e um versao.txt para
@@ -86,7 +86,7 @@ jobs:
           N=$(find _site -type f | wc -l)
           echo "Arquivos no deploy: $N (limite do Pages Free: 20000)"
           if [ "$N" -gt "$LIMITE_ARQUIVOS" ]; then
-            echo "::error::$N arquivos passam do limite do Cloudflare Pages Free; reduza WGTK_MAX_PAGINAS_WINGET"
+            echo "::error::$N arquivos passam do limite do Cloudflare Pages Free; confira WGTK_SO_ESSENCIAIS"
             exit 1
           fi
           if find _site -type f -size +25M | grep -q .; then

@@ -773,13 +773,17 @@ function pagina404(cat, m, temWinget) {
 // So o build de homologacao (Cloudflare Pages Free, 20 mil arquivos por deploy)
 // usa WGTK_MAX_PAGINAS_WINGET para gerar menos paginas; a producao nao define.
 const MAX_PAGINAS_WINGET = Number(process.env.WGTK_MAX_PAGINAS_WINGET) > 0 ? Number(process.env.WGTK_MAX_PAGINAS_WINGET) : Infinity;
+// Homologacao (Cloudflare Pages): WGTK_SO_ESSENCIAIS=1 gera pagina de programa so
+// para os apps da aba Essencial e nenhuma /winget/ (o resto da 404). Pedido do
+// Caio (02/01/2027) para enxugar o Pages. A producao nao define.
+const soEssenciais = () => process.env.WGTK_SO_ESSENCIAIS === "1";
 const milhar = (n) => n.toLocaleString("pt-BR");
 const enderecoWinget = (id) => `/winget/${id.toLowerCase()}/`;
 const cssSafe = (s) => s.replace(/[^a-zA-Z0-9]/g, "-");
 
 function pacotesWinget(dirSite, raizRepo, cat) {
     const arqIndice = path.join(dirSite, "src/dados/winget-indice.json");
-    if (!fs.existsSync(arqIndice)) return [];
+    if (soEssenciais() || !fs.existsSync(arqIndice)) return [];
     const indice = new Map(JSON.parse(fs.readFileSync(arqIndice, "utf8")).pacotes.map((p) => [p[0], p]));
     const curados = new Set(cat.APPS.map((a) => a.id));
     const principais = JSON.parse(fs.readFileSync(path.join(raizRepo, "scripts/dados/winget-principais.json"), "utf8")).pacotes;
@@ -1023,7 +1027,7 @@ function gerarPaginas(dirSite, indexHtml, raizRepo = path.join(__dirname, ".."))
         paginaSpa(indexHtml, cat, "pacotes", null),
         ...cat.PACKS.map((p) => paginaSpa(indexHtml, cat, "pacote", p)),
         ...cat.CATEGORIES.map((c) => paginaSpa(indexHtml, cat, "categoria", c)),
-        ...cat.APPS.map((a) => paginaApp(a, cat, detalhes, coletadoEm, m, { titulo: tituloApp.get(a.id), relacionados: doCurado.get(a.id).slice(0, 6) })),
+        ...cat.APPS.filter((a) => !soEssenciais() || cat.ESSENCIAIS.includes(a.id)).map((a) => paginaApp(a, cat, detalhes, coletadoEm, m, { titulo: tituloApp.get(a.id), relacionados: doCurado.get(a.id).slice(0, 6) })),
     ];
     const { GUIAS, PUBLICADO } = require(path.join(raizRepo, "scripts/dados/guias.js"));
     paginas.push(indiceApps(cat, m, winget.length), indiceCategorias(cat, m), paginaSobre(cat, m, winget.length));
