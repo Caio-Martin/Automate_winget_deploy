@@ -188,7 +188,8 @@ test("rodape: links dos guias em todas as paginas (o rodape e o mesmo)", () => {
     assert.match(ler("index.html"), /<a href="\/guias\/pos-formatacao\/">/);
     const { GUIAS } = require("../scripts/dados/guias.js");
     const noRodape = [...ler("index.html").matchAll(/<a href="\/guias\/([^"/]+)\/">/g)].map((m) => m[1]);
-    assert.deepEqual(noRodape, GUIAS.map((g) => g.slug));
+    // "Passar os programas para outro PC" saiu do rodape a pedido do Caio (02/01/2027).
+    assert.deepEqual(noRodape, GUIAS.map((g) => g.slug).filter((s) => s !== "passar-programas-para-outro-pc"));
 });
 
 test("hash: o site nao mostra mais o SHA-256 do .exe; o deploy so envia ao VirusTotal", () => {

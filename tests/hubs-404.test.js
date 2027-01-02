@@ -86,12 +86,11 @@ test("x6 /apps/ e /categorias/: titulo, description, canonical, JSON-LD e sitema
     assert.match(ler("/pacotes/"), /<title>Pacotes prontos/);
 });
 
-test("x6: rodape e migalha das paginas de programa levam a /apps/", () => {
+test("x6: migalha das paginas de programa leva a /apps/ (o rodape nao, desde 02/01/2027)", () => {
     const { ler } = montar();
     for (const u of ["/", "/apps/gimp/", "/guias/", "/pacotes/", "/categorias/todos/"]) {
         const rodape = ler(u).match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
-        assert.match(rodape, /<li><a href="\/apps\/">Programas testados<\/a><\/li>/, u);
-        assert.match(rodape, /href="\/guias\/"/, u);
+        assert.doesNotMatch(rodape, /href="\/apps\/"|href="\/guias\/"/, u);
     }
     for (const a of CAT.APPS) {
         const h = ler(CAT.enderecoDe("app", a));

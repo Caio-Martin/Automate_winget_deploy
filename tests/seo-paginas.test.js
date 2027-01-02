@@ -148,11 +148,11 @@ test("Open Graph e Twitter completos em toda pagina indexavel gerada", () => {
     assert.match(guia, /<meta property="og:type" content="article" \/>/);
 });
 
-test("links internos: rodape leva a /winget/ e /guias/ em todas as paginas", () => {
+test("links internos: rodape sem /winget/ e /guias/ em todas as paginas (Caio tirou em 02/01/2027)", () => {
     for (const a of [path.join(SITE, "index.html"), path.join(SITE, "404.html"), ...htmlsGerados(SITE).filter((_, i) => i % 500 === 0)]) {
         const rodape = fs.readFileSync(a, "utf8").match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
-        assert.match(rodape, /<a href="\/winget\/">/, a);
-        assert.match(rodape, /<a href="\/guias\/">/, a);
+        assert.doesNotMatch(rodape, /<a href="\/winget\/">/, a);
+        assert.doesNotMatch(rodape, /<a href="\/guias\/">/, a);
     }
 });
 
