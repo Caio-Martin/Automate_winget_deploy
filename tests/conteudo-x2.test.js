@@ -21,42 +21,43 @@ const semTags = (s) => s.replace(/<[^>]+>/g, "");
 // Texto visivel da home: sem comentarios, sem blocos de dados.
 const VISIVEL = HTML.replace(/<!--[\s\S]*?-->/g, "").replace(/<script[\s\S]*?<\/script>/g, "");
 
-test("x2 FAQ: 8 perguntas, as novas presentes e o JSON-LD igual ao visivel", () => {
+// Removidas pelo Caio em 02/01/2027 (prints riscados): 5 perguntas da FAQ e os selos
+// abaixo dos botoes do .exe e do .bat. Nao voltam.
+const FAQ_REMOVIDAS = ["Vem vírus ou propaganda junto?", "O que o instalador faz no meu PC?", "É grátis? Precisa de conta?",
+    "Posso usar em vários PCs ou na empresa?", "E se um programa falhar?"];
+
+test("x2 FAQ: 3 perguntas, JSON-LD igual ao visivel e as removidas fora", () => {
     const ld = [...HTML.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
         .map((m) => JSON.parse(m[1])).find((b) => b["@type"] === "FAQPage");
     const visiveis = [...HTML.matchAll(/<details class="faq-item">\s*<summary>([^<]+)<\/summary>\s*<p>([^<]+)<\/p>\s*<\/details>/g)]
         .map((m) => [m[1], m[2]]);
-    assert.equal(visiveis.length, 8);
+    assert.equal(visiveis.length, 3);
     assert.deepEqual(ld.mainEntity.map((q) => [q.name, q.acceptedAnswer.text]), visiveis);
-    for (const q of ["Vem vírus ou propaganda junto?", "O que o instalador faz no meu PC?", "É grátis? Precisa de conta?",
-        "Posso usar em vários PCs ou na empresa?", "E se um programa falhar?"]) {
-        assert.ok(visiveis.some(([p]) => p === q), q);
-    }
+    for (const q of FAQ_REMOVIDAS) assert.ok(!HTML.includes(q), q);
     // Removidas pelo Caio em 20/12 (o teste W8 tambem confere): nao voltam.
     assert.ok(!HTML.includes("Por que o Windows mostra um aviso"));
-    // Nada de promessa que o site nao cumpre: a rotina semanal atualiza so os marcados.
     const textos = visiveis.map(([, r]) => r).join(" ");
     assert.doesNotMatch(textos, /todos os programas do PC|VirusTotal/);
 });
 
-test("x2 selos: abaixo dos botoes do .exe e do .bat, curtos e com o link do codigo", () => {
-    const blocos = [...HTML.matchAll(/id="(downloadExeBtn|downloadBtn)"[^>]*>[^<]*<\/button>\s*<ul class="selos-confianca"[^>]*>([\s\S]*?)<\/ul>/g)];
-    assert.deepEqual(blocos.map((b) => b[1]), ["downloadExeBtn", "downloadBtn"]);
-    for (const [, , ul] of blocos) {
-        const itens = [...ul.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => semTags(m[1]).trim());
-        assert.deepEqual(itens, ["Grátis, sem cadastro", "Programas baixados do fabricante ou da Microsoft Store",
-            "Lista testada no Windows 11", "Código aberto"]);
-        assert.match(ul, /<a href="https:\/\/github\.com\/Caio-Martin\/Automate_winget_deploy" target="_blank" rel="noopener">Código aberto<\/a>/);
-    }
+test("x2 selos: removidos de baixo dos botoes do .exe e do .bat", () => {
+    assert.doesNotMatch(HTML, /selos-confianca|Lista testada no Windows 11|>Código aberto</);
     assert.doesNotMatch(HTML, /virustotal/i);
     const css = fs.readFileSync(path.join(RAIZ, "src/css/style.css"), "utf8");
-    assert.match(css, /\.selos-confianca\s*\{/);
+    assert.doesNotMatch(css, /\.selos-confianca/);
 });
 
-test("x2 rodape: privacidade concreta e um link para cada guia", () => {
+// Tirados do rodape pelo Caio em 02/01/2027: nao voltam.
+const RODAPE_REMOVIDOS = ["/guias/passar-programas-para-outro-pc/", "/apps/", "/guias/", "/winget/"];
+
+test("x2 rodape: privacidade concreta, guias principais e sem os 4 links removidos", () => {
     const rodape = HTML.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
     assert.match(rodape, /Sem cadastro e sem cookies\. A lista de programas é montada no seu navegador e não é enviada a nenhum servidor\./);
-    for (const g of GUIAS) assert.ok(rodape.includes(`<a href="/guias/${g.slug}/">`), g.slug);
+    for (const g of GUIAS) {
+        const link = `<a href="/guias/${g.slug}/">`;
+        assert.equal(rodape.includes(link), !RODAPE_REMOVIDOS.includes(`/guias/${g.slug}/`), g.slug);
+    }
+    for (const u of RODAPE_REMOVIDOS) assert.ok(!rodape.includes(`<a href="${u}">`), u);
 });
 
 test("x2 termos: winget import, arquivo .bat, programas e dois cliques no texto visivel", () => {

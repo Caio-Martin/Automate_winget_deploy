@@ -69,8 +69,8 @@ test("visual: celular (cabecalho, alvos de toque, reflow) e movimento reduzido",
     assert.match(CSS, /\.theme-toggle \{ width: 44px; height: 44px; \}/);
     assert.match(CSS, /\.icon-btn \{[^}]*flex-shrink: 0;/);
     assert.doesNotMatch(CSS, /grid-template-columns: 1fr;/, "use minmax(0, 1fr): 1fr deixa o conteudo alargar a coluna");
-    assert.match(CSS, /animation: blink [^;]* 4;/);
-    assert.doesNotMatch(CSS, /animation: blink [^;]*infinite/);
+    // Cursor do PS> pisca sempre (pedido do Caio, 02/01/2027); reduced-motion desliga.
+    assert.match(CSS, /animation: blink [^;]*infinite;/);
     assert.match(CSS, /@media \(prefers-reduced-motion: reduce\)/);
 });
 
