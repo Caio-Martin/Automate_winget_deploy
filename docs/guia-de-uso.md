@@ -33,8 +33,8 @@ com cinco programas marcados.
 - **Recomendados**: lista curada dos programas mais comuns num PC novo. O site não tem telemetria,
   então a lista é escolhida à mão, não contada.
 - **Pacotes prontos**: coleções que marcam vários programas com um clique.
-- **Perguntas frequentes** no fim da página: o que o instalador faz no PC, se vem vírus ou
-  propaganda, se é grátis, uso em vários PCs ou na empresa e o que fazer se um programa falhar.
+- **Perguntas frequentes** no fim da página: o que é o winget, se é seguro e em quais versões do
+  Windows funciona.
 - No topo, o botão de sol ou lua troca entre tema claro e escuro. A escolha fica salva e vale em
   todas as páginas, já na abertura (sem piscar branco).
 
@@ -171,9 +171,7 @@ Instalar/Atualizar também mudam pelas setas do teclado.
 | **PowerShell** | Para ler ou editar o script antes, ou colar direto no PowerShell |
 | **winget import** | Para quem já usa o winget e quer o formato nativo (`.json`) |
 
-Embaixo dos botões do `.exe` e do `.bat` ficam os selos: grátis, sem cadastro; programas baixados do
-fabricante ou da Microsoft Store; lista testada no Windows 11; código aberto. Cada aba tem um vídeo
-curto mostrando o uso.
+Cada aba tem um vídeo curto mostrando o uso.
 
 Se a seleção tem programas do catálogo completo, um aviso acima das abas diz quantos entram nos
 instaladores, quantos ficaram de fora e que eles não vão no link.
