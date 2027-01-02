@@ -80,7 +80,7 @@ test("stub Go: catalogo gerado leva o Locale e o ID com acento", () => {
     const go = ler("stub/catalogo.go");
     assert.match(go, /4: \{ID: "RARLab\.WinRAR", Name: "WinRAR", Source: "winget", Locale: "pt-BR"\}/);
     assert.match(go, /82: \{ID: "ReceitaFederaldoBrasil\.SpedContábil"/);
-    assert.match(ler("stub/main.go"), /args = append\(args, "--locale", app\.Locale\)/);
+    assert.match(ler("stub/opcoes.go"), /args = append\(args, "--locale", app\.Locale\)/);
 });
 
 // ===== Link e modo Atualizar ================================================

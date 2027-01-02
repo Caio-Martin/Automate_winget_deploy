@@ -84,14 +84,23 @@ def limpar_fabricante(pub):
     return limpar(decodificar_escapes(pub))
 
 
-def filtrar(linhas, principais):
-    """Linhas (id, nome, apelido) do index.db -> (pacotes do indice, contagem).
+VERSAO_VALIDA = re.compile(r"^[0-9A-Za-z][0-9A-Za-z._+-]{0,39}$")
+
+
+def filtrar(linhas, principais, versoes=None):
+    """Linhas (id, nome, apelido[, versao mais nova]) do index.db -> (pacotes do indice, contagem).
+
+    versoes, se for uma lista, recebe a versao mais nova de cada pacote que entrou,
+    na mesma ordem de pacotes ("" quando nao ha ou nao tem o formato aceito pelo
+    site: o site a usa de sugestao no campo --version).
 
     contagem: {"id": IDs fora do formato, "nome": nomes limpos, "apelido": ...,
     "fabricante": ...} para o log do deploy."""
     conta = {"id": 0, "nome": 0, "apelido": 0, "fabricante": 0}
     pacotes = []
-    for i, n, m in linhas:
+    for linha in linhas:
+        i, n, m = linha[:3]
+        v = linha[3] if len(linha) > 3 else ""
         if not isinstance(i, str) or not ID_VALIDO.match(i):
             conta["id"] += 1
             continue
@@ -106,6 +115,8 @@ def filtrar(linhas, principais):
             pacotes.append([i, nome, apelido, pub_limpo, pos, 1 if icone else 0])
         else:
             pacotes.append([i, nome, apelido] if apelido else [i, nome])
+        if versoes is not None:
+            versoes.append(v if isinstance(v, str) and VERSAO_VALIDA.match(v) else "")
     return pacotes, conta
 
 
@@ -134,17 +145,20 @@ def main():
             f.write(z.read("Public/index.db"))
         con = sqlite3.connect(db)
         linhas = con.execute(
-            "select id, name, coalesce(moniker, '') from packages order by lower(name)"
+            "select id, name, coalesce(moniker, ''), coalesce(latest_version, '') from packages order by lower(name)"
         ).fetchall()
         con.close()
     principais = ler_principais()
-    pacotes, conta = filtrar(linhas, principais)
+    versoes = []
+    pacotes, conta = filtrar(linhas, principais, versoes)
     os.makedirs(os.path.dirname(os.path.abspath(saida)), exist_ok=True)
     with open(saida, "w", encoding="utf-8") as f:
         json.dump({
             "gerado": datetime.date.today().isoformat(),
             "total": len(pacotes),
             "pacotes": pacotes,
+            # versao mais nova de cada pacote, na mesma ordem de "pacotes"
+            "versoes": versoes,
         }, f, ensure_ascii=False, separators=(",", ":"))
     com_icone = sum(1 for p in pacotes if len(p) > 5 and p[5])
     print(f"{saida}: {len(pacotes)} pacotes ({len(principais)} principais, {com_icone} com icone), "

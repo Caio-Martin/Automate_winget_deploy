@@ -36,17 +36,17 @@ const (
 
 // Codigos de saida do winget que merecem explicacao (APPINSTALLER_CLI_ERROR_*).
 var errosConhecidos = map[uint32]string{
-	0x8A15002B: "já instalado (nenhuma versão mais nova disponível)",
-	0x8A150014: "pacote não encontrado no repositório do winget",
-	0x8A150109: "instalado; precisa reiniciar o Windows para concluir",
-	0x8A150101: "outro instalador está rodando (ex. Windows Update); tente de novo depois",
-	0x8A150102: "o instalador recusou: versão mais nova já instalada",
-	0x8A15010B: "o instalador recusou: aplicativo em uso; feche-o e tente de novo",
-	0x8A150103: "o instalador está sendo usado por outro processo",
-	0x8A150011: "hash do instalador não confere (download corrompido ou pacote alterado)",
+	0x8A15002B:          "já instalado (nenhuma versão mais nova disponível)",
+	0x8A150014:          "pacote não encontrado no repositório do winget",
+	0x8A150109:          "instalado; precisa reiniciar o Windows para concluir",
+	0x8A150101:          "outro instalador está rodando (ex. Windows Update); tente de novo depois",
+	0x8A150102:          "o instalador recusou: versão mais nova já instalada",
+	0x8A15010B:          "o instalador recusou: aplicativo em uso; feche-o e tente de novo",
+	0x8A150103:          "o instalador está sendo usado por outro processo",
+	0x8A150011:          "hash do instalador não confere (download corrompido ou pacote alterado)",
 	codigoEscopoUsuario: "o winget não instala este pacote (só para o usuário) como Administrador",
-	0x8A15000F: "dados da fonte do winget ausentes; rode 'winget source reset --force'",
-	0x8A150019: "o termo de uso do pacote não foi aceito",
+	0x8A15000F:          "dados da fonte do winget ausentes; rode 'winget source reset --force'",
+	0x8A150019:          "o termo de uso do pacote não foi aceito",
 }
 
 // winget 1.30 (visto na VM de teste): "The requested operation is not permitted from an
@@ -67,15 +67,26 @@ func executavel() string {
 func lerConfig() (Config, error) {
 	caminho := executavel()
 	var doAnexo []string
+	var opc map[string]Opcoes
 	if f, err := os.Open(caminho); err == nil {
 		defer f.Close()
 		if info, err := f.Stat(); err == nil {
-			if doAnexo, err = lerAnexo(f, info.Size()); err != nil {
+			// O bloco de opcoes e o ultimo do arquivo: sai primeiro, e o anexo de
+			// ids (se houver) vem logo antes dele.
+			var bloco int64
+			if opc, bloco, err = lerOpcoes(f, info.Size()); err != nil {
+				return Config{}, err
+			}
+			if doAnexo, err = lerAnexo(f, info.Size()-bloco); err != nil {
 				return Config{}, err
 			}
 		}
 	}
-	return configDe(caminho, catalogo, doAnexo)
+	cfg, err := configDe(caminho, catalogo, doAnexo)
+	if err == nil {
+		aplicarOpcoes(cfg.Apps, opc)
+	}
+	return cfg, err
 }
 
 func elevado() bool {
@@ -104,7 +115,8 @@ type resultado struct {
 // progresso) e grava tudo no log.
 func instalar(winget string, app App, silent bool, log io.Writer, fase func(Fase)) resultado {
 	r := instalarCom(winget, app, silent, log, fase)
-	if r.codigo == codigoEscopoUsuario {
+	// Escopo escolhido pela pessoa vale: so tenta de novo quando ela nao escolheu.
+	if r.codigo == codigoEscopoUsuario && app.Opc.Escopo == "" {
 		// winget 1.30+: pacote de escopo de usuario (ex. portatil) nao instala
 		// como Administrador. Para todos os usuarios (--scope machine) ele aceita.
 		fmt.Fprintln(log, "< pacote so de usuario recusado como Administrador; tentando para todos os usuarios (--scope machine)")
@@ -114,19 +126,7 @@ func instalar(winget string, app App, silent bool, log io.Writer, fase func(Fase
 }
 
 func instalarCom(winget string, app App, silent bool, log io.Writer, fase func(Fase), extra ...string) resultado {
-	fonte := app.Source
-	if fonte == "" {
-		fonte = "winget"
-	}
-	args := []string{"install", "--id", app.ID, "--exact", "--source", fonte,
-		"--accept-source-agreements", "--accept-package-agreements", "--disable-interactivity"}
-	if silent {
-		args = append(args, "--silent")
-	}
-	if app.Locale != "" {
-		args = append(args, "--locale", app.Locale)
-	}
-	args = append(args, extra...)
+	args := argsInstalar(app, silent, extra...)
 	fmt.Fprintf(log, "\n> winget %s\n", strings.Join(args, " "))
 	cmd := exec.Command(winget, args...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: CREATE_NO_WINDOW}
@@ -174,7 +174,9 @@ func instalarCom(winget string, app App, silent bool, log io.Writer, fase func(F
 	case errors.As(err, &exitErr):
 		r.codigo = uint32(exitErr.ExitCode())
 		r.ok = contaComoOK[r.codigo]
-		if m, ok := errosConhecidos[r.codigo]; ok {
+		if r.codigo == codigoEscopoUsuario && app.Opc.Escopo == "user" {
+			r.msg = "o winget recusou instalar só para o usuário como Administrador; escolha Padrão ou Todos os usuários no site"
+		} else if m, ok := errosConhecidos[r.codigo]; ok {
 			r.msg = m
 		} else {
 			r.msg = fmt.Sprintf("falhou (código 0x%08X)", r.codigo)

@@ -132,6 +132,16 @@ outro. Os programas da Receita Federal com acento no ID continuam na lista testa
 - O botão **Voltar** do navegador fecha a tela de instalação e volta para onde você estava. **Esc**
   e o **✕** do topo também fecham.
 
+### Opções por programa, versão e importar lista
+
+- **Opções**: na lista de selecionados, a engrenagem ao lado de cada programa abre as opções: instalar para
+  todos os usuários ou só para o seu, pasta de instalação, forçar e modo interativo. Valem no modo Instalar,
+  no `.exe`, no `.bat` e no PowerShell. O `winget import` só leva a versão; no modo Atualizar nada disso se aplica.
+- **Versão**: o campo Versão instala aquela versão em vez da mais nova (o campo mostra a mais nova como dica).
+- **Importar lista**: o botão no topo da página aceita o arquivo do `winget export` (também arrastado) ou IDs
+  colados, um por linha ou separados por espaço ou vírgula. O resumo diz quantos entraram e quais não foram
+  achados. Nada é enviado: a leitura é no seu navegador.
+
 ## 5. Compartilhar a lista
 
 Na tela de instalação, ao lado de **Programas selecionados**:

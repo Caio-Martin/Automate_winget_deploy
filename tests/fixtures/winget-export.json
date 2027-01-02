@@ -1,0 +1,23 @@
+{
+  "$schema": "https://aka.ms/winget-packages.schema.2.0.json",
+  "CreationDate": "2027-01-02T12:00:00.000-00:00",
+  "Sources": [
+    {
+      "Packages": [
+        { "PackageIdentifier": "7zip.7zip", "Version": "23.01" },
+        { "PackageIdentifier": "Zzteste.Editor", "Version": "2.5.1" },
+        { "PackageIdentifier": "Git.Git" },
+        { "PackageIdentifier": "Nao.Existe.Mesmo", "Version": "1.0" },
+        { "PackageIdentifier": "Hostil.\"; calc #" },
+        { "PackageIdentifier": "Hostil.$(whoami)", "Version": "1 --force" }
+      ],
+      "SourceDetails": {
+        "Argument": "https://cdn.winget.microsoft.com/cache",
+        "Identifier": "Microsoft.Winget.Source_8wekyb3d8bbwe",
+        "Name": "winget",
+        "Type": "Microsoft.PreIndexed.Package"
+      }
+    }
+  ],
+  "WinGetVersion": "1.12.470"
+}

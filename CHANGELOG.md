@@ -3,6 +3,32 @@
 Todas as mudanças relevantes do WinGet Toolkit, por versão. O código de cada versão está no git; a
 documentação de cada versão também fica arquivada no servidor de arquivos interno.
 
+## Não lançado — opções por programa, versão e importar lista (02/01/2027)
+
+### Novo
+
+- **Opções por programa** (engrenagem na lista de selecionados do painel, só no modo Instalar): instalar
+  só para este usuário ou para todos (`--scope`), pasta de instalação (`--location`), forçar (`--force`) e
+  modo interativo (`--interactive`, que tira `--silent` e `--disable-interactivity` só daquele programa).
+  A pasta só aceita um caminho de disco simples (letras, números, espaço, ponto, hífen, sublinhado,
+  parênteses e `+`); aspas, `%`, `^`, `&`, `|`, `<`, `>`, crase e `$` são recusados. No modo Atualizar as
+  opções não se aplicam (o painel avisa). Se o winget recusar um pacote de escopo de usuário como
+  Administrador, a nova tentativa com `--scope machine` continua, exceto quando a pessoa escolheu o escopo.
+- **Versão específica** (`--version`): campo opcional por programa, validado (`[0-9A-Za-z._+-]`, até 40
+  caracteres) com a versão mais nova do catálogo como sugestão. No `winget import` vai no campo `Version`.
+- **Importar lista**: botão no cabeçalho e no painel. Aceita o `.json` do `winget export` (enviado ou
+  arrastado) e IDs colados. Cada ID vira seleção normal (lista testada) ou extra (catálogo completo); os
+  desconhecidos ou inválidos são listados no resumo. A caixa "Manter as versões do arquivo" fica
+  desmarcada por padrão. Tudo no navegador.
+- **Link `?s=`** ganha `&o=<opções>` (opcional: os links antigos seguem valendo). As opções também ficam
+  no `localStorage` (`winget-toolkit-opcoes`).
+- **`.exe`**: as opções vão num bloco novo e versionado no fim do arquivo (`WGTKOPT1`, depois do anexo de IDs
+  `WGTKEXT1`, se houver). Sem opções, o arquivo é o mesmo de sempre.
+- **Formatos**: `.bat` e PowerShell aplicam tudo; o `winget import` leva só a versão (o painel avisa
+  quando há opções que o formato ignora).
+- O índice do catálogo completo passa a trazer a versão mais nova de cada pacote (lista `versoes`, na mesma
+  ordem de `pacotes`).
+
 ## Não lançado — melhorias de 26/12/2026
 
 PR [#61](https://github.com/Caio-Martin/Automate_winget_deploy/pull/61) (rascunho, para a `dev`).
